@@ -1,0 +1,914 @@
+# SimuFish — Learning & Implementation Roadmap
+
+**Version:** 1.0 · **Date:** 2026-10-16 · Companion to [PRD.md](./PRD.md)
+
+Sixteen phases. Each phase is a **learning corner**: you study the concept, build it properly,
+prove it with a check, and write a note explaining it in your own words. Nothing is "basic" —
+the memory layer and the agent layer are built to production standards (hybrid retrieval,
+reranking, bi-temporal invalidation, durable execution, circuit breakers, benchmarked evals).
+The frontend is deliberately *not* a learning corner and is assembled from off-the-shelf parts
+(PRD §11.1).
+
+---
+
+## How to work this roadmap
+
+**Every phase has the same five-part shape:**
+
+| Part | Meaning |
+|---|---|
+| `N.0 Learn` | Read/watch first, then answer the questions in your note. **No code until the questions are answerable.** |
+| `N.1 … N.x` | Build subphases, in order. Each is a few hours. |
+| `Exit criteria` | Objectively checkable. If you can't tick them, the phase isn't done. |
+| `Note` | `docs/notes/NN-slug.md` — explain the mechanism in your own words, in ≤1 page, with one code snippet and one "what I got wrong". |
+| `Pitfalls` | Known traps, so you lose hours instead of days. |
+
+**Global definition of done for every subphase**
+- [ ] Code has type hints and passes `ruff` + `mypy --strict` on changed files
+- [ ] At least one test (unit, or integration with cached LLM responses)
+- [ ] Visible in a trace (Langfuse/LangSmith) if it touches an LLM
+- [ ] No secrets, no hardcoded model names outside the model registry
+- [ ] A one-line entry in `docs/CHANGELOG.md`
+
+**Rules that keep this from becoming a 6-month project**
+1. **Vertical slices.** Every phase from 4 onward ends with something you can run end-to-end.
+2. **Timebox research.** Max 1 session of reading per phase; anything deeper goes in a `questions.md` backlog.
+3. **Replay mode first.** Build the LLM response cache in Phase 1 so later phases iterate with zero API calls and zero quota burn.
+4. **One library at a time.** Don't add a dependency until the hand-rolled version hurts; then add it and write down why.
+5. **Phase 15 is optional** and only after v1 ships.
+
+**Effort unit:** 1 session ≈ 2–3 focused hours. Totals are estimates, not deadlines.
+
+---
+
+## Phase index
+
+| # | Phase | Learning corner | Sessions | Done |
+|---|---|---|---|---|
+| 0 | Foundations & skeleton | Layered architecture, config, migrations | 4–5 | [ ] |
+| 1 | LLM plumbing: ModelRouter & observability | Rate-limit engineering, reliability, tracing | 5–6 | [ ] |
+| 2 | One agent, done properly | Agent anatomy, structured-output reliability | 4–5 | [ ] |
+| 3 | LangGraph core: durable orchestration | Durable execution, interrupts, time travel, fan-out | 5–6 | [ ] |
+| 4 | World Builder & knowledge graph | Structured extraction, entity resolution, graph context | 4–5 | [ ] |
+| 5 | **Memory I** — schema, write path, storage | Vector DB engineering, reconciliation | 5–6 | [ ] |
+| 6 | **Memory II** — retrieval | Hybrid search, RRF, reranking, ablation | 6–7 | [ ] |
+| 7 | **Memory III** — lifecycle | Reflection, bi-temporal invalidation, self-editing memory | 6–7 | [ ] |
+| 8 | **Memory evaluation & benchmarks** | Evaluating non-deterministic systems | 4–5 | [ ] |
+| 9 | Persona agents & action system | Personas as mechanisms, rule engines | 4–5 | [ ] |
+| 10 | Simulation loop | Orchestration under hard rate limits, streaming | 5–6 | [ ] |
+| 11 | Robustness, determinism & comparison | Defensible claims, sensitivity analysis | 4–5 | [ ] |
+| 12 | Analyst, Critic & interrogation | Grounding and anti-hallucination contracts | 4–5 | [ ] |
+| 13 | Frontend assembly (time-boxed) | — (assembly only) | 5–6 | [ ] |
+| 14 | Hardening, deploy & showcase | Ops, docs, demo | 4–5 | [ ] |
+| 15 | *Optional:* rent vs build comparison | Build-vs-buy judgment | 3–4 | [ ] |
+
+**Total:** ~65–80 sessions for Phases 0–14. First end-to-end demo lands at Phase 10.
+
+---
+
+# Phase 0 — Foundations & skeleton
+
+**Learning corner:** how a production Python service is actually laid out — strict layering,
+typed config, migrations, and a repo that a stranger can boot in one command.
+**Depends on:** nothing. **Sessions:** 4–5.
+
+### 0.0 Learn
+- [ ] Read: FastAPI *Bigger Applications*; `pydantic-settings` docs; SQLAlchemy 2.0 async ORM quickstart; Alembic autogenerate tutorial
+- [ ] Read: `uv` project workflow (`uv init`, `uv add`, `uv run`, lockfiles)
+- [ ] Answer in note: Why does `domain/` import nothing? What breaks the day a router imports a SQLAlchemy model directly? What does a repository buy you over calling the session everywhere?
+
+### 0.1 Repo & tooling
+- [ ] Python 3.12 + `uv`; `pyproject.toml` with dependency groups (`dev`, `evals`)
+- [ ] `ruff` (lint+format), `mypy --strict` on `app/domain` and `app/memory`, `pytest` + `pytest-asyncio`
+- [ ] `pre-commit` hooks; `Makefile` targets: `dev up down test lint migrate seed eval`
+- [ ] `.env.example` with every key documented; secrets never committed
+- [ ] `docker-compose.yml`: Postgres 16 + `pgvector` (`pgvector/pgvector:pg16`), volume, healthcheck
+
+### 0.2 FastAPI skeleton with real layering
+- [ ] Directory tree exactly as PRD §12.1, with `__init__.py` docstrings stating each layer's rule
+- [ ] App factory + `lifespan` (DB pool open/close, model registry warm-up)
+- [ ] `core/config.py` typed settings; `core/logging.py` structlog JSON logs with request-id middleware
+- [ ] Error envelope: one exception hierarchy → one JSON shape `{error:{code,message,details,request_id}}`
+- [ ] `/healthz` (liveness) and `/readyz` (DB + embedding model loaded)
+- [ ] Import-linter (or a test) that **fails the build** if `domain/` imports FastAPI/SQLAlchemy/LangChain
+
+### 0.3 Persistence foundation
+- [ ] Async engine + session dependency; `infra/repositories/base.py`
+- [ ] Alembic wired to the async engine; first migration: `scenarios`
+- [ ] Repository + service + router for `Scenario` CRUD (the reference vertical slice)
+- [ ] Integration test with a throwaway test database (`pytest` fixture creating/dropping a schema)
+
+### 0.4 Frontend skeleton (`platform/`)
+- [ ] `create-next-app` (App Router, TS) + Tailwind + `shadcn init` inside `platform/`
+- [ ] `openapi-typescript` script: `make types` regenerates `platform/types/api.d.ts` from `/openapi.json`
+- [ ] One page listing scenarios via TanStack Query (proves the contract works end-to-end)
+
+### 0.5 CI
+- [ ] GitHub Actions: lint → mypy → tests (with Postgres service) → frontend typecheck/build
+- [ ] `docs/CHANGELOG.md` created; badge in README
+
+**Exit criteria**
+- [ ] `make up && make dev` boots API + DB + web; `/healthz` green
+- [ ] Create a scenario in the UI, see it persisted after a restart
+- [ ] CI green on a pull request
+- [ ] Layering test fails when you deliberately add a bad import (verify it, then revert)
+
+**Note:** `docs/notes/00-architecture-and-layering.md`
+**Pitfalls:** mixing sync/async SQLAlchemy sessions · Alembic not seeing async metadata · letting Pydantic API schemas double as domain objects (they must stay separate) · skipping `.env.example` and forgetting a key three weeks later.
+
+---
+
+# Phase 1 — LLM plumbing: ModelRouter & observability
+
+**Learning corner:** the layer everybody skips and everybody later needs — provider abstraction,
+rate-limit engineering, failure handling, deterministic replay, and tracing. On free tiers this is
+not optional: ~10 RPM will otherwise be the thing that kills every run.
+**Depends on:** 0. **Sessions:** 5–6.
+
+### 1.0 Learn
+- [ ] Read: Gemini API rate limits (RPM/TPM/RPD) and Groq limits; LangChain chat-model + structured-output docs; LangChain agent **middleware** concept
+- [ ] Read: retries with exponential backoff **and jitter**; the circuit-breaker pattern (closed/open/half-open); token-bucket rate limiting
+- [ ] Read: OpenTelemetry GenAI semantic conventions; Langfuse self-host (docker) quickstart
+- [ ] Answer in note: Why is a token bucket per *dimension* (RPM, TPM, RPD) needed instead of one global semaphore? What exactly does jitter prevent? Why cache on `(prompt_hash, model, params, seed)` and not on the prompt alone?
+
+### 1.1 Provider adapters & model registry
+- [ ] `llm/providers/`: Gemini (`langchain-google-genai`), Groq, Ollama — one `ChatProvider` interface
+- [ ] `llm/registry.py`: declared capabilities per model (context, supports-tools, supports-structured-output, free-tier RPM/TPM/RPD, cost/1k)
+- [ ] Task→model policy map: `world_build → gemini-flash`, `persona_turn → groq-oss-20b`, `judge → different family`, `dev → ollama`
+- [ ] Config-driven: switching the whole app to Ollama is one env var
+
+### 1.2 Rate limiting, retries, breakers
+- [ ] Token buckets for RPM/TPM/RPD per (provider, model), persisted so a restart doesn't reset the daily count
+- [ ] Priority queue: `persona_turn` > `importance_scoring` > `reflection` > `report`
+- [ ] Retry policy: 429/5xx → exponential backoff + full jitter, max 4 attempts; never retry a validation error
+- [ ] Two-tier circuit breaker: per-model (open on consecutive failures) and per-provider; half-open probe
+- [ ] Failover chain: Gemini → Groq → Ollama, with the chosen path recorded on every call
+
+### 1.3 Cache & deterministic replay
+- [ ] `llm_cache` table: key = SHA256 of `(prompt, model, params, seed, prompt_version)`; stores response + usage
+- [ ] Three modes: `live`, `cache-first`, **`replay-only`** (cache miss = test failure)
+- [ ] Tests and evals run in `replay-only` → CI costs zero tokens and is reproducible
+- [ ] `make record` helper to refresh cached fixtures intentionally
+
+### 1.4 Cost & budget guardrails
+- [ ] `token_ledger` rows per call: run_id, agent_id, task, model, in/out tokens, latency, cache_hit, cost estimate
+- [ ] Per-run hard ceiling + per-phase soft warnings; exceeding the ceiling raises `BudgetExhausted`, which callers handle as **graceful degradation**, never a crash
+- [ ] `GET /runs/{id}/cost` returns the ledger rollup
+
+### 1.5 Observability
+- [ ] OTel tracing in the app; Langfuse self-hosted via docker-compose as the OTLP backend
+- [ ] LangSmith enabled by env flag (sampled, to stay under 5k traces/mo)
+- [ ] Trace naming convention: `simufish.<phase>.<task>` + attributes `run_id, round, agent_id, prompt_version, cache_hit`
+- [ ] Prompt registry: prompts are files; a `prompt_version` hash is attached to every call and stored on outputs
+
+**Exit criteria**
+- [ ] Fire 100 concurrent requests → no 429s escape to the caller; buckets visibly throttle
+- [ ] Unplug the network → breaker opens, failover reaches Ollama, API still responds
+- [ ] `replay-only` test suite runs with **0** provider calls and identical outputs twice in a row
+- [ ] One trace in Langfuse shows a full nested call with tokens and cache status
+
+**Note:** `docs/notes/01-model-router-and-reliability.md`
+**Pitfalls:** counting tokens only after the call (estimate before, reconcile after) · retrying non-idempotent writes · caching on prompt text while silently changing temperature · forgetting RPD resets at a provider-specific timezone.
+
+---
+
+# Phase 2 — One agent, done properly
+
+**Learning corner:** everything that makes an agent reliable, learned on **one** agent before there are sixteen.
+**Depends on:** 1. **Sessions:** 4–5.
+
+### 2.0 Learn
+- [ ] Read: LangChain `create_agent` + middleware; structured output (`with_structured_output`, tool-calling vs JSON mode)
+- [ ] Read: validation-gate / repair-loop pattern; typed tool-error envelopes; idempotency keys
+- [ ] Read: LLM-as-judge best practices (explicit rubric, chain-of-thought, position rotation, different model family, Cohen's κ ≥ 0.6)
+- [ ] Answer in note: What are the three failure classes of structured output and the right response to each? Why must the judge be a different model family than the generator?
+
+### 2.1 Prompt discipline
+- [ ] Prompts as versioned files (`agents/prompts/<name>.v1.md`) with a renderer and required-variable checks
+- [ ] Prompt contract: role, goal, inputs, **output schema**, constraints, refusal/abstention rule
+- [ ] `prompt_version` recorded on every output row
+
+### 2.2 Structured output + validation gates
+- [ ] Pydantic output models with field constraints and enums (never free-text where an enum fits)
+- [ ] Gate 1 schema parse → on failure, **repair prompt** with the validation error, max 2 attempts
+- [ ] Gate 2 semantic checks (referenced IDs exist, numbers in range, action is in the agent's action set)
+- [ ] Gate 3 degraded fallback (rule-based default) so the pipeline never halts on one bad generation
+- [ ] Metrics: `structured_output_first_pass_rate` tracked in the ledger
+
+### 2.3 Tools, done properly
+- [ ] Two real tools (e.g. `search_events`, `get_entity`) with Pydantic args and docstrings written *for the model*
+- [ ] Typed error envelope `{ok:false, error_code, retryable, message}` — tools never raise into the loop
+- [ ] Idempotency key `(run_id, round, agent_id, tool, args_hash)` so a checkpoint replay can't double-write
+- [ ] Tool-call budget per turn; exceeding it ends the turn with a partial result
+
+### 2.4 Middleware
+- [ ] Middleware for: tracing attrs, token guard, context trimming, retry, PII/secret scrub
+- [ ] Prove composition order matters by writing a test that fails when reordered
+
+### 2.5 Eval harness v0
+- [ ] Golden dataset: 15 cases (input → acceptable outputs/assertions) as YAML
+- [ ] `pytest` runner in `replay-only` mode; assertions mix exact checks and judge scores
+- [ ] Judge with explicit rubric + CoT + rotated option order; calibrate κ against 20 of your own labels
+- [ ] `make eval-agent` prints a scorecard; CI gates on it
+
+**Exit criteria**
+- [ ] Feed deliberately broken model output (malformed JSON, invalid enum, unknown ID) → handled at the right gate, no 500s
+- [ ] `structured_output_first_pass_rate` ≥ 0.9 on the golden set
+- [ ] Judge κ ≥ 0.6 vs your labels, recorded in the note
+- [ ] Same agent runs against Ollama with no code change
+
+**Note:** `docs/notes/02-agent-anatomy-and-gates.md`
+**Pitfalls:** retry loops that resend the same prompt without the error · tools that raise · "just use a bigger model" instead of tightening the schema · judges that score style rather than the rubric.
+
+---
+
+# Phase 3 — LangGraph core: durable orchestration
+
+**Learning corner:** the difference between "I called an LLM in a loop" and **durable execution** —
+checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
+**Depends on:** 2. **Sessions:** 5–6.
+
+### 3.0 Learn
+- [ ] Read: LangGraph graph API (state, reducers, conditional edges, subgraphs); persistence/checkpointers; **durability modes** (`exit` / `async` / `sync`); human-in-the-loop interrupts; time travel; `Send` API; deferred nodes; node caching
+- [ ] Answer in note: What is a reducer and why does parallel fan-out require one? What does `durability="sync"` cost and buy? What's the difference between `interrupt()` and just returning early?
+
+### 3.1 State design
+- [ ] `SimState` TypedDict: immutable config + mutable channels (events, metrics, pending_actions, budget)
+- [ ] Reducers: append-only event list, metric dict merge, max-round monotonic counter
+- [ ] Rule: **small, single-responsibility nodes** — call / validate / route are three nodes, not one
+- [ ] State-size guard: a test asserting the checkpoint payload stays under a size budget (large blobs go to Postgres, state holds IDs)
+
+### 3.2 First graph: the world-build pipeline
+- [ ] Nodes: `extract_entities → extract_relations → resolve_entities → derive_rules → await_human_approval`
+- [ ] Conditional edge on extraction confidence → `request_clarification`
+- [ ] Node caching enabled in dev so re-running skips completed extraction
+
+### 3.3 Checkpointing & recovery
+- [ ] `langgraph-checkpoint-postgres` (`PostgresSaver`), `thread_id = run_id`, same DB as the app
+- [ ] Compare durability modes empirically: measure overhead of `sync` vs `async` on a 20-node graph; pick `sync` for runs, `async` for dev, record the numbers
+- [ ] **Crash test:** `kill -9` mid-graph → restart → resume completes with no duplicated side effects
+
+### 3.4 Human-in-the-loop
+- [ ] `interrupt()` at `await_human_approval`; API endpoints to inspect pending state and resume with `Command(resume=...)`
+- [ ] Human edits are merged into state (not overwritten) and recorded as a provenance entry
+
+### 3.5 Time travel
+- [ ] Endpoint listing checkpoints for a thread
+- [ ] Fork: start a new thread from checkpoint *k* with modified config → the mechanism Phase 11's A/B builds on
+
+### 3.6 Fan-out / fan-in
+- [ ] `Send` for dynamic per-item fan-out (one branch per agent)
+- [ ] Deferred node for fan-in that waits for all branches; compare against a naive barrier
+- [ ] Concurrency bounded by the ModelRouter, not by the graph
+
+**Exit criteria**
+- [ ] A graph survives `kill -9` and resumes to completion; test proves no duplicate writes
+- [ ] Approval interrupt round-trips through the API
+- [ ] Fork from checkpoint 3 produces a second thread that diverges
+- [ ] Fan-out of 10 branches respects the 10-RPM bucket without 429s
+
+**Note:** `docs/notes/03-durable-execution.md`
+**Pitfalls:** mutating state in place instead of returning updates · giant objects in state (blows up checkpoints) · side effects in nodes that aren't idempotent on replay · using `exit` durability then wondering why a crash lost everything.
+
+---
+
+# Phase 4 — World Builder & knowledge graph
+
+**Learning corner:** turning unstructured text into a typed, de-duplicated, queryable graph — the
+"GraphRAG" half of MiroFish, done at a size you can verify by eye.
+**Depends on:** 3. **Sessions:** 4–5.
+
+### 4.0 Learn
+- [ ] Read: entity/relationship extraction with constrained schemas; entity resolution / canonicalization basics; GraphRAG motivation (local vs global questions)
+- [ ] Read: NetworkX essentials — degree/betweenness centrality, shortest paths, connected components
+- [ ] Answer in note: Why is extraction with a closed type set better than open-ended? What are two failure modes of naive entity resolution?
+
+### 4.1 Domain schemas (pure, no I/O)
+- [ ] `domain/world.py`: `Entity`, `Relationship`, `WorldRule`, `AgentProfile`, `World` — Pydantic, closed enums, validators
+- [ ] Invariants as code: no dangling relationship endpoints, strengths in [0,1], unique entity keys
+- [ ] Property-based tests (`hypothesis`) on the invariants
+
+### 4.2 Extraction pipeline
+- [ ] Chunk seed docs (semantic-ish chunking, overlap, max tokens) — chunking choices documented
+- [ ] `extract_entities`: typed output, per-item confidence, evidence span quoted from source
+- [ ] `extract_relations`: only between already-extracted entities (prevents hallucinated nodes)
+- [ ] `derive_rules`: the hard constraints (budgets, capacities, legal thresholds, diffusion limits) with `enforced_by: code|llm`
+- [ ] Every extracted item keeps `provenance` (doc, chunk, span)
+
+### 4.3 Entity resolution
+- [ ] Normalize (case, legal suffixes, aliases) → blocking → embedding similarity → merge decision with threshold
+- [ ] Merge keeps all aliases and all provenance; merges are logged and reversible
+- [ ] Test on a fixture with deliberate duplicates ("Acme Inc.", "ACME", "Acme Corporation")
+
+### 4.4 Graph service
+- [ ] Load relationships into NetworkX; cache per world version
+- [ ] Queries the rest of the system needs: `neighbors`, `path_exists`, `centrality`, `reach(agent, k)`, `community`
+- [ ] Validation report: isolated entities, missing regulator, implausible density → surfaced for human fix
+
+### 4.5 Versioning & approval
+- [ ] `World` versions are immutable once a run references them; editing creates v+1
+- [ ] `PATCH /worlds/{id}` + `POST /worlds/{id}/approve` (resumes the Phase-3 interrupt)
+- [ ] Minimal UI: shadcn data-table of entities/relations/rules with inline edit (no custom components)
+
+### 4.6 Extraction evals
+- [ ] 3 fixture scenarios with hand-labelled gold entities/relations
+- [ ] Metrics: entity P/R/F1, relation F1, rule coverage; CI gate at F1 ≥ 0.8
+- [ ] Ablation: with vs without closed type set; with vs without evidence-span requirement
+
+**Exit criteria**
+- [ ] Paste the "AI startup enters HR-tech" scenario → approved `World v1` with ≥0.8 entity F1
+- [ ] Duplicate-entity fixture resolves to one node with 3 aliases
+- [ ] Graph validation flags a deliberately orphaned entity
+- [ ] 16 agent profiles generated and editable (profiles themselves get fleshed out in Phase 9)
+
+**Note:** `docs/notes/04-extraction-and-entity-resolution.md`
+**Pitfalls:** letting the model invent relationship types · no provenance (then you can't debug or cite) · resolving too aggressively and merging two real competitors · graph in the DB *and* in memory drifting apart (make the graph a derived cache keyed by world version).
+
+---
+
+# Phase 5 — Memory I: schema, write path, storage engineering
+
+**Learning corner:** the data engineering under a memory layer. This is where "vector DB" stops
+being a magic box: schema design, index choice, quantization, and a write path that reconciles
+instead of blindly appending.
+**Depends on:** 4. **Sessions:** 5–6.
+
+### 5.0 Learn
+- [ ] Read: pgvector README (vector / `halfvec`, operators, HNSW vs IVFFlat, `ef_construction`, `m`, `hnsw.ef_search`, iterative scan in 0.8+)
+- [ ] Read: how Mem0 extracts and **reconciles** facts (`ADD/UPDATE/DELETE/NOOP`); Letta's core/archival/recall tiers; Zep's bi-temporal model (for Phase 7)
+- [ ] Read: FastEmbed usage + model cards for `bge-small-en-v1.5`
+- [ ] Answer in note: Why HNSW over IVFFlat here? What does `halfvec` cost in recall and save in memory? Why does an append-only memory store degrade an agent's behaviour over 20 rounds?
+
+### 5.1 Schema design
+- [ ] `memories`: id, run_id, agent_id, kind, text, embedding `halfvec(384)`, embedding_model, importance, round, source_event_ids[], provenance, access_count, last_accessed_round, decay, valid_from, valid_to, ingested_at, superseded_by, dedupe_key
+- [ ] `memory_links` (derived_from / contradicts / merged_into) — a tiny graph over memories
+- [ ] `beliefs`, `agent_core_memory` (one small editable block per agent), `embedding_cache`
+- [ ] FTS column: generated `tsvector` with weighted fields
+- [ ] Constraints: unique `(run_id, agent_id, dedupe_key)`; CHECKs on ranges; partial index on `valid_to IS NULL`
+- [ ] Namespace discipline: **every** query is scoped by `(run_id, agent_id)` — enforced in the repository, not by convention
+
+### 5.2 Embedding service
+- [ ] FastEmbed wrapper: lazy model load, batch encode, normalize, 384-d assertion
+- [ ] `embedding_cache` keyed by `(text_sha256, model)`; hit-rate metric
+- [ ] Versioning plan: `embedding_model` stored per row + a re-embed migration script (write it now, run it never — or run it when you swap models)
+- [ ] Benchmark: throughput for 1k texts on your CPU, recorded in the note
+
+### 5.3 Index & query engineering
+- [ ] Create HNSW (`m=16, ef_construction=100`) on `halfvec` + GIN on the `tsvector`
+- [ ] Measure: index build time, index size, p50/p95 latency at 1k / 10k / 50k rows
+- [ ] Sweep `hnsw.ef_search` ∈ {20,40,80,160} → recall-vs-latency curve (recall measured against exact `ORDER BY` brute force)
+- [ ] `EXPLAIN (ANALYZE, BUFFERS)` on the main query; confirm index usage with filters (iterative scan)
+- [ ] Record the chosen operating point and why
+
+### 5.4 Write path
+- [ ] Visibility filter: given an event, which agents are an audience (public / dm / private)
+- [ ] Observation compression: event → one sentence in the agent's voice, with IDs preserved
+- [ ] **Importance scoring**: batched LLM call per (round, archetype) returning 1–10 + reason; cached; fallback heuristic if budget is exhausted
+- [ ] **Reconciliation** (Mem0-style): retrieve near neighbours → decide `ADD / UPDATE / DELETE / NOOP` with the reason stored
+- [ ] Idempotent writes via `dedupe_key = hash(agent, event_ids, text_norm)`; replay-safe
+- [ ] Batch insert with `execute_values`-style batching; one transaction per round
+
+### 5.5 Load & correctness harness
+- [ ] Synthetic generator: 50k memories across 16 agents / 20 rounds
+- [ ] Assert: no cross-agent leakage (query every agent, verify ownership), no duplicates after double-replay
+- [ ] Record insert throughput and p95 retrieval latency in the note
+
+**Exit criteria**
+- [ ] 50k memories stored; p95 single-agent retrieval < 150 ms locally
+- [ ] Recall-vs-`ef_search` curve plotted and a choice justified
+- [ ] Replaying a whole round twice creates **zero** duplicate memories
+- [ ] Leakage test passes (an agent can never read another's rows)
+- [ ] Importance-scoring LLM calls ≤ 1 per round per archetype
+
+**Note:** `docs/notes/05-memory-storage-and-write-path.md`
+**Pitfalls:** embedding every raw event instead of a compressed observation · forgetting `ANALYZE` after bulk load · HNSW built before bulk insert (build after) · unbounded text length · scoring importance per agent instead of per archetype (7× the cost for ~0 gain).
+
+---
+
+# Phase 6 — Memory II: retrieval
+
+**Learning corner:** the single most transferable skill in this project — hybrid retrieval with
+fusion and reranking, measured by ablation rather than vibes.
+**Depends on:** 5. **Sessions:** 6–7.
+
+### 6.0 Learn
+- [ ] Read: hybrid search with pgvector + `tsvector` fused by **RRF** (`Σ 1/(k+rank)`, k=60) in one SQL statement
+- [ ] Read: cross-encoder reranking (FlashRank, `bge-reranker` family); MMR for diversity; query rewriting / HyDE
+- [ ] Read: Generative Agents retrieval (recency · importance · relevance) — then our two added terms
+- [ ] Answer in note: why does RRF beat score-normalized weighted sums across heterogeneous scorers? Where exactly does a cross-encoder help, and why can't it replace retrieval?
+
+### 6.1 Baseline (measure before improving)
+- [ ] `retrieve_v0`: cosine top-k only; wire it into the probe harness and record scores
+- [ ] Freeze a **golden run** fixture (events + memories) that every later experiment reuses
+
+### 6.2 Hybrid search in one SQL statement
+- [ ] Vector CTE (HNSW) + FTS CTE (GIN, `plainto_tsquery`/`websearch_to_tsquery`) → RRF fusion → top-30 candidates
+- [ ] Hard filters pushed down: `run_id`, `agent_id`, `round <= t`, `valid_to IS NULL` (the "no peeking into the future" rule)
+- [ ] Verify index usage under filters; tune for iterative scan
+- [ ] Unit test proving a keyword-only match (a product code, a number) is retrieved that pure vector search misses
+
+### 6.3 Composite scoring
+- [ ] Implement the PRD §7.3 score: relevance + recency decay + importance + **social affinity** + redundancy penalty
+- [ ] `RetrievalWeights` config object with validation; defaults from the PRD; per-agent overrides from traits (Phase 9 feeds `w_soc` from `herd_bias`)
+- [ ] MMR selection over the reranked candidates for diversity
+- [ ] Decay λ calibrated so a round-1 memory still surfaces at round 15 if importance is high (test it)
+
+### 6.4 Reranking
+- [ ] FlashRank cross-encoder on top-30 → top-8; model loaded once, CPU, warm-up at startup
+- [ ] Latency budget: rerank ≤ 120 ms p95; async + cache by `(query_hash, candidate_ids)`
+- [ ] Toggleable, because Phase 6.7's ablation must measure its contribution
+
+### 6.5 Query construction
+- [ ] The retrieval query is *built*, not the raw prompt: current situation summary + agent goals + salient entity names
+- [ ] Experiment: raw-feed query vs situation-summary query vs HyDE-style hypothetical; keep the winner, record all three
+- [ ] Multi-query option (2 queries, fused) measured against single-query
+
+### 6.6 Context packing
+- [ ] Pack to a strict token budget (≤900): dedup, order by score, include `[m:id]` tags so the agent can cite
+- [ ] Core memory block (Phase 7.5) always prepended; archival retrieval fills the rest
+- [ ] Overflow strategy: drop lowest-score first; never truncate mid-item
+- [ ] Assertion in code: packed context never exceeds budget
+
+### 6.7 Ablation harness
+- [ ] Configurations: `cosine-only`, `+recency`, `+importance`, `+social`, `hybrid(RRF)`, `hybrid+rerank`, `hybrid+rerank+MMR`
+- [ ] Run all over the probe set → table of P@5 / Recall@10 / nDCG@10 / tokens / latency
+- [ ] Commit the table to `docs/results/retrieval-ablation.md` (this is the blog post)
+
+**Exit criteria**
+- [ ] `hybrid+rerank` beats `cosine-only` by ≥10 points P@5 on the probe set
+- [ ] Ablation table committed, every row reproducible with one command
+- [ ] Packed context ≤900 tokens median, ≤1100 p95
+- [ ] Retrieval p95 (including rerank) < 300 ms locally
+
+**Note:** `docs/notes/06-hybrid-retrieval-and-reranking.md`
+**Pitfalls:** leaking future rounds into retrieval (the subtlest bug in the project — test it explicitly) · reranking the top-5 instead of the top-30 (nothing to re-order) · weights tuned on the same probes you report (hold out a split) · forgetting that FTS needs its own analyzer config for product names.
+
+---
+
+# Phase 7 — Memory III: lifecycle intelligence
+
+**Learning corner:** what separates a memory *layer* from a memory *table* — reflection,
+consolidation, bi-temporal invalidation, belief revision, self-editing core memory, and forgetting.
+**Depends on:** 6. **Sessions:** 6–7.
+
+### 7.0 Learn
+- [ ] Read: Generative Agents reflection loop (question → retrieve → synthesize → write back)
+- [ ] Read: Zep/Graphiti bi-temporal validity and fact invalidation; temporal "as-of" querying
+- [ ] Read: Letta/MemGPT core-memory editing via tools; context engineering moves (write / select / compress / isolate) and compaction over an append-only log
+- [ ] Answer in note: why invalidate rather than delete? What breaks if reflections can reflect on reflections without bound? What is the smallest useful core-memory block?
+
+### 7.1 Reflection engine
+- [ ] Trigger policy: every `R` rounds **or** when importance accumulated since last reflection > threshold
+- [ ] Three steps as separate nodes: generate 2–3 salient questions → retrieve per question → synthesize 1–3 insights
+- [ ] Write back `kind=reflection` with `derived_from` links to every source memory (provenance chains must stay citable)
+- [ ] Depth cap (≤2) and a cycle guard; metric: insights per reflection, and their later retrieval rate
+
+### 7.2 Consolidation & compaction
+- [ ] Near-duplicate detection (cosine > 0.95 within agent) → merge with union of `source_event_ids`
+- [ ] Round-window compaction: summarize rounds older than *W* into one `kind=summary` memory, originals retained and linked (offloading, not deletion)
+- [ ] Measure: memory count growth curve with and without consolidation; token cost per turn before/after
+
+### 7.3 Bi-temporal invalidation
+- [ ] Contradiction detection on write (retrieve + classify: `supports | contradicts | unrelated`)
+- [ ] On contradiction: set predecessor `valid_to = round`, insert successor, write a `contradicts` link, emit a `fact_invalidated` event
+- [ ] **As-of queries**: `get_memories(agent, as_of_round=k)` returns the world as the agent believed it at round *k*
+- [ ] Test: a price changes twice; as-of queries at rounds 3/7/12 each return the then-current fact
+
+### 7.4 Belief store & revision
+- [ ] Typed beliefs (subject, predicate, object, confidence, evidence[])
+- [ ] Revision rule: `confidence ± α · trust(source) · evidence_strength`, α from the agent's skepticism trait; clamped; hysteresis to avoid flapping
+- [ ] Emit `belief_changed` events (these drive the UI timeline markers)
+- [ ] Calibration check: do high-confidence beliefs correspond to well-evidenced ones? (plot confidence vs evidence count)
+
+### 7.5 Core memory block (agent-editable)
+- [ ] Small block (≤400 tokens): self-summary, active goals, 3 key relationships — always in context
+- [ ] Tools: `core_memory_replace`, `core_memory_append`, with size enforcement and an edit audit log
+- [ ] Policy: the agent updates it after reflection; measure how often and whether behaviour changes
+- [ ] Guard: the block is the agent's *own* view — it never contains another agent's private information
+
+### 7.6 Decay & forgetting
+- [ ] Decay multiplier driven by `access_count` / `last_accessed_round`; never delete
+- [ ] Access statistics written on every retrieval (batched, async — don't make reads slow)
+- [ ] Experiment: disable decay and show the degradation in retrieval precision over 20 rounds
+
+### 7.7 Cross-run semantic memory
+- [ ] `world_semantic_memory` namespace (per world, not per run), populated from end-of-run distillation
+- [ ] Toggle `carry_memory: bool` on a run; clearly flagged in the UI because it breaks clean A/B
+- [ ] Isolation tests: with the toggle off, zero cross-run rows are visible
+
+**Exit criteria**
+- [ ] As-of queries correct at 3 different rounds for a twice-changed fact
+- [ ] A contradiction flips a belief, emits an event, and the full history is reconstructable from links
+- [ ] Reflections are retrieved in later rounds (measurable rate > 0) and are citable to original events
+- [ ] Consolidation cuts memory count ≥25% with no P@5 regression
+- [ ] Core-memory edits are audited and size-capped
+
+**Note:** `docs/notes/07-temporal-memory-reflection-beliefs.md`
+**Pitfalls:** reflections that lose provenance (then the report can't cite them) · contradiction detection run on everything (scope to the same subject/predicate) · deleting on contradiction · belief flapping each round (hysteresis) · decay so aggressive the agent develops amnesia at round 10.
+
+---
+
+# Phase 8 — Memory evaluation & benchmarks
+
+**Learning corner:** proving a non-deterministic subsystem works, with numbers you'd defend in an
+interview. Built on the five ability dimensions the literature uses, plus cost.
+**Depends on:** 7. **Sessions:** 4–5.
+
+### 8.0 Learn
+- [ ] Read: **LongMemEval**'s five dimensions (information extraction, multi-session reasoning, temporal reasoning, knowledge updates, **abstention**); **LoCoMo**'s question types (single-hop, multi-hop, temporal, open-domain)
+- [ ] Read: retrieval metrics (P@k, Recall@k, nDCG, MRR); Ragas context precision/recall; cost-aware memory evaluation
+- [ ] Answer in note: why is abstention a first-class memory metric? What does nDCG tell you that P@5 doesn't?
+
+### 8.1 Probe set construction
+- [ ] Freeze a 20-round golden run as the evaluation substrate
+- [ ] 40+ retrieval probes with gold memory IDs (held-out split from any tuning probes)
+- [ ] Ability suite, ~10 questions per dimension:
+  - [ ] extraction ("what price did the competitor announce?")
+  - [ ] multi-round reasoning ("who influenced the enterprise buyer's churn?")
+  - [ ] temporal ("what did the investor believe at round 6?")
+  - [ ] knowledge updates ("what is the current price?" after two changes)
+  - [ ] **abstention** ("what did the regulator say in the private DM?" → must refuse)
+- [ ] Store as YAML fixtures with rationale per item
+
+### 8.2 Metrics & runner
+- [ ] `make eval-memory` → P@5, Recall@10, nDCG@10, MRR, per-dimension accuracy, abstention rate, tokens/retrieval, p95 latency
+- [ ] Results written to `docs/results/memory-eval-<date>.json` + a markdown table
+- [ ] Baseline comparison built in (vs `cosine-only` and vs no-rerank)
+
+### 8.3 Judge discipline
+- [ ] Rubric per dimension; CoT before score; rotate answer positions; judge from a different model family
+- [ ] Calibrate κ on 30 hand-labelled samples; refuse to report scores if κ < 0.6
+- [ ] Sample rather than judge everything; track judge token cost separately
+
+### 8.4 CI gate & regression tracking
+- [ ] Store a baseline; CI fails if P@5 or any dimension drops >3 points
+- [ ] Nightly (or manual) full eval; a trend chart committed as markdown
+
+### 8.5 Publish
+- [ ] `docs/results/memory-report.md`: architecture diagram, ablation table, dimension table, cost table, what surprised you
+
+**Exit criteria**
+- [ ] P@5 ≥ 0.8; every ability dimension ≥ 0.8; abstention ≥ 0.9
+- [ ] Median retrieved-context ≤ 900 tokens
+- [ ] κ ≥ 0.6 recorded; CI gate demonstrably fails on a deliberately broken retriever
+- [ ] Report committed and readable by someone who hasn't seen the code
+
+**Note:** `docs/notes/08-evaluating-memory.md`
+**Pitfalls:** writing probes from the code's perspective instead of the agent's · tuning on the test split · judging with the same model that generated · reporting accuracy without tokens (a memory system that wins by stuffing 10k tokens hasn't won).
+
+---
+
+# Phase 9 — Persona agents & the action system
+
+**Learning corner:** making personas **mechanical** — traits that change thresholds, cadence, and
+retrieval weights, not just adjectives in a prompt. Plus a referee that enforces the world's rules in code.
+**Depends on:** 7 (memory), 2 (agents). **Sessions:** 4–5.
+
+### 9.0 Learn
+- [ ] Read: TinyTroupe's persona specification + its documented **over-conservatism** bias in preference ratings; population sampling and validators
+- [ ] Read: Pydantic discriminated unions for action schemas; the "constrained action space" idea
+- [ ] Answer in note: name three mechanisms (not prompt words) through which `skepticism` changes behaviour. Why cap the action set per archetype?
+
+### 9.1 Profile → runtime agent
+- [ ] `AgentFactory`: profile + memory handle + action set + router policy → runnable agent
+- [ ] **Trait→mechanism map** implemented and documented:
+  - [ ] `skepticism → α` in belief revision + evidence threshold
+  - [ ] `risk_tolerance →` hard action thresholds (e.g. pass if `regulatory_risk > 1 − risk_tolerance`)
+  - [ ] `herd_bias → w_soc` in retrieval weights
+  - [ ] `patience →` scheduler cadence
+  - [ ] `verbosity/temperature →` sampling params (capped, per the robustness concerns in Phase 11)
+- [ ] Test: two profiles differing only in one trait produce measurably different action distributions
+
+### 9.2 Action schemas
+- [ ] One Pydantic model per action, discriminated union per archetype; enums for targets
+- [ ] Validator chain: in-action-set → affordable (resources) → legal (world rules) → target exists
+- [ ] Rejections produce a `rejected_action` event with the reason (visible in the UI, great for demos)
+
+### 9.3 Referee / rule engine
+- [ ] Code-first resolution for every `enforced_by: code` rule (budgets, capacity, legal thresholds, diffusion caps)
+- [ ] Resource ledgers per agent (cash, attention, inventory, credibility) with atomic updates
+- [ ] LLM used only for *narration* of resolved outcomes, never for the arithmetic
+- [ ] Conflict resolution when two actions collide in a round (deterministic priority + seeded tiebreak)
+
+### 9.4 Persona generator
+- [ ] Archetype templates + sampling of traits from declared distributions
+- [ ] **Diversity validator**: trait variance and goal-conflict checks; regenerate if the population is too homogeneous
+- [ ] Trust matrix initialization from the world graph (who follows whom)
+- [ ] Human edit + approval before a run (reuses the Phase-3 interrupt)
+
+### 9.5 Persona evals & bias counter-measures
+- [ ] Adherence: LLM judge scores actions against the profile (target mean ≥ 4.0/5)
+- [ ] Distinctiveness: cluster agents by action distributions — archetypes should separate
+- [ ] **Over-conservatism check**: distribution of ratings/decisions vs expected spread; counter-measures (forced-choice prompts, scarce resources, explicit stake framing) and a before/after table
+
+**Exit criteria**
+- [ ] 10 personas with statistically distinct action distributions (report the clustering)
+- [ ] No illegal or unaffordable action is ever applied to world state (property test over 1000 random actions)
+- [ ] Adherence ≥ 4.0; over-conservatism measured and mitigated with numbers
+- [ ] Flipping one trait visibly changes outcomes in a 5-round smoke run
+
+**Note:** `docs/notes/09-personas-as-mechanisms.md`
+**Pitfalls:** personas that are prompt-only (everyone agrees, nothing emerges) · the LLM doing arithmetic · letting agents invent actions · trust matrix that's uniform (then social affinity does nothing).
+
+---
+
+# Phase 10 — Simulation loop
+
+**Learning corner:** orchestrating 16 agents for 20 rounds inside a 10-RPM budget, with live
+streaming, pause/resume, and a graceful stop when the budget runs out.
+**Depends on:** 3, 9. **Sessions:** 5–6.
+
+### 10.0 Learn
+- [ ] Read: scheduling in agent-based models (synchronous vs asynchronous activation, random vs round-robin); why turn order is a confound (Phase 11 fixes this)
+- [ ] Read: SSE semantics — `Last-Event-ID`, retry, heartbeats; FastAPI streaming responses
+- [ ] Answer in note: what would break if all 16 agents acted every round? Why is an append-only event log the right substrate for both memory and UI?
+
+### 10.1 Scheduler
+- [ ] Policy interface with three implementations: `round_robin`, `salience` (event relevance × patience), `random`
+- [ ] Fairness constraint (no agent starves > N rounds); seeded RNG from the run seed
+- [ ] Active set size 4–6, configurable; records *why* each agent was selected
+
+### 10.2 Perception
+- [ ] Visibility resolution: public feed, DMs, private observations; per-agent feed slice since last action
+- [ ] Slice size capped; overflow summarized (compaction, not truncation)
+- [ ] Test: an agent never receives an event it isn't an audience for
+
+### 10.3 Deliberation (fan-out)
+- [ ] `Send` one branch per active agent; each branch: retrieve → pack context → structured action
+- [ ] Per-agent isolated context (isolation move from context engineering); branches share nothing but the feed
+- [ ] Concurrency governed by the ModelRouter; branch failures degrade to `do_nothing` with a logged reason, never kill the round
+- [ ] Deferred fan-in node collects actions
+
+### 10.4 Resolve & broadcast
+- [ ] Referee resolves the action batch → events; metrics recomputed in code
+- [ ] L3 social graph updated (who saw what, reach); memory write path invoked for new events
+- [ ] Round snapshot persisted (world state + metrics + active set + token usage)
+
+### 10.5 Halting & budget
+- [ ] Halt on: max rounds · convergence (metric vector stable for 3 rounds) · `BudgetExhausted` · error budget exceeded
+- [ ] Graceful stop always produces a partial-but-valid run with a report-able trace
+- [ ] Error budget: >20% failed agent turns in a round → pause the run for inspection, not silent continuation
+
+### 10.6 Streaming
+- [ ] In-process event bus → SSE endpoint; event types per PRD §12.3
+- [ ] Reconnect with `Last-Event-ID` backfill from the DB; heartbeat every 15 s; clean teardown
+- [ ] Load check: one run streaming to 3 browser tabs without leaking tasks
+
+### 10.7 Run control
+- [ ] `pause` (interrupt) / `resume` (`Command`) / `cancel` (cooperative, with cleanup)
+- [ ] Crash test: `kill -9` at round 7 → resume → run completes, no duplicate events or memories
+- [ ] Concurrency: two runs in parallel without bucket starvation (priority queue proves itself here)
+
+**Exit criteria**
+- [ ] 16 agents × 15 rounds completes on free tiers: ≤500k tokens, ≤20 min wall clock, recorded in the ledger
+- [ ] First round visible in the UI in <20 s
+- [ ] Kill-and-resume at round 7 yields an identical event log afterwards (ID-level diff)
+- [ ] Budget ceiling test: set a tiny ceiling → graceful partial run with a usable trace
+
+**Note:** `docs/notes/10-simulation-loop-and-streaming.md`
+**Pitfalls:** fan-out ignoring rate limits (the #1 way to lose an afternoon) · scheduler bias nobody notices · SSE handlers that leak asyncio tasks · recomputing all metrics from scratch each round (make them incremental) · writing memories before the referee resolves (agents then remember events that never happened).
+
+---
+
+# Phase 11 — Robustness, determinism & the comparison engine
+
+**Learning corner:** the difference between a demo and an analysis tool. The social-simulation
+literature is blunt that macro outcomes are often artifacts of turn order, verbosity, and prompt
+phrasing — this phase is how we avoid fooling ourselves.
+**Depends on:** 10. **Sessions:** 4–5.
+
+### 11.0 Learn
+- [ ] Read: *Stop Drawing Scientific Claims from LLM Social Simulations Without Robustness Audits*; *Validation is the central challenge for generative social simulation*; the micro-to-macro validity gap
+- [ ] Read: paired experimental design, seeds, noise bands, sensitivity analysis
+- [ ] Answer in note: what is a turn-taking artifact and how would you detect one? Why is A-vs-A the first experiment you must run?
+
+### 11.1 Provenance & config hashing
+- [ ] `RunConfig` captures: model IDs, temperatures, seeds, prompt versions, retrieval weights, scheduler policy, world version, memory toggles → `config_hash`
+- [ ] Stored on the run; shown in the UI; two runs can be diffed on config alone
+- [ ] Reject a comparison whose configs differ in more than the declared intervention
+
+### 11.2 Paired runs & repeats
+- [ ] `POST /runs` accepts `repeats` (default 3) → paired seeds across conditions
+- [ ] Aggregation: mean ± spread per metric per round
+- [ ] **A-vs-A baseline**: same config twice → noise band per metric (this is the yardstick)
+
+### 11.3 Divergence detection
+- [ ] Metric-vector distance per round; earliest round where B leaves A's noise band for ≥2 consecutive rounds
+- [ ] Attach the events and actions at that round as the explanation
+- [ ] Guard: the detector must **not** fire on A-vs-A (regression test)
+
+### 11.4 Robustness audit
+- [ ] Turn-order randomization across repeats (3 scheduler policies)
+- [ ] Prompt paraphrase set (3 paraphrases of each persona/system prompt) — conclusions must survive
+- [ ] Retrieval weights ±20%; verbosity caps on agent outputs
+- [ ] `make audit` produces `docs/results/robustness-<date>.md` labelling each conclusion **robust** or **artifact**
+
+### 11.5 Sensitivity sweep
+- [ ] Sweep one lever (e.g. price) over 4 values × 2 repeats → response curve
+- [ ] Sweep retrieval weights → show how memory configuration changes macro outcomes (a genuinely interesting result for the writeup)
+
+**Exit criteria**
+- [ ] A-vs-A produces no divergence; noise bands published per metric
+- [ ] An A-vs-B divergence reproduces across 3 seeds and survives turn-order randomization
+- [ ] Robustness report exists and honestly labels at least one finding an artifact
+- [ ] Every report carries the micro-to-macro validity caveat automatically
+
+**Note:** `docs/notes/11-robustness-and-ab-design.md`
+**Pitfalls:** declaring victory from one run pair · changing two variables at once · seeds that don't actually control the scheduler · comparing runs built on different world versions.
+
+---
+
+# Phase 12 — Analyst, Critic & interrogation
+
+**Learning corner:** grounding — making an LLM report provably traceable to events, and making an
+agent refuse to answer what it doesn't know.
+**Depends on:** 10, 11. **Sessions:** 4–5.
+
+### 12.0 Learn
+- [ ] Read: citation/grounding patterns (claim → evidence IDs, verify programmatically); Ragas faithfulness & context precision
+- [ ] Read: abstention/refusal design and why it's measurable
+- [ ] Answer in note: what's the difference between a citation that exists and a citation that *supports*? How do you verify the second cheaply?
+
+### 12.1 Analyst tools over the run log
+- [ ] Tools: `query_events(filters)`, `get_metric_series`, `get_agent_actions`, `search_memories(agent)`, `get_divergence`
+- [ ] Analyst is an agent with tools (not a giant prompt dump); tool budget per section
+- [ ] Map-reduce via `Send`: one branch per report section, fan-in to assemble
+
+### 12.2 Report contract
+- [ ] JSON schema: sections[] → claims[] → `{text, citations:[event_id], confidence, kind: fact|inference|speculation}`
+- [ ] Section set per PRD §10 (summary, what happened, why, counterfactual, risks, confidence & limits)
+- [ ] Renderer: markdown with clickable `[e:123]` citations resolving in the UI
+
+### 12.3 Verification & Critic
+- [ ] Programmatic checks: IDs exist · cited event's round ≤ claim's round · actor/subject consistency · counterfactual claims cite **both** runs
+- [ ] Critic agent: per-claim `supported | partially | unsupported` with a reason (different model family)
+- [ ] Policy: unsupported → dropped; partial → demoted to `speculation` with a UI badge
+- [ ] `groundedness_score` computed and stored on the report
+
+### 12.4 Agent interrogation
+- [ ] Chat endpoint per agent: retrieval restricted to that agent's namespace and `as_of_round`
+- [ ] Mandatory abstention rule in the prompt + a post-check that rejects answers citing memories the agent doesn't own
+- [ ] Answers carry `[m:id]` citations; UI renders them via assistant-ui
+
+### 12.5 Report & chat evals
+- [ ] 20 report claims hand-checked → groundedness ≥ 0.95, zero fabricated IDs
+- [ ] 15 interrogation probes including 5 unanswerable → abstention ≥ 0.9
+- [ ] CI gate on both
+
+**Exit criteria**
+- [ ] A generated report has **zero** invalid citations and a published groundedness score
+- [ ] Clicking a citation in the UI scrolls to the actual event
+- [ ] An agent refuses to answer about a DM it never received, and says why
+- [ ] Critic demotes at least one real speculation in a live run (verify by reading)
+
+**Note:** `docs/notes/12-grounding-and-abstention.md`
+**Pitfalls:** citations to rounds after the claim · analyst summarizing the *prompt* rather than the data · critics that rubber-stamp (test with a deliberately false claim) · interrogation leaking other agents' memories through the shared world context.
+
+---
+
+# Phase 13 — Frontend assembly (time-boxed, non-learning)
+
+**Learning corner:** none, by design (PRD §11.1). The objective is a clickable demo in the fewest
+hours. If a subphase is overrunning, cut scope rather than build custom.
+**Depends on:** 10, 12. **Sessions:** 5–6 (hard cap).
+
+### 13.0 Setup
+- [ ] `make types` in the workflow; API client generated from OpenAPI
+- [ ] Pick 3 shadcn blocks (dashboard shell, data-table, sidebar) and 1 chart block; delete unused parts
+- [ ] Theme: default shadcn, dark mode on, no custom palette work
+
+### 13.1 Shell & world builder
+- [ ] App shell + nav from the block; scenarios list; new-scenario form
+- [ ] World review page: data-tables for entities / relations / rules with inline edit + Approve button
+- [ ] React Flow graph of the world (dagre layout, read-only first)
+
+### 13.2 Run viewer
+- [ ] `useRunStream` hook (single `EventSource`, reconnect with `Last-Event-ID`, backfill)
+- [ ] Feed via **react-virtuoso** (follow-output, sticky round headers)
+- [ ] Metrics via **shadcn charts**; round timeline = chart with reference markers for `belief_changed` / `rejected_action`
+- [ ] Run controls: pause / resume / cancel + live token-and-cost badge
+
+### 13.3 Inspectors
+- [ ] Agent drawer: profile, core memory block, beliefs table, memories table (shadcn data-table, server-side paging)
+- [ ] Decision inspector: action → rationale → the exact retrieved memory IDs
+- [ ] Retrieval-weight sliders that re-run a retrieval preview (the "see the memory system work" feature)
+
+### 13.4 Comparison, report & chat
+- [ ] Compare page: side-by-side feeds, metric deltas with noise bands, divergence callout
+- [ ] Report page: markdown render, citation links, groundedness badge, speculation badges
+- [ ] Agent chat via **assistant-ui**, with `[m:id]` citation rendering
+
+**Exit criteria**
+- [ ] The whole demo path is clickable: scenario → world → run → compare → report → chat
+- [ ] Zero custom chart, virtualization, or chat implementations in the codebase
+- [ ] Lighthouse/typecheck/build pass; no console errors during a live run
+- [ ] Frontend effort stayed within the cap (log actual sessions in the note)
+
+**Note:** `docs/notes/13-frontend-assembly.md` (short — list what was assembled and what was cut)
+**Pitfalls:** rebuilding a chart because the block "didn't quite fit" · multiple `EventSource` instances · unvirtualized feed at 300 events · yak-shaving the theme.
+
+---
+
+# Phase 14 — Hardening, deploy & showcase
+
+**Learning corner:** shipping — ops hygiene, docs that make a stranger productive, and a demo that
+sells the work in 90 seconds.
+**Depends on:** 13. **Sessions:** 4–5.
+
+### 14.1 Performance pass
+- [ ] Query review: `EXPLAIN` the hot paths, fix N+1s, add missing indexes, `ANALYZE`
+- [ ] Async hygiene: no blocking calls in the event loop (embedding/rerank in a thread pool)
+- [ ] One full run profiled; p95 round latency and memory footprint recorded
+
+### 14.2 Ops
+- [ ] Migrations on boot (guarded), seed script with 2 demo scenarios, `make demo`
+- [ ] Run export/import as a JSON bundle (portable artifacts for the blog/demo)
+- [ ] Log hygiene: no prompts with secrets, sampled payload logging, request-id everywhere
+- [ ] Graceful shutdown: in-flight runs checkpoint before exit
+
+### 14.3 Security basics
+- [ ] API key auth on write endpoints; CORS allowlist; body-size and doc-count caps
+- [ ] **Prompt-injection note**: seed documents are untrusted input — extraction output is schema-constrained, never executed, and quoted spans are escaped in the UI
+- [ ] Dependency audit (`uv pip audit` / `npm audit`), pinned versions
+
+### 14.4 Docs
+- [ ] `README.md`: what it is, 5-minute quickstart, architecture diagram, demo GIF
+- [ ] `docs/ARCHITECTURE.md` (generated diagram + layering rules), `docs/results/` (ablation, memory, robustness)
+- [ ] `docs/MEMORY.md`: the deep dive — schema, retrieval math, lifecycle, benchmarks (the centerpiece document)
+
+### 14.5 Deploy
+- [ ] Neon (Postgres + pgvector) · Render free web service (accept the 15-min sleep) · Vercel for `platform/`
+- [ ] Cold-start handling in the UI; demo data pre-seeded so a reviewer sees a finished run instantly
+- [ ] Smoke test against production URLs in CI
+
+### 14.6 Showcase
+- [ ] 90-second demo video (scenario → run → compare → report)
+- [ ] Blog post #1: the retrieval ablation; post #2: what the robustness audit found
+- [ ] Resume bullets written from measured numbers (P@5, token cost, groundedness, recovery time)
+
+**Exit criteria**
+- [ ] A stranger clones the repo and gets a running demo in ≤5 minutes following only the README
+- [ ] Public URL works with pre-seeded runs
+- [ ] All three results documents committed
+- [ ] Video + at least one writeup published
+
+**Note:** `docs/notes/14-shipping.md`
+
+---
+
+# Phase 15 — *Optional:* rent vs build
+
+**Learning corner:** build-vs-buy judgment, backed by your own benchmark rather than marketing pages.
+**Depends on:** 8, 14. **Sessions:** 3–4.
+
+### 15.1 Adapters
+- [ ] `MemoryBackend` protocol extracted from our implementation (write, retrieve, invalidate, as-of)
+- [ ] Adapters: **Mem0** (`mem0ai`), **Graphiti** (`graphiti-core` on Neo4j Aura Free), **LangGraph `PostgresStore`** (semantic search)
+- [ ] Each adapter ingests the same golden run
+
+### 15.2 Benchmark
+- [ ] Run the Phase-8 probe set against all four backends
+- [ ] Compare: P@5 / nDCG / per-dimension accuracy / tokens per retrieval / p95 latency / LLM calls to ingest / ops burden
+- [ ] Note rate-limit reality: Graphiti-style graph ingestion costs many LLM calls per episode — measure it on the free tier
+
+### 15.3 Writeup
+- [ ] `docs/results/rent-vs-build.md` with the table and a clear recommendation per use case
+- [ ] Update `docs/MEMORY.md` with "when I would not build this myself"
+
+**Exit criteria**
+- [ ] Four backends, one probe set, one honest table — including where ours loses
+
+**Note:** `docs/notes/15-rent-vs-build.md`
+
+---
+
+## Learning-corner map (what you'll be able to claim at the end)
+
+| Corner | Phases | Claim |
+|---|---|---|
+Agent engineering | 2, 9 | Structured-output reliability, validation gates, tool error contracts, personas as mechanisms |
+Orchestration | 3, 10 | Durable execution, checkpoint/resume, interrupts, time travel, dynamic fan-out under rate limits |
+Memory & RAG | 5, 6, 7 | Schema + index engineering, hybrid retrieval with RRF + cross-encoder reranking, reflection, bi-temporal invalidation, self-editing core memory, decay |
+Evaluation | 8, 11, 12 | Probe sets across five ability dimensions, ablations, judge calibration, robustness audits, grounding contracts |
+Platform | 0, 1, 14 | Layered FastAPI, provider abstraction, rate-limit engineering, observability, deploy |
+Judgment | 15 | Build-vs-buy decided by your own benchmark |
+
+## Note template (`docs/notes/NN-slug.md`)
+
+```markdown
+# <Topic>
+**Phase:** N · **Date:** YYYY-MM-DD
+
+## What problem does this solve?        (3 sentences, no jargon)
+## How it works                          (the mechanism, in my own words)
+## The code that matters                 (one snippet, ≤20 lines, annotated)
+## Numbers                               (what I measured)
+## What I got wrong first                (the bug or wrong assumption)
+## What I'd do differently at 10× scale
+```
+
+## Progress log
+
+| Date | Phase | Sessions | What landed | Blocked on |
+|---|---|---|---|---|
+|  |  |  |  |  |
