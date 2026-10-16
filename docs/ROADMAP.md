@@ -104,7 +104,7 @@ typed config, migrations, and a repo that a stranger can boot in one command.
 - [x] One page listing scenarios via TanStack Query (proves the contract works end-to-end)
 
 ### 0.5 CI
-- [x] GitHub Actions: lint → mypy → tests (with Postgres service) → frontend typecheck/build
+- [x] GitHub Actions: lint → mypy → import contracts → migrations up/down/up → tests (with Postgres service). Backend only — the frontend is not a learning goal (PRD 11.1) and is verified locally
 - [x] `docs/CHANGELOG.md` created; badge in README
 
 **Exit criteria**

@@ -14,5 +14,5 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
   `scenarios`), Scenario CRUD as the reference vertical slice, integration tests on a throwaway DB.
 - 0.4 Frontend skeleton in `platform/`: Next.js 16 App Router, Tailwind 4, shadcn/ui, TanStack Query,
   API types generated from OpenAPI (`make types`), scenario list/create screen, backend status badges.
-- 0.5 CI: GitHub Actions — lint, mypy, import contracts, migration up/down/up, tests with Postgres,
-  plus frontend typecheck/lint/build.
+- 0.5 CI: GitHub Actions — lint, mypy, import contracts, migration up/down/up, tests with Postgres.
+  Backend only; the frontend should checked locally (`npm run typecheck && npm run build`).

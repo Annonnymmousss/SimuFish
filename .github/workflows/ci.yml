@@ -17,7 +17,7 @@ env:
 
 jobs:
   backend:
-    name: backend (lint, types, imports, tests)
+    name: lint, types, imports, tests
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -72,24 +72,3 @@ jobs:
 
       - name: Tests
         run: uv run pytest --cov --cov-report=term-missing
-
-  frontend:
-    name: frontend (typecheck, lint, build)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: platform
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: npm
-          cache-dependency-path: platform/package-lock.json
-
-      - run: npm ci
-      # types/api.d.ts is committed, so the frontend builds without a live backend.
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run build
