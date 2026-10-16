@@ -1,0 +1,48 @@
+# Install once with: uv run pre-commit install
+# Run on everything with: uv run pre-commit run --all-files
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        # Generated frontend assets are owned by create-next-app, not by us.
+        exclude: ^platform/public/
+      - id: end-of-file-fixer
+        exclude: ^platform/public/
+      - id: check-yaml
+      - id: check-toml
+      - id: check-added-large-files
+        args: ["--maxkb=512"]
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: mixed-line-ending
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.0
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  # Local hooks go through scripts/hooks/uv-run.sh so they work even when the
+  # hook process has a minimal PATH (see that script's header).
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy (app, tests)
+        entry: scripts/hooks/uv-run.sh mypy app tests
+        language: script
+        pass_filenames: false
+        types: [python]
+      - id: mypy-strict
+        name: mypy --strict (domain, memory)
+        entry: scripts/hooks/uv-run.sh mypy --strict app/domain app/memory
+        language: script
+        pass_filenames: false
+        types: [python]
+      - id: lint-imports
+        name: import-linter (layering contracts)
+        entry: scripts/hooks/uv-run.sh lint-imports
+        language: script
+        pass_filenames: false
+        types: [python]

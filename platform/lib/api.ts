@@ -1,0 +1,80 @@
+/**
+ * Typed API client.
+ *
+ * Every type here is derived from `types/api.d.ts`, which is generated from the
+ * backend's OpenAPI schema (`npm run gen:types`). Nothing about the API shape is
+ * hand-written on the frontend — the backend contract is the single source of truth.
+ */
+import type { paths } from "@/types/api";
+
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+
+type Json = Record<string, unknown>;
+
+export type Scenario =
+  paths["/api/v1/scenarios/{scenario_id}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type ScenarioPage =
+  paths["/api/v1/scenarios"]["get"]["responses"]["200"]["content"]["application/json"];
+export type ScenarioCreate =
+  paths["/api/v1/scenarios"]["post"]["requestBody"]["content"]["application/json"];
+export type Readiness =
+  paths["/readyz"]["get"]["responses"]["200"]["content"]["application/json"];
+
+/** Mirrors the backend's single error envelope: {error:{code,message,details,request_id}}. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+    readonly details: Json = {},
+    readonly requestId: string | null = null,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...init,
+    headers: { "Content-Type": "application/json", ...init?.headers },
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    let code = "http_error";
+    let message = response.statusText;
+    let details: Json = {};
+    let requestId: string | null = response.headers.get("X-Request-ID");
+    try {
+      const body = (await response.json()) as {
+        error?: { code?: string; message?: string; details?: Json; request_id?: string | null };
+      };
+      code = body.error?.code ?? code;
+      message = body.error?.message ?? message;
+      details = body.error?.details ?? {};
+      requestId = body.error?.request_id ?? requestId;
+    } catch {
+      /* non-JSON error body: keep the status text */
+    }
+    throw new ApiError(response.status, code, message, details, requestId);
+  }
+
+  return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
+}
+
+export const api = {
+  listScenarios: (params: { limit?: number; offset?: number } = {}) => {
+    const query = new URLSearchParams({
+      limit: String(params.limit ?? 20),
+      offset: String(params.offset ?? 0),
+    });
+    return request<ScenarioPage>(`/api/v1/scenarios?${query}`);
+  },
+  createScenario: (body: ScenarioCreate) =>
+    request<Scenario>("/api/v1/scenarios", { method: "POST", body: JSON.stringify(body) }),
+  deleteScenario: (id: string) =>
+    request<void>(`/api/v1/scenarios/${id}`, { method: "DELETE" }),
+  readiness: () => request<Readiness>("/readyz"),
+};

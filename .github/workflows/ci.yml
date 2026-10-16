@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Tests never call a provider: Phase 1's cache runs in replay-only mode in CI.
+  SIMUFISH_LLM_MODE: replay_only
+  SIMUFISH_APP_ENV: ci
+  SIMUFISH_LOG_JSON: "true"
+
+jobs:
+  backend:
+    name: backend (lint, types, imports, tests)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: simufish
+          POSTGRES_PASSWORD: simufish
+          POSTGRES_DB: simufish
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U simufish -d simufish"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      SIMUFISH_DATABASE_URL: postgresql+asyncpg://simufish:simufish@localhost:5432/simufish
+      SIMUFISH_TEST_DATABASE_URL: postgresql+asyncpg://simufish:simufish@localhost:5432/simufish_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --all-groups --frozen
+
+      - name: Create the test database
+        env:
+          PGPASSWORD: simufish
+        run: psql -h localhost -U simufish -d simufish -c 'CREATE DATABASE simufish_test'
+
+      - name: Lint (ruff)
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Types (mypy; strict on the inner layers)
+        run: |
+          uv run mypy app tests
+          uv run mypy --strict app/domain app/memory
+
+      - name: Layering contracts (import-linter)
+        run: uv run lint-imports
+
+      - name: Migrations apply cleanly and are reversible
+        run: |
+          uv run alembic upgrade head
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+
+      - name: Tests
+        run: uv run pytest --cov --cov-report=term-missing
+
+  frontend:
+    name: frontend (typecheck, lint, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: platform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: platform/package-lock.json
+
+      - run: npm ci
+      # types/api.d.ts is committed, so the frontend builds without a live backend.
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build

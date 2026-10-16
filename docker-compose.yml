@@ -1,0 +1,25 @@
+# Local development stack. Phase 0: Postgres + pgvector only.
+# Phase 1 adds a Langfuse service; both stay free and local.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: simufish-db
+    environment:
+      POSTGRES_USER: simufish
+      POSTGRES_PASSWORD: simufish
+      POSTGRES_DB: simufish
+    ports:
+      # 5433 on the host to avoid clashing with a locally installed Postgres.
+      - "5433:5432"
+    volumes:
+      - simufish-pgdata:/var/lib/postgresql/data
+      - ./scripts/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U simufish -d simufish"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  simufish-pgdata:

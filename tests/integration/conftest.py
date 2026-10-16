@@ -1,0 +1,73 @@
+"""Integration fixtures: a throwaway, migration-built test database."""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import subprocess
+from collections.abc import Iterator
+from pathlib import Path
+
+import asyncpg
+import pytest
+from app.core.config import Settings
+from app.main import create_app
+from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parents[2]
+TABLES = ("scenarios",)
+
+
+def _dsn(url: str) -> str:
+    return url.replace("postgresql+asyncpg://", "postgresql://")
+
+
+@pytest.fixture(scope="session")
+def settings() -> Settings:
+    base = Settings()
+    return Settings(
+        database_url=base.test_database_url,
+        app_env="ci",
+        log_json=True,
+        embeddings_enabled=False,
+    )
+
+
+@pytest.fixture(scope="session")
+def database(settings: Settings) -> Iterator[Settings]:
+    """Run migrations against the test database; tear them down afterwards."""
+
+    async def ping() -> None:
+        conn = await asyncpg.connect(_dsn(settings.database_url))
+        await conn.close()
+
+    try:
+        asyncio.run(ping())
+    except Exception as exc:  # pragma: no cover - local convenience
+        pytest.skip(f"test database unavailable ({type(exc).__name__}): run `make up` first")
+
+    env = {**os.environ, "ALEMBIC_DATABASE_URL": settings.database_url}
+    subprocess.run(["alembic", "upgrade", "head"], cwd=ROOT, env=env, check=True)
+    yield settings
+    subprocess.run(["alembic", "downgrade", "base"], cwd=ROOT, env=env, check=True)
+
+
+@pytest.fixture(autouse=True)
+def clean_tables(database: Settings) -> Iterator[None]:
+    yield
+
+    async def truncate() -> None:
+        conn = await asyncpg.connect(_dsn(database.database_url))
+        try:
+            await conn.execute(f"TRUNCATE {', '.join(TABLES)} RESTART IDENTITY CASCADE")
+        finally:
+            await conn.close()
+
+    asyncio.run(truncate())
+
+
+@pytest.fixture
+def client(database: Settings) -> Iterator[TestClient]:
+    """TestClient runs the real lifespan, so app.state is wired exactly as in prod."""
+    with TestClient(create_app(database)) as test_client:
+        yield test_client

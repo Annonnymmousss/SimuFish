@@ -1,0 +1,77 @@
+"""Application factory and lifespan."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.exception_handlers import register_exception_handlers
+from app.api.v1.health import router as health_router
+from app.api.v1.router import api_router
+from app.core.config import Settings, get_settings
+from app.core.logging import configure_logging, get_logger
+from app.core.middleware import RequestContextMiddleware
+from app.infra.db import Database
+from app.llm.registry import ModelRegistry
+
+_log = get_logger("app.main")
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    configure_logging(settings)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        app.state.settings = settings
+        app.state.db = Database(
+            settings.database_url,
+            echo=settings.db_echo,
+            pool_size=settings.db_pool_size,
+            max_overflow=settings.db_max_overflow,
+        )
+        app.state.model_registry = ModelRegistry()
+        models = app.state.model_registry.warm()
+        _log.info(
+            "app.startup",
+            env=settings.app_env,
+            version=settings.version,
+            models=models,
+            llm_mode=settings.llm_mode,
+            embeddings_enabled=settings.embeddings_enabled,
+        )
+        try:
+            yield
+        finally:
+            await app.state.db.dispose()
+            _log.info("app.shutdown")
+
+    app = FastAPI(
+        title=settings.project_name,
+        version=settings.version,
+        summary="Multi-agent scenario simulator with a persistent memory layer.",
+        lifespan=lifespan,
+        docs_url="/docs",
+        openapi_url="/openapi.json",
+    )
+
+    app.add_middleware(RequestContextMiddleware)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        expose_headers=["X-Request-ID"],
+    )
+
+    register_exception_handlers(app)
+    app.include_router(health_router)
+    app.include_router(api_router, prefix=settings.api_v1_prefix)
+    return app
+
+
+app = create_app()

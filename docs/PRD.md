@@ -185,7 +185,7 @@ than assumed.
 ### 7.2 Write path
 
 ```
-event → visibility filter (is this agent an audience?) 
+event → visibility filter (is this agent an audience?)
       → compress to one-sentence observation
       → importance score 1-10 (cheap LLM call, batched per round)
       → embed (FastEmbed bge-small-en-v1.5, 384-d, local, free)

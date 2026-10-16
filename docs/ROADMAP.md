@@ -45,7 +45,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 
 | # | Phase | Learning corner | Sessions | Done |
 |---|---|---|---|---|
-| 0 | Foundations & skeleton | Layered architecture, config, migrations | 4–5 | [ ] |
+| 0 | Foundations & skeleton | Layered architecture, config, migrations | 4–5 | [x] |
 | 1 | LLM plumbing: ModelRouter & observability | Rate-limit engineering, reliability, tracing | 5–6 | [ ] |
 | 2 | One agent, done properly | Agent anatomy, structured-output reliability | 4–5 | [ ] |
 | 3 | LangGraph core: durable orchestration | Durable execution, interrupts, time travel, fan-out | 5–6 | [ ] |
@@ -73,45 +73,45 @@ typed config, migrations, and a repo that a stranger can boot in one command.
 **Depends on:** nothing. **Sessions:** 4–5.
 
 ### 0.0 Learn
-- [ ] Read: FastAPI *Bigger Applications*; `pydantic-settings` docs; SQLAlchemy 2.0 async ORM quickstart; Alembic autogenerate tutorial
-- [ ] Read: `uv` project workflow (`uv init`, `uv add`, `uv run`, lockfiles)
-- [ ] Answer in note: Why does `domain/` import nothing? What breaks the day a router imports a SQLAlchemy model directly? What does a repository buy you over calling the session everywhere?
+- [x] Read: FastAPI *Bigger Applications*; `pydantic-settings` docs; SQLAlchemy 2.0 async ORM quickstart; Alembic autogenerate tutorial
+- [x] Read: `uv` project workflow (`uv init`, `uv add`, `uv run`, lockfiles)
+- [x] Answer in note: Why does `domain/` import nothing? What breaks the day a router imports a SQLAlchemy model directly? What does a repository buy you over calling the session everywhere?
 
 ### 0.1 Repo & tooling
-- [ ] Python 3.12 + `uv`; `pyproject.toml` with dependency groups (`dev`, `evals`)
-- [ ] `ruff` (lint+format), `mypy --strict` on `app/domain` and `app/memory`, `pytest` + `pytest-asyncio`
-- [ ] `pre-commit` hooks; `Makefile` targets: `dev up down test lint migrate seed eval`
-- [ ] `.env.example` with every key documented; secrets never committed
-- [ ] `docker-compose.yml`: Postgres 16 + `pgvector` (`pgvector/pgvector:pg16`), volume, healthcheck
+- [x] Python 3.12 + `uv`; `pyproject.toml` with dependency groups (`dev`, `evals`)
+- [x] `ruff` (lint+format), `mypy --strict` on `app/domain` and `app/memory`, `pytest` + `pytest-asyncio`
+- [x] `pre-commit` hooks; `Makefile` targets: `dev up down test lint migrate seed eval`
+- [x] `.env.example` with every key documented; secrets never committed
+- [x] `docker-compose.yml`: Postgres 16 + `pgvector` (`pgvector/pgvector:pg16`), volume, healthcheck
 
 ### 0.2 FastAPI skeleton with real layering
-- [ ] Directory tree exactly as PRD §12.1, with `__init__.py` docstrings stating each layer's rule
-- [ ] App factory + `lifespan` (DB pool open/close, model registry warm-up)
-- [ ] `core/config.py` typed settings; `core/logging.py` structlog JSON logs with request-id middleware
-- [ ] Error envelope: one exception hierarchy → one JSON shape `{error:{code,message,details,request_id}}`
-- [ ] `/healthz` (liveness) and `/readyz` (DB + embedding model loaded)
-- [ ] Import-linter (or a test) that **fails the build** if `domain/` imports FastAPI/SQLAlchemy/LangChain
+- [x] Directory tree exactly as PRD §12.1, with `__init__.py` docstrings stating each layer's rule
+- [x] App factory + `lifespan` (DB pool open/close, model registry warm-up)
+- [x] `core/config.py` typed settings; `core/logging.py` structlog JSON logs with request-id middleware
+- [x] Error envelope: one exception hierarchy → one JSON shape `{error:{code,message,details,request_id}}`
+- [x] `/healthz` (liveness) and `/readyz` (DB + embedding model loaded)
+- [x] Import-linter (or a test) that **fails the build** if `domain/` imports FastAPI/SQLAlchemy/LangChain
 
 ### 0.3 Persistence foundation
-- [ ] Async engine + session dependency; `infra/repositories/base.py`
-- [ ] Alembic wired to the async engine; first migration: `scenarios`
-- [ ] Repository + service + router for `Scenario` CRUD (the reference vertical slice)
-- [ ] Integration test with a throwaway test database (`pytest` fixture creating/dropping a schema)
+- [x] Async engine + session dependency; `infra/repositories/base.py`
+- [x] Alembic wired to the async engine; first migration: `scenarios`
+- [x] Repository + service + router for `Scenario` CRUD (the reference vertical slice)
+- [x] Integration test with a throwaway test database (`pytest` fixture creating/dropping a schema)
 
 ### 0.4 Frontend skeleton (`platform/`)
-- [ ] `create-next-app` (App Router, TS) + Tailwind + `shadcn init` inside `platform/`
-- [ ] `openapi-typescript` script: `make types` regenerates `platform/types/api.d.ts` from `/openapi.json`
-- [ ] One page listing scenarios via TanStack Query (proves the contract works end-to-end)
+- [x] `create-next-app` (App Router, TS) + Tailwind + `shadcn init` inside `platform/`
+- [x] `openapi-typescript` script: `make types` regenerates `platform/types/api.d.ts` from `/openapi.json`
+- [x] One page listing scenarios via TanStack Query (proves the contract works end-to-end)
 
 ### 0.5 CI
-- [ ] GitHub Actions: lint → mypy → tests (with Postgres service) → frontend typecheck/build
-- [ ] `docs/CHANGELOG.md` created; badge in README
+- [x] GitHub Actions: lint → mypy → tests (with Postgres service) → frontend typecheck/build
+- [x] `docs/CHANGELOG.md` created; badge in README
 
 **Exit criteria**
-- [ ] `make up && make dev` boots API + DB + web; `/healthz` green
-- [ ] Create a scenario in the UI, see it persisted after a restart
-- [ ] CI green on a pull request
-- [ ] Layering test fails when you deliberately add a bad import (verify it, then revert)
+- [x] `make up && make dev` boots API + DB + web; `/healthz` green
+- [ ] Create a scenario in the UI, see it persisted after a restart *(API round-trip + restart persistence verified; the browser click is pending)*
+- [ ] CI green on a pull request *(workflow written; needs a push to verify)*
+- [x] Layering test fails when you deliberately add a bad import — verified: pytest failed with `[('scenario.py', 'sqlalchemy')]` and import-linter reported 1 broken contract, then reverted
 
 **Note:** `docs/notes/00-architecture-and-layering.md`
 **Pitfalls:** mixing sync/async SQLAlchemy sessions · Alembic not seeing async metadata · letting Pydantic API schemas double as domain objects (they must stay separate) · skipping `.env.example` and forgetting a key three weeks later.
