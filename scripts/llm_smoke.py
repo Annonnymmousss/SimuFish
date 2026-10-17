@@ -1,11 +1,15 @@
-"""One real call per configured provider — proves the adapters work end to end.
+"""One real call per configured provider, then one through the router.
 
-Deliberately not a test: it costs free-tier quota and needs network, so it is
-run by hand (`make llm-smoke`). Everything it exercises offline is covered by
-tests/unit/test_llm_providers.py.
+Deliberately not a test: it costs free-tier quota and needs network, so it is run
+by hand (`make llm-smoke`). Everything it exercises offline is covered by
+tests/unit/test_llm_providers.py and tests/unit/test_llm_router.py.
 
-    uv run python -m scripts.llm_smoke                 # every configured provider
-    uv run python -m scripts.llm_smoke qwen3:8b        # specific model(s)
+Uses the same stores as the application, so it also verifies the persisted daily
+counters and the response cache:
+
+    SIMUFISH_LLM_MODE=live       make llm-smoke   # call and record
+    SIMUFISH_LLM_MODE=replay_only make llm-smoke  # replay, zero network
+    uv run python -m scripts.llm_smoke qwen3:8b   # specific model(s)
 """
 
 from __future__ import annotations
@@ -15,8 +19,12 @@ import sys
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.infra.db import Database
+from app.infra.repositories.llm_cache import PostgresCacheStore
+from app.infra.repositories.llm_usage import PostgresDailyCounters
 from app.llm.base import ChatMessage, ChatRequest
 from app.llm.errors import LLMError, ProviderUnavailableError
+from app.llm.limits import RateLimiter
 from app.llm.pool import ProviderPool
 from app.llm.registry import PROVIDER_DEFAULTS
 from app.llm.router import ModelRouter
@@ -41,9 +49,23 @@ async def main(models: list[str]) -> int:
     pool = ProviderPool(settings)
     pool.warm()
 
+    db = Database(settings.database_url, pool_size=2, max_overflow=0)
+    router = ModelRouter(
+        settings,
+        pool,
+        limiter=RateLimiter(counters=PostgresDailyCounters(db)),
+        cache_store=PostgresCacheStore(db),
+    )
+
     targets = models or [PROVIDER_DEFAULTS[p] for p in pool.configured_providers()]
     print(f"mode={settings.llm_mode} override={settings.llm_provider_override or '-'}")
     failures = 0
+
+    # The direct provider checks bypass the cache by design, so they are skipped
+    # in the one mode that promises never to touch the network.
+    if not router.cache.may_call_provider:
+        print("- provider checks         skipped (replay_only must not reach a provider)")
+        targets = []
 
     for name in targets:
         try:
@@ -70,9 +92,8 @@ async def main(models: list[str]) -> int:
             f"${cost:.6f} notional  finish={response.finish_reason} :: {response.text.strip()[:60]}"
         )
 
-    # One routed call: proves admission control, retries, breakers and the route
-    # audit trail work against a live provider, not just in tests.
-    router = ModelRouter(settings, pool)
+    # One routed call: proves admission control, retries, breakers, the cache and
+    # the route audit trail work against the real stores, not just in tests.
     try:
         routed = await router.complete("persona_turn", PROMPT)
     except LLMError as exc:
@@ -86,9 +107,10 @@ async def main(models: list[str]) -> int:
         print(
             f"ok router                {routed.latency_ms:>8.0f}ms  "
             f"attempts={routed.metadata['attempts']} priority={routed.metadata['priority']}  "
-            f"route={path}"
+            f"cached={routed.metadata.get('cache_hit', False)}  route={path}"
         )
 
+    await db.dispose()
     return 1 if failures else 0
 
 

@@ -15,6 +15,7 @@ from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import RequestContextMiddleware
 from app.infra.db import Database
+from app.infra.repositories.llm_cache import PostgresCacheStore
 from app.infra.repositories.llm_usage import PostgresDailyCounters
 from app.llm.limits import RateLimiter
 from app.llm.pool import ProviderPool
@@ -43,6 +44,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             # Daily quotas live in Postgres so a restart cannot hand us a fresh
             # allowance the provider will not honour.
             limiter=RateLimiter(counters=PostgresDailyCounters(app.state.db)),
+            # Recorded responses make replay_only runs free and reproducible.
+            cache_store=PostgresCacheStore(app.state.db),
         )
         _log.info(
             "app.startup",

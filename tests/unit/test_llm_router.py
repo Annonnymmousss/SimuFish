@@ -9,8 +9,10 @@ import pytest
 from app.core.config import Settings
 from app.llm.base import ChatMessage, ChatRequest
 from app.llm.breaker import BreakerRegistry
+from app.llm.cache import InMemoryCacheStore, ResponseCache
 from app.llm.errors import (
     AllCandidatesFailedError,
+    CacheMissError,
 )
 from app.llm.limits import InMemoryDailyCounters, RateLimiter
 from app.llm.pool import ProviderPool
@@ -264,3 +266,101 @@ async def test_priority_can_be_overridden_per_call() -> None:
     router, _ = build_router({})
     response = await router.complete("report", REQUEST, priority=1)
     assert response.metadata["priority"] == 1
+
+
+# ----------------------------------------------------------------- replay cache
+
+
+def build_cached_router(
+    scripts: dict[str, Any], *, mode: str = "cache_first", store: InMemoryCacheStore | None = None
+) -> tuple[ModelRouter, dict[str, ScriptedModel], InMemoryCacheStore]:
+    store = store or InMemoryCacheStore()
+    router, models = build_router(scripts, llm_mode=mode)
+    router._cache = ResponseCache(mode, store)  # type: ignore[arg-type]
+    return router, models, store
+
+
+async def test_a_recorded_response_is_replayed_without_calling_the_provider() -> None:
+    router, models, store = build_cached_router({"openai/gpt-oss-20b": [AIMessage(content="live")]})
+
+    first = await router.complete("persona_turn", REQUEST)
+    assert first.text == "live"
+    assert models["openai/gpt-oss-20b"].calls == 1
+    assert len(store.entries) == 1
+
+    second = await router.complete("persona_turn", REQUEST)
+    assert second.text == "live"
+    assert second.metadata["cache_hit"] is True
+    assert second.metadata["attempts"] == 0
+    assert models["openai/gpt-oss-20b"].calls == 1, "a hit must not reach the provider"
+
+
+async def test_a_cache_hit_spends_no_quota_and_cannot_trip_a_breaker() -> None:
+    """The whole point of checking the cache above admission control."""
+    router, _, _ = build_cached_router({"openai/gpt-oss-20b": [AIMessage(content="ok")]})
+    limiter = router.limiter.for_spec(router._pool.registry.get("openai/gpt-oss-20b"))
+
+    await router.complete("persona_turn", REQUEST)
+    spent_after_live_call = await limiter.remaining_today()
+
+    for _ in range(50):
+        await router.complete("persona_turn", REQUEST)
+
+    assert await limiter.remaining_today() == spent_after_live_call
+    assert router.breakers.model("openai/gpt-oss-20b").state == "closed"
+
+
+async def test_replay_only_never_calls_a_provider_and_names_the_fix() -> None:
+    router, models, _ = build_cached_router(
+        {"openai/gpt-oss-20b": [AIMessage(content="never")]}, mode="replay_only"
+    )
+    with pytest.raises(CacheMissError, match="make record") as caught:
+        await router.complete("persona_turn", REQUEST)
+
+    # The error names the model the caller asked for, not the last fallback checked.
+    assert caught.value.model == "openai/gpt-oss-20b"
+    route = cast(list[dict[str, Any]], caught.value.details["route"])
+    assert [step["outcome"] for step in route] == ["cache_miss"] * 3
+    assert all(model.calls == 0 for model in models.values()), "replay_only reached a provider"
+
+
+async def test_replay_only_finds_a_recording_made_against_a_fallback_model() -> None:
+    """A run that failed over must still replay: the recording is under the model that served it."""
+    store = InMemoryCacheStore()
+    live_router, _, _ = build_cached_router(
+        {"openai/gpt-oss-20b": [RuntimeError("503 unavailable")]}, store=store
+    )
+    recorded = await live_router.complete("persona_turn", REQUEST)
+    assert recorded.provider == "google"
+
+    replay_router, models, _ = build_cached_router({}, mode="replay_only", store=store)
+    replayed = await replay_router.complete("persona_turn", REQUEST)
+
+    assert replayed.provider == "google"
+    assert replayed.metadata["cache_hit"] is True
+    route = cast(list[dict[str, Any]], replayed.metadata["route"])
+    assert [step["outcome"] for step in route] == ["cache_miss", "cache_hit"]
+    assert all(model.calls == 0 for model in models.values())
+
+
+async def test_live_mode_records_without_ever_replaying() -> None:
+    router, models, store = build_cached_router(
+        {"openai/gpt-oss-20b": [AIMessage(content="one"), AIMessage(content="two")]}, mode="live"
+    )
+    assert (await router.complete("persona_turn", REQUEST)).text == "one"
+    assert (await router.complete("persona_turn", REQUEST)).text == "two"
+    assert models["openai/gpt-oss-20b"].calls == 2
+    assert len(store.entries) == 1, "the second call re-recorded the same key"
+
+
+async def test_a_failed_call_is_not_recorded() -> None:
+    router, _, store = build_cached_router(
+        {
+            "openai/gpt-oss-20b": [RuntimeError("503 unavailable")],
+            "gemini-3.5-flash-lite": [RuntimeError("500 internal")],
+            "qwen3:8b": [RuntimeError("connection refused")],
+        }
+    )
+    with pytest.raises(AllCandidatesFailedError):
+        await router.complete("persona_turn", REQUEST)
+    assert store.entries == {}

@@ -86,6 +86,18 @@ class DailyQuotaExhaustedError(LLMError):
     message = "The model's daily free-tier quota is exhausted."
 
 
+class CacheMissError(LLMError):
+    """replay_only mode found no recorded response.
+
+    Always a test or fixture problem, never a provider problem: the fix is to
+    re-record, not to retry.
+    """
+
+    code = "cache_miss"
+    status = HTTPStatus.SERVICE_UNAVAILABLE
+    message = "No recorded response for this request."
+
+
 class AllCandidatesFailedError(LLMError):
     """Every model in the failover chain was skipped or failed.
 

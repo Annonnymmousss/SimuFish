@@ -15,7 +15,7 @@ from app.main import create_app
 from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[2]
-TABLES = ("scenarios", "llm_daily_usage")
+TABLES = ("scenarios", "llm_daily_usage", "llm_cache")
 
 
 def _dsn(url: str) -> str:

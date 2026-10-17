@@ -3,10 +3,14 @@
 Every call goes through the same five gates, in this order:
 
   1. candidates   — the task's model, then the failover chain
-  2. breakers     — skip a model or provider that is currently failing
-  3. admission    — wait for RPM/TPM capacity by priority; refuse if RPD is gone
-  4. retries      — full-jitter backoff, retryable errors only
-  5. failover     — on exhaustion, try the next candidate
+  2. cache        — a recorded response short-circuits everything below
+  3. breakers     — skip a model or provider that is currently failing
+  4. admission    — wait for RPM/TPM capacity by priority; refuse if RPD is gone
+  5. retries      — full-jitter backoff, retryable errors only
+  6. failover     — on exhaustion, try the next candidate
+
+The cache sits *above* admission control: a replay costs the provider nothing, so
+it must not spend a free-tier quota or trip a breaker.
 
 The path taken is recorded on every response, so a surprising answer can always
 be traced to the model that actually produced it.
@@ -21,6 +25,7 @@ from app.core.config import Settings
 from app.core.logging import get_logger
 from app.llm.base import ChatRequest, ChatResponse
 from app.llm.breaker import BreakerRegistry
+from app.llm.cache import CacheStore, ResponseCache
 from app.llm.errors import AllCandidatesFailedError, LLMError
 from app.llm.limits import DailyCounterStore, RateLimiter, estimate_tokens
 from app.llm.pool import ProviderPool
@@ -54,6 +59,8 @@ class ModelRouter:
         pool: ProviderPool,
         *,
         counters: DailyCounterStore | None = None,
+        cache_store: CacheStore | None = None,
+        cache: ResponseCache | None = None,
         limiter: RateLimiter | None = None,
         breakers: BreakerRegistry | None = None,
         policy: RetryPolicy | None = None,
@@ -61,6 +68,7 @@ class ModelRouter:
     ) -> None:
         self._settings = settings
         self._pool = pool
+        self._cache = cache or ResponseCache(settings.llm_mode, cache_store)
         self._limiter = limiter or RateLimiter(counters=counters)
         self._breakers = breakers or BreakerRegistry(
             failure_threshold=settings.llm_breaker_failures,
@@ -73,6 +81,10 @@ class ModelRouter:
             max_delay_s=settings.llm_backoff_max_s,
         )
         self._rng = rng or random.Random()
+
+    @property
+    def cache(self) -> ResponseCache:
+        return self._cache
 
     @property
     def limiter(self) -> RateLimiter:
@@ -132,6 +144,7 @@ class ModelRouter:
         response = await with_retries(
             attempt, policy=self._policy, rng=self._rng, on_retry=log_retry
         )
+        await self._cache.put(spec, request, response)
         return response, attempts
 
     async def complete(
@@ -143,6 +156,26 @@ class ModelRouter:
         last_error: LLMError | None = None
 
         for spec in self.candidates(task):
+            if (replayed := await self._cache.get(spec, request)) is not None:
+                route.append(RouteStep(spec.name, spec.provider, "cache_hit"))
+                replayed.metadata.update(
+                    task=task,
+                    priority=priority,
+                    attempts=0,
+                    failed_over=len(route) > 1,
+                    route=[asdict(step) for step in route],
+                )
+                return replayed
+
+            if not self._cache.may_call_provider:
+                # replay_only: never reach a provider. A later candidate may still
+                # have a recording, because the original call may have failed over.
+                # Keep the first miss: the model the caller actually asked for is
+                # the useful one to name, not whichever fallback was checked last.
+                last_error = last_error or self._cache.miss(spec, request)
+                route.append(RouteStep(spec.name, spec.provider, "cache_miss"))
+                continue
+
             if not self._breakers.allow(provider=spec.provider, model=spec.name):
                 route.append(
                     RouteStep(
@@ -182,6 +215,11 @@ class ModelRouter:
                 route=[asdict(step) for step in route],
             )
             return response
+
+        if last_error is not None and route and all(step.outcome == "cache_miss" for step in route):
+            # Nothing was tried but the cache: surface the actionable error, not a
+            # generic "everything failed".
+            raise last_error.with_route([asdict(step) for step in route])
 
         raise AllCandidatesFailedError(
             f"No model could serve {task!r}: "

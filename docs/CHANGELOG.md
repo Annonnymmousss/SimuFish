@@ -5,6 +5,15 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 1 — LLM plumbing
+- 1.3 Response cache and deterministic replay (`llm_cache`): key = SHA-256 of prompt, model,
+  sampling and `prompt_version`, so editing a prompt invalidates its recordings and a parameter the
+  model ignores does not fragment the cache. Three modes — `live` (call and record), `cache_first`
+  (replay when recorded), `replay_only` (serve only recordings; a miss raises `CacheMissError`
+  naming the fix). Tests and CI run in `replay_only`, so they cost zero tokens and replay identical
+  bytes. `make record t=<path>` re-records intentionally.
+  - The cache sits **above** admission control and breakers: a replay costs the provider nothing, so
+    it must not spend a free-tier quota. Verified: 50 replays leave the daily counter untouched.
+  - Checked per candidate, so a run that failed over still replays from the model that served it.
 - 1.2 Rate limiting, retries, breakers and failover, behind one `ModelRouter.complete(task, request)`:
   priority admission control (RPM/TPM token buckets per model plus a **Postgres-persisted** RPD
   counter that a restart cannot reset, resetting on each model's own timezone boundary),

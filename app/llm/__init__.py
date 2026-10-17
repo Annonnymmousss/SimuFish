@@ -10,14 +10,20 @@ policy, and a one-env-var provider override.
 Phase 1.2: `ModelRouter` is the entry point everything above this layer uses. It
 applies priority admission control (RPM/TPM buckets plus a persisted RPD
 counter), full-jitter retries, two-tier circuit breakers and provider failover,
-and records the route taken on every response. The replay cache (1.3), token
-ledger (1.4) and tracing (1.5) wrap the router without changing it.
+and records the route taken on every response.
+
+Phase 1.3: a response cache in front of all of that, with three modes — `live`,
+`cache_first` and `replay_only`. Tests and evals run in `replay_only`, so CI
+never reaches a provider and identical inputs always replay identical bytes. The
+token ledger (1.4) and tracing (1.5) wrap the router without changing it.
 """
 
 from app.llm.base import ChatMessage, ChatProvider, ChatRequest, ChatResponse, Sampling, Usage
 from app.llm.breaker import BreakerRegistry, CircuitBreaker
+from app.llm.cache import InMemoryCacheStore, ResponseCache, cache_key
 from app.llm.errors import (
     AllCandidatesFailedError,
+    CacheMissError,
     ContentBlockedError,
     DailyQuotaExhaustedError,
     LLMError,
@@ -40,6 +46,7 @@ __all__ = [
     "TASK_MODELS",
     "AllCandidatesFailedError",
     "BreakerRegistry",
+    "CacheMissError",
     "ChatMessage",
     "ChatProvider",
     "ChatRequest",
@@ -47,6 +54,7 @@ __all__ = [
     "CircuitBreaker",
     "ContentBlockedError",
     "DailyQuotaExhaustedError",
+    "InMemoryCacheStore",
     "LLMError",
     "MalformedResponseError",
     "ModelNotAvailableError",
@@ -61,11 +69,13 @@ __all__ = [
     "ProviderUnavailableError",
     "RateLimitedError",
     "RateLimiter",
+    "ResponseCache",
     "RetryPolicy",
     "RouteStep",
     "Sampling",
     "Task",
     "Usage",
+    "cache_key",
     "estimate_tokens",
     "with_retries",
 ]

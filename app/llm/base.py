@@ -66,6 +66,9 @@ class ChatRequest:
     # `ModelSpec.supports_seed` / `supports_temperature`.
     seed: int | None = None
     timeout_s: float | None = None
+    #: Hash of the prompt template that produced these messages (Phase 2.1).
+    #: Part of the cache key, so editing a prompt invalidates its recordings.
+    prompt_version: str | None = None
 
     def __post_init__(self) -> None:
         if not self.messages:

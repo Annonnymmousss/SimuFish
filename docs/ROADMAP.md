@@ -145,10 +145,10 @@ not optional: ~10 RPM will otherwise be the thing that kills every run.
 - [x] Failover chain: Gemini → Groq → Ollama, skipping unconfigured providers, open circuits and exhausted daily quotas; the path is recorded on every response and on the terminal error
 
 ### 1.3 Cache & deterministic replay
-- [ ] `llm_cache` table: key = SHA256 of `(prompt, model, params, seed, prompt_version)`; stores response + usage
-- [ ] Three modes: `live`, `cache-first`, **`replay-only`** (cache miss = test failure)
-- [ ] Tests and evals run in `replay-only` → CI costs zero tokens and is reproducible
-- [ ] `make record` helper to refresh cached fixtures intentionally
+- [x] `llm_cache` table: key = SHA256 of `(prompt, model, params, seed, prompt_version)`; stores response + usage
+- [x] Three modes: `live`, `cache-first`, **`replay-only`** (cache miss = test failure)
+- [x] Tests and evals run in `replay-only` → CI costs zero tokens and is reproducible
+- [x] `make record t=<path>` re-records intentionally (runs the target in `live` mode)
 
 ### 1.4 Cost & budget guardrails
 - [ ] `token_ledger` rows per call: run_id, agent_id, task, model, in/out tokens, latency, cache_hit, cost estimate
