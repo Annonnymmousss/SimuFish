@@ -19,6 +19,7 @@ from app.llm.base import ChatMessage, ChatRequest
 from app.llm.errors import LLMError, ProviderUnavailableError
 from app.llm.pool import ProviderPool
 from app.llm.registry import PROVIDER_DEFAULTS
+from app.llm.router import ModelRouter
 
 PROMPT = ChatRequest(
     messages=(
@@ -67,6 +68,25 @@ async def main(models: list[str]) -> int:
             f"in={usage.input_tokens:<5} out={usage.output_tokens:<5}"
             f"{' (est)' if usage.estimated else '      '}  "
             f"${cost:.6f} notional  finish={response.finish_reason} :: {response.text.strip()[:60]}"
+        )
+
+    # One routed call: proves admission control, retries, breakers and the route
+    # audit trail work against a live provider, not just in tests.
+    router = ModelRouter(settings, pool)
+    try:
+        routed = await router.complete("persona_turn", PROMPT)
+    except LLMError as exc:
+        failures += 1
+        print(f"x router                 {exc.code} :: {exc.message}", file=sys.stderr)
+    else:
+        path = " -> ".join(
+            f"{step['model']}:{step['outcome']}"
+            for step in routed.metadata["route"]  # type: ignore[union-attr]
+        )
+        print(
+            f"ok router                {routed.latency_ms:>8.0f}ms  "
+            f"attempts={routed.metadata['attempts']} priority={routed.metadata['priority']}  "
+            f"route={path}"
         )
 
     return 1 if failures else 0

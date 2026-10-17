@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import uuid
+from datetime import date as date_type
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, String, Text, func, text
+from sqlalchemy import CheckConstraint, Date, DateTime, Integer, String, Text, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -21,6 +22,21 @@ class TimestampMixin:
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,
+    )
+
+
+class LLMDailyUsageRow(Base):
+    """Requests-per-day counters, persisted so a restart cannot reset a free-tier quota."""
+
+    __tablename__ = "llm_daily_usage"
+
+    provider: Mapped[str] = mapped_column(String(32), primary_key=True)
+    model: Mapped[str] = mapped_column(String(128), primary_key=True)
+    #: Date in the model's own reset timezone (see ModelSpec.rpd_reset_tz).
+    usage_date: Mapped[date_type] = mapped_column(Date, primary_key=True)
+    request_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
     )
 
 

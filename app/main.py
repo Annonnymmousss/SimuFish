@@ -15,7 +15,10 @@ from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import RequestContextMiddleware
 from app.infra.db import Database
+from app.infra.repositories.llm_usage import PostgresDailyCounters
+from app.llm.limits import RateLimiter
 from app.llm.pool import ProviderPool
+from app.llm.router import ModelRouter
 
 _log = get_logger("app.main")
 
@@ -34,6 +37,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             max_overflow=settings.db_max_overflow,
         )
         app.state.llm_pool = ProviderPool(settings)
+        app.state.llm_router = ModelRouter(
+            settings,
+            app.state.llm_pool,
+            # Daily quotas live in Postgres so a restart cannot hand us a fresh
+            # allowance the provider will not honour.
+            limiter=RateLimiter(counters=PostgresDailyCounters(app.state.db)),
+        )
         _log.info(
             "app.startup",
             env=settings.app_env,
@@ -41,6 +51,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             models=app.state.llm_pool.warm(),
             providers=app.state.llm_pool.configured_providers(),
             provider_override=settings.llm_provider_override,
+            max_attempts=settings.llm_max_attempts,
+            failover=settings.llm_failover,
             llm_mode=settings.llm_mode,
             embeddings_enabled=settings.embeddings_enabled,
         )

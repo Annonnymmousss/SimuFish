@@ -13,6 +13,7 @@ from app.core.errors import DependencyUnavailableError
 from app.infra.db import Database
 from app.infra.repositories.scenarios import ScenarioRepository
 from app.llm.pool import ProviderPool
+from app.llm.router import ModelRouter
 from app.services.scenarios import ScenarioService
 
 
@@ -41,6 +42,13 @@ def get_llm_pool(request: Request) -> ProviderPool:
     return pool
 
 
+def get_llm_router(request: Request) -> ModelRouter:
+    pool = getattr(request.app.state, "llm_router", None)
+    if pool is None:  # pragma: no cover
+        raise DependencyUnavailableError("LLM router is not initialised.")
+    return pool
+
+
 async def get_session(
     db: Annotated[Database, Depends(get_db)],
 ) -> AsyncIterator[AsyncSession]:
@@ -52,6 +60,7 @@ SessionDep = Annotated[AsyncSession, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
 DatabaseDep = Annotated[Database, Depends(get_db)]
 LLMPoolDep = Annotated[ProviderPool, Depends(get_llm_pool)]
+LLMRouterDep = Annotated[ModelRouter, Depends(get_llm_router)]
 
 
 def get_scenario_service(session: SessionDep) -> ScenarioService:

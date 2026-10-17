@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from app.llm.errors import ModelNotAvailableError
 
@@ -45,6 +46,9 @@ class ModelSpec:
     rpd: int | None = None
     price_per_1k_input: float = 0.0
     price_per_1k_output: float = 0.0
+    #: Timezone whose midnight resets the request-per-day allowance. Gemini's
+    #: free tier rolls over at midnight US Pacific; assume UTC elsewhere.
+    rpd_reset_tz: str = "UTC"
 
     def __post_init__(self) -> None:
         if self.context_tokens <= 0:
@@ -79,6 +83,7 @@ MODEL_SPECS: dict[str, ModelSpec] = {
         rpd=20,  # tiny: reserved for the few highest-value structured calls
         price_per_1k_input=0.00075,
         price_per_1k_output=0.00375,
+        rpd_reset_tz="America/Los_Angeles",
     ),
     "gemini-3.5-flash-lite": ModelSpec(
         name="gemini-3.5-flash-lite",
@@ -95,6 +100,7 @@ MODEL_SPECS: dict[str, ModelSpec] = {
         rpd=500,  # the Google-side workhorse
         price_per_1k_input=0.00030,
         price_per_1k_output=0.00250,
+        rpd_reset_tz="America/Los_Angeles",
     ),
     "openai/gpt-oss-20b": ModelSpec(
         name="openai/gpt-oss-20b",
@@ -135,6 +141,22 @@ TASK_MODELS: dict[Task, str] = {
     "judge": "gemini-3.5-flash-lite",
 }
 
+#: Admission priority when capacity is short: lower is served first. The order
+#: is "what blocks the simulation loop" — a persona turn holds up the round,
+#: a reflection can wait, a report is written after the run is already over.
+TASK_PRIORITY: dict[Task, int] = {
+    "persona_turn": 10,
+    "world_build": 20,
+    "importance": 30,
+    "reflection": 40,
+    "judge": 50,
+    "report": 60,
+}
+
+#: Failover order when the preferred model cannot serve a request. Hosted free
+#: tiers first (better quality), local Ollama last (unlimited but slow).
+FAILOVER_ORDER: tuple[Provider, ...] = ("google", "groq", "ollama")
+
 #: Used when one provider is forced for the whole app (SIMUFISH_LLM_PROVIDER_OVERRIDE),
 #: e.g. `ollama` to iterate on prompts without touching a free-tier quota.
 PROVIDER_DEFAULTS: dict[Provider, str] = {
@@ -162,6 +184,10 @@ class ModelRegistry:
                 raise ValueError(f"provider {provider!r} defaults to another provider's model")
         if self.for_task("judge").family == self.for_task("persona_turn").family:
             raise ValueError("the judge must come from a different family than persona turns")
+        if missing := set(TASK_MODELS) - set(TASK_PRIORITY):
+            raise ValueError(f"tasks without an admission priority: {sorted(missing)}")
+        for spec in self._specs.values():
+            ZoneInfo(spec.rpd_reset_tz)  # fail at startup, not at the reset boundary
         return len(self._specs)
 
     def get(self, name: str) -> ModelSpec:

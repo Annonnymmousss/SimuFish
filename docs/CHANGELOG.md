@@ -5,6 +5,16 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 1 — LLM plumbing
+- 1.2 Rate limiting, retries, breakers and failover, behind one `ModelRouter.complete(task, request)`:
+  priority admission control (RPM/TPM token buckets per model plus a **Postgres-persisted** RPD
+  counter that a restart cannot reset, resetting on each model's own timezone boundary),
+  full-jitter exponential backoff that honours a provider's `retry_after`, two-tier circuit breakers
+  (model and provider, with half-open probes and doubling cooldowns), and provider failover. The
+  route taken is recorded on every response and on `AllCandidatesFailedError`.
+  - When capacity is short, waiters are served by priority, not arrival: a persona turn that blocks
+    the simulation loop outranks a reflection, which outranks a report.
+  - Breakers count calls, not candidates, so three failed attempts are three pieces of evidence.
+  - `make llm-smoke` now also makes one routed call and prints the route.
 - 1.1 Provider adapters and model registry: one `ChatProvider` contract over Gemini, Groq and
   Ollama (a single LangChain-backed adapter plus a per-provider builder, `max_retries=0` because
   the router owns retries); a registry declaring capabilities, free-tier limits and list prices;

@@ -1,0 +1,266 @@
+"""The router: candidates, breakers, retries, failover, and the route audit trail."""
+
+from __future__ import annotations
+
+import random
+from typing import Any, cast
+
+import pytest
+from app.core.config import Settings
+from app.llm.base import ChatMessage, ChatRequest
+from app.llm.breaker import BreakerRegistry
+from app.llm.errors import (
+    AllCandidatesFailedError,
+)
+from app.llm.limits import InMemoryDailyCounters, RateLimiter
+from app.llm.pool import ProviderPool
+from app.llm.providers import ModelBuilder
+from app.llm.registry import ModelRegistry, Provider
+from app.llm.retry import RetryPolicy
+from app.llm.router import ModelRouter
+from langchain_core.messages import AIMessage
+
+REQUEST = ChatRequest(messages=(ChatMessage(role="user", content="why did you churn?"),))
+FAST_RETRIES = RetryPolicy(max_attempts=3, base_delay_s=0.0, max_delay_s=0.0)
+
+
+class FakeClock:
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+    def advance(self, seconds: float) -> None:
+        self.now += seconds
+
+    async def sleep(self, seconds: float) -> None:
+        self.advance(seconds)
+
+
+class ScriptedModel:
+    """Returns (or raises) one scripted item per call, repeating the last forever."""
+
+    def __init__(self, model: str, script: list[Any]) -> None:
+        self.model = model
+        self.script = script
+        self.calls = 0
+
+    async def ainvoke(self, _messages: list[Any], **_: Any) -> Any:
+        item = self.script[min(self.calls, len(self.script) - 1)]
+        self.calls += 1
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+
+def build_router(
+    scripts: dict[str, list[Any]],
+    *,
+    clock: FakeClock | None = None,
+    **settings_overrides: Any,
+) -> tuple[ModelRouter, dict[str, ScriptedModel]]:
+    clock = clock or FakeClock()
+    models: dict[str, ScriptedModel] = {}
+
+    def builder(spec: Any, *_: Any) -> Any:
+        model = ScriptedModel(spec.name, scripts.get(spec.name, [AIMessage(content="ok")]))
+        models[spec.name] = model
+        return model
+
+    settings = Settings(
+        **{"google_api_key": "g", "groq_api_key": "k", "llm_failover": True, **settings_overrides}
+    )
+    builders: dict[Provider, ModelBuilder] = {
+        provider: cast(ModelBuilder, builder) for provider in ("google", "groq", "ollama")
+    }
+    pool = ProviderPool(settings, registry=ModelRegistry(), builders=builders)
+    router = ModelRouter(
+        settings,
+        pool,
+        limiter=RateLimiter(counters=InMemoryDailyCounters(), clock=clock, sleep=clock.sleep),
+        breakers=BreakerRegistry(failure_threshold=2, cooldown_s=30, clock=clock),
+        policy=FAST_RETRIES,
+        rng=random.Random(0),
+    )
+    return router, models
+
+
+# ------------------------------------------------------------------ candidates
+
+
+def test_candidates_start_with_the_task_model_then_other_providers() -> None:
+    router, _ = build_router({})
+    chain = [spec.name for spec in router.candidates("persona_turn")]
+    assert chain[0] == "openai/gpt-oss-20b"  # the declared model for this task
+    assert "gemini-3.5-flash-lite" in chain  # google default as a fallback
+    assert chain[-1] == "qwen3:8b"  # local last
+
+
+def test_failover_can_be_switched_off() -> None:
+    router, _ = build_router({}, llm_failover=False)
+    assert [spec.name for spec in router.candidates("report")] == ["gemini-3.8-flash"]
+
+
+def test_an_override_pins_the_chain_to_one_provider() -> None:
+    router, _ = build_router({}, llm_provider_override="ollama")
+    assert [spec.name for spec in router.candidates("world_build")] == ["qwen3:8b"]
+
+
+def test_unconfigured_providers_are_not_offered_as_fallbacks() -> None:
+    router, _ = build_router({}, google_api_key=None)
+    chain = [spec.name for spec in router.candidates("persona_turn")]
+    assert not any(name.startswith("gemini") for name in chain)
+
+
+# --------------------------------------------------------------------- routing
+
+
+async def test_a_successful_call_records_the_route() -> None:
+    router, _ = build_router({})
+    response = await router.complete("persona_turn", REQUEST)
+
+    assert response.model == "openai/gpt-oss-20b"
+    assert response.metadata["task"] == "persona_turn"
+    assert response.metadata["priority"] == 10  # persona turns outrank everything
+    assert response.metadata["failed_over"] is False
+    assert response.metadata["route"] == [
+        {
+            "model": "openai/gpt-oss-20b",
+            "provider": "groq",
+            "outcome": "ok",
+            "attempts": 1,
+            "detail": None,
+        }
+    ]
+
+
+async def test_a_retryable_failure_is_retried_on_the_same_model() -> None:
+    router, models = build_router(
+        {"openai/gpt-oss-20b": [RuntimeError("429 rate limit"), AIMessage(content="second try")]}
+    )
+    response = await router.complete("persona_turn", REQUEST)
+
+    assert response.text == "second try"
+    assert response.metadata["attempts"] == 2
+    assert response.metadata["failed_over"] is False
+    assert models["openai/gpt-oss-20b"].calls == 2
+
+
+async def test_exhausted_retries_fail_over_to_the_next_provider() -> None:
+    router, _ = build_router({"openai/gpt-oss-20b": [RuntimeError("503 unavailable")]})
+    response = await router.complete("persona_turn", REQUEST)
+
+    assert response.provider == "google"
+    assert response.metadata["failed_over"] is True
+    route = cast(list[dict[str, Any]], response.metadata["route"])
+    assert [step["outcome"] for step in route] == ["provider_unavailable", "ok"]
+    assert route[0]["attempts"] == FAST_RETRIES.max_attempts
+
+
+async def test_an_auth_failure_fails_over_without_retrying() -> None:
+    router, models = build_router({"openai/gpt-oss-20b": [RuntimeError("401 invalid api key")]})
+    response = await router.complete("persona_turn", REQUEST)
+
+    assert response.provider == "google"
+    assert models["openai/gpt-oss-20b"].calls == 1, "an auth failure must not be retried"
+
+
+async def test_blocked_content_fails_over_but_is_not_retried() -> None:
+    """Another provider may well answer a prompt that one provider's filter refused."""
+    router, models = build_router(
+        {"openai/gpt-oss-20b": [RuntimeError("blocked by safety settings")]}
+    )
+    response = await router.complete("persona_turn", REQUEST)
+    assert response.provider == "google"
+    assert models["openai/gpt-oss-20b"].calls == 1
+
+
+async def test_a_daily_quota_exhaustion_fails_over_immediately() -> None:
+    """20 requests a day on the flagship is the real constraint this must survive."""
+    router, _ = build_router({})
+    flagship = router.limiter.for_spec(router._pool.registry.get("gemini-3.8-flash"))
+    for _ in range(20):
+        await flagship.acquire(priority=99, cost=1)
+
+    response = await router.complete("report", REQUEST)
+    route = cast(list[dict[str, Any]], response.metadata["route"])
+    assert route[0]["outcome"] == "daily_quota_exhausted"
+    assert response.model != "gemini-3.8-flash"
+
+
+async def test_an_open_circuit_is_skipped_without_a_call() -> None:
+    router, models = build_router({"openai/gpt-oss-20b": [RuntimeError("503 unavailable")]})
+    await router.complete("persona_turn", REQUEST)  # trips the groq circuit
+    calls_after_first = models["openai/gpt-oss-20b"].calls
+
+    response = await router.complete("persona_turn", REQUEST)
+    route = cast(list[dict[str, Any]], response.metadata["route"])
+
+    assert route[0]["outcome"] == "skipped_circuit_open"
+    assert "circuit open" in (route[0]["detail"] or "")
+    assert models["openai/gpt-oss-20b"].calls == calls_after_first, "no call on an open circuit"
+
+
+async def test_the_circuit_closes_again_after_a_successful_probe() -> None:
+    clock = FakeClock()
+    router, _ = build_router(
+        {
+            "openai/gpt-oss-20b": [RuntimeError("503 unavailable")] * FAST_RETRIES.max_attempts
+            + [AIMessage(content="back")]
+        },
+        clock=clock,
+    )
+    await router.complete("persona_turn", REQUEST)  # opens the circuit
+    clock.advance(600)  # cooldown elapses -> half open
+
+    response = await router.complete("persona_turn", REQUEST)
+    assert response.text == "back"
+    assert response.provider == "groq"
+    assert router.breakers.model("openai/gpt-oss-20b").state == "closed"
+
+
+async def test_when_everything_fails_the_error_carries_the_whole_route() -> None:
+    router, _ = build_router(
+        {
+            "openai/gpt-oss-20b": [RuntimeError("503 unavailable")],
+            "gemini-3.5-flash-lite": [RuntimeError("500 internal")],
+            "qwen3:8b": [RuntimeError("connection refused")],
+        }
+    )
+    with pytest.raises(AllCandidatesFailedError) as caught:
+        await router.complete("persona_turn", REQUEST)
+
+    route = cast(list[dict[str, Any]], caught.value.details["route"])
+    assert [step["model"] for step in route] == [
+        "openai/gpt-oss-20b",
+        "gemini-3.5-flash-lite",
+        "qwen3:8b",
+    ]
+    assert caught.value.retryable is False
+    assert "No model could serve" in caught.value.message
+
+
+async def test_usage_is_reconciled_against_the_token_estimate() -> None:
+    """The TPM bucket is charged an estimate up front, then corrected."""
+    router, _ = build_router(
+        {
+            "openai/gpt-oss-20b": [
+                AIMessage(
+                    content="ok",
+                    usage_metadata={"input_tokens": 5, "output_tokens": 5, "total_tokens": 10},
+                )
+            ]
+        }
+    )
+    response = await router.complete("persona_turn", REQUEST)
+    limiter = router.limiter.for_spec(router._pool.registry.get("openai/gpt-oss-20b"))
+    # Estimate assumed 800 output tokens; actual was 10, so the bucket got credit back.
+    assert response.usage.total_tokens == 10
+    assert await limiter.remaining_today() == 999
+
+
+async def test_priority_can_be_overridden_per_call() -> None:
+    router, _ = build_router({})
+    response = await router.complete("report", REQUEST, priority=1)
+    assert response.metadata["priority"] == 1

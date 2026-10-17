@@ -138,11 +138,11 @@ not optional: ~10 RPM will otherwise be the thing that kills every run.
 - [x] Config-driven: switching the whole app to Ollama is one env var
 
 ### 1.2 Rate limiting, retries, breakers
-- [ ] Token buckets for RPM/TPM/RPD per (provider, model), persisted so a restart doesn't reset the daily count
-- [ ] Priority queue: `persona_turn` > `importance_scoring` > `reflection` > `report`
-- [ ] Retry policy: 429/5xx → exponential backoff + full jitter, max 4 attempts; never retry a validation error
-- [ ] Two-tier circuit breaker: per-model (open on consecutive failures) and per-provider; half-open probe
-- [ ] Failover chain: Gemini → Groq → Ollama, with the chosen path recorded on every call
+- [x] Token buckets for RPM/TPM per model + an RPD counter persisted in Postgres (`llm_daily_usage`), resetting on the model's own timezone boundary (Gemini rolls over at midnight US Pacific)
+- [x] Priority queue: `persona_turn` > `importance_scoring` > `reflection` > `report`
+- [x] Retry policy: 429/5xx → exponential backoff + full jitter, max 4 attempts; never retry a validation error
+- [x] Two-tier circuit breaker: per-model (open on consecutive failures) and per-provider; half-open probe
+- [x] Failover chain: Gemini → Groq → Ollama, skipping unconfigured providers, open circuits and exhausted daily quotas; the path is recorded on every response and on the terminal error
 
 ### 1.3 Cache & deterministic replay
 - [ ] `llm_cache` table: key = SHA256 of `(prompt, model, params, seed, prompt_version)`; stores response + usage

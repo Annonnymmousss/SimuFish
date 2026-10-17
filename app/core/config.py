@@ -56,6 +56,15 @@ class Settings(BaseSettings):
     #: without spending free-tier quota). One env var moves the whole app.
     llm_provider_override: Provider | None = None
     llm_request_timeout_s: float = Field(default=60.0, gt=0, le=600)
+    #: Retries (full-jitter backoff) and circuit breakers. Defaults are tuned for
+    #: free tiers: few attempts, generous cooldowns, fail over rather than hammer.
+    llm_max_attempts: int = Field(default=4, ge=1, le=10)
+    llm_backoff_base_s: float = Field(default=0.5, gt=0)
+    llm_backoff_max_s: float = Field(default=30.0, gt=0)
+    llm_breaker_failures: int = Field(default=4, ge=1)
+    llm_provider_breaker_failures: int = Field(default=8, ge=1)
+    llm_breaker_cooldown_s: float = Field(default=30.0, gt=0)
+    llm_failover: bool = True
     run_token_ceiling: int = Field(default=500_000, ge=1_000)
 
     # --- embeddings [phase 5] ------------------------------------------------

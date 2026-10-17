@@ -41,6 +41,11 @@ class LLMError(AppError):
             },
         )
 
+    def with_route(self, route: list[dict[str, object]]) -> LLMError:
+        """Attach the router's failover audit trail (which candidates were tried)."""
+        self.details["route"] = route
+        return self
+
 
 class ProviderNotConfiguredError(LLMError):
     """No credentials for this provider — a deployment problem, not a runtime blip."""
@@ -67,6 +72,29 @@ class RateLimitedError(LLMError):
     status = HTTPStatus.TOO_MANY_REQUESTS
     message = "The provider rate limit was hit."
     retryable = True
+
+
+class DailyQuotaExhaustedError(LLMError):
+    """This model has spent its requests-per-day allowance.
+
+    Not retryable on this model — but the router can and should fail over, so it
+    is distinct from a transient rate limit.
+    """
+
+    code = "daily_quota_exhausted"
+    status = HTTPStatus.TOO_MANY_REQUESTS
+    message = "The model's daily free-tier quota is exhausted."
+
+
+class AllCandidatesFailedError(LLMError):
+    """Every model in the failover chain was skipped or failed.
+
+    `details["route"]` holds what was tried and why each one lost.
+    """
+
+    code = "all_candidates_failed"
+    status = HTTPStatus.SERVICE_UNAVAILABLE
+    message = "No model could serve this request."
 
 
 class ProviderTimeoutError(LLMError):
