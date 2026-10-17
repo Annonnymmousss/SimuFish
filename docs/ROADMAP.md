@@ -126,16 +126,16 @@ not optional: ~10 RPM will otherwise be the thing that kills every run.
 **Depends on:** 0. **Sessions:** 5–6.
 
 ### 1.0 Learn
-- [ ] Read: Gemini API rate limits (RPM/TPM/RPD) and Groq limits; LangChain chat-model + structured-output docs; LangChain agent **middleware** concept
-- [ ] Read: retries with exponential backoff **and jitter**; the circuit-breaker pattern (closed/open/half-open); token-bucket rate limiting
-- [ ] Read: OpenTelemetry GenAI semantic conventions; Langfuse self-host (docker) quickstart
-- [ ] Answer in note: Why is a token bucket per *dimension* (RPM, TPM, RPD) needed instead of one global semaphore? What exactly does jitter prevent? Why cache on `(prompt_hash, model, params, seed)` and not on the prompt alone?
+- [x] Read: Gemini API rate limits (RPM/TPM/RPD) and Groq limits; LangChain chat-model + structured-output docs; LangChain agent **middleware** concept
+- [x] Read: retries with exponential backoff **and jitter**; the circuit-breaker pattern (closed/open/half-open); token-bucket rate limiting
+- [x] Read: OpenTelemetry GenAI semantic conventions; Langfuse self-host (docker) quickstart
+- [x] Answer in note: Why is a token bucket per *dimension* (RPM, TPM, RPD) needed instead of one global semaphore? What exactly does jitter prevent? Why cache on `(prompt_hash, model, params, seed)` and not on the prompt alone?
 
 ### 1.1 Provider adapters & model registry
-- [ ] `llm/providers/`: Gemini (`langchain-google-genai`), Groq, Ollama — one `ChatProvider` interface
-- [ ] `llm/registry.py`: declared capabilities per model (context, supports-tools, supports-structured-output, free-tier RPM/TPM/RPD, cost/1k)
-- [ ] Task→model policy map: `world_build → gemini-flash`, `persona_turn → groq-oss-20b`, `judge → different family`, `dev → ollama`
-- [ ] Config-driven: switching the whole app to Ollama is one env var
+- [x] Gemini / Groq / Ollama behind one `ChatProvider` interface — one adapter + a per-provider builder in `app/llm/providers.py` (a package was unnecessary), plus a shared error classifier
+- [x] `llm/registry.py`: capabilities (context, max output, tools, structured output, seed, **temperature**), free-tier RPM/TPM/RPD and list prices per 1k — corrected against the live API
+- [x] Task→model policy map: `world_build → gemini-flash`, `persona_turn → groq-oss-20b`, `judge → different family`, `dev → ollama`
+- [x] Config-driven: switching the whole app to Ollama is one env var
 
 ### 1.2 Rate limiting, retries, breakers
 - [ ] Token buckets for RPM/TPM/RPD per (provider, model), persisted so a restart doesn't reset the daily count

@@ -12,7 +12,7 @@ from app.core.config import Settings, get_settings
 from app.core.errors import DependencyUnavailableError
 from app.infra.db import Database
 from app.infra.repositories.scenarios import ScenarioRepository
-from app.llm.registry import ModelRegistry
+from app.llm.pool import ProviderPool
 from app.services.scenarios import ScenarioService
 
 
@@ -34,11 +34,11 @@ def get_db(request: Request) -> Database:
     return db
 
 
-def get_model_registry(request: Request) -> ModelRegistry:
-    registry = getattr(request.app.state, "model_registry", None)
-    if registry is None:  # pragma: no cover
-        raise DependencyUnavailableError("Model registry is not initialised.")
-    return registry
+def get_llm_pool(request: Request) -> ProviderPool:
+    pool = getattr(request.app.state, "llm_pool", None)
+    if pool is None:  # pragma: no cover
+        raise DependencyUnavailableError("LLM provider pool is not initialised.")
+    return pool
 
 
 async def get_session(
@@ -51,7 +51,7 @@ async def get_session(
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
 DatabaseDep = Annotated[Database, Depends(get_db)]
-ModelRegistryDep = Annotated[ModelRegistry, Depends(get_model_registry)]
+LLMPoolDep = Annotated[ProviderPool, Depends(get_llm_pool)]
 
 
 def get_scenario_service(session: SessionDep) -> ScenarioService:

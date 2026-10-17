@@ -10,6 +10,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AppEnv = Literal["local", "ci", "prod"]
 LLMMode = Literal["live", "cache_first", "replay_only"]
+Provider = Literal["google", "groq", "ollama"]
 
 _DEFAULT_DB = "postgresql+asyncpg://simufish:simufish@localhost:5433/simufish"
 _DEFAULT_TEST_DB = "postgresql+asyncpg://simufish:simufish@localhost:5433/simufish_test"
@@ -49,8 +50,12 @@ class Settings(BaseSettings):
     google_api_key: str | None = None
     groq_api_key: str | None = None
     ollama_base_url: str = "http://localhost:11434"
-    default_model: str = "gemini-2.5-flash"
+    default_model: str = "gemini-3.5-flash-lite"
     llm_mode: LLMMode = "cache_first"
+    #: Forces every task onto one provider (e.g. "ollama" to iterate on prompts
+    #: without spending free-tier quota). One env var moves the whole app.
+    llm_provider_override: Provider | None = None
+    llm_request_timeout_s: float = Field(default=60.0, gt=0, le=600)
     run_token_ceiling: int = Field(default=500_000, ge=1_000)
 
     # --- embeddings [phase 5] ------------------------------------------------

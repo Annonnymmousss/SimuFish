@@ -15,7 +15,7 @@ from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import RequestContextMiddleware
 from app.infra.db import Database
-from app.llm.registry import ModelRegistry
+from app.llm.pool import ProviderPool
 
 _log = get_logger("app.main")
 
@@ -33,13 +33,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             pool_size=settings.db_pool_size,
             max_overflow=settings.db_max_overflow,
         )
-        app.state.model_registry = ModelRegistry()
-        models = app.state.model_registry.warm()
+        app.state.llm_pool = ProviderPool(settings)
         _log.info(
             "app.startup",
             env=settings.app_env,
             version=settings.version,
-            models=models,
+            models=app.state.llm_pool.warm(),
+            providers=app.state.llm_pool.configured_providers(),
+            provider_override=settings.llm_provider_override,
             llm_mode=settings.llm_mode,
             embeddings_enabled=settings.embeddings_enabled,
         )

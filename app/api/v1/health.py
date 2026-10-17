@@ -7,7 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, Response, status
 from pydantic import BaseModel
 
-from app.api.deps import DatabaseDep, ModelRegistryDep, SettingsDep
+from app.api.deps import DatabaseDep, LLMPoolDep, SettingsDep
 from app.core.logging import get_logger
 
 router = APIRouter(tags=["health"])
@@ -44,9 +44,9 @@ async def readyz(
     response: Response,
     settings: SettingsDep,
     db: DatabaseDep,
-    registry: ModelRegistryDep,
+    pool: LLMPoolDep,
 ) -> ReadyResponse:
-    """Dependencies are reachable: database, model registry, embedding model."""
+    """Dependencies are reachable: database, LLM providers, embedding model."""
     components: dict[str, Component] = {}
 
     try:
@@ -57,11 +57,20 @@ async def readyz(
         components["database"] = Component(status="error", detail=type(exc).__name__)
 
     try:
-        components["model_registry"] = Component(
-            status="ok", detail=f"{registry.warm()} models declared"
+        models = pool.warm()
+        unroutable = pool.unroutable_tasks()
+        configured = ", ".join(pool.configured_providers()) or "none"
+        override = f", forced to {pool.override}" if pool.override else ""
+        components["llm_providers"] = Component(
+            status="error" if unroutable else "ok",
+            detail=(
+                f"missing credentials for: {', '.join(unroutable)}"
+                if unroutable
+                else f"{models} models, providers: {configured}{override}"
+            ),
         )
     except Exception as exc:
-        components["model_registry"] = Component(status="error", detail=str(exc))
+        components["llm_providers"] = Component(status="error", detail=str(exc))
 
     # Phase 5 loads FastEmbed here; until then the component is honestly 'disabled'.
     components["embeddings"] = (

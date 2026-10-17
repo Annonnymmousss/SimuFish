@@ -5,7 +5,7 @@ UV := uv
 API_PORT ?= 8000
 WEB_PORT ?= 3000
 
-.PHONY: help install up down logs psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed types eval clean
+.PHONY: help install up down logs psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed llm-smoke types eval clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -76,6 +76,9 @@ downgrade: ## Roll back one migration
 
 seed: ## Insert demo scenarios
 	$(UV) run python -m scripts.seed
+
+llm-smoke: ## One real call per configured LLM provider (uses free-tier quota)
+	$(UV) run python -m scripts.llm_smoke $(m)
 
 types: ## Regenerate platform/types/api.d.ts from the live OpenAPI schema
 	cd platform && npm run gen:types

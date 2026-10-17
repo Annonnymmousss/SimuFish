@@ -21,7 +21,7 @@ def test_readyz_reports_every_component(client: TestClient) -> None:
     assert response.status_code == 200
     components = response.json()["components"]
     assert components["database"]["status"] == "ok"
-    assert components["model_registry"]["status"] == "ok"
+    assert components["llm_providers"]["status"] == "ok"
     # Phase 5 flips this to "ok"; until then it must be honest about being off.
     assert components["embeddings"]["status"] == "disabled"
 

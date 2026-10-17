@@ -4,6 +4,18 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
+### Phase 1 — LLM plumbing
+- 1.1 Provider adapters and model registry: one `ChatProvider` contract over Gemini, Groq and
+  Ollama (a single LangChain-backed adapter plus a per-provider builder, `max_retries=0` because
+  the router owns retries); a registry declaring capabilities, free-tier limits and list prices;
+  a task -> model policy map; and `SIMUFISH_LLM_PROVIDER_OVERRIDE` to move the whole app onto one
+  provider. Every provider exception is classified once into a retry-aware error hierarchy.
+  Verified against live providers with `make llm-smoke`.
+  - Registry corrections found by calling the real API: `gemini-2.5-flash*` is retired for new
+    keys, the 3.x models are served on the **v1** path (v1beta 404s), and `gemini-3.5-flash-lite`
+    uses **fixed sampling** (temperature ignored) — now declared as `supports_temperature=False`.
+    Current models: `gemini-3.8-flash` (~20 RPD free) and `gemini-3.5-flash-lite` (~500 RPD).
+
 ### Phase 0 — Foundations & skeleton
 - 0.1 Tooling: `uv` project (Python 3.12), ruff, mypy (strict on `app/domain` + `app/memory`),
   pytest, pre-commit, `Makefile`, documented `.env.example`, Postgres 16 + pgvector via docker compose.
