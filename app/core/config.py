@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AppEnv = Literal["local", "ci", "prod"]
@@ -71,6 +71,25 @@ class Settings(BaseSettings):
     langsmith_enabled: bool = False
     langsmith_api_key: str | None = None
     langsmith_project: str = "simufish"
+
+    @field_validator(
+        "llm_provider_override",
+        "api_key",
+        "google_api_key",
+        "groq_api_key",
+        "langfuse_public_key",
+        "langfuse_secret_key",
+        "langsmith_api_key",
+        mode="before",
+    )
+    @classmethod
+    def _blank_means_unset(cls, value: object) -> object:
+        """A key present but empty in .env means "not set", not "the empty string".
+
+        Without this, a documented-but-blank line like `SIMUFISH_LLM_PROVIDER_OVERRIDE=`
+        fails validation at startup instead of selecting the default.
+        """
+        return None if isinstance(value, str) and not value.strip() else value
 
     @property
     def cors_origin_list(self) -> list[str]:

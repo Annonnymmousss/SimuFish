@@ -24,12 +24,21 @@ def _dsn(url: str) -> str:
 
 @pytest.fixture(scope="session")
 def settings() -> Settings:
+    """Explicit about everything, so an ambient .env cannot change the outcome.
+
+    Credentials are blanked and every task is forced onto the local provider:
+    the API surface under test never calls a model, and readiness is then
+    deterministic in CI and on a laptop alike.
+    """
     base = Settings()
     return Settings(
         database_url=base.test_database_url,
         app_env="ci",
         log_json=True,
         embeddings_enabled=False,
+        google_api_key=None,
+        groq_api_key=None,
+        llm_provider_override="ollama",
     )
 
 

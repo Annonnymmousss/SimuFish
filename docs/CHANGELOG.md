@@ -11,6 +11,11 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
   a task -> model policy map; and `SIMUFISH_LLM_PROVIDER_OVERRIDE` to move the whole app onto one
   provider. Every provider exception is classified once into a retry-aware error hierarchy.
   Verified against live providers with `make llm-smoke`.
+  - Readiness is a deployment signal: missing provider credentials make `/readyz` 503 and name the
+    unroutable tasks. The integration fixtures are hermetic (explicit settings, no ambient `.env`),
+    so the suite behaves identically with and without real keys.
+  - A blank env value (`SIMUFISH_LLM_PROVIDER_OVERRIDE=`) now means "unset" instead of failing
+    settings validation at startup.
   - Registry corrections found by calling the real API: `gemini-2.5-flash*` is retired for new
     keys, the 3.x models are served on the **v1** path (v1beta 404s), and `gemini-3.5-flash-lite`
     uses **fixed sampling** (temperature ignored) — now declared as `supports_temperature=False`.
