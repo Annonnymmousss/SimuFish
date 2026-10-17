@@ -38,9 +38,12 @@ TEMPLATE_SUFFIX = ".md"
 REQUIRED_SECTIONS = ("Role", "Task", "Inputs", "Output", "Constraints", "When you do not know")
 #: The section that must document every declared variable.
 INPUTS_SECTION = "Inputs"
-#: Name prefixes exempt from the contract: plumbing prompts with no agent behind
-#: them (smoke tests, health probes). Everything else is an agent prompt.
-UTILITY_PREFIXES = ("smoke.",)
+#: Name prefixes exempt from the contract: plumbing with no agent behind it.
+#: `smoke.*` are health probes; `system.*` are formatting and repair instructions
+#: appended by the structured-output runner. They are still templates — every
+#: instruction we send a model lives in a file — but they have no role, no task
+#: and nothing to abstain from. Everything else is an agent prompt.
+UTILITY_PREFIXES = ("smoke.", "system.")
 _SECTION = re.compile(r"^##\s+(.+?)\s*$", re.MULTILINE)
 #: `{variable}` but not `{{escaped}}`.
 _PLACEHOLDER = re.compile(r"(?<!\{)\{([a-z_][a-z0-9_]*)\}(?!\})")

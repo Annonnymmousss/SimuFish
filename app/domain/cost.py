@@ -38,6 +38,10 @@ class LedgerEntry:
     prompt_version: str | None
     run_id: UUID | None = None
     agent_id: str | None = None
+    #: Which attempt of a structured call this was (1-based), or None for a plain
+    #: call. Attempt >= 2 only exists because the previous attempt failed a gate,
+    #: which is what makes the first-pass rate derivable without storing verdicts.
+    structured_attempt: int | None = None
 
     @property
     def total_tokens(self) -> int:
@@ -67,6 +71,9 @@ class CostRollup:
     by_model: dict[str, int] = field(default_factory=dict)
     by_task: dict[str, int] = field(default_factory=dict)
     by_prompt_version: dict[str, int] = field(default_factory=dict)
+    #: Structured calls (attempt 1 rows) and how many needed at least one repair.
+    structured_calls: int = 0
+    structured_repaired: int = 0
 
     @property
     def total_tokens(self) -> int:
@@ -76,6 +83,18 @@ class CostRollup:
     def cache_hit_rate(self) -> float:
         return 0.0 if not self.calls else round(self.cache_hits / self.calls, 4)
 
+    @property
+    def structured_first_pass_rate(self) -> float:
+        """Share of structured calls whose first attempt satisfied every gate.
+
+        Derived from attempt numbers alone: a second attempt exists only because
+        the first failed, so counting attempt-2 rows counts failed first attempts
+        without having to store a verdict per row.
+        """
+        if not self.structured_calls:
+            return 0.0
+        return round(1 - self.structured_repaired / self.structured_calls, 4)
+
     @classmethod
     def of(cls, entries: Iterable[LedgerEntry]) -> CostRollup:
         items = list(entries)
@@ -83,7 +102,12 @@ class CostRollup:
         by_task: Counter[str] = Counter()
         by_prompt: Counter[str] = Counter()
         unattributed = 0
+        structured_calls = structured_repaired = 0
         for entry in items:
+            if entry.structured_attempt == 1:
+                structured_calls += 1
+            elif entry.structured_attempt == 2:
+                structured_repaired += 1
             by_model[entry.model] += entry.total_tokens
             by_task[entry.task] += entry.total_tokens
             if entry.prompt_version:
@@ -102,4 +126,6 @@ class CostRollup:
             by_model=dict(by_model),
             by_task=dict(by_task),
             by_prompt_version=dict(by_prompt),
+            structured_calls=structured_calls,
+            structured_repaired=structured_repaired,
         )

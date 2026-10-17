@@ -43,6 +43,7 @@ def entry_for_response(
     run_id: UUID | None,
     agent_id: str | None,
     prompt_version: str | None,
+    structured_attempt: int | None = None,
 ) -> LedgerEntry:
     cache_hit = bool(response.metadata.get("cache_hit", False))
     usage = response.usage
@@ -65,6 +66,7 @@ def entry_for_response(
         prompt_version=prompt_version,
         run_id=run_id,
         agent_id=agent_id,
+        structured_attempt=structured_attempt,
     )
 
 
@@ -77,6 +79,7 @@ def failure_entry(
     run_id: UUID | None,
     agent_id: str | None,
     prompt_version: str | None,
+    structured_attempt: int | None = None,
 ) -> LedgerEntry:
     """A terminal failure. Usage is unknown, so it is recorded as zero, not guessed."""
     return LedgerEntry(
@@ -95,6 +98,7 @@ def failure_entry(
         prompt_version=prompt_version,
         run_id=run_id,
         agent_id=agent_id,
+        structured_attempt=structured_attempt,
     )
 
 

@@ -189,11 +189,11 @@ not optional: ~10 RPM will otherwise be the thing that kills every run.
 - [x] `prompt_version` recorded on every output row: ledger rows for live calls, replays and failures, plus a `tokens_by_prompt_version` breakdown on the cost endpoint
 
 ### 2.2 Structured output + validation gates
-- [ ] Pydantic output models with field constraints and enums (never free-text where an enum fits)
-- [ ] Gate 1 schema parse → on failure, **repair prompt** with the validation error, max 2 attempts
-- [ ] Gate 2 semantic checks (referenced IDs exist, numbers in range, action is in the agent's action set)
-- [ ] Gate 3 degraded fallback (rule-based default) so the pipeline never halts on one bad generation
-- [ ] Metrics: `structured_output_first_pass_rate` tracked in the ledger
+- [x] Pydantic output models with field constraints and enums (never free-text where an enum fits)
+- [x] Gate 1 schema parse → on failure, **repair prompt** with the validation error, max 2 attempts
+- [x] Gate 2 semantic checks: `ids_exist` (referenced ids exist) and `in_choices` (action is in this turn's legal set). Numeric ranges stay in the schema as `Field(ge=, le=)` — gate 1 already states them precisely to the repair loop
+- [x] Gate 3 degraded fallback (rule-based default) so the pipeline never halts on one bad generation
+- [x] Metrics: `structured_first_pass_rate` derivable from the ledger (attempt index per row) and reported on the cost endpoint
 
 ### 2.3 Tools, done properly
 - [ ] Two real tools (e.g. `search_events`, `get_entity`) with Pydantic args and docstrings written *for the model*

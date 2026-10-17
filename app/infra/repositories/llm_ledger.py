@@ -32,6 +32,7 @@ def _to_entry(row: TokenLedgerRow) -> LedgerEntry:
         cost_usd=row.cost_usd,
         estimated_usage=row.estimated_usage,
         prompt_version=row.prompt_version,
+        structured_attempt=row.structured_attempt,
         run_id=row.run_id,
         agent_id=row.agent_id,
     )
@@ -58,6 +59,7 @@ class PostgresLedger:
             cost_usd=entry.cost_usd,
             estimated_usage=entry.estimated_usage,
             prompt_version=entry.prompt_version,
+            structured_attempt=entry.structured_attempt,
         )
         async with self._db.session() as session:
             session.add(row)

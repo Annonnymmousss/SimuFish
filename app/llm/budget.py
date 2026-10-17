@@ -31,6 +31,9 @@ class CallContext:
 
     run_id: UUID | None = None
     agent_id: str | None = None
+    #: Which attempt of a structured call this is (1-based). Set by the
+    #: structured-output runner; this is what makes first-pass rate computable.
+    structured_attempt: int | None = None
 
 
 _CONTEXT: ContextVar[CallContext | None] = ContextVar("llm_call_context", default=None)
@@ -42,13 +45,20 @@ def current_context() -> CallContext:
 
 
 @contextmanager
-def call_context(run_id: UUID | None = None, agent_id: str | None = None) -> Iterator[CallContext]:
+def call_context(
+    run_id: UUID | None = None,
+    agent_id: str | None = None,
+    structured_attempt: int | None = None,
+) -> Iterator[CallContext]:
     """Attribute every model call made inside this block to a run and agent."""
     parent = current_context()
     # Nesting inherits: an agent block inside a run block keeps the run id.
     context = CallContext(
         run_id=run_id if run_id is not None else parent.run_id,
         agent_id=agent_id if agent_id is not None else parent.agent_id,
+        structured_attempt=(
+            structured_attempt if structured_attempt is not None else parent.structured_attempt
+        ),
     )
     token = _CONTEXT.set(context)
     try:

@@ -5,6 +5,30 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 2 — One agent, done properly
+- 2.2 Structured output with three validation gates (`app/agents/structured.py`):
+  1. **Schema** — parse into a Pydantic model; on failure the model is shown its own output plus the
+     exact validation errors and asked to fix them (bounded repairs, default 2).
+  2. **Semantic** — checks a schema cannot express, because they change per turn: `in_choices`
+     (is this action in the agent's *current* legal set) and `ids_exist` (the anti-fabrication
+     check). These go through the same repair loop, since the model can fix them.
+  3. **Degraded fallback** — a caller-supplied safe value (`wait`, importance 5) so one bad
+     generation cannot halt a 20-round run. With no fallback, exhaustion raises.
+  - `extract_json` recovers the object from code fences, leading prose and braces inside strings —
+     refusing those would waste a repair round on a reply that was actually correct.
+  - **`structured_first_pass_rate` is derivable from the ledger** (migration 0007) from attempt
+     numbers alone: a second attempt exists only because the first failed a gate, so counting
+     attempt-2 rows counts failed first attempts without storing a verdict per row. Exposed on
+     `GET /runs/{id}/cost` alongside `structured_calls`.
+  - Repair and JSON instructions are **templates**, not inline strings (`system.repair`,
+     `system.json_only`): every instruction we send a model lives in a file. `system.*` joins
+     `smoke.*` as utility prompts — they have no role, task or abstention rule to declare.
+  - Deliberately *not* using provider-native structured output (`with_structured_output` /
+     `response_format`): prompt-and-parse keeps one router path for every provider, so caching,
+     the ledger, breakers and Ollama all behave identically. Phase 2.5's eval harness will measure
+     the first-pass rate and tell us whether native enforcement is worth a second path.
+  - Verified live: gate 1 passed, gate 2 rejected `action='trial'` as illegal for that turn, and the
+     repair returned a legal action with real memory citations — ledger showing
+     `structured_calls=1, repaired=1`.
 - 2.1 Prompt discipline. The registry (files, renderer, variable checks, content-hash versions)
   landed with 1.5; this adds the **contract** and closes the accounting loop:
   - Every agent prompt must declare `## Role`, `## Task`, `## Inputs`, `## Output`, `## Constraints`

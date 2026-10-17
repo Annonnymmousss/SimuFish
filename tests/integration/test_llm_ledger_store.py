@@ -50,6 +50,7 @@ def entry(
     tokens: int = 100,
     cache_hit: bool = False,
     prompt_version: str | None = "persona.turn@abc123",
+    structured_attempt: int | None = None,
 ) -> LedgerEntry:
     return entry_for_response(
         task="persona_turn",
@@ -67,6 +68,7 @@ def entry(
         run_id=run_id,  # type: ignore[arg-type]
         agent_id="customer_1",
         prompt_version=prompt_version,
+        structured_attempt=structured_attempt,
     )
 
 
@@ -163,6 +165,29 @@ def test_the_cost_endpoint_separates_unattributed_spend(
         sum(body["tokens_by_prompt_version"].values()) + body["unattributed_tokens"]
         == (body["total_tokens"])
     )
+
+
+def test_the_cost_endpoint_reports_structured_output_health(
+    client: TestClient, database: Settings
+) -> None:
+    """Two structured calls, one of which needed a repair, is a 50% first-pass rate."""
+    run = uuid4()
+    _record(database, entry(run, structured_attempt=1))
+    _record(database, entry(run, structured_attempt=1))
+    _record(database, entry(run, structured_attempt=2))
+
+    body = client.get(f"/api/v1/runs/{run}/cost").json()
+    assert body["structured_calls"] == 2
+    assert body["structured_first_pass_rate"] == 0.5
+
+
+def test_structured_attempt_round_trips_through_postgres(
+    client: TestClient, database: Settings
+) -> None:
+    run = uuid4()
+    _record(database, entry(run, structured_attempt=2))
+    body = client.get(f"/api/v1/runs/{run}/cost").json()
+    assert body["structured_calls"] == 0, "an attempt-2 row is a repair, not a new call"
 
 
 def test_an_invalid_run_id_is_a_validation_error(client: TestClient) -> None:

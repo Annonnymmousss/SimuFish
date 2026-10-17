@@ -1,0 +1,246 @@
+"""Structured output with validation gates.
+
+A model that returns prose where a schema was asked for cannot be allowed to halt
+a 20-round simulation. Every structured call therefore passes three gates:
+
+  1. **Schema** — parse the reply into a Pydantic model. On failure the model is
+     shown its own output and the exact validation errors, and asked to fix them
+     (bounded repairs). This is where most failures are recoverable.
+  2. **Semantic** — checks the schema cannot express: does that memory id exist,
+     is that action in this agent's action set, does the target entity exist.
+     These also go through the repair loop, because they are fixable by the model.
+  3. **Degraded fallback** — if the gates still fail, return a caller-supplied
+     safe value (`wait`, `no_action`, importance 5) rather than raising. The run
+     continues with one dull turn instead of dying.
+
+The caller decides how strict to be: with no fallback, exhaustion raises
+`StructuredOutputError`.
+
+Output models should be as tight as the domain allows — enums over free text,
+`Field(ge=..., le=...)` over "a number" — because every constraint the schema
+expresses is one the repair loop can state precisely:
+
+    class Importance(BaseModel):
+        score: int = Field(ge=1, le=10)
+        confidence: Literal["low", "medium", "high"]
+        reason: str = Field(min_length=3, max_length=200)
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from typing import Literal
+
+from pydantic import BaseModel, ValidationError
+
+from app.agents.prompts import PromptRegistry, RenderedPrompt
+from app.core.logging import get_logger
+from app.llm.base import ChatMessage, ChatRequest, ChatResponse
+from app.llm.budget import call_context
+from app.llm.errors import LLMError
+from app.llm.registry import Task
+from app.llm.router import ModelRouter
+
+_log = get_logger("app.agents.structured")
+
+#: A check the schema cannot express. Returns violation messages; empty means pass.
+type SemanticCheck[T] = Callable[[T], Sequence[str]]
+Source = Literal["model", "repair", "fallback"]
+
+
+class StructuredOutputError(LLMError):
+    """Every gate failed and the caller supplied no fallback."""
+
+    code = "structured_output_failed"
+    message = "The model could not produce valid output."
+
+
+@dataclass(frozen=True, slots=True)
+class StructuredResult[T]:
+    value: T
+    #: "model" = first attempt, "repair" = a later attempt, "fallback" = degraded.
+    source: Source
+    attempts: int
+    #: Everything the gates complained about on the way, in order.
+    violations: tuple[str, ...]
+    #: None when the value came from the fallback.
+    response: ChatResponse | None
+
+    @property
+    def first_pass(self) -> bool:
+        return self.source == "model"
+
+
+def extract_json(text: str) -> str:
+    """Pull the JSON object out of a reply that may be wrapped in prose or fences.
+
+    Models add ```json fences and leading apologies even when told not to; refusing
+    to parse those would waste a repair round on a reply that is actually correct.
+    """
+    cleaned = text.strip()
+    if "```" in cleaned:
+        blocks = cleaned.split("```")
+        # Odd indices are fenced bodies; drop a leading language tag.
+        for block in blocks[1::2]:
+            body = block.split("\n", 1)[-1] if block[:20].strip().isalpha() else block
+            if (candidate := _first_object(body)) is not None:
+                return candidate
+    return _first_object(cleaned) or cleaned
+
+
+def _first_object(text: str) -> str | None:
+    """The first balanced {...}, ignoring braces inside strings."""
+    start = text.find("{")
+    if start == -1:
+        return None
+    depth, in_string, escaped = 0, False, False
+    for index in range(start, len(text)):
+        char = text[index]
+        if escaped:
+            escaped = False
+        elif char == "\\":
+            escaped = True
+        elif char == '"':
+            in_string = not in_string
+        elif not in_string:
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+                if depth == 0:
+                    return text[start : index + 1]
+    return None
+
+
+def in_choices[T: BaseModel](field: str, allowed: Sequence[str]) -> SemanticCheck[T]:
+    """Gate 2: the value must be one the caller actually permits right now.
+
+    Distinct from an enum: an agent's legal action set changes per turn (it cannot
+    `invest` with no cash), so this cannot live in the schema.
+    """
+
+    def check(value: T) -> Sequence[str]:
+        actual = getattr(value, field, None)
+        if actual in allowed:
+            return ()
+        return [f"{field}={actual!r} is not allowed here; choose one of: {', '.join(allowed)}"]
+
+    return check
+
+
+def ids_exist[T: BaseModel](field: str, known: Sequence[str]) -> SemanticCheck[T]:
+    """Gate 2: every referenced id must exist — the anti-fabrication check."""
+
+    def check(value: T) -> Sequence[str]:
+        referenced = getattr(value, field, None) or []
+        unknown = [str(item) for item in referenced if str(item) not in known]
+        if not unknown:
+            return ()
+        return [f"{field} refers to ids that do not exist: {', '.join(unknown)}"]
+
+    return check
+
+
+async def run_structured[T: BaseModel](
+    router: ModelRouter,
+    *,
+    task: Task,
+    prompt: RenderedPrompt,
+    output: type[T],
+    checks: Sequence[SemanticCheck[T]] = (),
+    fallback: Callable[[], T] | None = None,
+    max_repairs: int = 2,
+    temperature: float = 0.2,
+    max_output_tokens: int | None = None,
+    prompts: PromptRegistry | None = None,
+) -> StructuredResult[T]:
+    """Ask for `output`, repairing up to `max_repairs` times, then degrade or raise."""
+    prompts = prompts or PromptRegistry()
+    schema = json.dumps(output.model_json_schema(), separators=(",", ":"))
+    instruction = prompts.render("system.json_only", schema=schema)
+
+    history: list[ChatMessage] = [
+        ChatMessage(role="system", content=instruction.text),
+        ChatMessage(role="user", content=prompt.text),
+    ]
+    violations: list[str] = []
+
+    for attempt in range(1, max_repairs + 2):
+        request = ChatRequest(
+            messages=tuple(history),
+            temperature=temperature,
+            max_output_tokens=max_output_tokens,
+            # The semantic prompt is the one worth attributing spend to; the
+            # repair template is fixed infrastructure.
+            prompt_version=prompt.version,
+        )
+        # Tagging the attempt is what makes first-pass rate computable from the ledger.
+        with call_context(structured_attempt=attempt):
+            response = await router.complete(task, request)
+
+        problems = _validate(response.text, output, checks)
+        if not isinstance(problems, list):
+            return StructuredResult(
+                value=problems,
+                source="model" if attempt == 1 else "repair",
+                attempts=attempt,
+                violations=tuple(violations),
+                response=response,
+            )
+
+        violations.extend(problems)
+        _log.info(
+            "agent.structured_rejected",
+            task=task,
+            attempt=attempt,
+            prompt_version=prompt.version,
+            violations=problems,
+        )
+        if attempt > max_repairs:
+            break
+        repair = prompts.render(
+            "system.repair", schema=schema, errors="\n".join(f"- {p}" for p in problems)
+        )
+        history += [
+            ChatMessage(role="assistant", content=response.text),
+            ChatMessage(role="user", content=repair.text),
+        ]
+
+    attempts = max_repairs + 1
+    if fallback is None:
+        raise StructuredOutputError(
+            f"{output.__name__} could not be produced in {attempts} attempts: "
+            + "; ".join(violations[-3:]),
+            model=None,
+        )
+    _log.warning(
+        "agent.structured_fallback", task=task, attempts=attempts, violations=violations[-3:]
+    )
+    return StructuredResult(
+        value=fallback(),
+        source="fallback",
+        attempts=attempts,
+        violations=tuple(violations),
+        response=None,
+    )
+
+
+def _validate[T: BaseModel](
+    text: str, output: type[T], checks: Sequence[SemanticCheck[T]]
+) -> T | list[str]:
+    """Gates 1 and 2. Returns the parsed value, or the problems to repair."""
+    try:
+        # `model_validate_json` reports malformed JSON and schema violations the
+        # same way — as a ValidationError — so one branch covers gate 1 entirely.
+        value = output.model_validate_json(extract_json(text))
+    except ValidationError as error:
+        return [
+            f"{'.'.join(str(part) for part in item['loc']) or 'body'}: {item['msg']}"
+            for item in error.errors(include_url=False, include_input=False)
+        ]
+
+    if problems := [message for check in checks for message in check(value)]:
+        return problems
+    return value

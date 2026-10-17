@@ -52,10 +52,12 @@ class ScriptedModel:
         self.model = model
         self.script = script
         self.calls = 0
+        self.last_messages: list[Any] = []
 
-    async def ainvoke(self, _messages: list[Any], **_: Any) -> Any:
+    async def ainvoke(self, messages: list[Any], **_: Any) -> Any:
         item = self.script[min(self.calls, len(self.script) - 1)]
         self.calls += 1
+        self.last_messages = list(messages)
         if isinstance(item, Exception):
             raise item
         return item

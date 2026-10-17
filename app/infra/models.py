@@ -78,6 +78,8 @@ class TokenLedgerRow(Base):
     estimated_usage: Mapped[bool] = mapped_column(Boolean, nullable=False)
     #: Which prompt template version produced this call (see app/agents/prompts).
     prompt_version: Mapped[str | None] = mapped_column(String(128), index=True)
+    #: Attempt index within a structured call; see CostRollup.structured_first_pass_rate.
+    structured_attempt: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

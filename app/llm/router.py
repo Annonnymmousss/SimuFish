@@ -193,6 +193,7 @@ class ModelRouter:
             run_id=context.run_id,
             agent_id=context.agent_id,
             prompt_version=prompt_version,
+            structured_attempt=context.structured_attempt,
         )
         await self._ledger.record(entry)
         await self._budget.record(context.run_id, entry.billable_tokens)
@@ -387,6 +388,7 @@ class ModelRouter:
                     run_id=context.run_id,
                     agent_id=context.agent_id,
                     prompt_version=request.prompt_version,
+                    structured_attempt=context.structured_attempt,
                 )
             )
         raise terminal

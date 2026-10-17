@@ -40,6 +40,10 @@ class CostResponse(BaseModel):
     #: Tokens from calls with no prompt template; with the breakdown above, this
     #: accounts for every token in the run.
     unattributed_tokens: int
+    #: Structured-output health: how many structured calls, and how often the
+    #: model got the shape right without being asked to repair it.
+    structured_calls: int
+    structured_first_pass_rate: float
     budget: BudgetStatus
 
     @classmethod
@@ -59,6 +63,8 @@ class CostResponse(BaseModel):
             tokens_by_task=rollup.by_task,
             tokens_by_prompt_version=rollup.by_prompt_version,
             unattributed_tokens=rollup.unattributed_tokens,
+            structured_calls=rollup.structured_calls,
+            structured_first_pass_rate=rollup.structured_first_pass_rate,
             budget=BudgetStatus(
                 ceiling=ceiling,
                 spent=rollup.billable_tokens,
