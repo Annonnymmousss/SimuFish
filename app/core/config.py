@@ -82,6 +82,9 @@ class Settings(BaseSettings):
     langsmith_enabled: bool = False
     langsmith_api_key: str | None = None
     langsmith_project: str = "simufish"
+    #: LangSmith's free tier allows 5k traces a month, so sample rather than
+    #: sending everything. Langfuse is self-hosted and takes the full stream.
+    langsmith_sampling_rate: float = Field(default=0.1, ge=0.0, le=1.0)
 
     @field_validator(
         "llm_provider_override",

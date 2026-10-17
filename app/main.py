@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 
 from app.api.exception_handlers import register_exception_handlers
 from app.api.v1.health import router as health_router
@@ -14,6 +15,7 @@ from app.api.v1.router import api_router
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import RequestContextMiddleware
+from app.core.tracing import configure_tracing, shutdown_tracing
 from app.infra.db import Database
 from app.infra.repositories.llm_cache import PostgresCacheStore
 from app.infra.repositories.llm_ledger import PostgresLedger
@@ -28,6 +30,7 @@ _log = get_logger("app.main")
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings)
+    tracing_enabled = configure_tracing(settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -62,11 +65,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             run_token_ceiling=settings.run_token_ceiling,
             llm_mode=settings.llm_mode,
             embeddings_enabled=settings.embeddings_enabled,
+            tracing=tracing_enabled,
         )
         try:
             yield
         finally:
             await app.state.db.dispose()
+            shutdown_tracing()
             _log.info("app.shutdown")
 
     app = FastAPI(
@@ -89,6 +94,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     register_exception_handlers(app)
+    if tracing_enabled:
+        # Request spans become the parent of the LLM spans beneath them.
+        FastAPIInstrumentor.instrument_app(app, excluded_urls="healthz,readyz")
     app.include_router(health_router)
     app.include_router(api_router, prefix=settings.api_v1_prefix)
     return app

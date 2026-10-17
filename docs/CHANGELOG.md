@@ -5,6 +5,26 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 1 — LLM plumbing
+- 1.5 Observability and the prompt registry: OpenTelemetry spans around every routed call
+  (`simufish.llm.<task>` with a child `simufish.llm.attempt` per provider call), carrying OTel GenAI
+  attributes (`gen_ai.system/request.model/usage.*`) plus `simufish.{task,run_id,agent_id,
+  prompt_version,cache_hit,attempts,failed_over,route,cost_usd}`. Exported over OTLP to a
+  self-hosted Langfuse (`make obs-up`, kept in a separate compose file so the dev stack stays small);
+  LangSmith is a separate env-flagged opt-in, sampled at 10% to respect its 5k traces/month.
+  - Instrumented code is unconditional: with no provider installed, OpenTelemetry's no-op tracer
+    means zero cost and no `if tracing_enabled` branches in the router.
+  - Prompt registry: templates are Markdown files whose **content hash is the version**, attached to
+    each request — so it reaches both the trace and the response cache key, and editing a prompt
+    invalidates its recordings automatically.
+  - Verified in a real self-hosted Langfuse (v4): both spans land, nested, with usage parsed into
+    Langfuse's native `usage_details` and every `simufish.*` attribute present.
+  - `make obs-up` hardening after first contact: Langfuse's compose publishes Postgres on 5432,
+    Redis on 6379, ClickHouse on 8123/9000 and MinIO on 9090/9091, which collide with whatever is
+    already running locally — only the web UI is published now (on 3001), the rest reach each other
+    over the compose network. It also runs under its own compose project (`simufish-obs`), because
+    sharing ours meant `make down` and `make obs-down` could remove each other's networks. The
+    instance is seeded with the API keys from `.env`, so tracing works on first boot.
+    Added `make obs-logs` and `make obs-reset`.
 - 1.4 Cost accounting and budget guardrails: every call writes one `token_ledger` row (run, agent,
   task, model, outcome, tokens, latency, cache hit, attempts, notional cost) — including failures
   and replays, so "where did the tokens go?" is answerable from data. A per-run token ceiling is

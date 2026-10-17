@@ -10,7 +10,8 @@ Every call goes through the same five gates, in this order:
   6. retries      — full-jitter backoff, retryable errors only
   7. failover     — on exhaustion, try the next candidate
 
-Every outcome is written to the token ledger, so cost is answerable from data.
+Every outcome is written to the token ledger, so cost is answerable from data,
+and wrapped in an OpenTelemetry span so it is answerable from a trace too.
 
 The cache sits *above* admission control: a replay costs the provider nothing, so
 it must not spend a free-tier quota or trip a breaker.
@@ -24,11 +25,23 @@ from __future__ import annotations
 import random
 from dataclasses import asdict, dataclass
 
+from opentelemetry.trace import Span
+
 from app.core.config import Settings
 from app.core.logging import get_logger
+from app.core.tracing import (
+    GEN_AI_FINISH_REASON,
+    GEN_AI_INPUT_TOKENS,
+    GEN_AI_OPERATION,
+    GEN_AI_OUTPUT_TOKENS,
+    GEN_AI_REQUEST_MODEL,
+    GEN_AI_RESPONSE_MODEL,
+    GEN_AI_SYSTEM,
+    get_tracer,
+)
 from app.llm.base import ChatRequest, ChatResponse
 from app.llm.breaker import BreakerRegistry
-from app.llm.budget import BudgetGuard, current_context
+from app.llm.budget import BudgetGuard, CallContext, current_context
 from app.llm.cache import CacheStore, ResponseCache
 from app.llm.errors import AllCandidatesFailedError, BudgetExhaustedError, LLMError
 from app.llm.ledger import InMemoryLedger, LedgerSink, entry_for_response, failure_entry
@@ -38,6 +51,34 @@ from app.llm.registry import FAILOVER_ORDER, PROVIDER_DEFAULTS, TASK_PRIORITY, M
 from app.llm.retry import RetryPolicy, with_retries
 
 _log = get_logger("app.llm.router")
+_tracer = get_tracer("app.llm.router")
+
+
+def _route_summary(route: list[RouteStep]) -> str:
+    return " -> ".join(f"{step.model}:{step.outcome}" for step in route)
+
+
+def _annotate(
+    span: Span, spec: ModelSpec, response: ChatResponse, route: list[RouteStep], *, attempts: int
+) -> None:
+    """Record the outcome of a routed call on its span."""
+    cache_hit = bool(response.metadata.get("cache_hit", False))
+    span.set_attributes(
+        {
+            GEN_AI_SYSTEM: response.provider,
+            GEN_AI_RESPONSE_MODEL: response.model,
+            GEN_AI_INPUT_TOKENS: response.usage.input_tokens,
+            GEN_AI_OUTPUT_TOKENS: response.usage.output_tokens,
+            GEN_AI_FINISH_REASON: response.finish_reason or "",
+            "simufish.cache_hit": cache_hit,
+            "simufish.attempts": attempts,
+            "simufish.failed_over": len(route) > 1,
+            "simufish.route": _route_summary(route),
+            "simufish.cost_usd": 0.0
+            if cache_hit
+            else spec.notional_cost_usd(response.usage.input_tokens, response.usage.output_tokens),
+        }
+    )
 
 
 def _attempt_count(details: dict[str, object]) -> int:
@@ -162,6 +203,18 @@ class ModelRouter:
             nonlocal attempts
             attempts += 1
             cost = estimate_tokens(request, spec)
+            with _tracer.start_as_current_span("simufish.llm.attempt") as attempt_span:
+                attempt_span.set_attributes(
+                    {
+                        GEN_AI_SYSTEM: spec.provider,
+                        GEN_AI_REQUEST_MODEL: spec.name,
+                        "simufish.attempt": attempts,
+                        "simufish.estimated_tokens": cost,
+                    }
+                )
+                return await run_attempt(attempt_span, cost)
+
+        async def run_attempt(attempt_span: Span, cost: int) -> ChatResponse:
             await limiter.acquire(priority=priority, cost=cost)
             try:
                 response = await provider.complete(request)
@@ -173,6 +226,7 @@ class ModelRouter:
             self._breakers.record_success(provider=spec.provider, model=spec.name)
             # The estimate paid for the TPM bucket; settle up with real usage.
             limiter.reconcile(estimated=cost, actual=response.usage.total_tokens)
+            attempt_span.set_attribute(GEN_AI_OUTPUT_TOKENS, response.usage.output_tokens)
             return response
 
         def log_retry(attempt_number: int, delay: float, error: LLMError) -> None:
@@ -197,6 +251,29 @@ class ModelRouter:
         priority = TASK_PRIORITY[task] if priority is None else priority
         context = current_context()
         route: list[RouteStep] = []
+
+        with _tracer.start_as_current_span(f"simufish.llm.{task}") as span:
+            span.set_attributes(
+                {
+                    GEN_AI_OPERATION: "chat",
+                    "simufish.task": task,
+                    "simufish.priority": priority,
+                    "simufish.prompt_version": request.prompt_version or "",
+                    "simufish.run_id": str(context.run_id) if context.run_id else "",
+                    "simufish.agent_id": context.agent_id or "",
+                }
+            )
+            return await self._route(task, request, priority, context, route, span)
+
+    async def _route(
+        self,
+        task: Task,
+        request: ChatRequest,
+        priority: int,
+        context: CallContext,
+        route: list[RouteStep],
+        span: Span,
+    ) -> ChatResponse:
         last_error: LLMError | None = None
 
         for spec in self.candidates(task):
@@ -212,6 +289,7 @@ class ModelRouter:
                 await self._write_ledger(
                     task, spec, replayed, attempts=0, failed_over=len(route) > 1
                 )
+                _annotate(span, spec, replayed, route, attempts=0)
                 return replayed
 
             if not self._cache.may_call_provider:
@@ -272,11 +350,17 @@ class ModelRouter:
             await self._write_ledger(
                 task, spec, response, attempts=attempts, failed_over=failed_over
             )
+            _annotate(span, spec, response, route, attempts=attempts)
             return response
 
         # One ledger row per `complete()` call, recording the error the caller
         # actually sees; each candidate's own failure is already in the route.
         terminal = self._terminal_error(task, route, last_error)
+        # The span's own context manager records the exception and sets ERROR when
+        # this propagates; we add the machine-readable code and the path tried.
+        span.set_attributes(
+            {"simufish.route": _route_summary(route), "simufish.error_code": terminal.code}
+        )
         if last_error is not None:
             await self._ledger.record(
                 failure_entry(

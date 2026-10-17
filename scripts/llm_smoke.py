@@ -17,6 +17,7 @@ from __future__ import annotations
 import asyncio
 import sys
 
+from app.agents.prompts import PromptRegistry
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.infra.db import Database
@@ -29,11 +30,11 @@ from app.llm.pool import ProviderPool
 from app.llm.registry import PROVIDER_DEFAULTS
 from app.llm.router import ModelRouter
 
+_PROMPT = PromptRegistry().render("smoke.ping", question="What is agent memory for?")
+
 PROMPT = ChatRequest(
-    messages=(
-        ChatMessage(role="system", content="Answer in at most four words."),
-        ChatMessage(role="user", content="What is agent memory for?"),
-    ),
+    messages=(ChatMessage(role="user", content=_PROMPT.text),),
+    prompt_version=_PROMPT.version,
     temperature=0.0,
     # Generous on purpose: reasoning models spend output budget on thinking
     # before emitting a single visible token.

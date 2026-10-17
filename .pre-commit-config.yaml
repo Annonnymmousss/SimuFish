@@ -10,6 +10,13 @@ repos:
       - id: end-of-file-fixer
         exclude: ^platform/public/
       - id: check-yaml
+        # Compose merge tags (!override, !reset) are not standard YAML, so the
+        # strict parser cannot construct them; those files are checked below.
+        exclude: ^docker-compose\..*\.yml$
+      - id: check-yaml
+        name: check yaml (docker compose, custom tags)
+        args: ["--unsafe"]
+        files: ^docker-compose\..*\.yml$
       - id: check-toml
       - id: check-added-large-files
         args: ["--maxkb=512"]

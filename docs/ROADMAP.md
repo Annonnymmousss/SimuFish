@@ -46,7 +46,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | # | Phase | Learning corner | Sessions | Done |
 |---|---|---|---|---|
 | 0 | Foundations & skeleton | Layered architecture, config, migrations | 4–5 | [x] |
-| 1 | LLM plumbing: ModelRouter & observability | Rate-limit engineering, reliability, tracing | 5–6 | [ ] |
+| 1 | LLM plumbing: ModelRouter & observability | Rate-limit engineering, reliability, tracing | 5–6 | [x] |
 | 2 | One agent, done properly | Agent anatomy, structured-output reliability | 4–5 | [ ] |
 | 3 | LangGraph core: durable orchestration | Durable execution, interrupts, time travel, fan-out | 5–6 | [ ] |
 | 4 | World Builder & knowledge graph | Structured extraction, entity resolution, graph context | 4–5 | [ ] |
@@ -156,16 +156,16 @@ not optional: ~10 RPM will otherwise be the thing that kills every run.
 - [x] `GET /api/v1/runs/{id}/cost` returns the ledger rollup (by model, by task, plus budget status)
 
 ### 1.5 Observability
-- [ ] OTel tracing in the app; Langfuse self-hosted via docker-compose as the OTLP backend
-- [ ] LangSmith enabled by env flag (sampled, to stay under 5k traces/mo)
-- [ ] Trace naming convention: `simufish.<phase>.<task>` + attributes `run_id, round, agent_id, prompt_version, cache_hit`
-- [ ] Prompt registry: prompts are files; a `prompt_version` hash is attached to every call and stored on outputs
+- [x] OTel tracing in the app; Langfuse self-hosted via docker-compose as the OTLP backend
+- [x] LangSmith enabled by env flag (sampled, to stay under 5k traces/mo)
+- [x] Trace naming: `simufish.llm.<task>` with a child `simufish.llm.attempt`; attributes cover run_id, agent_id, prompt_version, cache_hit, attempts, failed_over, route, cost — plus the OTel GenAI conventions (`round` arrives with the simulation loop in Phase 10)
+- [x] Prompt registry: prompts are files; a `prompt_version` hash is attached to every call and stored on outputs
 
 **Exit criteria**
-- [ ] Fire 100 concurrent requests → no 429s escape to the caller; buckets visibly throttle
-- [ ] Unplug the network → breaker opens, failover reaches Ollama, API still responds
-- [ ] `replay-only` test suite runs with **0** provider calls and identical outputs twice in a row
-- [ ] One trace in Langfuse shows a full nested call with tokens and cache status
+- [x] Fire 100 concurrent requests → no 429s escape to the caller; buckets visibly throttle (asserted on paced elapsed time)
+- [~] Unplug the network → breaker opens, failover reaches Ollama, API still responds *(breaker + failover verified live, Groq → Gemini; the Ollama leg is covered by tests only, since Ollama is not installed locally)*
+- [x] `replay-only` test suite runs with **0** provider calls and identical outputs twice in a row
+- [x] One trace shows a full nested call with tokens and cache status — verified in a real self-hosted Langfuse: `simufish.llm.persona_turn` (root) with `simufish.llm.attempt` nested under it, Langfuse parsing our GenAI attributes into native `usage_details {input, output, total}`, plus every `simufish.*` attribute (task, run_id, agent_id, prompt_version, cache_hit, attempts, failed_over, route, cost_usd)
 
 **Note:** `docs/notes/01-model-router-and-reliability.md`
 **Pitfalls:** counting tokens only after the call (estimate before, reconcile after) · retrying non-idempotent writes · caching on prompt text while silently changing temperature · forgetting RPD resets at a provider-specific timezone.

@@ -22,6 +22,9 @@ platform/out/
 platform/.turbo/
 platform/next-env.d.ts
 
+# fetched on demand by `make obs-up`
+docker-compose.langfuse.yml
+
 # local artifacts
 .DS_Store
 *.log

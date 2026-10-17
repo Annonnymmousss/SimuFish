@@ -1,0 +1,46 @@
+# Langfuse overrides. Applied on top of the upstream compose, which `make obs-up`
+# downloads — see the Makefile. Runs under its own compose project
+# (`simufish-obs`) so `make down` and `make obs-down` cannot remove each other's
+# containers, networks or volumes.
+#
+# Two things we change:
+#
+# 1. Ports. Upstream publishes Postgres on 5432, Redis on 6379, ClickHouse on
+#    8123/9000 and MinIO on 9090/9091 — all of which collide with whatever you
+#    already run locally (a system Postgres, for one). Langfuse's services reach
+#    each other over the compose network, so the host does not need them at all:
+#    only the web UI is published, on 3001 (3000 is our frontend).
+#    Trade-off: without MinIO on the host, media attachments in the Langfuse UI
+#    will not load. We send traces only, so that is fine.
+#
+# 2. Seeding. The instance is initialised with the same API keys the app already
+#    has in .env, so tracing works on first boot with no click-through.
+services:
+  langfuse-web:
+    ports: !override
+      - "3001:3000"
+    environment:
+      LANGFUSE_INIT_ORG_ID: ${LANGFUSE_INIT_ORG_ID:-simufish}
+      LANGFUSE_INIT_ORG_NAME: ${LANGFUSE_INIT_ORG_NAME:-SimuFish}
+      LANGFUSE_INIT_PROJECT_ID: ${LANGFUSE_INIT_PROJECT_ID:-simufish-dev}
+      LANGFUSE_INIT_PROJECT_NAME: ${LANGFUSE_INIT_PROJECT_NAME:-simufish-dev}
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${SIMUFISH_LANGFUSE_PUBLIC_KEY:-pk-lf-simufish-dev}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${SIMUFISH_LANGFUSE_SECRET_KEY:-sk-lf-simufish-dev}
+      LANGFUSE_INIT_USER_EMAIL: ${LANGFUSE_INIT_USER_EMAIL:-dev@simufish.local}
+      LANGFUSE_INIT_USER_NAME: ${LANGFUSE_INIT_USER_NAME:-SimuFish Dev}
+      LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_INIT_USER_PASSWORD:-simufish-dev-password}
+
+  langfuse-worker:
+    ports: !reset []
+
+  postgres:
+    ports: !reset []
+
+  redis:
+    ports: !reset []
+
+  clickhouse:
+    ports: !reset []
+
+  minio:
+    ports: !reset []

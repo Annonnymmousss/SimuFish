@@ -3,9 +3,13 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 UV := uv
 API_PORT ?= 8000
+# Pulled on demand rather than vendored: Langfuse owns its deployment topology.
+LANGFUSE_COMPOSE_URL ?= https://raw.githubusercontent.com/langfuse/langfuse/main/docker-compose.yml
+# A separate compose project, so `make down` cannot take Langfuse with it.
+OBS_COMPOSE := docker compose -p simufish-obs -f docker-compose.langfuse.yml -f docker-compose.observability.yml
 WEB_PORT ?= 3000
 
-.PHONY: help install up down logs psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed llm-smoke record types eval clean
+.PHONY: help install up down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed llm-smoke record types eval clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -23,6 +27,21 @@ down: ## Stop the local stack
 
 logs: ## Tail database logs
 	docker compose logs -f db
+
+obs-up: ## Start self-hosted Langfuse on :3001 (6 containers; only needed for tracing)
+	@test -f docker-compose.langfuse.yml || curl -fsSL $(LANGFUSE_COMPOSE_URL) -o docker-compose.langfuse.yml
+	$(OBS_COMPOSE) up -d
+	@echo "Langfuse: http://localhost:3001 (login dev@simufish.local / simufish-dev-password)"
+	@echo "It is seeded with the keys in .env; set SIMUFISH_OTEL_ENABLED=true to start exporting."
+
+obs-down: ## Stop Langfuse (keeps its data)
+	$(OBS_COMPOSE) down
+
+obs-logs: ## Tail Langfuse logs
+	$(OBS_COMPOSE) logs -f langfuse-web langfuse-worker
+
+obs-reset: ## Stop Langfuse and delete its data
+	$(OBS_COMPOSE) down -v
 
 psql: ## Open a psql shell on the dev database
 	docker compose exec db psql -U simufish -d simufish
