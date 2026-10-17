@@ -4,6 +4,29 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
+### Phase 2 — One agent, done properly
+- 2.1 Prompt discipline. The registry (files, renderer, variable checks, content-hash versions)
+  landed with 1.5; this adds the **contract** and closes the accounting loop:
+  - Every agent prompt must declare `## Role`, `## Task`, `## Inputs`, `## Output`, `## Constraints`
+    and `## When you do not know`, **each with a body**, and the `Inputs` section must explain every
+    declared `{variable}` — matched on whole words, so `feed` is not considered documented because
+    the section mentions `feedback`. All failures are reported in one pass.
+    `PromptRegistry.validate_all()` enforces it and a unit test runs it over every shipped template,
+    so a non-compliant prompt cannot land. Prompts named `smoke.*` are utility plumbing and exempt;
+    nothing else is.
+  - The abstention section is a correctness requirement, not documentation: the PRD targets ≥90%
+    abstention on unanswerable questions, and an agent cannot refuse if its prompt never said how.
+  - `prompt_version` is now recorded on **every** token-ledger row — live calls, replays and
+    terminal failures — with a `tokens_by_prompt_version` breakdown on `GET /runs/{id}/cost`
+    (migration 0006). A cost or quality regression is therefore traceable to one prompt edit.
+    The field has no default, so a template-less call (legitimate: an agent may build messages from
+    a schema) has to say so explicitly, and the router logs `llm.unattributed_call` when it happens —
+    representable, but never silent. Their tokens are reported as
+    `unattributed_tokens`, so `tokens_by_prompt_version` plus that figure accounts for every token
+    in a run — a breakdown whose parts do not sum to the total cannot be trusted.
+  - `app/agents/prompts/README.md` documents the contract and the conventions (retrieved context
+    goes in a variable, never inline, so the version hash tracks instructions and not data).
+
 ### Phase 1 — LLM plumbing
 - 1.5 Observability and the prompt registry: OpenTelemetry spans around every routed call
   (`simufish.llm.<task>` with a child `simufish.llm.attempt` per provider call), carrying OTel GenAI

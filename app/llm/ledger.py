@@ -42,6 +42,7 @@ def entry_for_response(
     failed_over: bool,
     run_id: UUID | None,
     agent_id: str | None,
+    prompt_version: str | None,
 ) -> LedgerEntry:
     cache_hit = bool(response.metadata.get("cache_hit", False))
     usage = response.usage
@@ -61,6 +62,7 @@ def entry_for_response(
         if cache_hit
         else spec.notional_cost_usd(usage.input_tokens, usage.output_tokens),
         estimated_usage=usage.estimated,
+        prompt_version=prompt_version,
         run_id=run_id,
         agent_id=agent_id,
     )
@@ -74,6 +76,7 @@ def failure_entry(
     attempts: int,
     run_id: UUID | None,
     agent_id: str | None,
+    prompt_version: str | None,
 ) -> LedgerEntry:
     """A terminal failure. Usage is unknown, so it is recorded as zero, not guessed."""
     return LedgerEntry(
@@ -89,6 +92,7 @@ def failure_entry(
         failed_over=False,
         cost_usd=0.0,
         estimated_usage=False,
+        prompt_version=prompt_version,
         run_id=run_id,
         agent_id=agent_id,
     )

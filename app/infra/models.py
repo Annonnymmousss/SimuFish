@@ -76,6 +76,8 @@ class TokenLedgerRow(Base):
     #: What the call would have cost on a paid tier; we run on free tiers.
     cost_usd: Mapped[float] = mapped_column(Float, nullable=False)
     estimated_usage: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    #: Which prompt template version produced this call (see app/agents/prompts).
+    prompt_version: Mapped[str | None] = mapped_column(String(128), index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

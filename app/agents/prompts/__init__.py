@@ -2,8 +2,15 @@
 
 A prompt is a Markdown file under `templates/`. Its *version* is a hash of its
 bytes, which is attached to each request and therefore forms part of the response
-cache key — editing a prompt automatically invalidates its recordings instead of
-silently replaying answers to the old wording.
+cache key and the token-ledger row — editing a prompt automatically invalidates
+its recordings instead of silently replaying answers to the old wording.
+
+Agent prompts must satisfy a **contract**: every one declares who the model is,
+what to produce, the exact output shape, the constraints, and when to abstain.
+The abstention section is not decoration — the PRD targets >=90% abstention on
+unanswerable questions, and an agent cannot refuse if its prompt never told it
+how. See `README.md` in this package; `PromptRegistry.validate_all()` enforces it
+and a unit test runs it over everything shipped.
 
     prompts = PromptRegistry()
     rendered = prompts.render("smoke.ping", question="what is agent memory for?")
@@ -23,6 +30,18 @@ from pathlib import Path
 
 TEMPLATE_DIR = Path(__file__).parent / "templates"
 TEMPLATE_SUFFIX = ".md"
+
+#: Sections every agent prompt must have, as `## ` headings, each with a body.
+#: `Inputs` is not redundant with the `{placeholders}`: those tell the code what to
+#: substitute, while this tells the model what each value *means* ("memories:
+#: retrieved observations whose ids you must cite").
+REQUIRED_SECTIONS = ("Role", "Task", "Inputs", "Output", "Constraints", "When you do not know")
+#: The section that must document every declared variable.
+INPUTS_SECTION = "Inputs"
+#: Name prefixes exempt from the contract: plumbing prompts with no agent behind
+#: them (smoke tests, health probes). Everything else is an agent prompt.
+UTILITY_PREFIXES = ("smoke.",)
+_SECTION = re.compile(r"^##\s+(.+?)\s*$", re.MULTILINE)
 #: `{variable}` but not `{{escaped}}`.
 _PLACEHOLDER = re.compile(r"(?<!\{)\{([a-z_][a-z0-9_]*)\}(?!\})")
 _VERSION_LENGTH = 12
@@ -34,6 +53,10 @@ class PromptNotFoundError(KeyError):
 
 class PromptVariableError(ValueError):
     """Variables were missing or unexpected at render time."""
+
+
+class PromptContractError(ValueError):
+    """An agent prompt is missing part of the contract (see REQUIRED_SECTIONS)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,6 +82,75 @@ class PromptTemplate:
     @cached_property
     def variables(self) -> frozenset[str]:
         return frozenset(_PLACEHOLDER.findall(self.source))
+
+    @cached_property
+    def sections(self) -> tuple[str, ...]:
+        """`## ` headings, in order."""
+        return tuple(_SECTION.findall(self.source))
+
+    @cached_property
+    def blocks(self) -> dict[str, str]:
+        """Casefolded heading -> body text, so emptiness is checkable."""
+        # re.split with a capturing group yields [preamble, heading, body, ...].
+        parts = _SECTION.split(self.source)
+        return {
+            parts[i].strip().casefold(): parts[i + 1].strip() for i in range(1, len(parts) - 1, 2)
+        }
+
+    @property
+    def is_utility(self) -> bool:
+        """Utility prompts are plumbing and exempt from the agent contract."""
+        return self.name.startswith(UTILITY_PREFIXES)
+
+    def missing_sections(self) -> tuple[str, ...]:
+        return tuple(s for s in REQUIRED_SECTIONS if s.casefold() not in self.blocks)
+
+    def empty_sections(self) -> tuple[str, ...]:
+        """Present but blank. A heading alone satisfies nothing."""
+        return tuple(
+            s
+            for s in REQUIRED_SECTIONS
+            if s.casefold() in self.blocks and not self.blocks[s.casefold()]
+        )
+
+    def undocumented_variables(self) -> tuple[str, ...]:
+        """Variables the `Inputs` section never explains to the model.
+
+        Matched on whole words: a substring test would accept `feed` as documented
+        because the section happens to mention `feedback`. Since `\b` treats `_` as a
+        word character, the name `agent_id` does not document a variable called
+        `agent` either — though prose mentioning `agent` on the same line does, which
+        is the right outcome: the point is whether the model was told what it means.
+        """
+        inputs = self.blocks.get(INPUTS_SECTION.casefold(), "")
+        return tuple(
+            sorted(
+                name for name in self.variables if not re.search(rf"\b{re.escape(name)}\b", inputs)
+            )
+        )
+
+    def validate(self) -> None:
+        """Raise unless this prompt satisfies the contract (utilities are exempt).
+
+        Reports every problem at once: fixing a prompt should take one pass.
+        """
+        if self.is_utility:
+            return
+        problems: list[str] = []
+        if missing := self.missing_sections():
+            problems.append(f"missing section(s): {', '.join(missing)}")
+        if empty := self.empty_sections():
+            problems.append(f"empty section(s): {', '.join(empty)}")
+        if undocumented := self.undocumented_variables():
+            problems.append(
+                f"variable(s) not explained under '{INPUTS_SECTION}': {', '.join(undocumented)}"
+            )
+        if problems:
+            raise PromptContractError(
+                f"{self.name} breaks the prompt contract — "
+                + "; ".join(problems)
+                + f". Agent prompts declare: {', '.join(REQUIRED_SECTIONS)}."
+            )
 
     def render(self, **values: object) -> RenderedPrompt:
         missing = self.variables - values.keys()
@@ -100,6 +192,13 @@ class PromptRegistry:
 
     def version(self, name: str) -> str:
         return self.get(name).version
+
+    def validate_all(self) -> list[str]:
+        """Validate every template on disk. Returns the names checked."""
+        names = self.names()
+        for name in names:
+            self.get(name).validate()
+        return names
 
     def names(self) -> list[str]:
         return sorted(

@@ -31,6 +31,7 @@ def spend(run_id: object, tokens: int) -> LedgerEntry:
         failed_over=False,
         run_id=run_id,  # type: ignore[arg-type]
         agent_id=None,
+        prompt_version=None,
     )
 
 
@@ -125,6 +126,7 @@ async def test_replays_neither_spend_budget_nor_are_blocked_by_one() -> None:
             failed_over=False,
             run_id=run,
             agent_id=None,
+            prompt_version=None,
         )
         await ledger.record(replayed)
 

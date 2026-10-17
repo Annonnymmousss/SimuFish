@@ -44,7 +44,13 @@ async def ledger(database: Settings):
         await db.dispose()
 
 
-def entry(run_id: object, *, tokens: int = 100, cache_hit: bool = False) -> LedgerEntry:
+def entry(
+    run_id: object,
+    *,
+    tokens: int = 100,
+    cache_hit: bool = False,
+    prompt_version: str | None = "persona.turn@abc123",
+) -> LedgerEntry:
     return entry_for_response(
         task="persona_turn",
         spec=SPEC,
@@ -60,6 +66,7 @@ def entry(run_id: object, *, tokens: int = 100, cache_hit: bool = False) -> Ledg
         failed_over=False,
         run_id=run_id,  # type: ignore[arg-type]
         agent_id="customer_1",
+        prompt_version=prompt_version,
     )
 
 
@@ -73,6 +80,7 @@ async def test_entries_round_trip_and_stay_scoped_to_their_run(ledger: PostgresL
     assert [e.input_tokens for e in entries] == [120, 80]
     assert [e.outcome for e in entries] == ["ok", "cache_hit"]
     assert entries[0].agent_id == "customer_1"
+    assert entries[0].prompt_version == "persona.turn@abc123"
 
     rollup = CostRollup.of(entries)
     assert rollup.total_tokens == 200
@@ -135,7 +143,26 @@ def test_the_cost_endpoint_rolls_up_recorded_calls(client: TestClient, database:
     assert body["notional_cost_usd"] > 0
     assert body["tokens_by_model"] == {SPEC.name: 1_400}
     assert body["tokens_by_task"] == {"persona_turn": 1_400}
+    assert body["tokens_by_prompt_version"] == {"persona.turn@abc123": 1_400}
+    assert body["unattributed_tokens"] == 0
     assert body["budget"]["spent"] == 1_000
+
+
+def test_the_cost_endpoint_separates_unattributed_spend(
+    client: TestClient, database: Settings
+) -> None:
+    """Every token is accounted for: by prompt version, or explicitly as unattributed."""
+    run = uuid4()
+    _record(database, entry(run, tokens=600))
+    _record(database, entry(run, tokens=400, prompt_version=None))
+
+    body = client.get(f"/api/v1/runs/{run}/cost").json()
+    assert body["tokens_by_prompt_version"] == {"persona.turn@abc123": 600}
+    assert body["unattributed_tokens"] == 400
+    assert (
+        sum(body["tokens_by_prompt_version"].values()) + body["unattributed_tokens"]
+        == (body["total_tokens"])
+    )
 
 
 def test_an_invalid_run_id_is_a_validation_error(client: TestClient) -> None:

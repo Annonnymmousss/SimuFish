@@ -35,6 +35,11 @@ class CostResponse(BaseModel):
     notional_cost_usd: float
     tokens_by_model: dict[str, int]
     tokens_by_task: dict[str, int]
+    #: Which prompt versions this run spent its tokens on.
+    tokens_by_prompt_version: dict[str, int]
+    #: Tokens from calls with no prompt template; with the breakdown above, this
+    #: accounts for every token in the run.
+    unattributed_tokens: int
     budget: BudgetStatus
 
     @classmethod
@@ -52,6 +57,8 @@ class CostResponse(BaseModel):
             notional_cost_usd=rollup.cost_usd,
             tokens_by_model=rollup.by_model,
             tokens_by_task=rollup.by_task,
+            tokens_by_prompt_version=rollup.by_prompt_version,
+            unattributed_tokens=rollup.unattributed_tokens,
             budget=BudgetStatus(
                 ceiling=ceiling,
                 spent=rollup.billable_tokens,

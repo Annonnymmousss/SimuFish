@@ -25,6 +25,7 @@ from app.llm.registry import ModelRegistry, Provider
 from app.llm.retry import RetryPolicy
 from app.llm.router import ModelRouter
 from langchain_core.messages import AIMessage
+from structlog.testing import capture_logs
 
 REQUEST = ChatRequest(messages=(ChatMessage(role="user", content="why did you churn?"),))
 FAST_RETRIES = RetryPolicy(max_attempts=3, base_delay_s=0.0, max_delay_s=0.0)
@@ -499,3 +500,68 @@ async def test_calls_outside_a_run_are_ledgered_but_unbudgeted() -> None:
 
     assert len(ledger.entries) == 1
     assert ledger.entries[0].run_id is None
+
+
+async def test_the_prompt_version_is_recorded_on_the_ledger_row() -> None:
+    """A cost or quality regression must be traceable to a specific prompt edit."""
+    run = uuid4()
+    router, _, ledger = build_metered_router({"openai/gpt-oss-20b": [AIMessage(content="ok")]})
+    request = ChatRequest(messages=REQUEST.messages, prompt_version="persona.turn@abc123def456")
+
+    with call_context(run_id=run):
+        await router.complete("persona_turn", request)  # live
+        await router.complete("persona_turn", request)  # replay
+
+    entries = await ledger.entries_for_run(run)
+    assert [entry.prompt_version for entry in entries] == ["persona.turn@abc123def456"] * 2
+
+    rollup = CostRollup.of(entries)
+    assert rollup.by_prompt_version == {
+        "persona.turn@abc123def456": sum(entry.total_tokens for entry in entries)
+    }
+
+
+async def test_a_failed_call_still_records_which_prompt_asked_for_it() -> None:
+    run = uuid4()
+    router, _, ledger = build_metered_router(
+        {
+            "openai/gpt-oss-20b": [RuntimeError("503 unavailable")],
+            "gemini-3.5-flash-lite": [RuntimeError("500 internal")],
+            "qwen3:8b": [RuntimeError("connection refused")],
+        }
+    )
+    request = ChatRequest(messages=REQUEST.messages, prompt_version="persona.turn@deadbeef")
+
+    with call_context(run_id=run), pytest.raises(AllCandidatesFailedError):
+        await router.complete("persona_turn", request)
+
+    entries = await ledger.entries_for_run(run)
+    assert entries[0].prompt_version == "persona.turn@deadbeef"
+
+
+async def test_calls_without_a_prompt_template_record_no_version() -> None:
+    router, _, ledger = build_metered_router({"openai/gpt-oss-20b": [AIMessage(content="ok")]})
+    await router.complete("persona_turn", REQUEST)
+    assert ledger.entries[0].prompt_version is None
+    assert CostRollup.of(ledger.entries).by_prompt_version == {}
+
+
+async def test_a_call_without_a_prompt_template_is_logged_as_unattributed() -> None:
+    """None stays representable, but it must never be silent."""
+    router, _, _ = build_metered_router({"openai/gpt-oss-20b": [AIMessage(content="ok")]})
+
+    with capture_logs() as logs:
+        await router.complete("persona_turn", REQUEST)  # no prompt_version
+
+    warnings = [entry for entry in logs if entry["event"] == "llm.unattributed_call"]
+    assert warnings and warnings[0]["task"] == "persona_turn"
+
+
+async def test_an_attributed_call_logs_no_warning() -> None:
+    router, _, _ = build_metered_router({"openai/gpt-oss-20b": [AIMessage(content="ok")]})
+    request = ChatRequest(messages=REQUEST.messages, prompt_version="persona.turn@abc123")
+
+    with capture_logs() as logs:
+        await router.complete("persona_turn", request)
+
+    assert not [entry for entry in logs if entry["event"] == "llm.unattributed_call"]

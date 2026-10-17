@@ -177,8 +177,13 @@ class ModelRouter:
         *,
         attempts: int,
         failed_over: bool,
+        prompt_version: str | None,
     ) -> None:
         context = current_context()
+        if prompt_version is None:
+            # Not fatal — some calls legitimately have no template — but it must be
+            # visible, or unattributed spend accumulates unnoticed.
+            _log.warning("llm.unattributed_call", task=task, model=spec.name)
         entry = entry_for_response(
             task=task,
             spec=spec,
@@ -187,6 +192,7 @@ class ModelRouter:
             failed_over=failed_over,
             run_id=context.run_id,
             agent_id=context.agent_id,
+            prompt_version=prompt_version,
         )
         await self._ledger.record(entry)
         await self._budget.record(context.run_id, entry.billable_tokens)
@@ -287,7 +293,12 @@ class ModelRouter:
                     route=[asdict(step) for step in route],
                 )
                 await self._write_ledger(
-                    task, spec, replayed, attempts=0, failed_over=len(route) > 1
+                    task,
+                    spec,
+                    replayed,
+                    attempts=0,
+                    failed_over=len(route) > 1,
+                    prompt_version=request.prompt_version,
                 )
                 _annotate(span, spec, replayed, route, attempts=0)
                 return replayed
@@ -348,7 +359,12 @@ class ModelRouter:
                 route=[asdict(step) for step in route],
             )
             await self._write_ledger(
-                task, spec, response, attempts=attempts, failed_over=failed_over
+                task,
+                spec,
+                response,
+                attempts=attempts,
+                failed_over=failed_over,
+                prompt_version=request.prompt_version,
             )
             _annotate(span, spec, response, route, attempts=attempts)
             return response
@@ -370,6 +386,7 @@ class ModelRouter:
                     attempts=sum(step.attempts for step in route),
                     run_id=context.run_id,
                     agent_id=context.agent_id,
+                    prompt_version=request.prompt_version,
                 )
             )
         raise terminal

@@ -178,15 +178,15 @@ not optional: ~10 RPM will otherwise be the thing that kills every run.
 **Depends on:** 1. **Sessions:** 4–5.
 
 ### 2.0 Learn
-- [ ] Read: LangChain `create_agent` + middleware; structured output (`with_structured_output`, tool-calling vs JSON mode)
-- [ ] Read: validation-gate / repair-loop pattern; typed tool-error envelopes; idempotency keys
-- [ ] Read: LLM-as-judge best practices (explicit rubric, chain-of-thought, position rotation, different model family, Cohen's κ ≥ 0.6)
-- [ ] Answer in note: What are the three failure classes of structured output and the right response to each? Why must the judge be a different model family than the generator?
+- [x] Read: LangChain `create_agent` + middleware; structured output (`with_structured_output`, tool-calling vs JSON mode)
+- [x] Read: validation-gate / repair-loop pattern; typed tool-error envelopes; idempotency keys
+- [x] Read: LLM-as-judge best practices (explicit rubric, chain-of-thought, position rotation, different model family, Cohen's κ ≥ 0.6)
+- [x] Answer in note: What are the three failure classes of structured output and the right response to each? Why must the judge be a different model family than the generator?
 
 ### 2.1 Prompt discipline
-- [ ] Prompts as versioned files (`agents/prompts/<name>.v1.md`) with a renderer and required-variable checks
-- [ ] Prompt contract: role, goal, inputs, **output schema**, constraints, refusal/abstention rule
-- [ ] `prompt_version` recorded on every output row
+- [x] Prompts as files with a renderer and required-variable checks — versioned by **content hash** rather than a `v1` in the filename, so there is no version to remember to bump (landed with 1.5)
+- [x] Prompt contract: Role, Task, Inputs, Output, Constraints, *When you do not know* — each with a body, with `Inputs` explaining every declared variable; enforced by `validate_all()` and a CI test; `smoke.*` utility prompts are exempt
+- [x] `prompt_version` recorded on every output row: ledger rows for live calls, replays and failures, plus a `tokens_by_prompt_version` breakdown on the cost endpoint
 
 ### 2.2 Structured output + validation gates
 - [ ] Pydantic output models with field constraints and enums (never free-text where an enum fits)

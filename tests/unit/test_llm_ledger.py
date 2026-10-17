@@ -36,6 +36,7 @@ def entry(**overrides: object) -> LedgerEntry:
         failed_over=False,
         run_id=RUN,
         agent_id="customer_1",
+        prompt_version="persona.turn@abc123",
     )
 
 
@@ -67,6 +68,7 @@ def test_a_failure_records_zero_usage_rather_than_a_guess() -> None:
         attempts=4,
         run_id=RUN,
         agent_id=None,
+        prompt_version=None,
     )
     assert (failed.input_tokens, failed.output_tokens, failed.cost_usd) == (0, 0, 0.0)
     assert failed.attempts == 4
@@ -99,6 +101,7 @@ def test_rollup_separates_calls_hits_and_failures() -> None:
                 attempts=4,
                 run_id=RUN,
                 agent_id=None,
+                prompt_version=None,
             ),
         ]
     )
@@ -122,6 +125,7 @@ def test_rollup_breaks_tokens_down_by_model_and_task() -> None:
                 failed_over=True,
                 run_id=RUN,
                 agent_id=None,
+                prompt_version=None,
             ),
         ]
     )
@@ -148,6 +152,7 @@ async def test_the_sink_scopes_queries_to_one_run() -> None:
             failed_over=False,
             run_id=other_run,
             agent_id=None,
+            prompt_version=None,
         )
     )
 
@@ -155,3 +160,47 @@ async def test_the_sink_scopes_queries_to_one_run() -> None:
     assert await ledger.billable_tokens_for_run(RUN) == 1_500
     assert await ledger.billable_tokens_for_run(other_run) == 1_500
     assert await ledger.billable_tokens_for_run(uuid4()) == 0
+
+
+def test_the_prompt_breakdown_accounts_for_every_token() -> None:
+    """A breakdown whose parts do not sum to the total cannot be trusted."""
+    attributed = entry()  # carries persona.turn@abc123
+    unattributed = entry_for_response(
+        task="report",
+        spec=FLASH,
+        response=response(model=FLASH.name, provider="google"),
+        attempts=1,
+        failed_over=False,
+        run_id=RUN,
+        agent_id=None,
+        prompt_version=None,
+    )
+    rollup = CostRollup.of([attributed, unattributed])
+
+    assert rollup.by_prompt_version == {"persona.turn@abc123": 1_500}
+    assert rollup.unattributed_tokens == 1_500
+    assert sum(rollup.by_prompt_version.values()) + rollup.unattributed_tokens == (
+        rollup.total_tokens
+    )
+    # The other breakdowns are complete by construction; assert it so they stay that way.
+    assert sum(rollup.by_model.values()) == rollup.total_tokens
+    assert sum(rollup.by_task.values()) == rollup.total_tokens
+
+
+def test_a_run_with_no_templates_reports_all_tokens_as_unattributed() -> None:
+    rollup = CostRollup.of(
+        [
+            entry_for_response(
+                task="persona_turn",
+                spec=GROQ,
+                response=response(),
+                attempts=1,
+                failed_over=False,
+                run_id=RUN,
+                agent_id=None,
+                prompt_version=None,
+            )
+        ]
+    )
+    assert rollup.by_prompt_version == {}
+    assert rollup.unattributed_tokens == rollup.total_tokens
