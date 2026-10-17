@@ -5,6 +5,22 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 1 — LLM plumbing
+- 1.4 Cost accounting and budget guardrails: every call writes one `token_ledger` row (run, agent,
+  task, model, outcome, tokens, latency, cache hit, attempts, notional cost) — including failures
+  and replays, so "where did the tokens go?" is answerable from data. A per-run token ceiling is
+  checked *before* a provider is reached and raises `BudgetExhaustedError`, which never retries and
+  never fails over (the budget is per run, not per provider). `GET /api/v1/runs/{id}/cost` returns
+  the rollup with a by-model and by-task breakdown.
+  - Attribution uses a context variable (`call_context(run_id, agent_id)`), so the Phase 10 loop
+    sets it once per turn instead of threading ids through every call site; concurrent agent turns
+    cannot see each other's context.
+  - Replays are recorded but non-billable: they neither spend budget nor are blocked by one, so a
+    run that is out of budget stays reproducible.
+  - `LedgerEntry`/`CostRollup` moved to `app/domain/cost.py` — import-linter caught infrastructure
+    importing the LLM layer for them, and a value object both layers need belongs in the domain.
+  - An empty completion caused by output-budget starvation is now non-retryable: a reasoning model
+    starved at the same ceiling fails identically, so retrying it wasted three attempts and tripped
+    the circuit breaker (observed live with gpt-oss-20b at a 256-token cap).
 - 1.3 Response cache and deterministic replay (`llm_cache`): key = SHA-256 of prompt, model,
   sampling and `prompt_version`, so editing a prompt invalidates its recordings and a parameter the
   model ignores does not fragment the cache. Three modes — `live` (call and record), `cache_first`

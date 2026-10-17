@@ -151,9 +151,9 @@ not optional: ~10 RPM will otherwise be the thing that kills every run.
 - [x] `make record t=<path>` re-records intentionally (runs the target in `live` mode)
 
 ### 1.4 Cost & budget guardrails
-- [ ] `token_ledger` rows per call: run_id, agent_id, task, model, in/out tokens, latency, cache_hit, cost estimate
-- [ ] Per-run hard ceiling + per-phase soft warnings; exceeding the ceiling raises `BudgetExhausted`, which callers handle as **graceful degradation**, never a crash
-- [ ] `GET /runs/{id}/cost` returns the ledger rollup
+- [x] `token_ledger` rows per call: run_id, agent_id, task, model, outcome, in/out tokens, latency, cache_hit, attempts, failed_over, notional cost — written for failures and replays too
+- [x] Per-run hard ceiling + per-phase soft warnings; exceeding the ceiling raises `BudgetExhausted`, which callers handle as **graceful degradation**, never a crash
+- [x] `GET /api/v1/runs/{id}/cost` returns the ledger rollup (by model, by task, plus budget status)
 
 ### 1.5 Observability
 - [ ] OTel tracing in the app; Langfuse self-hosted via docker-compose as the OTLP backend
@@ -218,7 +218,7 @@ not optional: ~10 RPM will otherwise be the thing that kills every run.
 - [ ] Same agent runs against Ollama with no code change
 
 **Note:** `docs/notes/02-agent-anatomy-and-gates.md`
-**Pitfalls:** retry loops that resend the same prompt without the error · tools that raise · "just use a bigger model" instead of tightening the schema · judges that score style rather than the rubric.
+**Pitfalls:** reasoning models (gpt-oss) spend the output budget on thinking before emitting a single visible token — set generous `max_output_tokens` per task or they return empty completions · retry loops that resend the same prompt without the error · tools that raise · "just use a bigger model" instead of tightening the schema · judges that score style rather than the rubric.
 
 ---
 

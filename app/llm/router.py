@@ -4,10 +4,13 @@ Every call goes through the same five gates, in this order:
 
   1. candidates   — the task's model, then the failover chain
   2. cache        — a recorded response short-circuits everything below
-  3. breakers     — skip a model or provider that is currently failing
-  4. admission    — wait for RPM/TPM capacity by priority; refuse if RPD is gone
-  5. retries      — full-jitter backoff, retryable errors only
-  6. failover     — on exhaustion, try the next candidate
+  3. budget       — refuse if this run has spent its token ceiling
+  4. breakers     — skip a model or provider that is currently failing
+  5. admission    — wait for RPM/TPM capacity by priority; refuse if RPD is gone
+  6. retries      — full-jitter backoff, retryable errors only
+  7. failover     — on exhaustion, try the next candidate
+
+Every outcome is written to the token ledger, so cost is answerable from data.
 
 The cache sits *above* admission control: a replay costs the provider nothing, so
 it must not spend a free-tier quota or trip a breaker.
@@ -25,8 +28,10 @@ from app.core.config import Settings
 from app.core.logging import get_logger
 from app.llm.base import ChatRequest, ChatResponse
 from app.llm.breaker import BreakerRegistry
+from app.llm.budget import BudgetGuard, current_context
 from app.llm.cache import CacheStore, ResponseCache
-from app.llm.errors import AllCandidatesFailedError, LLMError
+from app.llm.errors import AllCandidatesFailedError, BudgetExhaustedError, LLMError
+from app.llm.ledger import InMemoryLedger, LedgerSink, entry_for_response, failure_entry
 from app.llm.limits import DailyCounterStore, RateLimiter, estimate_tokens
 from app.llm.pool import ProviderPool
 from app.llm.registry import FAILOVER_ORDER, PROVIDER_DEFAULTS, TASK_PRIORITY, ModelSpec, Task
@@ -61,6 +66,8 @@ class ModelRouter:
         counters: DailyCounterStore | None = None,
         cache_store: CacheStore | None = None,
         cache: ResponseCache | None = None,
+        ledger: LedgerSink | None = None,
+        budget: BudgetGuard | None = None,
         limiter: RateLimiter | None = None,
         breakers: BreakerRegistry | None = None,
         policy: RetryPolicy | None = None,
@@ -69,6 +76,12 @@ class ModelRouter:
         self._settings = settings
         self._pool = pool
         self._cache = cache or ResponseCache(settings.llm_mode, cache_store)
+        self._ledger = ledger or InMemoryLedger()
+        self._budget = budget or BudgetGuard(
+            self._ledger,
+            ceiling=settings.run_token_ceiling,
+            warn_fraction=settings.run_token_warn_fraction,
+        )
         self._limiter = limiter or RateLimiter(counters=counters)
         self._breakers = breakers or BreakerRegistry(
             failure_threshold=settings.llm_breaker_failures,
@@ -85,6 +98,14 @@ class ModelRouter:
     @property
     def cache(self) -> ResponseCache:
         return self._cache
+
+    @property
+    def ledger(self) -> LedgerSink:
+        return self._ledger
+
+    @property
+    def budget(self) -> BudgetGuard:
+        return self._budget
 
     @property
     def limiter(self) -> RateLimiter:
@@ -106,6 +127,28 @@ class ModelRouter:
                 if provider != preferred.provider and provider in configured
             ]
         return chain
+
+    async def _write_ledger(
+        self,
+        task: Task,
+        spec: ModelSpec,
+        response: ChatResponse,
+        *,
+        attempts: int,
+        failed_over: bool,
+    ) -> None:
+        context = current_context()
+        entry = entry_for_response(
+            task=task,
+            spec=spec,
+            response=response,
+            attempts=attempts,
+            failed_over=failed_over,
+            run_id=context.run_id,
+            agent_id=context.agent_id,
+        )
+        await self._ledger.record(entry)
+        await self._budget.record(context.run_id, entry.billable_tokens)
 
     async def _call(
         self, spec: ModelSpec, request: ChatRequest, priority: int
@@ -152,6 +195,7 @@ class ModelRouter:
     ) -> ChatResponse:
         """Complete `request` for `task`, or raise `AllCandidatesFailedError`."""
         priority = TASK_PRIORITY[task] if priority is None else priority
+        context = current_context()
         route: list[RouteStep] = []
         last_error: LLMError | None = None
 
@@ -165,6 +209,9 @@ class ModelRouter:
                     failed_over=len(route) > 1,
                     route=[asdict(step) for step in route],
                 )
+                await self._write_ledger(
+                    task, spec, replayed, attempts=0, failed_over=len(route) > 1
+                )
                 return replayed
 
             if not self._cache.may_call_provider:
@@ -175,6 +222,11 @@ class ModelRouter:
                 last_error = last_error or self._cache.miss(spec, request)
                 route.append(RouteStep(spec.name, spec.provider, "cache_miss"))
                 continue
+
+            # Checked here, after the cache: a replay is free, so a run that is out
+            # of budget can still be replayed. Raises out of the loop — failing over
+            # would spend another provider's capacity on a budget that is already gone.
+            await self._budget.check(context.run_id)
 
             if not self._breakers.allow(provider=spec.provider, model=spec.name):
                 route.append(
@@ -191,6 +243,8 @@ class ModelRouter:
 
             try:
                 response, attempts = await self._call(spec, request, priority)
+            except BudgetExhaustedError:
+                raise
             except LLMError as error:
                 last_error = error
                 attempts = _attempt_count(error.details)
@@ -207,21 +261,45 @@ class ModelRouter:
                 continue
 
             route.append(RouteStep(spec.name, spec.provider, "ok", attempts))
+            failed_over = len(route) > 1
             response.metadata.update(
                 task=task,
                 priority=priority,
                 attempts=attempts,
-                failed_over=len(route) > 1,
+                failed_over=failed_over,
                 route=[asdict(step) for step in route],
+            )
+            await self._write_ledger(
+                task, spec, response, attempts=attempts, failed_over=failed_over
             )
             return response
 
-        if last_error is not None and route and all(step.outcome == "cache_miss" for step in route):
-            # Nothing was tried but the cache: surface the actionable error, not a
-            # generic "everything failed".
-            raise last_error.with_route([asdict(step) for step in route])
+        # One ledger row per `complete()` call, recording the error the caller
+        # actually sees; each candidate's own failure is already in the route.
+        terminal = self._terminal_error(task, route, last_error)
+        if last_error is not None:
+            await self._ledger.record(
+                failure_entry(
+                    task=task,
+                    spec=self.candidates(task)[0],
+                    outcome=terminal.code,
+                    attempts=sum(step.attempts for step in route),
+                    run_id=context.run_id,
+                    agent_id=context.agent_id,
+                )
+            )
+        raise terminal
 
-        raise AllCandidatesFailedError(
+    @staticmethod
+    def _terminal_error(
+        task: Task, route: list[RouteStep], last_error: LLMError | None
+    ) -> LLMError:
+        """The error to raise once every candidate is spent."""
+        if last_error is not None and route and all(s.outcome == "cache_miss" for s in route):
+            # Nothing was tried but the cache: surface the actionable error rather
+            # than a generic "everything failed".
+            return last_error.with_route([asdict(step) for step in route])
+        return AllCandidatesFailedError(
             f"No model could serve {task!r}: "
             + ", ".join(f"{step.model} -> {step.outcome}" for step in route),
             provider=last_error.provider if last_error else None,

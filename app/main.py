@@ -16,6 +16,7 @@ from app.core.logging import configure_logging, get_logger
 from app.core.middleware import RequestContextMiddleware
 from app.infra.db import Database
 from app.infra.repositories.llm_cache import PostgresCacheStore
+from app.infra.repositories.llm_ledger import PostgresLedger
 from app.infra.repositories.llm_usage import PostgresDailyCounters
 from app.llm.limits import RateLimiter
 from app.llm.pool import ProviderPool
@@ -46,6 +47,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             limiter=RateLimiter(counters=PostgresDailyCounters(app.state.db)),
             # Recorded responses make replay_only runs free and reproducible.
             cache_store=PostgresCacheStore(app.state.db),
+            # Cost accounting and per-run budgets survive a restart.
+            ledger=PostgresLedger(app.state.db),
         )
         _log.info(
             "app.startup",
@@ -56,6 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             provider_override=settings.llm_provider_override,
             max_attempts=settings.llm_max_attempts,
             failover=settings.llm_failover,
+            run_token_ceiling=settings.run_token_ceiling,
             llm_mode=settings.llm_mode,
             embeddings_enabled=settings.embeddings_enabled,
         )

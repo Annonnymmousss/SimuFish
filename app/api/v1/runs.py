@@ -1,0 +1,72 @@
+"""Run endpoints. Phase 1.4 ships the cost rollup; the runs themselves land in Phase 10."""
+
+from __future__ import annotations
+
+from uuid import UUID
+
+from fastapi import APIRouter
+from pydantic import BaseModel
+
+from app.api.deps import LLMRouterDep
+from app.domain.cost import CostRollup
+
+router = APIRouter(prefix="/runs", tags=["runs"])
+
+
+class BudgetStatus(BaseModel):
+    ceiling: int
+    spent: int
+    remaining: int
+    exhausted: bool
+
+
+class CostResponse(BaseModel):
+    run_id: UUID
+    calls: int
+    cache_hits: int
+    cache_hit_rate: float
+    failures: int
+    input_tokens: int
+    output_tokens: int
+    total_tokens: int
+    #: Tokens that actually reached a provider; replays are free.
+    billable_tokens: int
+    #: What this run would have cost on a paid tier — we run on free tiers.
+    notional_cost_usd: float
+    tokens_by_model: dict[str, int]
+    tokens_by_task: dict[str, int]
+    budget: BudgetStatus
+
+    @classmethod
+    def of(cls, run_id: UUID, rollup: CostRollup, *, ceiling: int) -> CostResponse:
+        return cls(
+            run_id=run_id,
+            calls=rollup.calls,
+            cache_hits=rollup.cache_hits,
+            cache_hit_rate=rollup.cache_hit_rate,
+            failures=rollup.failures,
+            input_tokens=rollup.input_tokens,
+            output_tokens=rollup.output_tokens,
+            total_tokens=rollup.total_tokens,
+            billable_tokens=rollup.billable_tokens,
+            notional_cost_usd=rollup.cost_usd,
+            tokens_by_model=rollup.by_model,
+            tokens_by_task=rollup.by_task,
+            budget=BudgetStatus(
+                ceiling=ceiling,
+                spent=rollup.billable_tokens,
+                remaining=max(0, ceiling - rollup.billable_tokens),
+                exhausted=rollup.billable_tokens >= ceiling,
+            ),
+        )
+
+
+@router.get("/{run_id}/cost", response_model=CostResponse)
+async def get_run_cost(run_id: UUID, llm: LLMRouterDep) -> CostResponse:
+    """Token and cost rollup for a run, from the ledger.
+
+    An unknown run is not an error: it reports zeros, because a run that has made
+    no model calls yet is a legitimate state (and runs themselves arrive in Phase 10).
+    """
+    rollup = CostRollup.of(await llm.ledger.entries_for_run(run_id))
+    return CostResponse.of(run_id, rollup, ceiling=llm.budget.ceiling)

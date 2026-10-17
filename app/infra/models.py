@@ -53,6 +53,34 @@ class LLMDailyUsageRow(Base):
     )
 
 
+class TokenLedgerRow(Base):
+    """One row per model call: tokens, cost, outcome, and who it belongs to."""
+
+    __tablename__ = "token_ledger"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    #: Null for calls made outside a run (world building, smoke tests).
+    run_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), index=True)
+    agent_id: Mapped[str | None] = mapped_column(String(64))
+    task: Mapped[str] = mapped_column(String(32), nullable=False)
+    model: Mapped[str] = mapped_column(String(128), nullable=False)
+    provider: Mapped[str] = mapped_column(String(32), nullable=False)
+    #: "ok", "cache_hit", or the error code of a terminal failure.
+    outcome: Mapped[str] = mapped_column(String(48), nullable=False)
+    input_tokens: Mapped[int] = mapped_column(Integer, nullable=False)
+    output_tokens: Mapped[int] = mapped_column(Integer, nullable=False)
+    latency_ms: Mapped[float] = mapped_column(Float, nullable=False)
+    cache_hit: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False)
+    failed_over: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    #: What the call would have cost on a paid tier; we run on free tiers.
+    cost_usd: Mapped[float] = mapped_column(Float, nullable=False)
+    estimated_usage: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
 class LLMCacheRow(Base):
     """One recorded model response, keyed by everything that can change the answer."""
 

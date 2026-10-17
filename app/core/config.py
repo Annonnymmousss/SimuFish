@@ -66,6 +66,8 @@ class Settings(BaseSettings):
     llm_breaker_cooldown_s: float = Field(default=30.0, gt=0)
     llm_failover: bool = True
     run_token_ceiling: int = Field(default=500_000, ge=1_000)
+    #: Fraction of the ceiling at which a run logs a single warning.
+    run_token_warn_fraction: float = Field(default=0.8, gt=0, le=1)
 
     # --- embeddings [phase 5] ------------------------------------------------
     embeddings_enabled: bool = False

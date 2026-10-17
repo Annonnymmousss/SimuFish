@@ -287,16 +287,20 @@ class LangChainChatProvider:
                 model=self._spec.name,
             )
         if not text.strip():
+            starved = finish in _TRUNCATED_FINISH
             hint = (
                 " The token budget was spent before any text was emitted"
                 " — raise max_output_tokens (reasoning models spend it on thinking first)."
-                if finish in _TRUNCATED_FINISH
+                if starved
                 else ""
             )
             raise MalformedResponseError(
                 f"{self._spec.provider} returned no text (finish_reason={finish!r}).{hint}",
                 provider=self._spec.provider,
                 model=self._spec.name,
+                # Retrying the same prompt with the same ceiling starves identically:
+                # fail over instead of burning three more attempts and the breaker.
+                retryable=not starved,
             )
 
         return ChatResponse(

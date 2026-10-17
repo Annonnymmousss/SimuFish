@@ -4,16 +4,20 @@ from __future__ import annotations
 
 import random
 from typing import Any, cast
+from uuid import uuid4
 
 import pytest
 from app.core.config import Settings
 from app.llm.base import ChatMessage, ChatRequest
 from app.llm.breaker import BreakerRegistry
+from app.llm.budget import BudgetGuard, call_context
 from app.llm.cache import InMemoryCacheStore, ResponseCache
 from app.llm.errors import (
     AllCandidatesFailedError,
+    BudgetExhaustedError,
     CacheMissError,
 )
+from app.llm.ledger import CostRollup, InMemoryLedger
 from app.llm.limits import InMemoryDailyCounters, RateLimiter
 from app.llm.pool import ProviderPool
 from app.llm.providers import ModelBuilder
@@ -364,3 +368,134 @@ async def test_a_failed_call_is_not_recorded() -> None:
     with pytest.raises(AllCandidatesFailedError):
         await router.complete("persona_turn", REQUEST)
     assert store.entries == {}
+
+
+# ------------------------------------------------------------ ledger & budget
+
+
+def build_metered_router(
+    scripts: dict[str, Any], *, ceiling: int = 500_000, store: InMemoryCacheStore | None = None
+) -> tuple[ModelRouter, dict[str, ScriptedModel], InMemoryLedger]:
+    ledger = InMemoryLedger()
+    # The ceiling is applied to the guard directly: Settings floors it at 1k, and
+    # these tests want tiny budgets.
+    router, models = build_router(scripts, llm_mode="live")
+    router._cache = ResponseCache("cache_first", store or InMemoryCacheStore())
+    router._ledger = ledger
+    router._budget = BudgetGuard(ledger, ceiling=ceiling)
+    return router, models, ledger
+
+
+async def test_every_call_writes_one_ledger_row() -> None:
+    run = uuid4()
+    router, _, ledger = build_metered_router(
+        {
+            "openai/gpt-oss-20b": [
+                AIMessage(
+                    content="price rose",
+                    usage_metadata={"input_tokens": 90, "output_tokens": 30, "total_tokens": 120},
+                )
+            ]
+        }
+    )
+
+    with call_context(run_id=run, agent_id="customer_2"):
+        await router.complete("persona_turn", REQUEST)
+
+    entries = await ledger.entries_for_run(run)
+    assert len(entries) == 1
+    recorded = entries[0]
+    assert recorded.task == "persona_turn"
+    assert (recorded.model, recorded.outcome) == ("openai/gpt-oss-20b", "ok")
+    assert (recorded.input_tokens, recorded.output_tokens) == (90, 30)
+    assert recorded.agent_id == "customer_2"
+    assert recorded.cost_usd > 0
+
+
+async def test_a_replay_is_ledgered_as_free() -> None:
+    run = uuid4()
+    router, _, ledger = build_metered_router({"openai/gpt-oss-20b": [AIMessage(content="ok")]})
+
+    with call_context(run_id=run):
+        await router.complete("persona_turn", REQUEST)  # live
+        await router.complete("persona_turn", REQUEST)  # replay
+
+    rollup = CostRollup.of(await ledger.entries_for_run(run))
+    assert rollup.calls == 2
+    assert rollup.cache_hits == 1
+    assert rollup.cache_hit_rate == 0.5
+    assert rollup.billable_tokens < rollup.total_tokens
+
+
+async def test_a_terminal_failure_is_ledgered_with_its_outcome() -> None:
+    run = uuid4()
+    router, _, ledger = build_metered_router(
+        {
+            "openai/gpt-oss-20b": [RuntimeError("503 unavailable")],
+            "gemini-3.5-flash-lite": [RuntimeError("500 internal")],
+            "qwen3:8b": [RuntimeError("connection refused")],
+        }
+    )
+
+    with call_context(run_id=run), pytest.raises(AllCandidatesFailedError):
+        await router.complete("persona_turn", REQUEST)
+
+    entries = await ledger.entries_for_run(run)
+    assert [entry.outcome for entry in entries] == ["all_candidates_failed"]
+    assert entries[0].attempts == FAST_RETRIES.max_attempts * 3
+
+
+async def test_an_exhausted_budget_refuses_before_reaching_a_provider() -> None:
+    run = uuid4()
+    router, models, _ = build_metered_router(
+        {"openai/gpt-oss-20b": [AIMessage(content="ok")]}, ceiling=1_000
+    )
+    await router.budget.record(run, 1_000)
+
+    with call_context(run_id=run), pytest.raises(BudgetExhaustedError) as caught:
+        await router.complete("persona_turn", REQUEST)
+
+    assert all(m.calls == 0 for m in models.values()), "spent budget still called a provider"
+    assert caught.value.ceiling == 1_000
+
+
+async def test_an_exhausted_budget_does_not_fail_over() -> None:
+    """Failing over would spend another provider's capacity on a budget already gone."""
+    run = uuid4()
+    router, models, _ = build_metered_router(
+        {"openai/gpt-oss-20b": [AIMessage(content="ok")]}, ceiling=10
+    )
+    await router.budget.record(run, 10)
+
+    with call_context(run_id=run), pytest.raises(BudgetExhaustedError):
+        await router.complete("persona_turn", REQUEST)
+
+    assert sum(model.calls for model in models.values()) == 0
+
+
+async def test_a_spent_budget_can_still_be_replayed() -> None:
+    """Replays are free, so a run out of budget stays reproducible."""
+    run = uuid4()
+    store = InMemoryCacheStore()
+    router, _, _ = build_metered_router(
+        {"openai/gpt-oss-20b": [AIMessage(content="recorded")]}, store=store
+    )
+    with call_context(run_id=run):
+        await router.complete("persona_turn", REQUEST)
+
+    await router.budget.record(run, router.budget.ceiling)
+    with call_context(run_id=run):
+        replayed = await router.complete("persona_turn", REQUEST)
+
+    assert replayed.text == "recorded"
+    assert replayed.metadata["cache_hit"] is True
+
+
+async def test_calls_outside_a_run_are_ledgered_but_unbudgeted() -> None:
+    router, _, ledger = build_metered_router(
+        {"gemini-3.8-flash": [AIMessage(content="world")]}, ceiling=1
+    )
+    await router.complete("world_build", REQUEST)  # no call_context
+
+    assert len(ledger.entries) == 1
+    assert ledger.entries[0].run_id is None

@@ -26,10 +26,16 @@ class LLMError(AppError):
         model: str | None = None,
         retry_after_s: float | None = None,
         cause: str | None = None,
+        retryable: bool | None = None,
     ) -> None:
         self.provider = provider
         self.model = model
         self.retry_after_s = retry_after_s
+        # Some failures are retryable in general but not in this instance — e.g. an
+        # empty completion is worth retrying unless it was empty *because* the
+        # output budget ran out, which will happen again identically.
+        if retryable is not None:
+            self.retryable = retryable
         super().__init__(
             message,
             details={
@@ -84,6 +90,32 @@ class DailyQuotaExhaustedError(LLMError):
     code = "daily_quota_exhausted"
     status = HTTPStatus.TOO_MANY_REQUESTS
     message = "The model's daily free-tier quota is exhausted."
+
+
+class BudgetExhaustedError(LLMError):
+    """A run hit its token ceiling.
+
+    Never retryable and never a reason to fail over — the budget is per run, not
+    per provider. The run executor is expected to stop the run gracefully and
+    report what it has, rather than crash mid-round.
+    """
+
+    code = "budget_exhausted"
+    status = HTTPStatus.TOO_MANY_REQUESTS
+    message = "The run's token budget is exhausted."
+
+    def __init__(
+        self,
+        message: str | None = None,
+        *,
+        run_id: object = None,
+        spent: int = 0,
+        ceiling: int = 0,
+    ) -> None:
+        super().__init__(message, cause=None)
+        self.spent = spent
+        self.ceiling = ceiling
+        self.details.update(run_id=str(run_id) if run_id else None, spent=spent, ceiling=ceiling)
 
 
 class CacheMissError(LLMError):

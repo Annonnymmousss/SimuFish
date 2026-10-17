@@ -122,6 +122,17 @@ async def test_empty_completion_raises_malformed_response() -> None:
     assert caught.value.retryable is True
 
 
+async def test_an_empty_completion_caused_by_truncation_is_not_retryable() -> None:
+    """A reasoning model starved of output budget fails identically every time."""
+    message = AIMessage(content="", response_metadata={"finish_reason": "length"})
+    provider, _ = provider_for(message)
+    with pytest.raises(MalformedResponseError) as caught:
+        await provider.complete(REQUEST)
+
+    assert caught.value.retryable is False
+    assert "raise max_output_tokens" in caught.value.message
+
+
 async def test_provider_exception_is_classified() -> None:
     provider, _ = provider_for(RuntimeError("429 rate limit reached, retry after 2 seconds"))
     with pytest.raises(RateLimitedError) as caught:

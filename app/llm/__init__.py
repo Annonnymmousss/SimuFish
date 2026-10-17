@@ -14,15 +14,21 @@ and records the route taken on every response.
 
 Phase 1.3: a response cache in front of all of that, with three modes — `live`,
 `cache_first` and `replay_only`. Tests and evals run in `replay_only`, so CI
-never reaches a provider and identical inputs always replay identical bytes. The
-token ledger (1.4) and tracing (1.5) wrap the router without changing it.
+never reaches a provider and identical inputs always replay identical bytes.
+
+Phase 1.4: every call writes a token-ledger row (tokens, cost, outcome, run and
+agent), and a per-run token ceiling refuses calls before they reach a provider so
+a run degrades gracefully instead of burning a day's quota. Tracing (1.5) wraps
+the router without changing it.
 """
 
 from app.llm.base import ChatMessage, ChatProvider, ChatRequest, ChatResponse, Sampling, Usage
 from app.llm.breaker import BreakerRegistry, CircuitBreaker
+from app.llm.budget import BudgetGuard, CallContext, call_context, current_context
 from app.llm.cache import InMemoryCacheStore, ResponseCache, cache_key
 from app.llm.errors import (
     AllCandidatesFailedError,
+    BudgetExhaustedError,
     CacheMissError,
     ContentBlockedError,
     DailyQuotaExhaustedError,
@@ -35,6 +41,7 @@ from app.llm.errors import (
     ProviderUnavailableError,
     RateLimitedError,
 )
+from app.llm.ledger import CostRollup, InMemoryLedger, LedgerEntry, LedgerSink
 from app.llm.limits import RateLimiter, estimate_tokens
 from app.llm.pool import ProviderPool
 from app.llm.registry import MODEL_SPECS, TASK_MODELS, ModelRegistry, ModelSpec, Provider, Task
@@ -46,16 +53,23 @@ __all__ = [
     "TASK_MODELS",
     "AllCandidatesFailedError",
     "BreakerRegistry",
+    "BudgetExhaustedError",
+    "BudgetGuard",
     "CacheMissError",
+    "CallContext",
     "ChatMessage",
     "ChatProvider",
     "ChatRequest",
     "ChatResponse",
     "CircuitBreaker",
     "ContentBlockedError",
+    "CostRollup",
     "DailyQuotaExhaustedError",
     "InMemoryCacheStore",
+    "InMemoryLedger",
     "LLMError",
+    "LedgerEntry",
+    "LedgerSink",
     "MalformedResponseError",
     "ModelNotAvailableError",
     "ModelRegistry",
@@ -76,6 +90,8 @@ __all__ = [
     "Task",
     "Usage",
     "cache_key",
+    "call_context",
+    "current_context",
     "estimate_tokens",
     "with_retries",
 ]

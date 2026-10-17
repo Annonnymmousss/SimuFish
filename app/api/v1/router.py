@@ -2,7 +2,8 @@
 
 from fastapi import APIRouter
 
-from app.api.v1 import scenarios
+from app.api.v1 import runs, scenarios
 
 api_router = APIRouter()
 api_router.include_router(scenarios.router)
+api_router.include_router(runs.router)
