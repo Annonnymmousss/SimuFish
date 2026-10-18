@@ -5,6 +5,33 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 3 — LangGraph core: durable orchestration
+- 3.2 First graph: the world-build pipeline (`app/agents/graph/world_build.py`), five nodes rather
+  than one function — `extract_entities → extract_relations → resolve_entities → derive_rules →
+  await_approval`, with a conditional edge to `request_clarification`.
+  - **Routes on extraction quality.** Nothing extracted, or a majority of entities the text barely
+    supports, stops and names what was unclear instead of building on a guess — a world built on a
+    guess is worse than no world, because everything downstream treats it as fact.
+  - **Relations are constrained to extracted entities** via a 2.2 semantic check, so the model
+    cannot invent nodes by naming them in edges; an invented endpoint is repaired, not accepted.
+  - **Resolution is deterministic and reversible**: duplicate spellings fold by normalised name
+    (`Acme Inc.` = `ACME` = `acme corporation`), the most confident spelling survives, the others
+    become aliases the review screen can show, and relationships are repointed — dropping any edge
+    that folds into a self-loop. Embedding-based resolution is Phase 4, where over-merging two real
+    competitors starts to matter.
+  - **Node caching** (opt-in, off by default) memoises extraction, so iterating on rule derivation
+    costs nothing; production must re-read the scenario, since it may have been edited.
+  - `await_approval` marks the state and ends; 3.4 turns it into a real `interrupt()`.
+- 3.2 two findings:
+  - **Graph state now holds plain dicts, not Pydantic instances.** LangGraph warned it will refuse
+    unregistered types from checkpoints in a future version. A serializer allowlist would have to be
+    threaded through every checkpointer and cache, so state stays msgpack-native instead — which is
+    what 3.1 said state was for. A test serialises state with `allowed_msgpack_modules=None` (the
+    strict future default) to lock it.
+  - **"Nothing found" must be stated, not inferred.** The extraction models defaulted their list to
+    empty, so a reply answering a different question parsed as an empty world. The key is now
+    required (it may be empty), and a wrong-shaped reply is repaired. This surfaced because a test
+    helper rebuilt its stub per sampling combination and silently restarted the script — the stub is
+    now one per model, as a real provider is.
 - 3.1 State design (`app/agents/graph/state.py`). LangGraph checkpoints after every node and
   *replays* nodes after a crash or a fork, which dictates the whole design:
   - **Reducers are replay-safe by construction**: events append-only and **deduplicated by id**

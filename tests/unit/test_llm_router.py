@@ -73,9 +73,14 @@ def build_router(
     models: dict[str, ScriptedModel] = {}
 
     def builder(spec: Any, *_: Any) -> Any:
-        model = ScriptedModel(spec.name, scripts.get(spec.name, [AIMessage(content="ok")]))
-        models[spec.name] = model
-        return model
+        # One stub per model name. The provider rebuilds its client per sampling
+        # combination, and a fresh stub each time would silently restart the
+        # script — which is exactly the bug this once hid.
+        if spec.name not in models:
+            models[spec.name] = ScriptedModel(
+                spec.name, scripts.get(spec.name, [AIMessage(content="ok")])
+            )
+        return models[spec.name]
 
     settings = Settings(
         **{"google_api_key": "g", "groq_api_key": "k", "llm_failover": True, **settings_overrides}

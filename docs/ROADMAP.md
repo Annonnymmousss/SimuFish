@@ -239,9 +239,9 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 - [x] State-size guard: a 20-round, 16-agent state measures **29.6 KB** against a 256 KB budget, and a second test pins `EventRef` so a payload cannot creep in
 
 ### 3.2 First graph: the world-build pipeline
-- [ ] Nodes: `extract_entities → extract_relations → resolve_entities → derive_rules → await_human_approval`
-- [ ] Conditional edge on extraction confidence → `request_clarification`
-- [ ] Node caching enabled in dev so re-running skips completed extraction
+- [x] Nodes: `extract_entities → extract_relations → resolve_entities → derive_rules → await_approval` (the last marks state and ends; 3.4 makes it a real `interrupt()`)
+- [x] Conditional edge on extraction confidence → `request_clarification`
+- [x] Node caching, opt-in and off by default, asserted by exact call counts — production must re-read a scenario that may have been edited
 
 ### 3.3 Checkpointing & recovery
 - [ ] `langgraph-checkpoint-postgres` (`PostgresSaver`), `thread_id = run_id`, same DB as the app
