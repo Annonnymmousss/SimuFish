@@ -5,6 +5,15 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 2 — One agent, done properly
+- 2.5 fix (found by CI, not by the local suite): **a replay must not depend on credentials.**
+  `candidates()` filtered the failover chain by which providers had API keys. While recording, Gemini
+  hit its 15 RPM limit on one judge call and the router failed over, so that response was keyed to
+  Groq. CI replays with no keys at all — Groq was therefore pruned from the chain, and its own
+  recording became unreachable: `CacheMissError` on one of fifty fixtures.
+  The chain is no longer pruned by credentials; an unconfigured provider is skipped *after* the cache
+  check and reported in the route as `provider_not_configured`, like any other skip. A replay
+  contacts nobody, so credentials have no business deciding which recordings are visible.
+  Regression test replays a fallback-keyed recording with both keys unset.
 - 2.5 Eval harness, and the first real agent to point it at:
   - **The importance scorer** (`app/agents/importance.py`) — Phase 5's memory write path needs
     exactly this, scored per archetype rather than per agent so the write path stays affordable.

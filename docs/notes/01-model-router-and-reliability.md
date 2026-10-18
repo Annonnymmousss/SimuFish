@@ -78,7 +78,13 @@ two temperatures that a fixed-sampling model ignores hit one cached entry instea
    Now that specific case is non-retryable.
 5. **Per-test tracer providers.** OpenTelemetry's proxy tracer caches the first real provider, so
    swapping providers between tests silently sent spans to the first exporter.
-6. **Borrowing someone else's compose file.** Langfuse publishes six host ports and assumes it owns
+6. **Credentials decided which recordings were visible.** The failover chain was filtered by which
+   providers had keys — sensible for a live call, wrong for a replay, which contacts nobody. One
+   fixture had been recorded under a fallback model (the preferred one was rate-limited at record
+   time), and CI, which has no keys, pruned that provider from the chain and could not find its own
+   recording. Credential checks now happen *after* the cache lookup. The general lesson: a gate
+   placed before the cache silently changes what the cache can serve.
+7. **Borrowing someone else's compose file.** Langfuse publishes six host ports and assumes it owns
    them; it collided with a local Postgres on 5432, and because it ran under our compose project,
    tearing it down removed our dev network too. Fixed by publishing only the UI port and giving it
    its own project name — the lesson being that an upstream compose file is a dependency, not a

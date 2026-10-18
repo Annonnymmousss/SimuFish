@@ -47,6 +47,7 @@ from app.llm.errors import AllCandidatesFailedError, BudgetExhaustedError, LLMEr
 from app.llm.ledger import InMemoryLedger, LedgerSink, entry_for_response, failure_entry
 from app.llm.limits import DailyCounterStore, RateLimiter, estimate_tokens
 from app.llm.pool import ProviderPool
+from app.llm.providers import is_configured
 from app.llm.registry import FAILOVER_ORDER, PROVIDER_DEFAULTS, TASK_PRIORITY, ModelSpec, Task
 from app.llm.retry import RetryPolicy, with_retries
 
@@ -157,15 +158,21 @@ class ModelRouter:
         return self._breakers
 
     def candidates(self, task: Task) -> list[ModelSpec]:
-        """The preferred model first, then one default per other configured provider."""
+        """The preferred model first, then one default per other provider.
+
+        Deliberately *not* filtered by which providers have credentials. A
+        recorded response is served from the cache without contacting anyone, so
+        filtering here would make a recording unreachable in an environment with
+        no keys — which is exactly what CI is. Credentials are checked in the
+        loop, after the cache, and reported in the route like any other skip.
+        """
         preferred = self._pool.registry.resolve(task, override=self._pool.override)
         chain = [preferred]
         if self._settings.llm_failover and self._pool.override is None:
-            configured = set(self._pool.configured_providers())
             chain += [
                 self._pool.registry.get(PROVIDER_DEFAULTS[provider])
                 for provider in FAILOVER_ORDER
-                if provider != preferred.provider and provider in configured
+                if provider != preferred.provider
             ]
         return chain
 
@@ -317,6 +324,11 @@ class ModelRouter:
             # of budget can still be replayed. Raises out of the loop — failing over
             # would spend another provider's capacity on a budget that is already gone.
             await self._budget.check(context.run_id)
+
+            if not is_configured(spec.provider, self._settings):
+                # Checked after the cache, which needs no credentials at all.
+                route.append(RouteStep(spec.name, spec.provider, "provider_not_configured"))
+                continue
 
             if not self._breakers.allow(provider=spec.provider, model=spec.name):
                 route.append(

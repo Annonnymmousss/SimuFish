@@ -116,10 +116,29 @@ def test_an_override_pins_the_chain_to_one_provider() -> None:
     assert [spec.name for spec in router.candidates("world_build")] == ["qwen3:8b"]
 
 
-def test_unconfigured_providers_are_not_offered_as_fallbacks() -> None:
-    router, _ = build_router({}, google_api_key=None)
+async def test_an_unconfigured_provider_is_skipped_at_call_time_not_filtered_out() -> None:
+    """It stays a candidate so its *recordings* remain reachable without keys.
+
+    Filtering the chain by credentials made a response recorded under a fallback
+    model unreplayable in CI, where no keys exist — see
+    `test_a_recording_made_under_a_fallback_replays_without_any_keys`.
+    """
+    router, models = build_router(
+        {"openai/gpt-oss-20b": [RuntimeError("503 unavailable")]}, google_api_key=None
+    )
     chain = [spec.name for spec in router.candidates("persona_turn")]
-    assert not any(name.startswith("gemini") for name in chain)
+    assert "gemini-3.5-flash-lite" in chain, "the chain is not pruned by credentials"
+
+    response = await router.complete("persona_turn", REQUEST)
+    route = cast(list[dict[str, Any]], response.metadata["route"])
+
+    assert [step["outcome"] for step in route] == [
+        "provider_unavailable",
+        "provider_not_configured",
+        "ok",
+    ]
+    assert response.model == "qwen3:8b", "it fell through to the one provider that is usable"
+    assert "gemini-3.5-flash-lite" not in models, "no client was built for it"
 
 
 # --------------------------------------------------------------------- routing
@@ -567,3 +586,32 @@ async def test_an_attributed_call_logs_no_warning() -> None:
         await router.complete("persona_turn", request)
 
     assert not [entry for entry in logs if entry["event"] == "llm.unattributed_call"]
+
+
+async def test_a_recording_made_under_a_fallback_replays_without_any_keys() -> None:
+    """The CI failure this fix exists for.
+
+    Recording live, the preferred model hit its rate limit and the call failed
+    over, so the recording was keyed to the *fallback* model. CI then replayed
+    with no credentials at all — and because the chain used to be pruned by
+    credentials, the fallback was no longer a candidate and its own recording
+    became unreachable. A replay contacts nobody, so credentials must not decide
+    which recordings are visible.
+    """
+    store = InMemoryCacheStore()
+
+    # Record: the preferred model is unavailable, so Gemini serves and is recorded.
+    recorder, _, _ = build_cached_router(
+        {"openai/gpt-oss-20b": [RuntimeError("503 unavailable")]}, store=store
+    )
+    recorded = await recorder.complete("persona_turn", REQUEST)
+    assert recorded.provider == "google"
+
+    # Replay in a keyless environment, as CI does.
+    keyless, models = build_router({}, google_api_key=None, groq_api_key=None)
+    keyless._cache = ResponseCache("replay_only", store)
+    replayed = await keyless.complete("persona_turn", REQUEST)
+
+    assert replayed.metadata["cache_hit"] is True
+    assert replayed.provider == "google"
+    assert all(model.calls == 0 for model in models.values()), "replay_only called a provider"
