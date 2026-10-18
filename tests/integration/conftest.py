@@ -10,6 +10,7 @@ from pathlib import Path
 
 import asyncpg
 import pytest
+from app.agents.graph.checkpointer import setup_checkpointer
 from app.core.config import Settings
 from app.main import create_app
 from fastapi.testclient import TestClient
@@ -55,7 +56,13 @@ def settings() -> Settings:
 
 @pytest.fixture(scope="session")
 def database(settings: Settings) -> Iterator[Settings]:
-    """Run migrations against the test database; tear them down afterwards."""
+    """Bring the test schema up, both halves of it, and tear ours down afterwards.
+
+    `make migrate` runs Alembic *and* `setup_checkpointer`, because our
+    migrations own our tables and LangGraph owns its own. The same is true here:
+    anything that suspends a graph needs the checkpoint tables, and so does the
+    truncation below.
+    """
 
     async def ping() -> None:
         conn = await asyncpg.connect(_dsn(settings.database_url))
@@ -68,6 +75,7 @@ def database(settings: Settings) -> Iterator[Settings]:
 
     env = {**os.environ, "ALEMBIC_DATABASE_URL": settings.database_url}
     subprocess.run(["alembic", "upgrade", "head"], cwd=ROOT, env=env, check=True)
+    asyncio.run(setup_checkpointer(settings))
     yield settings
     subprocess.run(["alembic", "downgrade", "base"], cwd=ROOT, env=env, check=True)
 

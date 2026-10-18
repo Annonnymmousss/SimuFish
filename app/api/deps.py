@@ -15,6 +15,7 @@ from app.infra.db import Database
 from app.infra.repositories.scenarios import ScenarioRepository
 from app.llm.pool import ProviderPool
 from app.services.scenarios import ScenarioService
+from app.services.world_build import WorldBuildService
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -68,8 +69,18 @@ LLMPoolDep = Annotated[ProviderPool, Depends(get_llm_pool)]
 LLMDep = Annotated[LLMPipeline, Depends(get_llm)]
 
 
+def get_world_build_service(request: Request) -> WorldBuildService:
+    """Built once, at startup: it owns a compiled graph and a checkpointer pool,
+    neither of which has any per-request state to carry."""
+    service = getattr(request.app.state, "world_build", None)
+    if service is None:  # pragma: no cover
+        raise DependencyUnavailableError("World build service is not initialised.")
+    return service
+
+
 def get_scenario_service(session: SessionDep) -> ScenarioService:
     return ScenarioService(ScenarioRepository(session))
 
 
 ScenarioServiceDep = Annotated[ScenarioService, Depends(get_scenario_service)]
+WorldBuildServiceDep = Annotated[WorldBuildService, Depends(get_world_build_service)]

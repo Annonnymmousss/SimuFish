@@ -16,12 +16,7 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
-from app.agents.graph.checkpointer import (
-    checkpointer,
-    psycopg_dsn,
-    setup_checkpointer,
-    thread_config,
-)
+from app.agents.graph.checkpointer import checkpointer, psycopg_dsn, thread_config
 from app.core.config import Settings
 from app.infra.db import Database
 from app.infra.models import ToolCallRow
@@ -35,16 +30,9 @@ ROOT = Path(__file__).resolve().parents[2]
 KILL_AT = 2
 
 
-@pytest.fixture(scope="session")
-async def checkpoint_tables(database: Settings) -> AsyncIterator[Settings]:
-    """LangGraph owns these tables, so they are created here rather than by Alembic."""
-    await setup_checkpointer(database)
-    yield database
-
-
 @pytest.fixture
-async def db(checkpoint_tables: Settings) -> AsyncIterator[Database]:
-    handle = Database(checkpoint_tables.database_url, pool_size=2, max_overflow=0)
+async def db(database: Settings) -> AsyncIterator[Database]:
+    handle = Database(database.database_url, pool_size=2, max_overflow=0)
     try:
         yield handle
     finally:
@@ -91,17 +79,17 @@ def kill_mid_run(
 
 
 async def test_a_killed_run_resumes_and_writes_nothing_twice(
-    db: Database, checkpoint_tables: Settings
+    db: Database, database: Settings
 ) -> None:
     run_id = uuid4()
 
-    assert kill_mid_run(checkpoint_tables, run_id) == -signal.SIGKILL, "the child did not crash"
+    assert kill_mid_run(database, run_id) == -signal.SIGKILL, "the child did not crash"
     # The killed node's write landed; its state update never did.
     assert await side_effect_rows(db, run_id) == KILL_AT + 1
 
-    async with checkpointer(checkpoint_tables) as saver:
+    async with checkpointer(database) as saver:
         # kill_at=-1: the restarted process must not die.
-        compiled = build_graph(checkpoint_tables, run_id, kill_at=-1).compile(checkpointer=saver)
+        compiled = build_graph(database, run_id, kill_at=-1).compile(checkpointer=saver)
         before = await compiled.aget_state(thread_config(run_id))
 
         assert before.next == (f"step_{KILL_AT}",), "resume must restart the node that died"
@@ -115,9 +103,7 @@ async def test_a_killed_run_resumes_and_writes_nothing_twice(
     assert await side_effect_rows(db, run_id) == NODE_COUNT
 
 
-async def test_exit_durability_loses_the_whole_run(
-    db: Database, checkpoint_tables: Settings
-) -> None:
+async def test_exit_durability_loses_the_whole_run(db: Database, database: Settings) -> None:
     """Why runs use `sync`: with `exit`, a crash leaves nothing to resume from.
 
     `exit` writes one checkpoint when the graph finishes, which a crashed graph
@@ -127,10 +113,10 @@ async def test_exit_durability_loses_the_whole_run(
     """
     run_id = uuid4()
 
-    assert kill_mid_run(checkpoint_tables, run_id, durability="exit") == -signal.SIGKILL
+    assert kill_mid_run(database, run_id, durability="exit") == -signal.SIGKILL
 
-    async with checkpointer(checkpoint_tables) as saver:
-        compiled = build_graph(checkpoint_tables, run_id, kill_at=-1).compile(checkpointer=saver)
+    async with checkpointer(database) as saver:
+        compiled = build_graph(database, run_id, kill_at=-1).compile(checkpointer=saver)
         state = await compiled.aget_state(thread_config(run_id))
 
     assert state.values == {}, "nothing was checkpointed, so there is nothing to resume"
@@ -139,14 +125,12 @@ async def test_exit_durability_loses_the_whole_run(
     assert await side_effect_rows(db, run_id) == KILL_AT + 1
 
 
-async def test_two_runs_cannot_see_each_other_s_progress(
-    db: Database, checkpoint_tables: Settings
-) -> None:
+async def test_two_runs_cannot_see_each_other_s_progress(db: Database, database: Settings) -> None:
     """`thread_id = run_id` is the whole isolation story (PRD 11.1)."""
     first, second = uuid4(), uuid4()
 
-    async with checkpointer(checkpoint_tables) as saver:
-        compiled = build_graph(checkpoint_tables, first, kill_at=-1).compile(checkpointer=saver)
+    async with checkpointer(database) as saver:
+        compiled = build_graph(database, first, kill_at=-1).compile(checkpointer=saver)
         await compiled.ainvoke({"done": []}, config=thread_config(first), durability="sync")
 
         finished = await compiled.aget_state(thread_config(first))
@@ -157,13 +141,13 @@ async def test_two_runs_cannot_see_each_other_s_progress(
 
 
 async def test_every_node_leaves_a_checkpoint_to_resume_or_fork_from(
-    checkpoint_tables: Settings,
+    database: Settings,
 ) -> None:
     """The history 3.5 forks from, and what makes resume land on the right node."""
     run_id = uuid4()
 
-    async with checkpointer(checkpoint_tables) as saver:
-        compiled = build_graph(checkpoint_tables, run_id, kill_at=-1).compile(checkpointer=saver)
+    async with checkpointer(database) as saver:
+        compiled = build_graph(database, run_id, kill_at=-1).compile(checkpointer=saver)
         await compiled.ainvoke({"done": []}, config=thread_config(run_id), durability="sync")
         history = [
             snapshot async for snapshot in compiled.aget_state_history(thread_config(run_id))

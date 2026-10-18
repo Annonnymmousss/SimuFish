@@ -5,6 +5,54 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 3 — LangGraph core: durable orchestration
+- 3.4 Human-in-the-loop approval (`app/domain/review.py`, `app/services/world_build.py`,
+  `app/api/v1/builds.py`). `await_approval` became a real `interrupt()`, and a build became a
+  durable object that happens to be blocked on a person: `POST /scenarios/{id}/build` runs the
+  pipeline and stops, `GET /builds/{id}` says what is being asked, `POST /builds/{id}/review`
+  resumes it with `Command(resume=...)`.
+  - **The pause is two nodes, not one.** `await_human_approval` suspends; `apply_review` merges
+    what came back. Suspending and merging are different jobs, and only the second has anything to
+    decide — which also means a reviewer's decision is visible in state between the two.
+  - **Edits are merged, never substituted.** A review posts *fields*, keyed by the keys the
+    interrupt payload listed; everything it does not name survives, including the evidence spans
+    and the aliases resolution folded in. Accepting replacement objects would have let a review
+    screen silently drop the half of the draft it never rendered — and a lost evidence span is a
+    citation the Phase 12 report can no longer make.
+  - **A round is atomic.** An unknown key, a rename onto another entity's name, an edge pointed at
+    itself: anything refused refuses the whole round, and the build comes back for another look
+    with the reasons attached. A half-applied round leaves the reviewer reading a draft that is
+    neither what the model produced nor what they asked for. Refused rounds are recorded too — an
+    audit trail that hides refused attempts is a worse audit trail.
+  - **Deleting an entity deletes its edges**, recorded as `cause: cascade` rather than as three
+    deletions a human asked for. Renaming one repoints them. These are resolution's own rules,
+    applied to a human instead of to a model.
+  - **The audit timestamp is stamped outside the graph**, in the service, and travels into the
+    checkpoint with the resume value. A node that read a clock would record a different instant
+    every time it was replayed, which is the one thing an audit entry must not do. For the same
+    reason entry ids are `rev1`, `rev2` — derived from position in the history — so a replayed node
+    writes something byte-identical and the append-only channel deduplicates it.
+  - **`status` is not the pause.** Whether a build is waiting is read from the checkpoint's pending
+    interrupt, not from a field a node might not have written yet; `status` records decisions
+    already taken. Two sources that can disagree would eventually disagree.
+  - **A checkpointer is not optional, and the failure is silent.** Compiled without one the graph
+    still pauses and still reports what it wants — it simply cannot be resumed
+    (`Cannot use Command(resume=...) without checkpointer`). The extraction is paid for and thrown
+    away, exactly the waste `exit` durability buys in 3.3. A test pins it.
+  - The application now opens the checkpointer over a **connection pool** rather than
+    `from_conn_string`'s single connection, which the saver serialises behind one lock: two builds
+    suspending at once would otherwise queue behind each other. It opens without waiting, so the
+    API still boots with the database down.
+  - Verified live, not only against a scripted model: a real Gemini build of the HR-tech scenario
+    suspended, took a rename plus a deletion (the edge following the rename, as `cascade`), refused
+    a round that renamed one entity onto another, approved on the third round and then answered 409.
+    One thing the live run showed that a fixture never would: extraction names entities
+    *descriptively* — "new AI HR-tech startup", not "Acme HR" — so the keys a reviewer is handed are
+    only as good as those names. Phase 4's extraction evals own that; renaming is the reviewer's
+    remedy until then.
+  - Found while wiring the tests: the integration fixtures truncated LangGraph's tables but only
+    *created* them inside `test_checkpointing.py`, so running any other integration test against a
+    clean database failed in teardown. Creating them is now part of the shared schema fixture, the
+    same pairing `make migrate` has.
 - 3.3 Checkpointing and recovery (`app/agents/graph/checkpointer.py`). `thread_id = run_id`, in the
   application's own database, with `AsyncPostgresSaver`.
   - **The checkpointer speaks psycopg while the app speaks asyncpg**, so the DSN is translated in one

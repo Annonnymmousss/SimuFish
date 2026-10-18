@@ -1,21 +1,37 @@
 """The world-build pipeline: the project's first real graph.
 
 ```
-extract_entities → extract_relations → resolve_entities → derive_rules → await_approval
-        │
-        └─(confidence too low)→ request_clarification → END
+extract_entities → extract_relations → resolve_entities → derive_rules
+        │                                                      │
+        │                                                      ▼
+        │                                         await_human_approval ◄──┐
+        │                                                      │          │
+        │                                                      ▼          │
+        │                                              apply_review ──────┘
+        │                                                      │  (revise, or refused)
+        └─(confidence too low)→ request_clarification → END    └─(approved)→ END
 ```
 
-Five nodes rather than one function, which is the rule this package states. The
+Small nodes rather than one function, which is the rule this package states. The
 difference shows up the first time a run fails: extraction is cached and
 resolution is deterministic, so a failure in rule derivation re-runs *that* node
 instead of paying for the whole pipeline again, and each step is separately
-visible in a trace.
+visible in a trace. It is also why the pause is two nodes: suspending for a human
+and applying what the human said are different jobs, and only the second one has
+anything to merge.
+
+`await_human_approval` calls `interrupt()`, which is not "return early". The node
+stops mid-flight, the checkpoint records that the graph is waiting, and the
+process may be restarted or killed in between — the build is a durable object
+that happens to be blocked on a person, not a request holding a connection open.
+Resuming re-runs the node from the top, and `interrupt()` returns the reviewer's
+answer instead of suspending again.
 
 What belongs to which phase: the graph mechanics — routing on confidence, node
-caching, the approval pause — are 3.2. The depth behind each node is Phase 4:
-embedding-based entity resolution, graph validation and metrics, provenance back
-to source spans, and the extraction evals that say whether any of it is accurate.
+caching, the approval interrupt and the provenance of a human decision — are
+Phase 3. The depth behind each node is Phase 4: embedding-based entity
+resolution, graph validation and metrics, provenance back to source spans, and
+the extraction evals that say whether any of it is accurate.
 """
 
 from __future__ import annotations
@@ -24,14 +40,25 @@ from collections.abc import Sequence
 from typing import Annotated, Any, Literal, NotRequired, TypedDict
 
 from langgraph.cache.memory import InMemoryCache
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
-from langgraph.types import CachePolicy
+from langgraph.types import CachePolicy, interrupt
 from pydantic import BaseModel, Field
 
 from app.agents.middleware import LLMPipeline
 from app.agents.prompts import PromptRegistry
 from app.agents.structured import run_structured
 from app.core.logging import get_logger
+from app.domain.review import (
+    BuildStatus,
+    PendingReview,
+    Review,
+    ReviewEntry,
+    entity_key,
+    relationship_key,
+    rule_key,
+)
+from app.domain.review import apply_review as domain_apply_review
 from app.domain.world import (
     MIN_CONFIDENCE,
     Entity,
@@ -45,8 +72,6 @@ _log = get_logger("app.agents.graph.world_build")
 #: Extraction is the expensive, deterministic-input step: worth caching while a
 #: developer iterates on the nodes downstream of it.
 _EXTRACTION_TTL_SECONDS = 3_600
-
-BuildStatus = Literal["extracting", "needs_clarification", "awaiting_approval", "failed"]
 
 
 # ------------------------------------------------------------------ llm outputs
@@ -76,6 +101,24 @@ def replace_last[T](_current: T | None, incoming: T | None) -> T | None:
     return incoming
 
 
+def append_by_id(
+    current: list[dict[str, Any]] | None, incoming: list[dict[str, Any]] | None
+) -> list[dict[str, Any]]:
+    """Append, ignoring ids already present — the same contract `SimState` gives
+    its event channel, for the same reason: a resumed or forked graph re-runs the
+    node that wrote the entry, and an audit trail that doubles its entries on a
+    replay is not an audit trail. Entry ids are derived from position, so the
+    second write is byte-identical to the first and drops out here.
+    """
+    merged = list(current or [])
+    seen = {entry["id"] for entry in merged}
+    for entry in incoming or []:
+        if entry["id"] not in seen:
+            seen.add(entry["id"])
+            merged.append(entry)
+    return merged
+
+
 class WorldBuildState(TypedDict):
     """State for one build. Small by construction: text in, structured world out.
 
@@ -96,6 +139,14 @@ class WorldBuildState(TypedDict):
     unclear: NotRequired[list[str]]
     #: Entity names folded together during resolution, for the review screen.
     merged: NotRequired[dict[str, list[str]]]
+    #: The decision the reviewer just handed back, between the node that collected
+    #: it and the node that applies it. Cleared once applied, so a replay of the
+    #: applying node cannot find a second decision to act on.
+    review: NotRequired[dict[str, Any] | None]
+    #: Every human decision on this build, oldest first. Append-only.
+    provenance: Annotated[list[dict[str, Any]], append_by_id]
+    #: Why the last round was refused, shown back with the next review request.
+    rejected: NotRequired[list[str]]
 
 
 class WorldBuildUpdate(TypedDict, total=False):
@@ -107,6 +158,9 @@ class WorldBuildUpdate(TypedDict, total=False):
     status: BuildStatus
     unclear: list[str]
     merged: dict[str, list[str]]
+    review: dict[str, Any] | None
+    provenance: list[dict[str, Any]]
+    rejected: list[str]
 
 
 # --------------------------------------------------------------------- the nodes
@@ -216,14 +270,85 @@ def build_nodes(pipeline: LLMPipeline, prompts: PromptRegistry | None = None) ->
         _log.info("world.clarification_requested", unclear=unclear)
         return {"status": "needs_clarification", "unclear": unclear or ["(nothing extracted)"]}
 
-    async def await_approval(state: WorldBuildState) -> WorldBuildUpdate:
-        """A world is never used unreviewed (PRD 4.5).
+    async def await_human_approval(state: WorldBuildState) -> WorldBuildUpdate:
+        """Suspend until a human has reviewed the draft (PRD 4.5).
 
-        Phase 3.4 turns this into a real `interrupt()` so the graph suspends here
-        and resumes on a human decision; for now it marks the state and ends,
-        which is the same contract with a cruder pause.
+        The call to `interrupt()` does not return on the way in: it raises, the
+        checkpoint records a graph waiting at this node, and the process is free
+        to exit. When the build is resumed with a decision, the node runs again
+        from the top and `interrupt()` hands back what the reviewer said.
+
+        The decision is validated here, at the edge of the graph, because a
+        resume value arrives from outside and is persisted before this node ever
+        sees it — a malformed one would otherwise be replayed on every recovery.
         """
-        return {"status": "awaiting_approval"}
+        answer = interrupt(_review_request(state).model_dump())
+        review = Review.model_validate(answer)
+        _log.info(
+            "world.review_received",
+            decision=review.decision,
+            by=review.by,
+            edits=not review.edits.is_empty,
+        )
+        return {"review": review.model_dump()}
+
+    async def apply_review(state: WorldBuildState) -> WorldBuildUpdate:
+        """Merge the reviewer's edits onto the draft and record what they did.
+
+        Merged, not substituted: an edit names a field, and everything it does
+        not name survives — including the evidence spans and the aliases
+        resolution folded in, which the review screen may never have shown.
+
+        No model call, and no clock: the decision carries its own timestamp, so
+        this node produces the same result every time it is replayed.
+        """
+        review = Review.model_validate(state["review"])
+        history = state.get("provenance") or []
+        outcome = domain_apply_review(
+            entities=state["entities"],
+            relationships=state["relationships"],
+            rules=state["rules"],
+            edits=review.edits,
+        )
+        entry = ReviewEntry(
+            # Position in the history, not a fresh uuid: replay-stable by
+            # construction, which is what lets the channel deduplicate it.
+            id=f"rev{len(history) + 1}",
+            decision=review.decision,
+            by=review.by,
+            at=review.at,
+            note=review.note,
+            changes=tuple(outcome.changes),
+            rejections=tuple(outcome.rejections),
+        )
+        update: WorldBuildUpdate = {
+            "review": None,
+            "provenance": [entry.model_dump()],
+            "rejected": outcome.rejections,
+        }
+        if not outcome.applied:
+            # Atomic: nothing is applied, and the build goes back for another
+            # look with the reasons attached. A half-applied round would leave
+            # the reviewer reading a draft neither they nor the model produced.
+            _log.info("world.review_refused", reasons=outcome.rejections)
+            return {**update, "status": "awaiting_approval"}
+
+        if outcome.changes:
+            update |= {
+                "entities": outcome.entities,
+                "relationships": outcome.relationships,
+                "rules": outcome.rules,
+            }
+        _log.info(
+            "world.review_applied",
+            decision=review.decision,
+            changes=len(outcome.changes),
+            entry=entry.id,
+        )
+        return {
+            **update,
+            "status": "approved" if review.decision == "approve" else "awaiting_approval",
+        }
 
     return {
         "extract_entities": extract_entities,
@@ -231,8 +356,28 @@ def build_nodes(pipeline: LLMPipeline, prompts: PromptRegistry | None = None) ->
         "resolve_entities": resolve_entities,
         "derive_rules": derive_rules,
         "request_clarification": request_clarification,
-        "await_approval": await_approval,
+        "await_human_approval": await_human_approval,
+        "apply_review": apply_review,
     }
+
+
+def _review_request(state: WorldBuildState) -> PendingReview:
+    """What the reviewer is asked, and the keys they must use to answer it.
+
+    The draft itself is already on the state the inspect endpoint returns; the
+    keys are the part a reviewer cannot derive, since rules are addressed by
+    their position in the list they were shown.
+    """
+    history = state.get("provenance") or []
+    return PendingReview(
+        revision=len(history) + 1,
+        entity_keys=tuple(entity_key(index, item) for index, item in enumerate(state["entities"])),
+        relationship_keys=tuple(
+            relationship_key(index, item) for index, item in enumerate(state["relationships"])
+        ),
+        rule_keys=tuple(rule_key(index, item) for index, item in enumerate(state["rules"])),
+        rejected=tuple(state.get("rejected") or []),
+    )
 
 
 def _endpoints_exist(names: Sequence[str]) -> Any:
@@ -300,17 +445,36 @@ def needs_clarification(
     return "request_clarification" if weak > len(entities) / 2 else "extract_relations"
 
 
+def after_review(state: WorldBuildState) -> Literal["await_human_approval", "__end__"]:
+    """Approval is the only way out.
+
+    A revision, or a round that was refused, goes back to the interrupt — with
+    the revised draft, so the reviewer judges what their edits actually produced
+    rather than what they meant them to produce.
+    """
+    # `END` spelled out, because a conditional edge's return type has to be a
+    # Literal and `END` is typed as a plain str.
+    return "__end__" if state["status"] == "approved" else "await_human_approval"
+
+
 def build_world_graph(
     pipeline: LLMPipeline,
     *,
     prompts: PromptRegistry | None = None,
     cache_extraction: bool = False,
+    checkpointer: BaseCheckpointSaver[Any] | None = None,
 ) -> Any:
     """Compile the pipeline.
 
     `cache_extraction` memoises the first node on its inputs, which makes
     iterating on the nodes below it free — the scenario text does not change
     while you are fixing rule derivation.
+
+    A `checkpointer` is what makes the approval interrupt usable. Compiled
+    without one the graph still pauses and still reports what it is waiting for,
+    which is the trap: it looks like it worked, but there is nothing to resume
+    from, so the extraction was paid for and thrown away. The service always
+    supplies one.
     """
     nodes = build_nodes(pipeline, prompts)
     graph: StateGraph[WorldBuildState, None, WorldBuildState, WorldBuildState] = StateGraph(
@@ -325,17 +489,21 @@ def build_world_graph(
     for name in ("extract_relations", "resolve_entities", "derive_rules"):
         graph.add_node(name, nodes[name])
     graph.add_node("request_clarification", nodes["request_clarification"])
-    graph.add_node("await_approval", nodes["await_approval"])
+    graph.add_node("await_human_approval", nodes["await_human_approval"])
+    graph.add_node("apply_review", nodes["apply_review"])
 
     graph.add_edge(START, "extract_entities")
     graph.add_conditional_edges("extract_entities", needs_clarification)
     graph.add_edge("extract_relations", "resolve_entities")
     graph.add_edge("resolve_entities", "derive_rules")
-    graph.add_edge("derive_rules", "await_approval")
-    graph.add_edge("await_approval", END)
+    graph.add_edge("derive_rules", "await_human_approval")
+    graph.add_edge("await_human_approval", "apply_review")
+    graph.add_conditional_edges("apply_review", after_review)
     graph.add_edge("request_clarification", END)
 
-    return graph.compile(cache=InMemoryCache() if cache_extraction else None)
+    return graph.compile(
+        cache=InMemoryCache() if cache_extraction else None, checkpointer=checkpointer
+    )
 
 
 def initial_build_state(scenario: str, documents: str = "") -> WorldBuildState:
@@ -346,4 +514,7 @@ def initial_build_state(scenario: str, documents: str = "") -> WorldBuildState:
         relationships=[],
         rules=[],
         status="extracting",
+        review=None,
+        provenance=[],
+        rejected=[],
     )

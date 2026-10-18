@@ -249,8 +249,8 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 - [x] **Crash test:** `kill -9` mid-graph → restart → resume completes with no duplicated side effects
 
 ### 3.4 Human-in-the-loop
-- [ ] `interrupt()` at `await_human_approval`; API endpoints to inspect pending state and resume with `Command(resume=...)`
-- [ ] Human edits are merged into state (not overwritten) and recorded as a provenance entry
+- [x] `interrupt()` at `await_human_approval`; `POST /scenarios/{id}/build` to start, `GET /builds/{id}` to inspect the pending state, `POST /builds/{id}/review` to resume with `Command(resume=...)`. Reviewing a build that is not waiting is a 409 — approving twice must not look like it worked
+- [x] Human edits are merged into state field-by-field (not overwritten), keyed by the keys the interrupt payload lists, and each round is recorded as one provenance entry with every before/after. A round is atomic: anything refused refuses the whole round and comes back for another look, refusals included in the trail. Deleting an entity cascades to its relationships; renaming one repoints them
 
 ### 3.5 Time travel
 - [ ] Endpoint listing checkpoints for a thread
@@ -262,8 +262,8 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 - [ ] Concurrency bounded by the ModelRouter, not by the graph
 
 **Exit criteria**
-- [ ] A graph survives `kill -9` and resumes to completion; test proves no duplicate writes
-- [ ] Approval interrupt round-trips through the API
+- [x] A graph survives `kill -9` and resumes to completion; test proves no duplicate writes — resumed at the node that died, 5 steps, exactly 5 side-effect rows
+- [x] Approval interrupt round-trips through the API — `tests/integration/test_build_api.py` builds over real Postgres, reads the pending question back in a *separate* request, revises it, approves it, and a second service with its own connection resumes a build it never started
 - [ ] Fork from checkpoint 3 produces a second thread that diverges
 - [ ] Fan-out of 10 branches respects the 10-RPM bucket without 429s
 

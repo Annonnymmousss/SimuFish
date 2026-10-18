@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 from typing import Any
+from uuid import uuid4
 
 import pytest
+from app.agents.graph.checkpointer import thread_config
 from app.agents.graph.world_build import (
     WorldBuildState,
     build_world_graph,
@@ -15,6 +17,7 @@ from app.agents.graph.world_build import (
 from app.agents.middleware import LLMPipeline
 from app.domain.world import Entity
 from langchain_core.messages import AIMessage
+from langgraph.checkpoint.memory import InMemorySaver
 
 from tests.unit.test_llm_router import ScriptedModel, build_router
 
@@ -56,9 +59,22 @@ def reply(payload: dict[str, Any]) -> AIMessage:
 
 
 def graph_for(script: list[Any], *, cache: bool = False) -> tuple[Any, dict[str, ScriptedModel]]:
-    """A compiled graph over a scripted model. All four nodes share one task."""
+    """A compiled graph over a scripted model. All four nodes share one task.
+
+    Always checkpointed: the graph suspends for human approval, and suspending
+    means writing down where it got to, so a graph with nowhere to write cannot
+    pause. In-memory here; Postgres in the integration tests.
+    """
     router, models = build_router({"gemini-3.8-flash": script}, llm_mode="live")
-    return build_world_graph(LLMPipeline(router), cache_extraction=cache), models
+    graph = build_world_graph(
+        LLMPipeline(router), cache_extraction=cache, checkpointer=InMemorySaver()
+    )
+    return graph, models
+
+
+def one_build() -> dict[str, Any]:
+    """A fresh thread, so one test's build cannot see another's."""
+    return thread_config(uuid4())
 
 
 HAPPY_SCRIPT = [
@@ -73,12 +89,15 @@ HAPPY_SCRIPT = [
 
 async def test_a_scenario_becomes_entities_relationships_and_rules() -> None:
     graph, _ = graph_for(HAPPY_SCRIPT)
-    result = await graph.ainvoke(initial_build_state(SCENARIO))
+    config = one_build()
+    result = await graph.ainvoke(initial_build_state(SCENARIO), config=config)
 
     assert [e["name"] for e in result["entities"]] == ["Acme HR", "Beta Payroll"]
     assert len(result["relationships"]) == 1
     assert [r["kind"] for r in result["rules"]] == ["pricing", "legal"]
-    assert result["status"] == "awaiting_approval", "a world is never used unreviewed"
+    # The pipeline does not run to completion: it stops on a person.
+    assert result["__interrupt__"], "a world is never used unreviewed"
+    assert (await graph.aget_state(config)).next == ("await_human_approval",)
 
 
 async def test_each_node_writes_only_what_it_owns() -> None:
@@ -86,16 +105,21 @@ async def test_each_node_writes_only_what_it_owns() -> None:
     graph, _ = graph_for(HAPPY_SCRIPT)
     seen: list[tuple[str, set[str]]] = []
 
-    async for step in graph.astream(initial_build_state(SCENARIO), stream_mode="updates"):
+    async for step in graph.astream(
+        initial_build_state(SCENARIO), config=one_build(), stream_mode="updates"
+    ):
         for node, update in step.items():
-            seen.append((node, set(update)))
+            seen.append((node, set(update) if isinstance(update, dict) else set()))
 
     by_node = dict(seen)
     assert by_node["extract_entities"] == {"entities", "status"}
     assert by_node["extract_relations"] == {"relationships"}
     assert by_node["resolve_entities"] == {"entities", "relationships", "merged"}
     assert by_node["derive_rules"] == {"rules"}
-    assert by_node["await_approval"] == {"status"}
+    # The approval node writes nothing on the way in — it suspends instead. What
+    # it and `apply_review` write once a human answers is in
+    # `test_world_build_review.py`.
+    assert "await_human_approval" not in by_node
 
 
 # -------------------------------------------------------------- the conditional
@@ -121,6 +145,7 @@ def test_routing_depends_on_extraction_quality(confidences: list[float], expecte
         relationships=[],
         rules=[],
         status="extracting",
+        provenance=[],
     )
     assert needs_clarification(state) == expected
 
@@ -138,7 +163,9 @@ def entity_model(index: int, confidence: float) -> Entity:
 async def test_a_thin_scenario_stops_and_names_what_is_unclear() -> None:
     """A world built on a guess is worse than no world: everything downstream trusts it."""
     graph, models = graph_for([reply({"entities": [entity("Vague Co", confidence=0.2)]})])
-    result = await graph.ainvoke(initial_build_state("Something about a market."))
+    result = await graph.ainvoke(
+        initial_build_state("Something about a market."), config=one_build()
+    )
 
     assert result["status"] == "needs_clarification"
     assert result["unclear"] == ["Vague Co"]
@@ -148,7 +175,7 @@ async def test_a_thin_scenario_stops_and_names_what_is_unclear() -> None:
 
 async def test_extracting_nothing_asks_rather_than_proceeding() -> None:
     graph, _ = graph_for([reply({"entities": []})])
-    result = await graph.ainvoke(initial_build_state("..."))
+    result = await graph.ainvoke(initial_build_state("..."), config=one_build())
     assert result["status"] == "needs_clarification"
     assert result["unclear"] == ["(nothing extracted)"]
 
@@ -172,7 +199,7 @@ async def test_duplicate_spellings_fold_into_one_entity() -> None:
             reply({"rules": []}),
         ]
     )
-    result = await graph.ainvoke(initial_build_state(SCENARIO))
+    result = await graph.ainvoke(initial_build_state(SCENARIO), config=one_build())
 
     names = [e["name"] for e in result["entities"]]
     assert names == ["ACME", "Beta Payroll"], "the most confident spelling survives"
@@ -190,7 +217,7 @@ async def test_a_relationship_that_folds_onto_itself_is_dropped() -> None:
             reply({"rules": []}),
         ]
     )
-    result = await graph.ainvoke(initial_build_state(SCENARIO))
+    result = await graph.ainvoke(initial_build_state(SCENARIO), config=one_build())
 
     assert len(result["entities"]) == 1
     assert result["relationships"] == []
@@ -206,7 +233,7 @@ async def test_a_relationship_naming_an_unknown_entity_is_repaired() -> None:
             reply({"rules": []}),
         ]
     )
-    result = await graph.ainvoke(initial_build_state(SCENARIO))
+    result = await graph.ainvoke(initial_build_state(SCENARIO), config=one_build())
 
     assert [r["target"] for r in result["relationships"]] == ["Beta Payroll"]
     assert models["gemini-3.8-flash"].calls == 4, "one call was a repair"
@@ -226,14 +253,17 @@ async def test_caching_skips_extraction_on_an_identical_rerun() -> None:
     graph, models = graph_for([entities, relations, rules, relations, rules], cache=True)
     state = initial_build_state(SCENARIO)
 
-    first = await graph.ainvoke(state)
+    # Two separate builds of the same scenario, so the second starts at START
+    # rather than resuming the first one's pending interrupt. The node cache
+    # belongs to the compiled graph, so it spans both.
+    first = await graph.ainvoke(state, config=one_build())
     assert models["gemini-3.8-flash"].calls == 3
 
-    second = await graph.ainvoke(state)
+    second = await graph.ainvoke(state, config=one_build())
 
     assert models["gemini-3.8-flash"].calls == 5, "extraction ran again"
     assert first["entities"] == second["entities"]
-    assert second["status"] == "awaiting_approval"
+    assert second["__interrupt__"], "and the second build reached the same pause"
 
 
 async def test_caching_is_off_by_default() -> None:
@@ -241,9 +271,9 @@ async def test_caching_is_off_by_default() -> None:
     graph, models = graph_for(HAPPY_SCRIPT * 2)
     state = initial_build_state(SCENARIO)
 
-    await graph.ainvoke(state)
+    await graph.ainvoke(state, config=one_build())
     first = models["gemini-3.8-flash"].calls
-    await graph.ainvoke(state)
+    await graph.ainvoke(state, config=one_build())
 
     assert models["gemini-3.8-flash"].calls == first * 2
 
@@ -259,7 +289,8 @@ def test_the_graph_shape_is_what_the_docstring_claims() -> None:
         "resolve_entities",
         "derive_rules",
         "request_clarification",
-        "await_approval",
+        "await_human_approval",
+        "apply_review",
     } <= nodes
 
 

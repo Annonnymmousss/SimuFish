@@ -32,11 +32,18 @@ from typing import Any
 from uuid import UUID
 
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from psycopg.rows import dict_row
+from psycopg_pool import AsyncConnectionPool
 
 from app.core.config import Settings
 from app.core.logging import get_logger
 
 _log = get_logger("app.agents.graph.checkpointer")
+
+#: What `AsyncPostgresSaver` expects of a connection: autocommit because it manages
+#: its own transactions, no prepared-statement cache because the pool hands the same
+#: statements to different connections, and dict rows because its queries assume them.
+_CONNECTION_KWARGS = {"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row}
 
 
 def psycopg_dsn(database_url: str) -> str:
@@ -51,6 +58,35 @@ async def checkpointer(settings: Settings) -> AsyncIterator[AsyncPostgresSaver]:
     """A checkpointer bound to the application's database."""
     async with AsyncPostgresSaver.from_conn_string(psycopg_dsn(settings.database_url)) as saver:
         yield saver
+
+
+@asynccontextmanager
+async def pooled_checkpointer(
+    settings: Settings, *, max_size: int = 4
+) -> AsyncIterator[AsyncPostgresSaver]:
+    """A checkpointer for the running application, backed by a connection pool.
+
+    `from_conn_string` hands out a *single* connection, which the saver then
+    serialises behind one lock. That is right for a script and wrong for an API:
+    two builds suspending at once would queue behind each other for the length of
+    a checkpoint write. A pool gives each concurrent graph step its own connection.
+
+    The pool is opened without waiting, so the application still boots when the
+    database is down — `/healthz` answers, and a build fails when it is attempted
+    rather than at import time.
+    """
+    pool: AsyncConnectionPool[Any] = AsyncConnectionPool(
+        psycopg_dsn(settings.database_url),
+        min_size=1,
+        max_size=max_size,
+        kwargs=_CONNECTION_KWARGS,
+        open=False,
+    )
+    await pool.open(wait=False)
+    try:
+        yield AsyncPostgresSaver(conn=pool)
+    finally:
+        await pool.close()
 
 
 async def setup_checkpointer(settings: Settings) -> None:

@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 
+from app.agents.graph.checkpointer import pooled_checkpointer
 from app.agents.middleware import LLMPipeline
 from app.api.exception_handlers import register_exception_handlers
 from app.api.v1.health import router as health_router
@@ -24,6 +25,7 @@ from app.infra.repositories.llm_usage import PostgresDailyCounters
 from app.llm.limits import RateLimiter
 from app.llm.pool import ProviderPool
 from app.llm.router import ModelRouter
+from app.services.world_build import WorldBuildService
 
 _log = get_logger("app.main")
 
@@ -35,6 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        resources = AsyncExitStack()
         app.state.settings = settings
         app.state.db = Database(
             settings.database_url,
@@ -58,6 +61,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             ledger=PostgresLedger(app.state.db),
         )
         app.state.llm = LLMPipeline(router)
+        # A build suspends on a human and may be resumed by a different process,
+        # so its progress lives in Postgres, not in this one's memory.
+        app.state.checkpointer = await resources.enter_async_context(pooled_checkpointer(settings))
+        app.state.world_build = WorldBuildService(
+            app.state.llm, app.state.checkpointer, settings=settings
+        )
         _log.info(
             "app.startup",
             env=settings.app_env,
@@ -76,6 +85,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            await resources.aclose()
             await app.state.db.dispose()
             shutdown_tracing()
             _log.info("app.shutdown")
