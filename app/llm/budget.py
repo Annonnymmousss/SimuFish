@@ -31,6 +31,9 @@ class CallContext:
 
     run_id: UUID | None = None
     agent_id: str | None = None
+    #: Simulation round, set by the Phase 10 loop. Part of a tool call's identity,
+    #: so a replayed round cannot repeat a write.
+    round: int | None = None
     #: Which attempt of a structured call this is (1-based). Set by the
     #: structured-output runner; this is what makes first-pass rate computable.
     structured_attempt: int | None = None
@@ -48,6 +51,7 @@ def current_context() -> CallContext:
 def call_context(
     run_id: UUID | None = None,
     agent_id: str | None = None,
+    round: int | None = None,
     structured_attempt: int | None = None,
 ) -> Iterator[CallContext]:
     """Attribute every model call made inside this block to a run and agent."""
@@ -56,6 +60,7 @@ def call_context(
     context = CallContext(
         run_id=run_id if run_id is not None else parent.run_id,
         agent_id=agent_id if agent_id is not None else parent.agent_id,
+        round=round if round is not None else parent.round,
         structured_attempt=(
             structured_attempt if structured_attempt is not None else parent.structured_attempt
         ),

@@ -15,6 +15,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy import text as sql_text
@@ -50,6 +51,36 @@ class LLMDailyUsageRow(Base):
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+
+class ToolCallRow(Base):
+    """One tool invocation. Doubles as the idempotency record for mutating tools."""
+
+    __tablename__ = "tool_calls"
+    __table_args__ = (
+        UniqueConstraint(
+            "run_id", "round", "agent_id", "tool", "args_hash", name="uq_tool_calls_identity"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
+    round: Mapped[int] = mapped_column(Integer, nullable=False, server_default=sql_text("0"))
+    agent_id: Mapped[str] = mapped_column(String(64), nullable=False, server_default="")
+    tool: Mapped[str] = mapped_column(String(64), nullable=False)
+    args_hash: Mapped[str] = mapped_column(String(32), nullable=False)
+    ok: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    error_code: Mapped[str | None] = mapped_column(String(48))
+    #: The rest of the envelope, so a replay reproduces the original exactly.
+    message: Mapped[str | None] = mapped_column(Text)
+    retryable: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=sql_text("false")
+    )
+    #: Kept only for mutating calls, which is what a replay needs to return.
+    data: Mapped[dict[str, object] | None] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
 

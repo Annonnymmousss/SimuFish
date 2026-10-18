@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from app.domain.scenario import Scenario, ScenarioDraft
 from app.infra.models import ScenarioRow
@@ -42,6 +42,18 @@ class ScenarioRepository(SQLAlchemyRepository):
             .order_by(ScenarioRow.created_at.desc(), ScenarioRow.id)
             .limit(limit)
             .offset(offset)
+        )
+        rows = (await self._session.execute(stmt)).scalars().all()
+        return [_to_domain(row) for row in rows]
+
+    async def search(self, query: str, *, limit: int) -> list[Scenario]:
+        """Case-insensitive substring match over title and prompt, newest first."""
+        pattern = f"%{query.strip()}%"
+        stmt = (
+            select(ScenarioRow)
+            .where(or_(ScenarioRow.title.ilike(pattern), ScenarioRow.prompt.ilike(pattern)))
+            .order_by(ScenarioRow.created_at.desc(), ScenarioRow.id)
+            .limit(limit)
         )
         rows = (await self._session.execute(stmt)).scalars().all()
         return [_to_domain(row) for row in rows]

@@ -5,6 +5,32 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 2 — One agent, done properly
+- 2.3 Tools, with four guarantees so an agent loop never has to defend itself (`app/agents/tools/`):
+  - **Typed arguments.** Pydantic validates before the handler runs, and a bad argument returns as a
+    *retryable* envelope the model can correct — it never spends the turn's budget.
+  - **Nothing raises.** Every failure becomes `ToolResult.failed(...)`. Handlers raise `ToolFailure`
+    to name an expected failure (`not_found`, non-retryable, "use search_scenarios to find the right
+    id"); anything unexpected becomes a generic retryable `tool_error`. That distinction is the
+    point: a missing id and a dead database should not look the same to a model.
+  - **Exactly-once writes.** A mutating tool's write and its idempotency record commit in **one
+    transaction**, so there is no window where the write landed but was not recorded: a crash
+    rolls back both, and a retry is free to succeed. Two concurrent duplicates race on the unique
+    key; the loser's transaction — *including its write* — is rolled back and it returns the
+    winner's recorded result. Scoped to the round, so acting again next round is still legitimate;
+    read-only tools are never replayed, because the world changes between calls.
+    A mutating tool registered without a database is **refused at construction** rather than given
+    a weaker guarantee than its name implies. The limit, stated plainly: this covers mutations in
+    our own database, which is what every planned mutating tool does; a tool with an external side
+    effect would need reserve-then-execute with a lease.
+  - **A per-turn budget.** Once spent, calls return `budget_exhausted` ("answer with what you
+    already have") rather than failing the turn. Replays don't consume it.
+  - Two real tools over real rows: `get_scenario` (seed documents opt-in, since they are long) and
+    `search_scenarios` (previews, not whole prompts). Descriptions and field docs are written for the
+    model — they are all it has when choosing a tool.
+  - `tool_calls` (migrations 0008, 0009) is both the idempotency record and an audit trail, storing
+    the **whole envelope** (`message` and `retryable` as well as `error_code`) so a replay reproduces
+    the original result rather than a lossy approximation. Payloads are stored only for mutating
+    calls, which is what a replay needs. `CallContext` gained `round`, which the key needs.
 - 2.2 Structured output with three validation gates (`app/agents/structured.py`):
   1. **Schema** — parse into a Pydantic model; on failure the model is shown its own output plus the
      exact validation errors and asked to fix them (bounded repairs, default 2).

@@ -196,10 +196,10 @@ not optional: ~10 RPM will otherwise be the thing that kills every run.
 - [x] Metrics: `structured_first_pass_rate` derivable from the ledger (attempt index per row) and reported on the cost endpoint
 
 ### 2.3 Tools, done properly
-- [ ] Two real tools (e.g. `search_events`, `get_entity`) with Pydantic args and docstrings written *for the model*
-- [ ] Typed error envelope `{ok:false, error_code, retryable, message}` — tools never raise into the loop
-- [ ] Idempotency key `(run_id, round, agent_id, tool, args_hash)` so a checkpoint replay can't double-write
-- [ ] Tool-call budget per turn; exceeding it ends the turn with a partial result
+- [x] Two real tools over real rows — `get_scenario` and `search_scenarios` (events and entities do not exist until Phase 4; these are what Phase 4's world builder will read)
+- [x] Typed error envelope `{ok, error_code, retryable, message}` — tools never raise; `ToolFailure` names expected failures so `not_found` is distinguishable from an outage
+- [x] Idempotency key `(run_id, round, agent_id, tool, args_hash)` so a checkpoint replay can't double-write — the write and its record commit in one transaction, so neither a crash between them nor a concurrent duplicate can leave a second side effect
+- [x] Tool-call budget per turn; exceeding it returns `budget_exhausted` and `ToolBelt.exhausted` tells the loop to answer with what it has (the loop itself lands in Phase 3)
 
 ### 2.4 Middleware
 - [ ] Middleware for: tracing attrs, token guard, context trimming, retry, PII/secret scrub
