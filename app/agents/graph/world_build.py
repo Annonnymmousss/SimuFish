@@ -147,6 +147,12 @@ class WorldBuildState(TypedDict):
     provenance: Annotated[list[dict[str, Any]], append_by_id]
     #: Why the last round was refused, shown back with the next review request.
     rejected: NotRequired[list[str]]
+    #: Set only on a build that was forked from another one: which build, which
+    #: checkpoint, and when. It lives in state rather than in the checkpoint's
+    #: metadata because metadata belongs to one checkpoint — the next node would
+    #: write a checkpoint without it, and a lineage that disappears after one
+    #: step is not a lineage. No node writes this; `fork` sets it on the copy.
+    forked_from: NotRequired[dict[str, Any] | None]
 
 
 class WorldBuildUpdate(TypedDict, total=False):
@@ -517,4 +523,5 @@ def initial_build_state(scenario: str, documents: str = "") -> WorldBuildState:
         review=None,
         provenance=[],
         rejected=[],
+        forked_from=None,
     )

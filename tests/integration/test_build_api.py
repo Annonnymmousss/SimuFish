@@ -20,7 +20,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from tests.unit.test_llm_router import build_router
-from tests.unit.test_world_build_graph import HAPPY_SCRIPT
+from tests.unit.test_world_build_graph import HAPPY_SCRIPT, reply, rule
 
 pytestmark = pytest.mark.integration
 
@@ -39,9 +39,13 @@ def api(client: TestClient) -> TestClient:
     pipeline; it keeps the app's own checkpointer, which is the thing under test.
     """
     app = _app(client)
-    # Two builds' worth of replies: one test builds the same scenario twice, and
-    # a script that runs dry silently becomes "nothing was extracted".
-    router, _ = build_router({"gemini-3.8-flash": HAPPY_SCRIPT * 2}, llm_mode="live")
+    # Two builds' worth of replies, then rules forever: one test builds the same
+    # scenario twice, and the fork tests resume at rule derivation, which is the
+    # only node that still runs. A script that runs dry silently becomes
+    # "nothing was extracted", which is why it ends in something rather than
+    # nothing.
+    script = [*HAPPY_SCRIPT, *HAPPY_SCRIPT, reply({"rules": [rule("budget")]})]
+    router, _ = build_router({"gemini-3.8-flash": script}, llm_mode="live")
     pipeline = LLMPipeline(router)
     app.state.llm = pipeline
     app.state.world_build = WorldBuildService(
@@ -236,3 +240,117 @@ async def test_the_build_survives_the_process_that_started_it(
     assert api.get(f"/api/v1/builds/{started['build_id']}").json()["provenance"][0]["by"] == (
         "someone else"
     )
+
+
+# --------------------------------------------------------------- time travel
+
+
+def checkpoints(api: TestClient, build_id: str) -> list[dict[str, Any]]:
+    response = api.get(f"/api/v1/builds/{build_id}/checkpoints")
+    assert response.status_code == 200, response.text
+    return list(response.json()["items"])
+
+
+def test_a_build_lists_one_checkpoint_per_node(api: TestClient) -> None:
+    started = start_build(api)
+
+    items = checkpoints(api, started["build_id"])
+
+    assert [item["step"] for item in items] == [4, 3, 2, 1, 0, -1], "newest first"
+    assert [item["next"] for item in items][:2] == [["await_human_approval"], ["derive_rules"]]
+    assert items[-1]["source"] == "input"
+    assert all(item["created_at"] for item in items)
+
+
+def test_forking_from_a_checkpoint_produces_a_second_build_that_diverges(
+    api: TestClient,
+) -> None:
+    """The phase's exit criterion, over real Postgres and real HTTP."""
+    started = start_build(api)
+    before_rules = next(
+        item for item in checkpoints(api, started["build_id"]) if item["next"] == ["derive_rules"]
+    )
+
+    response = api.post(
+        f"/api/v1/builds/{started['build_id']}/fork",
+        json={
+            "checkpoint_id": before_rules["checkpoint_id"],
+            "scenario": "The same market, but the entrant prices at 499 INR per seat.",
+        },
+    )
+
+    assert response.status_code == 201, response.text
+    fork = response.json()
+    assert fork["build_id"] != started["build_id"], "a second build, not a second branch"
+    assert fork["status"] == "awaiting_approval", "it ran on from the fork point and stopped"
+    assert fork["entities"] == started["entities"], "everything before the fork is shared"
+    assert fork["forked_from"]["build_id"] == started["build_id"]
+    assert fork["forked_from"]["step"] == before_rules["step"]
+
+    # Approving the fork leaves the original exactly where it was.
+    review(api, fork["build_id"], decision="approve")
+    original = api.get(f"/api/v1/builds/{started['build_id']}").json()
+    assert original["status"] == "awaiting_approval"
+    assert original["provenance"] == []
+    assert original["forked_from"] is None
+
+
+def test_a_forked_build_is_labelled_in_its_own_history(api: TestClient) -> None:
+    started = start_build(api)
+    at = next(
+        item for item in checkpoints(api, started["build_id"]) if item["next"] == ["derive_rules"]
+    )
+    fork = api.post(
+        f"/api/v1/builds/{started['build_id']}/fork",
+        json={"checkpoint_id": at["checkpoint_id"]},
+    ).json()
+
+    sources = [item["source"] for item in checkpoints(api, fork["build_id"])]
+
+    assert "fork" in sources, "the lineage is readable from the history alone"
+
+
+def test_forking_from_a_checkpoint_that_is_not_in_this_build_is_a_404(api: TestClient) -> None:
+    started = start_build(api)
+
+    response = api.post(
+        f"/api/v1/builds/{started['build_id']}/fork", json={"checkpoint_id": str(uuid4())}
+    )
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "not_found"
+
+
+def test_checkpoints_of_an_unknown_build_are_a_404(api: TestClient) -> None:
+    response = api.get(f"/api/v1/builds/{uuid4()}/checkpoints")
+
+    assert response.status_code == 404, "no history and no such build are different answers"
+
+
+async def test_a_fork_owns_its_data_and_outlives_the_build_it_came_from(
+    api: TestClient, database: Settings
+) -> None:
+    """Why the copy carries every channel version rather than only the changed ones.
+
+    A fork that referenced the source thread's rows would be a fork in name only:
+    deleting the original would gut it. So the source thread is deleted outright,
+    and the fork is read back afterwards.
+    """
+    started = start_build(api)
+    at = next(
+        item for item in checkpoints(api, started["build_id"]) if item["next"] == ["derive_rules"]
+    )
+    fork = api.post(
+        f"/api/v1/builds/{started['build_id']}/fork",
+        json={"checkpoint_id": at["checkpoint_id"]},
+    ).json()
+
+    async with pooled_checkpointer(database) as saver:
+        await saver.adelete_thread(started["build_id"])
+
+    assert api.get(f"/api/v1/builds/{started['build_id']}").status_code == 404
+    surviving = api.get(f"/api/v1/builds/{fork['build_id']}")
+    assert surviving.status_code == 200
+    body = surviving.json()
+    assert body["entities"] == started["entities"], "its own copy, not a reference"
+    assert body["rules"], "and the work it did after the fork"

@@ -58,16 +58,19 @@ def reply(payload: dict[str, Any]) -> AIMessage:
     return AIMessage(content=json.dumps(payload))
 
 
-def graph_for(script: list[Any], *, cache: bool = False) -> tuple[Any, dict[str, ScriptedModel]]:
+def graph_for(
+    script: list[Any], *, cache: bool = False, saver: InMemorySaver | None = None
+) -> tuple[Any, dict[str, ScriptedModel]]:
     """A compiled graph over a scripted model. All four nodes share one task.
 
     Always checkpointed: the graph suspends for human approval, and suspending
     means writing down where it got to, so a graph with nowhere to write cannot
-    pause. In-memory here; Postgres in the integration tests.
+    pause. In-memory here; Postgres in the integration tests. Pass `saver` when a
+    test needs to reach the checkpoints itself, as forking does.
     """
     router, models = build_router({"gemini-3.8-flash": script}, llm_mode="live")
     graph = build_world_graph(
-        LLMPipeline(router), cache_extraction=cache, checkpointer=InMemorySaver()
+        LLMPipeline(router), cache_extraction=cache, checkpointer=saver or InMemorySaver()
     )
     return graph, models
 

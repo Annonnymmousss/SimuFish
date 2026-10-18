@@ -16,9 +16,10 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.agents.graph.timetravel import CheckpointRef
 from app.api.deps import ScenarioServiceDep, WorldBuildServiceDep
 from app.domain.review import (
     BuildStatus,
@@ -27,6 +28,7 @@ from app.domain.review import (
     ReviewEdits,
     ReviewEntry,
 )
+from app.domain.scenario import MAX_PROMPT_CHARS, MIN_PROMPT_CHARS
 from app.domain.world import Entity, Relationship, WorldRule
 from app.services.world_build import BuildSnapshot
 
@@ -49,6 +51,62 @@ class ReviewRequest(BaseModel):
     edits: ReviewEdits = Field(default_factory=ReviewEdits)
 
 
+class ForkRequest(BaseModel):
+    """Where to fork from, and what to change on the way.
+
+    The overrides are the inputs a build is a function of. Changing one and
+    forking at the checkpoint before it reads it is the smallest possible A/B:
+    everything upstream is shared, so the difference between the two builds is
+    the difference between the inputs and nothing else (PRD 11.1).
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    checkpoint_id: str = Field(min_length=1, max_length=64)
+    scenario: str | None = Field(
+        default=None, min_length=MIN_PROMPT_CHARS, max_length=MAX_PROMPT_CHARS
+    )
+    documents: str | None = Field(default=None, max_length=100_000)
+
+
+class ForkOrigin(BaseModel):
+    """Where a forked build came from. Absent on a build that was started fresh."""
+
+    build_id: UUID
+    checkpoint_id: str
+    #: Position in the source build's history, which is the part a human reads.
+    step: int
+    at: str
+
+
+class CheckpointResponse(BaseModel):
+    """One point in a build's history: the state a node was about to see."""
+
+    checkpoint_id: str
+    step: int
+    #: What would run next from here. Empty where the build had finished.
+    next: list[str]
+    created_at: str
+    #: LangGraph's own label: `input`, `loop`, `update` or `fork`.
+    source: str
+
+    @classmethod
+    def of(cls, ref: CheckpointRef) -> CheckpointResponse:
+        return cls(
+            checkpoint_id=ref.id,
+            step=ref.step,
+            next=list(ref.next_nodes),
+            created_at=ref.created_at,
+            source=ref.source,
+        )
+
+
+class CheckpointListResponse(BaseModel):
+    build_id: UUID
+    #: Newest first, as LangGraph orders a thread's history.
+    items: list[CheckpointResponse]
+
+
 class BuildResponse(BaseModel):
     build_id: UUID
     status: BuildStatus
@@ -68,8 +126,10 @@ class BuildResponse(BaseModel):
     rejected: list[str]
     #: Every human decision on this build, oldest first.
     provenance: list[ReviewEntry]
-    #: The checkpoint this answer was read from — the handle Phase 3.5 forks on.
+    #: The checkpoint this answer was read from — the handle a fork is taken at.
     checkpoint_id: str | None
+    #: Set when this build was forked from another one.
+    forked_from: ForkOrigin | None
 
     @classmethod
     def of(cls, snapshot: BuildSnapshot) -> BuildResponse:
@@ -91,6 +151,9 @@ class BuildResponse(BaseModel):
                 ReviewEntry.model_validate(entry) for entry in values.get("provenance") or []
             ],
             checkpoint_id=snapshot.checkpoint_id,
+            forked_from=(
+                ForkOrigin.model_validate(snapshot.forked_from) if snapshot.forked_from else None
+            ),
         )
 
 
@@ -118,6 +181,46 @@ async def build_world(
 async def get_build(build_id: UUID, builds: WorldBuildServiceDep) -> BuildResponse:
     """The draft, the decisions taken on it, and what is being asked now."""
     return BuildResponse.of(await builds.get(build_id))
+
+
+@router.get("/builds/{build_id}/checkpoints", response_model=CheckpointListResponse)
+async def list_checkpoints(
+    build_id: UUID, builds: WorldBuildServiceDep, limit: int = Query(default=50, ge=1, le=500)
+) -> CheckpointListResponse:
+    """Every point this build could be forked from, newest first.
+
+    One per node, because that is how often the graph checkpoints. `next` names
+    what the checkpoint was about to run, which is what a fork there would re-run.
+    """
+    return CheckpointListResponse(
+        build_id=build_id,
+        items=[
+            CheckpointResponse.of(ref) for ref in await builds.checkpoints(build_id, limit=limit)
+        ],
+    )
+
+
+@router.post(
+    "/builds/{build_id}/fork", response_model=BuildResponse, status_code=status.HTTP_201_CREATED
+)
+async def fork_build(
+    build_id: UUID, body: ForkRequest, builds: WorldBuildServiceDep
+) -> BuildResponse:
+    """Start a second build from a point in this one's history and run it.
+
+    The new build has its own id and its own history from that point on; the
+    original is untouched, including by anything the fork goes on to do. What is
+    *shared* is everything before the fork point, which is the saving: the two
+    builds differ by the work after the checkpoint, not by a whole pipeline.
+    """
+    return BuildResponse.of(
+        await builds.fork_build(
+            build_id,
+            checkpoint_id=body.checkpoint_id,
+            scenario=body.scenario,
+            documents=body.documents,
+        )
+    )
 
 
 @router.post("/builds/{build_id}/review", response_model=BuildResponse)

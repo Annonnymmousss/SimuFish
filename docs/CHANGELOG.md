@@ -5,6 +5,38 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 3 — LangGraph core: durable orchestration
+- 3.5 Time travel (`app/agents/graph/timetravel.py`). `GET /builds/{id}/checkpoints` lists every
+  point a build could restart from, and `POST /builds/{id}/fork` starts a second build from one of
+  them with changed inputs. Generic over any graph, because the comparison engine will fork runs
+  rather than builds.
+  - **A checkpoint describes the moment *before* a node runs**, so forking at one re-runs that node
+    and everything after it, and nothing before it. Measured on the world build: forking at rule
+    derivation costs **one** model call where re-running the scenario costs four. That ratio is the
+    argument for the whole mechanism — on free-tier quotas, comparing two interventions by running
+    both from the top costs twice, while forking at the point they differ costs the difference.
+  - **A fork is a new thread, not a branch of the old one.** LangGraph can branch a thread in place
+    by pinning `checkpoint_id`, but then one `thread_id` names two divergent lineages and neither
+    side of an A/B has an address. So the source checkpoint is copied under a new id — with *every*
+    channel version, so the new thread owns its own rows and does not read through to its parent.
+    An integration test deletes the source thread outright and reads the fork back afterwards.
+  - **It is also the only way to change a write-once channel.** `SimState.config` refuses a second,
+    different value by design, so an intervention cannot be introduced by updating state mid-run;
+    it has to be introduced at the moment the state is copied. That is what makes this Phase 11's
+    mechanism rather than a debugging convenience.
+  - **A live fork found a real bug.** Overriding a channel wrote the value but not a version, and a
+    channel with no version does not exist as far as the graph is concerned — so the write was
+    silently discarded and the fork came back claiming no parentage. It surfaced because the build
+    being forked predated the `forked_from` channel, which is precisely the schema-evolution case a
+    fixture would not have produced. Overrides now carry a version; plain state channels are not
+    triggers (`branch:to:<node>` channels are), so bumping one cannot schedule a node.
+  - **Lineage lives in state, not in checkpoint metadata.** Metadata belongs to one checkpoint, so
+    the next node writes one without it; a lineage that disappears after one step is not a lineage.
+  - Also found: the saver's own `aput` indexes `checkpoint_ns` rather than defaulting it, unlike
+    everything that goes through the graph, so the fork spells the root namespace out.
+  - Verified live end to end: the same scenario forked before rule derivation with free pricing
+    instead of 999 INR per seat kept the four extracted entities and produced different rules —
+    "must be offered at zero subscription cost" against "offers its service at 999 INR" — for one
+    model call, with the original still waiting for its own review.
 - 3.4 Human-in-the-loop approval (`app/domain/review.py`, `app/services/world_build.py`,
   `app/api/v1/builds.py`). `await_approval` became a real `interrupt()`, and a build became a
   durable object that happens to be blocked on a person: `POST /scenarios/{id}/build` runs the

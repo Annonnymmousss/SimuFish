@@ -24,6 +24,7 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.types import Command
 
 from app.agents.graph.checkpointer import thread_config
+from app.agents.graph.timetravel import CheckpointRef, fork, history
 from app.agents.graph.world_build import build_world_graph, initial_build_state
 from app.agents.middleware import LLMPipeline
 from app.agents.prompts import PromptRegistry
@@ -58,6 +59,11 @@ class BuildSnapshot:
     def awaiting_approval(self) -> bool:
         return self.pending is not None
 
+    @property
+    def forked_from(self) -> dict[str, Any] | None:
+        origin = self.values.get("forked_from")
+        return dict(origin) if origin else None
+
 
 class WorldBuildService:
     def __init__(
@@ -70,6 +76,9 @@ class WorldBuildService:
         now: Callable[[], datetime] | None = None,
     ) -> None:
         self._graph = build_world_graph(pipeline, prompts=prompts, checkpointer=checkpointer)
+        # Kept as well as handed to the graph: forking reads and writes
+        # checkpoints directly, which is below the level the graph exposes.
+        self._checkpointer = checkpointer
         self._durability = settings.graph_durability
         self._now = now or (lambda: datetime.now(UTC))
 
@@ -111,6 +120,79 @@ class WorldBuildService:
             next_nodes=tuple(state.next),
             checkpoint_id=(state.config or {}).get("configurable", {}).get("checkpoint_id"),
         )
+
+    async def checkpoints(self, build_id: UUID, *, limit: int | None = None) -> list[CheckpointRef]:
+        """A build's history, newest first.
+
+        Asking for the build first, so an unknown id is a 404 rather than an
+        empty list: "no history" and "no such build" are different answers.
+        """
+        await self.get(build_id)
+        return await history(self._graph, build_id, limit=limit)
+
+    async def fork_build(
+        self,
+        build_id: UUID,
+        *,
+        checkpoint_id: str,
+        scenario: str | None = None,
+        documents: str | None = None,
+        into: UUID | None = None,
+    ) -> BuildSnapshot:
+        """Start a second build from a point in this one's history, then run it.
+
+        What the fork re-runs is everything from that checkpoint onward and
+        nothing before it: forking at rule derivation keeps the extraction the
+        original paid for. That is the arithmetic the comparison engine needs —
+        two variants for the cost of one plus the difference between them.
+
+        The new build is resumed immediately, because a fork that sits at the
+        point it was copied from has not told anyone anything yet.
+        """
+        await self.get(build_id)
+        new_id = into or uuid4()
+        # The history is read before the copy rather than after it, because the
+        # step has to be *inside* the value being written — stamping it onto the
+        # dict afterwards would change this process's copy and nothing else.
+        source = next(
+            (ref for ref in await self.checkpoints(build_id) if ref.id == checkpoint_id), None
+        )
+        if source is None:
+            raise NotFoundError(
+                f"Build {build_id} has no checkpoint {checkpoint_id}.",
+                details={"build_id": str(build_id), "checkpoint_id": checkpoint_id},
+            )
+        origin = {
+            "build_id": str(build_id),
+            "checkpoint_id": checkpoint_id,
+            "step": source.step,
+            "at": self._now().isoformat(),
+        }
+        overrides: dict[str, Any] = {"forked_from": origin}
+        if scenario is not None:
+            overrides["scenario"] = scenario
+        if documents is not None:
+            overrides["documents"] = documents
+
+        point = await fork(
+            self._checkpointer,
+            source=build_id,
+            checkpoint_id=checkpoint_id,
+            into=new_id,
+            overrides=overrides,
+        )
+        # Resume with no input: the copied checkpoint already says where to start.
+        await self._graph.ainvoke(None, config=thread_config(new_id), durability=self._durability)
+        snapshot = await self.get(new_id)
+        _log.info(
+            "world.build_forked",
+            build_id=str(new_id),
+            forked_from=str(build_id),
+            step=point.step,
+            overrode=sorted(set(overrides) - {"forked_from"}),
+            status=snapshot.status,
+        )
+        return snapshot
 
     async def review(
         self,

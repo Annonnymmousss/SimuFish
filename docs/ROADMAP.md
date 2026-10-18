@@ -253,8 +253,8 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 - [x] Human edits are merged into state field-by-field (not overwritten), keyed by the keys the interrupt payload lists, and each round is recorded as one provenance entry with every before/after. A round is atomic: anything refused refuses the whole round and comes back for another look, refusals included in the trail. Deleting an entity cascades to its relationships; renaming one repoints them
 
 ### 3.5 Time travel
-- [ ] Endpoint listing checkpoints for a thread
-- [ ] Fork: start a new thread from checkpoint *k* with modified config → the mechanism Phase 11's A/B builds on
+- [x] `GET /builds/{id}/checkpoints` — one per node, newest first, each naming what it was about to run (which is what a fork there would re-run)
+- [x] `POST /builds/{id}/fork` — copies checkpoint *k* into a **new** thread with changed inputs, then runs it. A branch within one thread was rejected: one `thread_id` would name two lineages and neither side of an A/B would have an address. The copy carries every channel version, so the fork owns its data — a test deletes the source thread and reads the fork back. Forking at rule derivation costs **1** model call against 4 to re-run the scenario, and it is the only way to change a write-once channel like `SimState.config`, which is what Phase 11 needs
 
 ### 3.6 Fan-out / fan-in
 - [ ] `Send` for dynamic per-item fan-out (one branch per agent)
@@ -264,7 +264,7 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 **Exit criteria**
 - [x] A graph survives `kill -9` and resumes to completion; test proves no duplicate writes — resumed at the node that died, 5 steps, exactly 5 side-effect rows
 - [x] Approval interrupt round-trips through the API — `tests/integration/test_build_api.py` builds over real Postgres, reads the pending question back in a *separate* request, revises it, approves it, and a second service with its own connection resumes a build it never started
-- [ ] Fork from checkpoint 3 produces a second thread that diverges
+- [x] Fork from checkpoint 3 produces a second thread that diverges — verified live: the same scenario forked before rule derivation, priced free instead of 999 INR, kept the four extracted entities and derived different rules for one model call, with the original still awaiting its own review
 - [ ] Fan-out of 10 branches respects the 10-RPM bucket without 429s
 
 **Note:** `docs/notes/03-durable-execution.md`
