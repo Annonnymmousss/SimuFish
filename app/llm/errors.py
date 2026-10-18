@@ -118,6 +118,18 @@ class BudgetExhaustedError(LLMError):
         self.details.update(run_id=str(run_id) if run_id else None, spent=spent, ceiling=ceiling)
 
 
+class RequestTooLargeError(LLMError):
+    """The prompt cannot fit the model's context window.
+
+    Raised before the call: paying a provider fifteen seconds to say the same
+    thing is worse, and the fix (trim the context) is ours to make.
+    """
+
+    code = "request_too_large"
+    status = HTTPStatus.REQUEST_ENTITY_TOO_LARGE
+    message = "The prompt does not fit the model's context window."
+
+
 class CacheMissError(LLMError):
     """replay_only mode found no recorded response.
 

@@ -7,7 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, Response, status
 from pydantic import BaseModel
 
-from app.api.deps import DatabaseDep, LLMPoolDep, LLMRouterDep, SettingsDep
+from app.api.deps import DatabaseDep, LLMDep, LLMPoolDep, SettingsDep
 from app.core.logging import get_logger
 
 router = APIRouter(tags=["health"])
@@ -45,7 +45,7 @@ async def readyz(
     settings: SettingsDep,
     db: DatabaseDep,
     pool: LLMPoolDep,
-    router: LLMRouterDep,
+    llm: LLMDep,
 ) -> ReadyResponse:
     """Dependencies are reachable: database, LLM providers, embedding model."""
     components: dict[str, Component] = {}
@@ -71,7 +71,8 @@ async def readyz(
             ),
         )
         # An open circuit is degraded, not dead: failover may still serve calls.
-        if tripped := [n for n, state in router.breakers.snapshot().items() if state != "closed"]:
+        circuits = llm.router.breakers.snapshot()
+        if tripped := [name for name, state in circuits.items() if state != "closed"]:
             components["llm_circuits"] = Component(
                 status="disabled", detail=f"open or probing: {', '.join(sorted(tripped))}"
             )

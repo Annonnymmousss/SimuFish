@@ -8,12 +8,12 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.agents.middleware import LLMPipeline
 from app.core.config import Settings, get_settings
 from app.core.errors import DependencyUnavailableError
 from app.infra.db import Database
 from app.infra.repositories.scenarios import ScenarioRepository
 from app.llm.pool import ProviderPool
-from app.llm.router import ModelRouter
 from app.services.scenarios import ScenarioService
 
 
@@ -42,11 +42,16 @@ def get_llm_pool(request: Request) -> ProviderPool:
     return pool
 
 
-def get_llm_router(request: Request) -> ModelRouter:
-    pool = getattr(request.app.state, "llm_router", None)
-    if pool is None:  # pragma: no cover
-        raise DependencyUnavailableError("LLM router is not initialised.")
-    return pool
+def get_llm(request: Request) -> LLMPipeline:
+    """The LLM entry point: middleware first, router underneath.
+
+    There is deliberately no dependency handing out the bare router. Reach it via
+    `pipeline.router` when you need the ledger, budget or breakers.
+    """
+    pipeline = getattr(request.app.state, "llm", None)
+    if pipeline is None:  # pragma: no cover
+        raise DependencyUnavailableError("LLM pipeline is not initialised.")
+    return pipeline
 
 
 async def get_session(
@@ -60,7 +65,7 @@ SessionDep = Annotated[AsyncSession, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_app_settings)]
 DatabaseDep = Annotated[Database, Depends(get_db)]
 LLMPoolDep = Annotated[ProviderPool, Depends(get_llm_pool)]
-LLMRouterDep = Annotated[ModelRouter, Depends(get_llm_router)]
+LLMDep = Annotated[LLMPipeline, Depends(get_llm)]
 
 
 def get_scenario_service(session: SessionDep) -> ScenarioService:

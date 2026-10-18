@@ -64,9 +64,11 @@ class ModelSpec:
 
 
 MODEL_SPECS: dict[str, ModelSpec] = {
-    # Free-tier RPM/TPM/RPD are per project and Google only shows them in AI
-    # Studio, so these are conservative working values; the Phase 1.2 buckets
-    # tighten themselves from observed 429s rather than trusting these numbers.
+    # Free-tier RPM/TPM/RPD are per project and Google only publishes them in AI
+    # Studio, so the Gemini figures are conservative working values. The buckets
+    # enforce exactly what is written here — they do not adapt at runtime — so a
+    # number that is too generous is a real bug, which is how the Groq TPM below
+    # was found.
     # Verified callable 2026-10-17: the 2.5-* models are retired for new keys and
     # the 3.x models are served on the v1 path, not v1beta.
     "gemini-3.8-flash": ModelSpec(
@@ -112,7 +114,9 @@ MODEL_SPECS: dict[str, ModelSpec] = {
         supports_structured_output=True,
         supports_seed=True,
         rpm=30,
-        tpm=200_000,
+        # 8k, not the 200k first assumed: Groq reports the truth in its own
+        # `x-ratelimit-limit-tokens` header, and a single large prompt gets a 413.
+        tpm=8_000,
         rpd=1_000,
         price_per_1k_input=0.000075,
         price_per_1k_output=0.00030,

@@ -31,7 +31,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, Protocol
 
 from pydantic import BaseModel, ValidationError
 
@@ -41,9 +41,18 @@ from app.llm.base import ChatMessage, ChatRequest, ChatResponse
 from app.llm.budget import call_context
 from app.llm.errors import LLMError
 from app.llm.registry import Task
-from app.llm.router import ModelRouter
 
 _log = get_logger("app.agents.structured")
+
+
+class StructuredCaller(Protocol):
+    """Whatever runs the call: a bare `ModelRouter`, or an `LLMPipeline` with
+    middleware in front of it. The runner only needs `complete`."""
+
+    async def complete(
+        self, task: Task, request: ChatRequest, *, priority: int | None = None
+    ) -> ChatResponse: ...
+
 
 #: A check the schema cannot express. Returns violation messages; empty means pass.
 type SemanticCheck[T] = Callable[[T], Sequence[str]]
@@ -144,7 +153,7 @@ def ids_exist[T: BaseModel](field: str, known: Sequence[str]) -> SemanticCheck[T
 
 
 async def run_structured[T: BaseModel](
-    router: ModelRouter,
+    caller: StructuredCaller,
     *,
     task: Task,
     prompt: RenderedPrompt,
@@ -178,7 +187,7 @@ async def run_structured[T: BaseModel](
         )
         # Tagging the attempt is what makes first-pass rate computable from the ledger.
         with call_context(structured_attempt=attempt):
-            response = await router.complete(task, request)
+            response = await caller.complete(task, request)
 
         problems = _validate(response.text, output, checks)
         if not isinstance(problems, list):

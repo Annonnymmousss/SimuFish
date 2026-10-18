@@ -7,7 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from app.api.deps import LLMRouterDep
+from app.api.deps import LLMDep
 from app.domain.cost import CostRollup
 
 router = APIRouter(prefix="/runs", tags=["runs"])
@@ -75,11 +75,11 @@ class CostResponse(BaseModel):
 
 
 @router.get("/{run_id}/cost", response_model=CostResponse)
-async def get_run_cost(run_id: UUID, llm: LLMRouterDep) -> CostResponse:
+async def get_run_cost(run_id: UUID, llm: LLMDep) -> CostResponse:
     """Token and cost rollup for a run, from the ledger.
 
     An unknown run is not an error: it reports zeros, because a run that has made
     no model calls yet is a legitimate state (and runs themselves arrive in Phase 10).
     """
-    rollup = CostRollup.of(await llm.ledger.entries_for_run(run_id))
-    return CostResponse.of(run_id, rollup, ceiling=llm.budget.ceiling)
+    rollup = CostRollup.of(await llm.router.ledger.entries_for_run(run_id))
+    return CostResponse.of(run_id, rollup, ceiling=llm.router.budget.ceiling)

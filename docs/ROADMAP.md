@@ -202,8 +202,8 @@ not optional: ~10 RPM will otherwise be the thing that kills every run.
 - [x] Tool-call budget per turn; exceeding it returns `budget_exhausted` and `ToolBelt.exhausted` tells the loop to answer with what it has (the loop itself lands in Phase 3)
 
 ### 2.4 Middleware
-- [ ] Middleware for: tracing attrs, token guard, context trimming, retry, PII/secret scrub
-- [ ] Prove composition order matters by writing a test that fails when reordered
+- [x] Middleware for secret scrubbing, context trimming, a request-size guard and shaping reports, wired as the app's **default** LLM path (`app.state.llm`; no bare router is published). Retry, tracing and the token budget already live in the router (1.2/1.4/1.5) and were not duplicated. Loop-level LangChain `create_agent` middleware is Phase 3, and separate from this
+- [x] Order proved by test: `trim` then `guard` succeeds where `guard` then `trim` raises. `record_shaping` is position-independent (it works on the way out) and a test documents that too
 
 ### 2.5 Eval harness v0
 - [ ] Golden dataset: 15 cases (input → acceptable outputs/assertions) as YAML

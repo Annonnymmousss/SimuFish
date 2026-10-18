@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import pytest
+from app.agents.middleware import LLMPipeline
 from app.core.config import Settings
 from app.main import create_app
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 pytestmark = pytest.mark.integration
@@ -64,3 +68,17 @@ def test_request_id_header_is_echoed(client: TestClient) -> None:
 def test_openapi_schema_is_served(client: TestClient) -> None:
     schema = client.get("/openapi.json").json()
     assert "/api/v1/scenarios" in schema["paths"]
+
+
+def test_the_app_publishes_only_the_protected_llm_handle(client: TestClient) -> None:
+    """The default path must be the safe one.
+
+    If `app.state` carried a bare router, a future caller would eventually reach
+    for it and send an unscrubbed, unbounded prompt — so the raw router is not
+    published at all.
+    """
+    state = cast(FastAPI, client.app).state
+
+    assert isinstance(state.llm, LLMPipeline)
+    assert state.llm.middleware_names[0] == "scrub_secrets"
+    assert not hasattr(state, "llm_router"), "a bare router must not be reachable"

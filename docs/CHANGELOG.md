@@ -5,6 +5,39 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 2 — One agent, done properly
+- 2.4 Middleware around a model call (`app/agents/middleware.py` + `LLMPipeline`). The router already
+  owns retries, tracing and the budget, so middleware covers what it must not guess at — shaping the
+  request before it leaves the process:
+  - `scrub_secrets` strips credentials **first**, because a leaked key otherwise lands in the
+    response cache and the trace backend as well, where it lives indefinitely. Emails are opt-in:
+    a simulated persona's address is legitimate content, and redacting it would corrupt the world.
+  - `trim_to_context` finally *uses* the `context_tokens` the registry has declared since 1.1 —
+    nothing checked whether a prompt fit. Drops oldest turns, never the system message or the newest
+    turn, and truncates mid-message only when one message alone overflows.
+  - `guard_request` refuses what still cannot fit, with our error rather than a provider 413 fifteen
+    seconds later.
+  - `record_shaping` reports redactions and trims on the response and span.
+  - **Order is semantic, and tested**: `trim` before `guard` makes a long request succeed, while the
+    reverse rejects the very request trimming would have fixed. `record_shaping` is the documented
+    counter-example — it works on the way out, so its position changes nothing, and a test says so
+    to stop someone "fixing" it.
+  - `run_structured` takes any caller with `complete`, so agents get middleware for free.
+  - **Wired as the default path, not an opt-in.** The application publishes `app.state.llm`
+    (`LLMDep`) as an `LLMPipeline` and deliberately no longer publishes a bare `ModelRouter`: an
+    unprotected handle on `app.state` is one someone eventually reaches for, and then an unscrubbed,
+    unbounded prompt goes out. `/readyz` and the cost endpoint reach breakers, ledger and budget via
+    `pipeline.router`; a test asserts no bare router is reachable. Startup logs the active chain.
+  - To be explicit about layers: this is SimuFish's own per-call middleware, **not** LangChain
+    `create_agent` middleware. The latter wraps the agent *loop* (tool-or-answer, state
+    summarisation) and arrives in Phase 3; the two will coexist, with this one underneath.
+- 2.4 fixes found by running it against live providers:
+  - **Groq's free-tier TPM is 8,000, not the 200,000 declared.** Groq reports it in
+    `x-ratelimit-limit-tokens`, and an oversized prompt gets a 413 quoting the limit. The buckets
+    enforce exactly what the registry says and do not adapt at runtime, so a too-generous number is a
+    real bug — a comment claiming they self-tighten was also wrong and is gone.
+  - A 413 now classifies as `request_too_large` instead of a generic `llm_error`: waiting cannot
+    help, but a model with a bigger window might, so the router fails over. Verified live —
+    `route=[('openai/gpt-oss-20b','request_too_large'), ('gemini-3.5-flash-lite','ok')]`.
 - 2.3 Tools, with four guarantees so an agent loop never has to defend itself (`app/agents/tools/`):
   - **Typed arguments.** Pydantic validates before the handler runs, and a bad argument returns as a
     *retryable* envelope the model can correct — it never spends the turn's budget.

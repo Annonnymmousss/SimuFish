@@ -15,6 +15,7 @@ from app.llm.errors import (
     ProviderTimeoutError,
     ProviderUnavailableError,
     RateLimitedError,
+    RequestTooLargeError,
 )
 from app.llm.providers import classify
 
@@ -81,4 +82,20 @@ def test_already_typed_errors_pass_through_unchanged() -> None:
 def test_auth_error_is_not_retryable_even_with_a_5xx_sounding_message() -> None:
     error = classify(_exc("Err", "invalid api key", status_code=403), provider="google", model="m")
     assert isinstance(error, ProviderAuthError)
+    assert error.retryable is False
+
+
+@pytest.mark.parametrize(
+    "exc",
+    [
+        _exc("APIStatusError", "Request too large for model", status_code=413),
+        _exc("BadRequest", "This model's maximum context length is 131072 tokens"),
+        _exc("Err", "please reduce your message size and try again"),
+    ],
+    ids=["413", "context-length", "reduce-message"],
+)
+def test_an_oversized_request_is_not_mistaken_for_a_rate_limit(exc: Exception) -> None:
+    """Waiting cannot help, but a model with a bigger window might — so fail over."""
+    error = classify(exc, provider="groq", model="openai/gpt-oss-20b")
+    assert isinstance(error, RequestTooLargeError)
     assert error.retryable is False

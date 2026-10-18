@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 
+from app.agents.middleware import LLMPipeline
 from app.api.exception_handlers import register_exception_handlers
 from app.api.v1.health import router as health_router
 from app.api.v1.router import api_router
@@ -42,7 +43,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             max_overflow=settings.db_max_overflow,
         )
         app.state.llm_pool = ProviderPool(settings)
-        app.state.llm_router = ModelRouter(
+        # Only the pipeline is published: a raw router on app.state would be an
+        # unprotected handle, and someone would eventually reach for it and send
+        # an unscrubbed, unbounded prompt.
+        router = ModelRouter(
             settings,
             app.state.llm_pool,
             # Daily quotas live in Postgres so a restart cannot hand us a fresh
@@ -53,6 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             # Cost accounting and per-run budgets survive a restart.
             ledger=PostgresLedger(app.state.db),
         )
+        app.state.llm = LLMPipeline(router)
         _log.info(
             "app.startup",
             env=settings.app_env,
@@ -63,6 +68,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             max_attempts=settings.llm_max_attempts,
             failover=settings.llm_failover,
             run_token_ceiling=settings.run_token_ceiling,
+            middleware=list(app.state.llm.middleware_names),
             llm_mode=settings.llm_mode,
             embeddings_enabled=settings.embeddings_enabled,
             tracing=tracing_enabled,

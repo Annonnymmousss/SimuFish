@@ -29,6 +29,7 @@ from app.llm.errors import (
     ProviderTimeoutError,
     ProviderUnavailableError,
     RateLimitedError,
+    RequestTooLargeError,
 )
 from app.llm.registry import ModelSpec, Provider
 
@@ -164,6 +165,10 @@ def classify(exc: BaseException, *, provider: str, model: str) -> LLMError:
         return RateLimitedError(
             f"{provider} rate limit hit.", retry_after_s=_retry_after_of(exc, text), **kwargs
         )
+    if status == 413 or has("request too large", "context length", "reduce your message"):
+        # Distinct from a rate limit: waiting does not help, but a model with a
+        # bigger window might, so the router should fail over rather than retry.
+        return RequestTooLargeError(f"{provider} rejected the request as too large.", **kwargs)
     if status in (401, 403) or has(
         "unauthenticated", "permissiondenied", "api key", "api_key", "unauthorized", "forbidden"
     ):
