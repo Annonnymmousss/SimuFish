@@ -71,4 +71,9 @@ jobs:
           uv run alembic upgrade head
 
       - name: Tests
-        run: uv run pytest --cov --cov-report=term-missing
+        run: uv run pytest --cov --cov-report=term-missing tests/unit tests/integration
+
+      # Evals replay committed fixtures: no provider is reached and no quota is
+      # spent, so a prompt or agent regression fails the build like any other bug.
+      - name: Evals (replay only)
+        run: uv run pytest tests/evals -q -s

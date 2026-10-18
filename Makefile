@@ -9,7 +9,7 @@ LANGFUSE_COMPOSE_URL ?= https://raw.githubusercontent.com/langfuse/langfuse/main
 OBS_COMPOSE := docker compose -p simufish-obs -f docker-compose.langfuse.yml -f docker-compose.observability.yml
 WEB_PORT ?= 3000
 
-.PHONY: help install up down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed llm-smoke record types eval clean
+.PHONY: help install up down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed llm-smoke record types eval eval-agent clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -99,14 +99,18 @@ seed: ## Insert demo scenarios
 llm-smoke: ## One real call per configured LLM provider (uses free-tier quota)
 	$(UV) run python -m scripts.llm_smoke $(m)
 
-record: ## Re-record cached LLM responses: make record t=tests/evals
-	SIMUFISH_LLM_MODE=live $(UV) run pytest $(or $(t),tests/evals) -q
+record: ## Re-record eval fixtures against live providers: make record t=tests/evals
+	@echo "This spends free-tier quota. Fixtures land in tests/evals/fixtures/."
+	SIMUFISH_LLM_MODE=live $(UV) run pytest $(or $(t),tests/evals) -q -s
 
 types: ## Regenerate platform/types/api.d.ts from the live OpenAPI schema
 	cd platform && npm run gen:types
 
-eval: ## Run the eval suites (Phase 2+; replay mode, zero tokens)
-	SIMUFISH_LLM_MODE=replay_only $(UV) run pytest tests/evals
+eval: ## Run every eval suite from committed recordings (zero tokens)
+	SIMUFISH_LLM_MODE=replay_only $(UV) run pytest tests/evals -p no:randomly
+
+eval-agent: ## Eval the importance scorer and print its scorecard
+	SIMUFISH_LLM_MODE=replay_only $(UV) run pytest tests/evals/test_importance.py -q -s
 
 clean: ## Remove caches and build artifacts
 	rm -rf .pytest_cache .mypy_cache .ruff_cache htmlcov .coverage platform/.next

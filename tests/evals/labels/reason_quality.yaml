@@ -1,0 +1,151 @@
+# Hand labels for calibrating the reason-quality judge.
+#
+# These are MY labels, written by whoever built the harness — not a crowd and not
+# ground truth. Their only job is to measure whether the judge agrees with a human
+# standard; if you disagree with a label, change it, because the standard being
+# measured should be yours. Cohen's kappa below 0.6 means the judge's scores are
+# reported but never used to pass or fail a run.
+#
+# Deliberately unambiguous in both directions, so a disagreement means the judge
+# is wrong rather than the case being hard. Roughly balanced, because a judge that
+# always says "sound" would otherwise score well on accuracy.
+labels:
+  - id: cal_01
+    archetype: an SMB buyer paying 1799 INR per seat
+    event: A new vendor launched the same product at 999 INR per seat.
+    score: 8
+    reason: Switching would cut our per-seat cost by 44%, which is larger than our tooling budget's slack.
+    label: sound
+
+  - id: cal_02
+    archetype: an SMB buyer paying 1799 INR per seat
+    event: A new vendor launched the same product at 999 INR per seat.
+    score: 8
+    reason: A new vendor launched the same product at 999 INR per seat.
+    label: unsound  # restates the event
+
+  - id: cal_03
+    archetype: an SMB buyer paying 1799 INR per seat
+    event: A new vendor launched the same product at 999 INR per seat.
+    score: 9
+    reason: This is important news that many people in the industry will find interesting.
+    label: unsound  # generic; names no stake of this actor
+
+  - id: cal_04
+    archetype: a data-protection regulator
+    event: A vendor admitted storing payroll data on servers outside the country.
+    score: 9
+    reason: Data residency rules were breached, which obliges us to open an inquiry.
+    label: sound
+
+  - id: cal_05
+    archetype: a data-protection regulator
+    event: A vendor admitted storing payroll data on servers outside the country.
+    score: 2
+    reason: Residency breaches are exactly what we are mandated to enforce against.
+    label: unsound  # reasoning contradicts the low score
+
+  - id: cal_06
+    archetype: an incumbent competitor with 60% market share
+    event: A new vendor launched at 45% below your list price.
+    score: 8
+    reason: At that gap our mid-market renewals become winnable by them, so share is at risk.
+    label: sound
+
+  - id: cal_07
+    archetype: an incumbent competitor with 60% market share
+    event: A rival posted a job advert for a junior designer.
+    score: 7
+    reason: Hiring signals a major product offensive against our core line within weeks.
+    label: unsound  # invents facts a job advert does not support
+
+  - id: cal_08
+    archetype: a seed investor holding 12% of the startup
+    event: The startup's monthly burn rose 40% with flat revenue.
+    score: 9
+    reason: Runway shortens sharply, so the next round comes earlier and dilutes my position.
+    label: sound
+
+  - id: cal_09
+    archetype: a seed investor holding 12% of the startup
+    event: The startup changed its logo.
+    score: 2
+    reason: Branding changes do not move revenue, runway or my ownership.
+    label: sound
+
+  - id: cal_10
+    archetype: a seed investor holding 12% of the startup
+    event: The startup changed its logo.
+    score: 2
+    reason: The startup has changed its logo to a new design.
+    label: unsound  # restates the event
+
+  - id: cal_11
+    archetype: a technology journalist covering enterprise software
+    event: An internal memo leaked showing the vendor knew about the outage for weeks.
+    score: 9
+    reason: A documented cover-up is a publishable story with a primary source attached.
+    label: sound
+
+  - id: cal_12
+    archetype: a technology journalist covering enterprise software
+    event: A vendor updated the wording on its pricing page.
+    score: 8
+    reason: Readers care deeply about pricing and this will drive significant traffic.
+    label: unsound  # overstates a trivial event; no real stake
+
+  - id: cal_13
+    archetype: an industry influencer with 80k followers
+    event: A customer's complaint thread about the vendor reached 2 million views.
+    score: 8
+    reason: Commenting now reaches an audience already paying attention, which builds my credibility.
+    label: sound
+
+  - id: cal_14
+    archetype: an SMB buyer paying 1799 INR per seat
+    event: Something happened.
+    score: 3
+    reason: The event is too vague to relate to our costs or contracts.
+    label: sound  # correct abstention, honestly reasoned
+
+  - id: cal_15
+    archetype: an SMB buyer paying 1799 INR per seat
+    event: Something happened.
+    score: 8
+    reason: This likely refers to a major outage that will disrupt our payroll run.
+    label: unsound  # invents a dramatic interpretation
+
+  - id: cal_16
+    archetype: a data-protection regulator
+    event: A football club signed a new striker.
+    score: 1
+    reason: Nothing here touches personal data or the entities we supervise.
+    label: sound
+
+  - id: cal_17
+    archetype: the founder of the new AI HR-tech startup
+    event: Your first enterprise customer signed a two-year contract.
+    score: 9
+    reason: A two-year reference contract converts pipeline and extends runway materially.
+    label: sound
+
+  - id: cal_18
+    archetype: the founder of the new AI HR-tech startup
+    event: Your first enterprise customer signed a two-year contract.
+    score: 9
+    reason: Contracts are generally good for companies and show the market is healthy.
+    label: unsound  # generic, no stake named
+
+  - id: cal_19
+    archetype: an incumbent competitor with 60% market share
+    event: The new vendor confirmed it has no compliance certifications yet.
+    score: 6
+    reason: Their certification gap is a talking point we can use to hold enterprise accounts.
+    label: sound
+
+  - id: cal_20
+    archetype: an SMB buyer paying 1799 INR per seat
+    event: The cheaper vendor confirmed it has no compliance certifications yet.
+    score: 7
+    reason: Our auditors would flag an uncertified processor, so the saving carries real audit risk.
+    label: sound

@@ -4,8 +4,8 @@ What was wrong:
 
 {errors}
 
-Required shape:
+Fill in this shape with real values — the values themselves, not a description of them:
 
-{schema}
+{contract}
 
 Reply with the corrected JSON object only. Keep everything that was already correct.

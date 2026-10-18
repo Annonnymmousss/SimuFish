@@ -1,0 +1,32 @@
+{
+  "key": "ea38f833fa51849bc92196562a0b7df3433312dfed76629d226af73b18fec59e",
+  "response": {
+    "estimated_usage": false,
+    "finish_reason": "stop",
+    "input_tokens": 613,
+    "latency_ms": 1261.44,
+    "model": "gemini-3.5-flash-lite",
+    "output_tokens": 45,
+    "provider": "google",
+    "request": {
+      "messages": [
+        [
+          "system",
+          "Reply with a single JSON object and nothing else: no prose, no explanation, no code fences.\n\nFill in this shape with real values. Do not reply with the shape itself, and do not\nadd keys such as \"properties\" or \"required\".\n\n{\n  \"score\": integer (1..10),  // 1 = forgettable, 10 = existential\n  \"confidence\": \"low\" | \"medium\" | \"high\",\n  \"reason\": string (15..200 chars)\n}"
+        ],
+        [
+          "user",
+          "## Role\n\nYou are the memory-importance scorer for a simulated actor: a technology journalist covering enterprise software. You decide\nwhat that actor would remember from an event, not what is objectively newsworthy.\n\n## Task\n\nScore how important this event is to this actor, on a scale of 1 to 10, and say why\nin one sentence.\n\n## Inputs\n\n- archetype: the kind of actor observing (an SMB buyer, an incumbent competitor, a\n  regulator, and so on). Importance is always relative to this actor's stakes.\n- event: one thing that just happened in the world, as a single sentence.\n\n## Output\n\nA JSON object:\n\n- score: integer 1-10. 1-3 = background noise this actor would forget; 4-6 = worth\n  remembering; 7-8 = changes what this actor plans to do; 9-10 = existential for them.\n- confidence: \"low\", \"medium\" or \"high\" \u2014 how sure you are that another careful\n  observer with only this event would reach the same score.\n- reason: one sentence, under 200 characters, naming the actor's stake. State the\n  consequence for *this* actor, not a summary of the event.\n\n## Constraints\n\n- Judge relative to the archetype: a price cut matters to a buyer and to a\n  competitor for different reasons, and may not matter to a regulator at all.\n- Do not restate the event. \"The competitor cut prices\" is not a reason.\n- Use only the event given. Do not invent surrounding facts, numbers or actors.\n\n## When you do not know\n\nTwo different situations, and they are not the same judgement:\n\n- The event is **too vague** to tell what happened: score it 3 and say in the\n  reason that the event is unclear.\n- The event is **clearly unrelated** to this actor: score it 1-3 and say in the\n  reason that it is unrelated to their stakes. You may be confident about this \u2014\n  being sure that something does not matter is still being sure.\n\nIn both cases, never invent a dramatic interpretation to make the event scoreable.\n\n---\n\narchetype: a technology journalist covering enterprise software\n\nevent: A vendor updated the wording on its pricing page."
+        ]
+      ],
+      "prompt_version": "memory.importance@f214eb024a65",
+      "sampling": {
+        "max_output_tokens": 600,
+        "seed": null,
+        "temperature": 0.2
+      }
+    },
+    "text": "{\n  \"score\": 2,\n  \"confidence\": \"high\",\n  \"reason\": \"Minor website tweaks do not affect my enterprise software beat or reader interests, making this irrelevant background noise.\"\n}",
+    "truncated": false
+  }
+}

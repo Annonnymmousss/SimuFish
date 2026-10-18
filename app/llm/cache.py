@@ -19,6 +19,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import asdict
+from pathlib import Path
 from typing import Any, Protocol
 
 from app.core.config import LLMMode
@@ -49,6 +50,41 @@ class InMemoryCacheStore:
 
     async def put(self, key: str, payload: dict[str, Any]) -> None:
         self.entries[key] = payload
+
+
+class FileCacheStore:
+    """Recordings as files, so they can be committed and replayed anywhere.
+
+    The Postgres store is per machine: CI starts with an empty database, so a
+    `replay_only` eval there would miss every key. Fixtures on disk are what make
+    "evals cost zero tokens" true off this laptop as well as on it.
+
+    One file per key, named by the key, so a re-recording shows up as a readable
+    diff rather than a blob rewrite.
+    """
+
+    def __init__(self, directory: Path) -> None:
+        self._directory = directory
+
+    def _path(self, key: str) -> Path:
+        return self._directory / f"{key[:16]}.json"
+
+    async def get(self, key: str) -> dict[str, Any] | None:
+        path = self._path(key)
+        if not path.is_file():
+            return None
+        payload = json.loads(path.read_text())
+        # The filename is a prefix, so confirm the full key before trusting it.
+        return payload["response"] if payload.get("key") == key else None
+
+    async def put(self, key: str, payload: dict[str, Any]) -> None:
+        self._directory.mkdir(parents=True, exist_ok=True)
+        self._path(key).write_text(
+            json.dumps({"key": key, "response": payload}, indent=2, sort_keys=True) + "\n"
+        )
+
+    def count(self) -> int:
+        return len(list(self._directory.glob("*.json"))) if self._directory.is_dir() else 0
 
 
 def cache_key(spec: ModelSpec, request: ChatRequest) -> str:

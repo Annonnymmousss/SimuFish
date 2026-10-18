@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any, Literal
 from uuid import uuid4
 
@@ -14,6 +13,7 @@ from app.agents.structured import (
     extract_json,
     ids_exist,
     in_choices,
+    output_contract,
     run_structured,
 )
 from app.domain.cost import CostRollup
@@ -239,9 +239,36 @@ def test_the_system_templates_are_registered_and_exempt_from_the_contract() -> N
     registry.validate_all()  # utilities: instructions, with no agent behind them
 
 
-def test_the_schema_is_shown_to_the_model(tmp_path: Path) -> None:
-    rendered = PromptRegistry().render(
-        "system.json_only", schema=json.dumps(Decision.model_json_schema())
-    )
-    assert "action" in rendered.text and "confidence" in rendered.text
+def test_the_model_is_shown_an_example_shape_not_a_schema() -> None:
+    """The fix for a 0.73 first-pass rate: a schema dump invited schema-shaped replies.
+
+    Recorded fixtures showed answers like `{"properties": {...}, "required": [...]}`
+    — and worse, the dump leaked the class docstring as `description`, which is
+    written for developers. An instance-shaped contract is unambiguous and cheaper.
+    """
+    contract = output_contract(Decision)
+
+    assert '"action": "buy" | "churn" | "wait"' in contract
+    assert '"confidence": integer (1..10)' in contract
+    assert '"rationale": string (3..200 chars)' in contract
+    assert "properties" not in contract and "required" not in contract
+    assert "tight output model" not in contract.lower(), "the docstring must not leak"
+
+
+def test_the_instruction_prompt_carries_the_contract() -> None:
+    rendered = PromptRegistry().render("system.json_only", contract=output_contract(Decision))
+    assert '"action"' in rendered.text
+    assert "do not reply with the shape itself" in rendered.text.lower()
     assert rendered.version.startswith("system.json_only@")
+
+
+def test_optional_and_list_fields_render_readably() -> None:
+    class Nested(BaseModel):
+        """Docstring that must not reach the model."""
+
+        cites: list[str] = Field(default_factory=list)
+        note: str | None = None
+
+    contract = output_contract(Nested)
+    assert '"cites": [string, ...] (optional)' in contract
+    assert "must not reach the model" not in contract

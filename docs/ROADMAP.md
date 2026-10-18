@@ -47,7 +47,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 |---|---|---|---|---|
 | 0 | Foundations & skeleton | Layered architecture, config, migrations | 4–5 | [x] |
 | 1 | LLM plumbing: ModelRouter & observability | Rate-limit engineering, reliability, tracing | 5–6 | [x] |
-| 2 | One agent, done properly | Agent anatomy, structured-output reliability | 4–5 | [ ] |
+| 2 | One agent, done properly | Agent anatomy, structured-output reliability | 4–5 | [x] |
 | 3 | LangGraph core: durable orchestration | Durable execution, interrupts, time travel, fan-out | 5–6 | [ ] |
 | 4 | World Builder & knowledge graph | Structured extraction, entity resolution, graph context | 4–5 | [ ] |
 | 5 | **Memory I** — schema, write path, storage | Vector DB engineering, reconciliation | 5–6 | [ ] |
@@ -206,16 +206,16 @@ not optional: ~10 RPM will otherwise be the thing that kills every run.
 - [x] Order proved by test: `trim` then `guard` succeeds where `guard` then `trim` raises. `record_shaping` is position-independent (it works on the way out) and a test documents that too
 
 ### 2.5 Eval harness v0
-- [ ] Golden dataset: 15 cases (input → acceptable outputs/assertions) as YAML
-- [ ] `pytest` runner in `replay-only` mode; assertions mix exact checks and judge scores
-- [ ] Judge with explicit rubric + CoT + rotated option order; calibrate κ against 20 of your own labels
-- [ ] `make eval-agent` prints a scorecard; CI gates on it
+- [x] Golden dataset: 15 cases as YAML, scored in bands with abstention cases included
+- [x] `pytest` runner in `replay-only` mode; assertions mix exact checks and judge scores
+- [x] Judge with explicit rubric + CoT + rotated option order; **κ = 0.67** against 20 hand labels (85% agreement), and judged scores are ignored unless κ ≥ 0.6
+- [x] `make eval-agent` prints a scorecard; CI replays committed fixtures (`FileCacheStore`), so evals gate the build without spending a token
 
 **Exit criteria**
-- [ ] Feed deliberately broken model output (malformed JSON, invalid enum, unknown ID) → handled at the right gate, no 500s
-- [ ] `structured_output_first_pass_rate` ≥ 0.9 on the golden set
-- [ ] Judge κ ≥ 0.6 vs your labels, recorded in the note
-- [ ] Same agent runs against Ollama with no code change
+- [x] Feed deliberately broken model output (malformed JSON, invalid enum, unknown ID) → handled at the right gate, no 500s. A live run added a case I had not imagined: the model answering with the JSON *schema*
+- [x] `structured_output_first_pass_rate` ≥ 0.9 on the golden set — **1.00** after fixing the prompt that caused 0.73
+- [x] Judge κ ≥ 0.6 vs my labels — **0.67**, recorded in the note with the caveat that one judge over 20 labels is a thin instrument
+- [~] Same agent runs against Ollama with no code change — the mechanism is there and unit-tested (`SIMUFISH_LLM_PROVIDER_OVERRIDE=ollama` reroutes every task), but it is **not verified live**: Ollama is not installed on this machine. To check: `ollama serve && ollama pull qwen3:8b`, then `SIMUFISH_LLM_PROVIDER_OVERRIDE=ollama SIMUFISH_LLM_MODE=live make eval-agent`
 
 **Note:** `docs/notes/02-agent-anatomy-and-gates.md`
 **Pitfalls:** reasoning models (gpt-oss) spend the output budget on thinking before emitting a single visible token — set generous `max_output_tokens` per task or they return empty completions · retry loops that resend the same prompt without the error · tools that raise · "just use a bigger model" instead of tightening the schema · judges that score style rather than the rubric.

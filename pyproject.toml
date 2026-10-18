@@ -35,7 +35,10 @@ dev = [
     "httpx2>=2.13.1",
 ]
 # Populated in Phase 8 (memory benchmarks). Kept declared so the group exists from day one.
-evals = []
+evals = [
+    "pyyaml>=6.0.3",
+    "types-pyyaml>=6.0.12.20260906",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -103,6 +106,8 @@ addopts = "-q --strict-markers"
 markers = [
     "integration: requires a live Postgres (docker compose up db)",
 ]
+# Evals need session-scoped async fixtures to score each case exactly once.
+asyncio_default_test_loop_scope = "session"
 
 [tool.coverage.run]
 source = ["app"]

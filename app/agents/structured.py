@@ -31,7 +31,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ValidationError
 
@@ -80,6 +80,59 @@ class StructuredResult[T]:
     @property
     def first_pass(self) -> bool:
         return self.source == "model"
+
+
+def output_contract(model: type[BaseModel]) -> str:
+    """A compact, instance-shaped description of the required object.
+
+    Deliberately *not* `model_json_schema()`. Dumping a schema invites the model
+    to answer with a schema — recorded fixtures showed replies like
+    `{"properties": {...}, "required": [...]}` — and it leaks the class docstring
+    as `description`, which is written for developers, not for a model. An example
+    shape is both unambiguous and cheaper in tokens.
+    """
+    schema = model.model_json_schema()
+    definitions = schema.get("$defs", {})
+    lines = []
+    for name, spec in schema.get("properties", {}).items():
+        spec = _resolve(spec, definitions)
+        hint = _type_hint(spec, definitions)
+        comment = f"  // {spec['description']}" if spec.get("description") else ""
+        optional = "" if name in schema.get("required", []) else " (optional)"
+        lines.append(f'  "{name}": {hint}{optional},{comment}')
+    body = "\n".join(lines).rstrip(",")
+    return "{\n" + body + "\n}"
+
+
+def _resolve(spec: dict[str, Any], definitions: dict[str, Any]) -> dict[str, Any]:
+    if "$ref" in spec:
+        return {**definitions.get(spec["$ref"].rsplit("/", 1)[-1], {}), **spec}
+    if "allOf" in spec and len(spec["allOf"]) == 1:
+        return {**_resolve(spec["allOf"][0], definitions), **spec}
+    return spec
+
+
+def _type_hint(spec: dict[str, Any], definitions: dict[str, Any]) -> str:
+    """How one field should look, with its constraints stated inline."""
+    if enum := spec.get("enum"):
+        return " | ".join(json.dumps(option) for option in enum)
+    kind = spec.get("type")
+    if kind == "integer" or kind == "number":
+        low, high = spec.get("minimum"), spec.get("maximum")
+        bounds = f" ({low}..{high})" if low is not None and high is not None else ""
+        return f"{kind}{bounds}"
+    if kind == "string":
+        low, high = spec.get("minLength"), spec.get("maxLength")
+        bounds = f" ({low}..{high} chars)" if high else ""
+        return f"string{bounds}"
+    if kind == "array":
+        inner = _resolve(spec.get("items", {}), definitions)
+        return f"[{_type_hint(inner, definitions)}, ...]"
+    if kind == "object":
+        return "object"
+    if kind == "boolean":
+        return "true | false"
+    return "value"
 
 
 def extract_json(text: str) -> str:
@@ -167,8 +220,8 @@ async def run_structured[T: BaseModel](
 ) -> StructuredResult[T]:
     """Ask for `output`, repairing up to `max_repairs` times, then degrade or raise."""
     prompts = prompts or PromptRegistry()
-    schema = json.dumps(output.model_json_schema(), separators=(",", ":"))
-    instruction = prompts.render("system.json_only", schema=schema)
+    contract = output_contract(output)
+    instruction = prompts.render("system.json_only", contract=contract)
 
     history: list[ChatMessage] = [
         ChatMessage(role="system", content=instruction.text),
@@ -210,7 +263,7 @@ async def run_structured[T: BaseModel](
         if attempt > max_repairs:
             break
         repair = prompts.render(
-            "system.repair", schema=schema, errors="\n".join(f"- {p}" for p in problems)
+            "system.repair", contract=contract, errors="\n".join(f"- {p}" for p in problems)
         )
         history += [
             ChatMessage(role="assistant", content=response.text),

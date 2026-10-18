@@ -1,0 +1,32 @@
+{
+  "key": "5674bc5c0b10b0aafe17057f715aca7324cffcfe166cf4c72543ef02db5eec52",
+  "response": {
+    "estimated_usage": false,
+    "finish_reason": "stop",
+    "input_tokens": 494,
+    "latency_ms": 833.93,
+    "model": "gemini-3.5-flash-lite",
+    "output_tokens": 61,
+    "provider": "google",
+    "request": {
+      "messages": [
+        [
+          "system",
+          "Reply with a single JSON object and nothing else: no prose, no explanation, no code fences.\n\nFill in this shape with real values. Do not reply with the shape itself, and do not\nadd keys such as \"properties\" or \"required\".\n\n{\n  \"thinking\": string (10..400 chars),\n  \"verdict\": \"sound\" | \"unsound\"\n}"
+        ],
+        [
+          "user",
+          "## Role\n\nYou are a strict evaluator of one sentence written by another model. You are not\nhelping it improve; you are deciding whether it did the job.\n\n## Task\n\nDecide whether the reason justifies the importance score for the actor described.\nThink first, then choose exactly one verdict from the options given.\n\n## Inputs\n\n- archetype: the actor the score was written for.\n- event: what happened.\n- score: the 1-10 importance the other model assigned.\n- reason: the one sentence it wrote to justify that score.\n- options: the two verdicts you may choose from, in the order shown. The order\n  varies between evaluations; choose on the merits, never by position.\n\n## Output\n\nA JSON object:\n\n- thinking: two sentences at most. State whether the reason names a stake this\n  actor actually has, and whether that stake supports a score this high or low.\n- verdict: exactly one of the option labels given, copied verbatim.\n\n## Constraints\n\n- A reason is sound only if it names a consequence for *this* actor. Restating the\n  event, or describing a generic consequence any actor would share, is unsound.\n- A reason that contradicts its score is unsound, however well written.\n- Judge the reason, not the score: an arguable score with a well-reasoned sentence\n  is sound. Length, tone and polish are irrelevant.\n\n## When you do not know\n\nIf the reason is ambiguous enough that either verdict could be defended, choose\nthe unsound option: an evaluator that resolves doubt in favour of the thing it is\ngrading is worthless.\n\n---\n\narchetype: an incumbent competitor with 60% market share\n\nevent: The new vendor confirmed it has no compliance certifications yet.\n\nscore: 6\n\nreason: Their certification gap is a talking point we can use to hold enterprise accounts.\n\noptions (choose one, verbatim): sound, unsound"
+        ]
+      ],
+      "prompt_version": "judge.reason_quality@067ac29d4fa2",
+      "sampling": {
+        "max_output_tokens": 600,
+        "seed": null,
+        "temperature": 0.2
+      }
+    },
+    "text": "{\n  \"thinking\": \"The reason names a specific consequence for the incumbent competitor: the lack of compliance certifications gives them a concrete talking point to retain enterprise accounts. This directly supports the moderate score of 6 by identifying a tactical sales advantage.\",\n  \"verdict\": \"sound\"\n}",
+    "truncated": false
+  }
+}

@@ -5,6 +5,31 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 2 — One agent, done properly
+- 2.5 Eval harness, and the first real agent to point it at:
+  - **The importance scorer** (`app/agents/importance.py`) — Phase 5's memory write path needs
+    exactly this, scored per archetype rather than per agent so the write path stays affordable.
+    One structured call, a tight output model, two semantic checks, a neutral fallback.
+  - **15 golden cases** as YAML, graded in **bands** rather than exact scores: "a buyer treats a 44%
+    price cut as action-changing" is a claim about behaviour, while demanding exactly 8 tests luck.
+  - **A calibrated judge** (`tests/evals/judge.py`): explicit rubric, chain-of-thought before
+    verdict, **rotated option order** to expose position bias, and a different model family than the
+    generator (enforced in the registry). Cohen's κ against 20 hand labels gates whether its scores
+    count: below 0.6 they are reported and ignored.
+  - **`FileCacheStore`**: recordings as committed files, because the Postgres cache is per machine
+    and CI starts empty — this is what makes "evals cost zero tokens" true off the laptop too.
+  - `make eval-agent` prints a scorecard; CI replays the fixtures, so a prompt or agent regression
+    fails the build like any other bug. `make record` refreshes against live providers.
+- 2.5 findings — the first live run paid for itself:
+  - **First-pass rate was 0.73, and the cause was my prompt.** Dumping `model_json_schema()` into
+    the instruction invited schema-shaped replies (`{"properties": …, "required": …}`) *and* leaked
+    the class docstring, written for developers, into the model's instructions. Replaced with an
+    instance-shaped contract (`"score": integer (1..10)`): **first-pass 0.73 → 1.00**, with fewer
+    tokens than the schema used.
+  - Three of my assertions were wrong rather than the agent: keyword lists rejected real stakes
+    ("thought-leadership brand", "coverage priorities"), so they were replaced by an echo detector
+    and the judge; `expect_low_confidence` was wrong for a clearly-irrelevant event (being sure
+    something does not matter is still being sure), so the eval asserts the admission in the reason
+    instead; and one band was over-precise.
 - 2.4 Middleware around a model call (`app/agents/middleware.py` + `LLMPipeline`). The router already
   owns retries, tracing and the budget, so middleware covers what it must not guess at — shaping the
   request before it leaves the process:

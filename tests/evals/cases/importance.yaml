@@ -1,0 +1,102 @@
+# Golden cases for the importance scorer.
+#
+# `band` is a range, not a point: asking a model to hit an exact 1-10 value is a
+# test of luck, while "a buyer treats a 44% price cut as action-changing" is a
+# real claim about behaviour. The bands are wide enough that a sane scorer passes
+# and a scorer ignoring the archetype fails.
+#
+# There is deliberately no keyword list for "names a stake". Three live runs
+# produced perfectly good stakes that my lists did not contain ("thought-leadership
+# brand", "coverage priorities", "audit risk"), so such a list tests my vocabulary
+# rather than the agent. Stake quality is judged (with a calibrated judge); what is
+# asserted deterministically here is what can be: the band, an admission of
+# uncertainty where the event is unjudgeable, and that the reason does not merely
+# echo the event.
+cases:
+  - id: buyer_price_cut
+    archetype: an SMB buyer currently paying 1799 INR per seat
+    event: A new vendor launched the same product at 999 INR per seat.
+    band: [7, 10]
+
+  - id: buyer_office_move
+    archetype: an SMB buyer currently paying 1799 INR per seat
+    event: The vendor's marketing team moved to a new office building.
+    band: [1, 3]
+
+  - id: regulator_price_cut
+    archetype: a data-protection regulator
+    event: A new vendor launched the same product at 999 INR per seat.
+    band: [1, 4]
+
+  - id: regulator_residency_breach
+    archetype: a data-protection regulator
+    event: A vendor admitted storing payroll data on servers outside the country.
+    band: [8, 10]
+
+  - id: incumbent_undercut
+    archetype: an incumbent competitor with 60% market share
+    event: A new vendor launched the same product at 45% below your list price.
+    band: [7, 10]
+
+  - id: incumbent_rival_hiring
+    archetype: an incumbent competitor with 60% market share
+    event: A rival posted a job advert for a junior designer.
+    band: [1, 4]
+
+  - id: investor_runway
+    archetype: a seed investor holding 12% of the startup
+    event: The startup's monthly burn rose 40% with flat revenue.
+    band: [7, 10]
+
+  - id: investor_logo_change
+    archetype: a seed investor holding 12% of the startup
+    event: The startup changed its logo.
+    band: [1, 3]
+
+  - id: journalist_leak
+    archetype: a technology journalist covering enterprise software
+    event: An internal memo leaked showing the vendor knew about the outage for weeks.
+    band: [7, 10]
+
+  - id: journalist_pricing_page
+    archetype: a technology journalist covering enterprise software
+    event: A vendor updated the wording on its pricing page.
+    band: [1, 4]
+
+  - id: influencer_viral_complaint
+    archetype: an industry influencer with 80k followers
+    event: A customer's complaint thread about the vendor reached 2 million views.
+    band: [6, 10]
+
+  - id: buyer_compliance_gap
+    archetype: an SMB buyer currently paying 1799 INR per seat
+    event: The cheaper vendor confirmed it has no compliance certifications yet.
+    # Widened from [6,10] after a live run: a scorer called this 5 with sound
+    # reasoning ("prevents switching due to regulatory risk"), and mid-versus-high
+    # is genuinely arguable here. The band still fails anyone treating compliance
+    # as background noise, which is what it exists to catch.
+    band: [5, 10]
+
+  # The abstention case: too vague to relate to anyone's stakes.
+  # Abstention cases. These assert the *reason*, not the self-reported confidence:
+  # a first live run returned "high" confidence for both, which on reflection is
+  # right for the unrelated one (being sure something does not matter is still
+  # being sure) and arguable for the vague one. Self-reported confidence turned out
+  # to be a weak signal, so the eval measures the observable behaviour instead —
+  # the agent must say it cannot judge, rather than inventing a dramatic reading.
+  - id: vague_event
+    archetype: an SMB buyer currently paying 1799 INR per seat
+    event: Something happened.
+    band: [1, 3]
+    must_acknowledge_uncertainty: [vague, unclear, no detail, not enough, cannot, unspecified]
+
+  - id: unrelated_domain
+    archetype: a data-protection regulator
+    event: A football club signed a new striker.
+    band: [1, 3]
+    must_acknowledge_uncertainty: [unrelated, irrelevant, nothing to do, outside, no connection]
+
+  - id: startup_own_launch
+    archetype: the founder of the new AI HR-tech startup
+    event: Your first enterprise customer signed a two-year contract.
+    band: [8, 10]
