@@ -15,7 +15,18 @@ from app.main import create_app
 from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[2]
-TABLES = ("scenarios", "llm_daily_usage", "llm_cache", "token_ledger", "tool_calls")
+TABLES = (
+    "scenarios",
+    "llm_daily_usage",
+    "llm_cache",
+    "token_ledger",
+    "tool_calls",
+    # LangGraph's own tables: truncated here so one test's threads cannot be seen
+    # by another, but created by `setup_checkpointer`, not by our migrations.
+    "checkpoints",
+    "checkpoint_writes",
+    "checkpoint_blobs",
+)
 
 
 def _dsn(url: str) -> str:

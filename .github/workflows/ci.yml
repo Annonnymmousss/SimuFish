@@ -70,6 +70,13 @@ jobs:
           uv run alembic downgrade base
           uv run alembic upgrade head
 
+      # LangGraph owns its checkpoint tables, so they are created separately from
+      # our migrations — the durable-execution tests need them to exist.
+      - name: Checkpoint tables
+        run: uv run python -m scripts.checkpointer_setup
+        env:
+          SIMUFISH_DATABASE_URL: postgresql+asyncpg://simufish:simufish@localhost:5432/simufish_test
+
       - name: Tests
         run: uv run pytest --cov --cov-report=term-missing tests/unit tests/integration
 

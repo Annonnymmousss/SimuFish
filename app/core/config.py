@@ -9,6 +9,8 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AppEnv = Literal["local", "ci", "prod"]
+#: When a graph's progress is written. See app/agents/graph/checkpointer.py.
+Durability = Literal["sync", "async", "exit"]
 LLMMode = Literal["live", "cache_first", "replay_only"]
 Provider = Literal["google", "groq", "ollama"]
 
@@ -42,6 +44,8 @@ class Settings(BaseSettings):
     db_pool_size: int = Field(default=5, ge=1, le=50)
     db_max_overflow: int = Field(default=10, ge=0, le=50)
     db_echo: bool = False
+    #: `sync` for runs (a lost round costs quota), `async` or `exit` for dev loops.
+    graph_durability: Durability = "sync"
 
     # --- auth [phase 14] -----------------------------------------------------
     api_key: str | None = None

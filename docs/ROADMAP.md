@@ -244,9 +244,9 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 - [x] Node caching, opt-in and off by default, asserted by exact call counts — production must re-read a scenario that may have been edited
 
 ### 3.3 Checkpointing & recovery
-- [ ] `langgraph-checkpoint-postgres` (`PostgresSaver`), `thread_id = run_id`, same DB as the app
-- [ ] Compare durability modes empirically: measure overhead of `sync` vs `async` on a 20-node graph; pick `sync` for runs, `async` for dev, record the numbers
-- [ ] **Crash test:** `kill -9` mid-graph → restart → resume completes with no duplicated side effects
+- [x] `langgraph-checkpoint-postgres` (`PostgresSaver`), `thread_id = run_id`, same DB as the app
+- [x] Durability measured on a 20-node graph: `sync` 22.1 ms / `async` 19.2 ms / `exit` 4.1 ms (0.90 / 0.75 / 0 ms per node). Runs default to `sync` — against a node that costs seconds, durability is under 1% of a round
+- [x] **Crash test:** `kill -9` mid-graph → restart → resume completes with no duplicated side effects
 
 ### 3.4 Human-in-the-loop
 - [ ] `interrupt()` at `await_human_approval`; API endpoints to inspect pending state and resume with `Command(resume=...)`

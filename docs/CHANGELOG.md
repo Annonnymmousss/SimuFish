@@ -5,6 +5,33 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 3 — LangGraph core: durable orchestration
+- 3.3 Checkpointing and recovery (`app/agents/graph/checkpointer.py`). `thread_id = run_id`, in the
+  application's own database, with `AsyncPostgresSaver`.
+  - **The checkpointer speaks psycopg while the app speaks asyncpg**, so the DSN is translated in one
+    place rather than duplicated as a second setting — one URL stays the source of truth.
+  - **LangGraph owns its own tables** (`checkpoints`, `checkpoint_writes`, `checkpoint_blobs`),
+    created by `setup_checkpointer`, not by Alembic: our migrations own our schema, and a framework
+    upgrade should not have to be expressed as one of our migrations. `make migrate` runs both.
+  - **Durability measured, not guessed** (`make bench-durability`, 20 trivial nodes — almost pure
+    overhead, so an upper bound):
+
+    | mode | median | vs `exit` | per node |
+    |---|---|---|---|
+    | `sync` | 22.1 ms | 5.4× | 0.90 ms |
+    | `async` | 19.2 ms | 4.7× | 0.75 ms |
+    | `exit` | 4.1 ms | 1.0× | — |
+
+    A real node makes a model call (0.7–4 s), so `sync` costs well under 1% of a round. Runs
+    therefore default to `sync`: the alternative trades a lost round against a millisecond.
+  - **The crash test actually kills a process.** A child process runs a five-node graph whose nodes
+    perform real idempotent writes and `SIGKILL`s itself mid-node — no exception, no cleanup, no
+    flush. The parent resumes the same thread and gets:
+    `resumed from ('step_2',)` — the node that died — with 5 steps completed and **exactly 5 side
+    effect rows**. The killed node's write had already landed, and on resume the tool-call log
+    replayed it (`tool.replayed round=2`) instead of repeating it. Checkpointing recovers the run;
+    Phase 2.3's idempotency keeps the world consistent. Neither is sufficient alone.
+  - A companion test kills a run under `exit` durability and shows there is nothing to resume from —
+    the work was done and cannot be proved.
 - 3.2 First graph: the world-build pipeline (`app/agents/graph/world_build.py`), five nodes rather
   than one function — `extract_entities → extract_relations → resolve_entities → derive_rules →
   await_approval`, with a conditional edge to `request_clarification`.

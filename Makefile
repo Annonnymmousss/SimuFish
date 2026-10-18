@@ -9,7 +9,7 @@ LANGFUSE_COMPOSE_URL ?= https://raw.githubusercontent.com/langfuse/langfuse/main
 OBS_COMPOSE := docker compose -p simufish-obs -f docker-compose.langfuse.yml -f docker-compose.observability.yml
 WEB_PORT ?= 3000
 
-.PHONY: help install up down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed llm-smoke record types eval eval-agent clean
+.PHONY: help install up down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability llm-smoke record types eval eval-agent clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -84,8 +84,9 @@ imports: ## Enforce the layering contracts
 
 check: lint typecheck imports test ## Everything CI runs
 
-migrate: ## Apply migrations to the dev database
+migrate: ## Apply migrations, and create LangGraph's own checkpoint tables
 	$(UV) run alembic upgrade head
+	$(UV) run python -m scripts.checkpointer_setup
 
 revision: ## Autogenerate a migration: make revision m="add worlds"
 	$(UV) run alembic revision --autogenerate -m "$(m)"
@@ -95,6 +96,9 @@ downgrade: ## Roll back one migration
 
 seed: ## Insert demo scenarios
 	$(UV) run python -m scripts.seed
+
+bench-durability: ## Measure the cost of each checkpoint durability mode
+	$(UV) run python -m scripts.durability_bench
 
 llm-smoke: ## One real call per configured LLM provider (uses free-tier quota)
 	$(UV) run python -m scripts.llm_smoke $(m)
