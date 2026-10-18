@@ -4,6 +4,40 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
+### Phase 4 — World Builder & knowledge graph
+- 4.1 Domain schemas (`app/domain/world.py`). `AgentProfile` and `World` join the three extraction
+  shapes, and the invariants that were comments in Phase 3 are now checked on construction.
+  - **The invariants are the deliverable**, and each one is a bug that would otherwise surface
+    halfway through a twenty-minute run: entity names unique *under normalisation* (two spellings
+    means every retrieval splits its evidence between them), no relationship pointing at a name
+    that is not in the world, no self-loops, no agent trusting an id that does not exist — the same
+    defect as a dangling edge wearing different clothes — and no world with zero entities, since a
+    run over one cannot produce a finding.
+  - **Identity is the normalised name, not a surrogate id.** Entities arrive from text, so two
+    mentions of one company are one entity or two depending on spelling; a uuid would let both
+    exist and look correct. Resolution folds the spellings and `World` refuses to hold the
+    duplicates — the same rule stated once as a transformation and once as an invariant.
+  - **An archetype decides what a persona may do.** `ARCHETYPE_ACTIONS` is the PRD 6 roster as
+    code, and `AgentProfile` validates its own action set against it, so "an agent cannot emit
+    anything outside its own action set" holds by construction rather than by the referee
+    remembering to check. `wait` is universal: the loop needs a legal no-op, and 3.6's live round
+    showed that an agent with nothing to go on waiting is the honest answer.
+  - **Closed sets for traits and resources too.** A trait nothing reads is decoration, and the
+    `budget`/`capacity` rules are arithmetic over exactly these three resources — a free-form bag
+    would have arrived full of whatever the first extraction prompt felt like putting in it. The
+    same reasoning is why `attrs{}` (PRD 5.1) is *not* here yet: nothing reads or writes it.
+  - **Property tests, not just examples** (`hypothesis`, new dev dependency). The interesting
+    inputs for objects built out of arbitrary extracted text are the ones a test author would not
+    invent, so the invariants are asserted over generated names: an edge holds *if and only if*
+    both endpoints are entities, no fraction outside [0,1] is ever accepted anywhere, an entity
+    cannot be duplicated however its name is spelled, every archetype accepts its own actions and
+    no others, `normalise` is idempotent and case-blind, a legal suffix never changes which entity
+    a name refers to, and any valid world survives a JSON round trip.
+  - One named `Fraction` type now covers every confidence, strength, trait and trust weight, so the
+    `[0, 1]` rule is stated once. It was checked against the recorded fixtures before landing: the
+    alias resolves to the same JSON schema, so the rendered prompt contracts — and therefore the
+    response-cache keys — are byte-identical, and all 38 evals still replay with zero provider calls.
+
 ### Phase 3 — LangGraph core: durable orchestration
 - 3.6 Fan-out and fan-in (`app/agents/graph/round.py`). The simulation round, as orchestration
   only: `plan_round` → one `Send` per agent → a deferred `resolve_round` → the next round or the
