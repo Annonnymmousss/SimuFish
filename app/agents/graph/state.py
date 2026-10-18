@@ -11,6 +11,13 @@ when a run is forked. That makes two properties non-negotiable:
 * **Writes must be idempotent.** A node that appends an event and then runs again
   must not append it twice, so the event channel deduplicates by id rather than
   blindly concatenating. The round counter only moves forward for the same reason.
+  Event ids are therefore *derived* from the run, round and actor, never generated:
+  a random id would make a replayed round a second round's worth of history.
+* **Several nodes write at once.** A round fans out one branch per agent, and every
+  branch writes to the same channels in the same super-step. A channel without a
+  reducer refuses that outright, and a channel with the wrong reducer accepts it
+  and quietly loses data — which is the more expensive mistake, and the reason
+  `pending_actions` is keyed and `tokens_spent` is reconciled rather than summed.
 * **State must stay small.** Every byte here is written to Postgres on every node.
   So state holds *references* — event ids, agent ids, metric numbers — while the
   bodies (event payloads, memories, reports) live in their own tables. A test
@@ -43,6 +50,10 @@ class RunConfig(TypedDict):
     world_id: str
     seed: int
     max_rounds: int
+    #: The roster, which decides the width of every round's fan-out. Here rather
+    #: than derived from the world each round because a comparison in which one
+    #: side had an extra agent would not be a comparison.
+    agents: list[str]
     #: Model and prompt versions, resolved at start, so a mid-run deploy cannot
     #: silently change what is being compared.
     models: dict[str, str]
@@ -67,9 +78,16 @@ class EventRef(TypedDict):
 
 
 class PendingAction(TypedDict):
-    """An action an agent chose this round, before the referee has resolved it."""
+    """An action an agent chose this round, before the referee has resolved it.
+
+    `round` is part of the action rather than implied by the channel it sits in,
+    because the channel is written by every branch of a fan-out at once: the
+    round is what makes one action distinguishable from the same agent's action
+    in the round before.
+    """
 
     agent_id: str
+    round: int
     name: str
     args: dict[str, Any]
     #: Memory ids the agent cited, kept for the decision inspector.
@@ -110,6 +128,29 @@ def append_unique(
     return merged
 
 
+def append_actions(
+    current: list[PendingAction] | None, incoming: list[PendingAction] | None
+) -> list[PendingAction]:
+    """Collect one action per agent per round, first write winning.
+
+    This channel is the reason fan-out needs reducers at all. Sixteen agent
+    branches run in the same super-step and each writes the action it chose; a
+    replace-on-write channel would raise, and last-write-wins would keep whichever
+    branch the event loop happened to finish last. Keyed on `(round, agent_id)`,
+    the merge is order-independent — and a replayed branch, which may well get a
+    *different* answer from the model, cannot overwrite the decision the run
+    already recorded.
+    """
+    merged = list(current or [])
+    seen = {(action["round"], action["agent_id"]) for action in merged}
+    for action in incoming or []:
+        key = (action["round"], action["agent_id"])
+        if key not in seen:
+            seen.add(key)
+            merged.append(action)
+    return merged
+
+
 def merge_metrics(
     current: dict[str, float] | None, incoming: dict[str, float] | None
 ) -> dict[str, float]:
@@ -136,13 +177,18 @@ class SimState(TypedDict):
     metrics: Annotated[dict[str, float], merge_metrics]
     #: Forward-only.
     round: Annotated[int, monotonic_max]
-    #: Billable tokens as reported by the ledger; forward-only for the same reason.
+    #: Billable tokens **as reconciled from the ledger**, forward-only. Deliberately
+    #: not a sum of per-branch deltas: `monotonic_max` over sixteen branches each
+    #: reporting what it spent would record the largest single turn and call it the
+    #: round's cost. The ledger is the source of truth, so one node per round reads
+    #: the total back from it — which is the fan-in node, and is why there is one.
     tokens_spent: Annotated[int, monotonic_max]
+    #: One action per agent per round, written by every branch of the fan-out.
+    pending_actions: Annotated[list[PendingAction], append_actions]
 
     # Replace-on-write: each is owned by exactly one node per round.
     status: RunStatus
     active_agents: list[str]
-    pending_actions: list[PendingAction]
     halt_reason: NotRequired[HaltReason | None]
     error: NotRequired[str | None]
 

@@ -48,7 +48,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | 0 | Foundations & skeleton | Layered architecture, config, migrations | 4–5 | [x] |
 | 1 | LLM plumbing: ModelRouter & observability | Rate-limit engineering, reliability, tracing | 5–6 | [x] |
 | 2 | One agent, done properly | Agent anatomy, structured-output reliability | 4–5 | [x] |
-| 3 | LangGraph core: durable orchestration | Durable execution, interrupts, time travel, fan-out | 5–6 | [ ] |
+| 3 | LangGraph core: durable orchestration | Durable execution, interrupts, time travel, fan-out | 5–6 | [x] |
 | 4 | World Builder & knowledge graph | Structured extraction, entity resolution, graph context | 4–5 | [ ] |
 | 5 | **Memory I** — schema, write path, storage | Vector DB engineering, reconciliation | 5–6 | [ ] |
 | 6 | **Memory II** — retrieval | Hybrid search, RRF, reranking, ablation | 6–7 | [ ] |
@@ -257,15 +257,15 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 - [x] `POST /builds/{id}/fork` — copies checkpoint *k* into a **new** thread with changed inputs, then runs it. A branch within one thread was rejected: one `thread_id` would name two lineages and neither side of an A/B would have an address. The copy carries every channel version, so the fork owns its data — a test deletes the source thread and reads the fork back. Forking at rule derivation costs **1** model call against 4 to re-run the scenario, and it is the only way to change a write-once channel like `SimState.config`, which is what Phase 11 needs
 
 ### 3.6 Fan-out / fan-in
-- [ ] `Send` for dynamic per-item fan-out (one branch per agent)
-- [ ] Deferred node for fan-in that waits for all branches; compare against a naive barrier
-- [ ] Concurrency bounded by the ModelRouter, not by the graph
+- [x] `Send` for dynamic per-item fan-out, one branch per agent (`app/agents/graph/round.py`): the width is a value computed from the roster, not a shape drawn in code. The fan-out proved two of 3.1's channels wrong — `pending_actions` cannot be replace-on-write with sixteen writers, and `tokens_spent` cannot be a max over per-branch spend
+- [x] Deferred node for fan-in, compared against a naive barrier on an **asymmetric** graph (with equal-length branches the two are identical, since super-steps are already a barrier): the plain fan-in ran twice — once on two of three results, then again with its own first output in view — while the deferred one ran once with everything
+- [x] Concurrency bounded by the ModelRouter, not by the graph: compiled with no `max_concurrency`, because the graph knows nothing about RPM, TPM, daily quotas or failover
 
 **Exit criteria**
 - [x] A graph survives `kill -9` and resumes to completion; test proves no duplicate writes — resumed at the node that died, 5 steps, exactly 5 side-effect rows
 - [x] Approval interrupt round-trips through the API — `tests/integration/test_build_api.py` builds over real Postgres, reads the pending question back in a *separate* request, revises it, approves it, and a second service with its own connection resumes a build it never started
 - [x] Fork from checkpoint 3 produces a second thread that diverges — verified live: the same scenario forked before rule derivation, priced free instead of 999 INR, kept the four extracted entities and derived different rules for one model call, with the original still awaiting its own review
-- [ ] Fan-out of 10 branches respects the 10-RPM bucket without 429s
+- [x] Fan-out of 10 branches respects the 10-RPM bucket without 429s — done at full scale instead, since no registry model has a 10-RPM limit: a live 16-agent round against Groq's **8,000 TPM** bucket made 16 calls for 11,740 tokens in **32.1 s** with zero retries, zero failovers and no 429 reaching the caller. The unit version fans 32 calls into Gemini's 15 RPM on a fake clock
 
 **Note:** `docs/notes/03-durable-execution.md`
 **Pitfalls:** mutating state in place instead of returning updates · giant objects in state (blows up checkpoints) · side effects in nodes that aren't idempotent on replay · using `exit` durability then wondering why a crash lost everything.

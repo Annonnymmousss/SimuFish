@@ -5,6 +5,45 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 3 — LangGraph core: durable orchestration
+- 3.6 Fan-out and fan-in (`app/agents/graph/round.py`). The simulation round, as orchestration
+  only: `plan_round` → one `Send` per agent → a deferred `resolve_round` → the next round or the
+  end. What a turn *contains* is Phases 7 and 9, so the turn is an injected function with a thin
+  default — one model call, one event — and the real one arrives without this file changing.
+  - **Two of 3.1's channels were wrong, and the fan-out is what proved it.** `pending_actions` was
+    replace-on-write, which LangGraph refuses outright once sixteen branches write it in the same
+    super-step; it is now keyed on `(round, agent_id)` with the first write winning, which is both
+    order-independent and replay-safe. `tokens_spent` was worse: a forward-only maximum over
+    per-branch spend would have recorded the largest single turn and called it the round's cost. It
+    is now reconciled once per round from the ledger by the fan-in — which is a decent argument for
+    having a fan-in node at all. The lesson behind 3.0's reading question turned out sharper than
+    the question: the danger is not that a missing reducer fails, it is that the *wrong* one
+    succeeds and loses data quietly.
+  - **Event ids are derived from `(run, round, actor)`, never generated.** `append_unique` can only
+    protect the feed if a replayed round produces the same ids; a `uuid4()` would turn every
+    recovery into a second round's worth of history. A test rewinds to the checkpoint in front of
+    the fan-out and re-runs it: all three branches execute again — the call count proves it — and
+    the feed is still three events.
+  - **`defer=True` measured rather than assumed.** With equal-length branches a plain fan-in and a
+    deferred one are identical, because Pregel's super-steps are already a barrier — so the
+    comparison needs the asymmetry a real round will have. On a short branch and a long one, the
+    plain fan-in ran **twice**: once on two of three results with the long branch still unfinished,
+    then again afterwards, by which point its own first output was in the state it read back. That
+    is how a referee counts a round twice. The deferred one ran once, with everything.
+  - **Concurrency is the router's business.** The graph is compiled with no `max_concurrency`: two
+    queues in series would be worse than one, since the graph knows nothing about RPM, TPM, daily
+    quotas or which provider a task will fail over to.
+  - **The exit criterion, live.** A full 16-agent round against Groq's 8,000 TPM bucket: 16 calls,
+    11,740 tokens, **32.1 s**, zero retries, zero failovers, and no 429 reaching the caller. The
+    first eight returned within three seconds and the rest arrived about six seconds apart as the
+    bucket released them — nothing in the graph throttled anything.
+  - **And the live round produced a worthless simulation, correctly.** Fourteen of sixteen agents
+    answered with the same sentence, because every branch got the same empty situation and an
+    `agent_id` of `agent_7`, which says nothing about who they are; the prompt's *When you do not
+    know* clause told them to wait and they all waited. Sixteen identical agents are one agent run
+    sixteen times. The orchestration is done and the content is absent, which is precisely the
+    split Phases 7 and 9 are for.
+  - `RunConfig` gained the agent roster, since a comparison in which one side had an extra agent
+    would not be a comparison.
 - 3.5 Time travel (`app/agents/graph/timetravel.py`). `GET /builds/{id}/checkpoints` lists every
   point a build could restart from, and `POST /builds/{id}/fork` starts a second build from one of
   them with changed inputs. Generic over any graph, because the comparison engine will fork runs

@@ -26,6 +26,7 @@ CONFIG = RunConfig(
     world_id="22222222-2222-2222-2222-222222222222",
     seed=7,
     max_rounds=15,
+    agents=["a1", "a2"],
     models={"persona_turn": "openai/gpt-oss-20b"},
     prompt_versions={"memory.importance": "memory.importance@616c09e6359f"},
     intervention={},
