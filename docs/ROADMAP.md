@@ -229,14 +229,14 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 **Depends on:** 2. **Sessions:** 5–6.
 
 ### 3.0 Learn
-- [ ] Read: LangGraph graph API (state, reducers, conditional edges, subgraphs); persistence/checkpointers; **durability modes** (`exit` / `async` / `sync`); human-in-the-loop interrupts; time travel; `Send` API; deferred nodes; node caching
-- [ ] Answer in note: What is a reducer and why does parallel fan-out require one? What does `durability="sync"` cost and buy? What's the difference between `interrupt()` and just returning early?
+- [x] Read: LangGraph graph API (state, reducers, conditional edges, subgraphs); persistence/checkpointers; **durability modes** (`exit` / `async` / `sync`); human-in-the-loop interrupts; time travel; `Send` API; deferred nodes; node caching
+- [x] Answer in note: What is a reducer and why does parallel fan-out require one? What does `durability="sync"` cost and buy? What's the difference between `interrupt()` and just returning early?
 
 ### 3.1 State design
-- [ ] `SimState` TypedDict: immutable config + mutable channels (events, metrics, pending_actions, budget)
-- [ ] Reducers: append-only event list, metric dict merge, max-round monotonic counter
-- [ ] Rule: **small, single-responsibility nodes** — call / validate / route are three nodes, not one
-- [ ] State-size guard: a test asserting the checkpoint payload stays under a size budget (large blobs go to Postgres, state holds IDs)
+- [x] `SimState` TypedDict: write-once `config` plus mutable channels (events, metrics, round, tokens, status, active agents, pending actions)
+- [x] Reducers: append-only event list, metric dict merge, max-round monotonic counter
+- [x] Rule: **small, single-responsibility nodes** — expressed as a type (`StateUpdate`, all keys optional) and documented in `app/agents/graph/__init__.py`; demonstrated by 3.2's pipeline
+- [x] State-size guard: a 20-round, 16-agent state measures **29.6 KB** against a 256 KB budget, and a second test pins `EventRef` so a payload cannot creep in
 
 ### 3.2 First graph: the world-build pipeline
 - [ ] Nodes: `extract_entities → extract_relations → resolve_entities → derive_rules → await_human_approval`

@@ -4,6 +4,27 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
+### Phase 3 — LangGraph core: durable orchestration
+- 3.1 State design (`app/agents/graph/state.py`). LangGraph checkpoints after every node and
+  *replays* nodes after a crash or a fork, which dictates the whole design:
+  - **Reducers are replay-safe by construction**: events append-only and **deduplicated by id**
+    (a replayed round produces the same feed, not a doubled one), metrics merge per key, and the
+    round and token counters are forward-only so a replayed node cannot rewind a run.
+  - **Run config is a write-once channel**: the same value may be written again (a replay), but a
+    *different* seed, model or prompt version raises. An A/B comparison is only meaningful if nothing
+    but the declared intervention can drift (PRD 11.1).
+  - **State holds references, not bodies.** Every byte is written to Postgres on every node, so the
+    graph carries event ids while payloads stay in their own tables. A test asserts a full 20-round,
+    16-agent state stays under a 256 KB budget — it measures **29.6 KB** (320 event refs) — and a
+    second test pins the `EventRef` shape, since the failure mode is a payload creeping into state.
+  - `StateUpdate` (all keys optional) expresses the single-responsibility rule as a type: a node
+    returns only the channels it owns.
+  - A test compiles a real `StateGraph` and asserts LangGraph actually applies our reducers —
+    reducers that the framework ignores would be decoration.
+  - Gotcha worth the test it got: LangGraph's node protocol is `__call__(self, state: StateT)`, so a
+    node's first parameter must be **named** `state`. Naming it `_state` still runs, but fails type
+    checking with an unreadable overload dump.
+
 ### Phase 2 — One agent, done properly
 - 2.5 fix (found by CI, not by the local suite): **a replay must not depend on credentials.**
   `candidates()` filtered the failover chain by which providers had API keys. While recording, Gemini
