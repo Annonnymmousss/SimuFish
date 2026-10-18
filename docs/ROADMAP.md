@@ -279,14 +279,14 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 **Depends on:** 3. **Sessions:** 4–5.
 
 ### 4.0 Learn
-- [ ] Read: entity/relationship extraction with constrained schemas; entity resolution / canonicalization basics; GraphRAG motivation (local vs global questions)
-- [ ] Read: NetworkX essentials — degree/betweenness centrality, shortest paths, connected components
-- [ ] Answer in note: Why is extraction with a closed type set better than open-ended? What are two failure modes of naive entity resolution?
+- [x] Read: entity/relationship extraction with constrained schemas; entity resolution / canonicalization basics; GraphRAG motivation (local vs global questions)
+- [x] Read: NetworkX essentials — degree/betweenness centrality, shortest paths, connected components
+- [x] Answer in note: Why is extraction with a closed type set better than open-ended? What are two failure modes of naive entity resolution?
 
 ### 4.1 Domain schemas (pure, no I/O)
-- [ ] `domain/world.py`: `Entity`, `Relationship`, `WorldRule`, `AgentProfile`, `World` — Pydantic, closed enums, validators
-- [ ] Invariants as code: no dangling relationship endpoints, strengths in [0,1], unique entity keys
-- [ ] Property-based tests (`hypothesis`) on the invariants
+- [x] `domain/world.py`: `Entity`, `Relationship`, `WorldRule`, `AgentProfile`, `World` — Pydantic, frozen, closed enums, validators. `ARCHETYPE_ACTIONS` makes the PRD 6 roster code, so an agent's action set is validated against its archetype rather than trusted. `attrs{}` is deliberately deferred: nothing reads or writes it, and a free-form bag is the open-ended field the closed-enum argument is against
+- [x] Invariants as code, all checked on construction: no dangling relationship endpoints, no self-loops, unique entity keys **under normalisation**, no trust in an agent that does not exist, no empty world, version ≥ 1. One named `Fraction` type states the [0,1] rule once, for confidences, strengths, traits and trust alike
+- [x] Property-based tests (`hypothesis`): an edge holds iff both endpoints are entities · no out-of-range fraction is accepted anywhere · an entity cannot be duplicated however it is spelled · each archetype accepts its own actions and no others · `normalise` is idempotent and case-blind · a legal suffix never changes which entity a name means · any valid world survives a JSON round trip
 
 ### 4.2 Extraction pipeline
 - [ ] Chunk seed docs (semantic-ish chunking, overlap, max tokens) — chunking choices documented

@@ -36,6 +36,7 @@ dev = [
     "import-linter>=2.1",
     "pre-commit>=4.0",
     "httpx2>=2.13.1",
+    "hypothesis>=6.170.1",
 ]
 # Populated in Phase 8 (memory benchmarks). Kept declared so the group exists from day one.
 evals = [
