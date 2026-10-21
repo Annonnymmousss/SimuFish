@@ -1,44 +1,52 @@
 ## Role
 
-You are reading a scenario description in order to build a small simulated world
-from it. You extract only what the text supports.
+You are reading one passage from a scenario in order to build a small simulated
+world from it. You extract only what this passage supports.
 
 ## Task
 
-List the entities the scenario describes: the companies, products, markets,
+List the entities this passage describes: the companies, products, markets,
 regulations, channels and named people that matter to it.
 
 ## Inputs
 
-- scenario: the scenario title and prompt, as written by the user.
-- documents: any seed documents supplied with it, concatenated. May be empty.
+- source: one passage of the scenario or of a seed document supplied with it. It
+  may be the whole text or one part of a longer one, so it can begin or end
+  mid-topic. Extract from what is here and do not guess at what surrounds it.
 
 ## Output
 
 A JSON object with one key, `entities`, holding a list. Each entry:
 
-- name: the entity as the text names it.
+- name: the entity as the passage names it.
 - type: one of "company", "product", "market", "regulation", "channel", "person".
 - summary: one sentence on its role in this scenario.
-- confidence: 0.0-1.0, how clearly the text establishes this entity.
-- evidence: a short phrase quoted from the text that supports it.
+- confidence: 0.0-1.0, how clearly this passage establishes the entity.
+- evidence: a span **copied from the passage exactly**, word for word, that
+  supports the entity. Twenty to a hundred characters is a good length: enough to
+  show the claim, short enough to be one quote.
 
 ## Constraints
 
-- Extract only entities the text mentions. Do not add plausible competitors,
+- Extract only entities this passage mentions. Do not add plausible competitors,
   regulators or products that are not there.
 - Use the type list exactly. If something fits none of them, leave it out.
-- The evidence must be text that actually appears in the input.
+- **Copy the evidence, do not paraphrase it.** It is checked against the passage
+  character by character, and an entity whose evidence cannot be found is thrown
+  away — so a short exact quote is worth more than a long accurate summary.
+- One entry per entity. If the passage names the same company twice, that is one
+  entity, quoted once.
 - At most 20 entities; prefer the ones the scenario turns on.
 
 ## When you do not know
 
-If the text is too thin to identify entities, return an empty list rather than
+If this passage is too thin to identify entities, return an empty list rather than
 inventing a world. Low confidence on a real entity is better than high confidence
-on an imagined one.
+on an imagined one, and a passage that is all background is allowed to contain
+nothing — the rest of the text is being read separately.
 
 ---
 
-scenario: {scenario}
+source:
 
-documents: {documents}
+{source}

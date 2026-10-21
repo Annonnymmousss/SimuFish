@@ -28,7 +28,7 @@ from app.domain.review import (
     ReviewEdits,
     ReviewEntry,
 )
-from app.domain.scenario import MAX_PROMPT_CHARS, MIN_PROMPT_CHARS
+from app.domain.scenario import MAX_PROMPT_CHARS, MAX_SEED_DOCS, MIN_PROMPT_CHARS
 from app.domain.world import Entity, Relationship, WorldRule
 from app.services.world_build import BuildSnapshot
 
@@ -66,7 +66,7 @@ class ForkRequest(BaseModel):
     scenario: str | None = Field(
         default=None, min_length=MIN_PROMPT_CHARS, max_length=MAX_PROMPT_CHARS
     )
-    documents: str | None = Field(default=None, max_length=100_000)
+    documents: list[str] | None = Field(default=None, max_length=MAX_SEED_DOCS)
 
 
 class ForkOrigin(BaseModel):
@@ -171,9 +171,9 @@ async def build_world(
     waiting, not finished. A world is never used unreviewed (PRD 4.5).
     """
     scenario = await scenarios.get(scenario_id)
-    snapshot = await builds.start(
-        scenario=scenario.prompt, documents="\n\n".join(scenario.seed_docs)
-    )
+    # Passed as separate documents, not joined: a citation has to be able to say
+    # which document a span came from.
+    snapshot = await builds.start(scenario=scenario.prompt, documents=scenario.seed_docs)
     return BuildResponse.of(snapshot)
 
 

@@ -59,12 +59,15 @@ async def test_the_history_is_one_checkpoint_per_node_newest_first() -> None:
 
     refs = await history(graph, thread_of(ctx["config"]))
 
-    assert [ref.step for ref in refs] == [4, 3, 2, 1, 0, -1], "newest first"
+    # Consecutive and descending, ending at the input. Asserted as a shape rather
+    # than as literal numbers, which move whenever the pipeline gains a node.
+    assert [ref.step for ref in refs] == list(range(len(refs) - 2, -2, -1))
     assert [ref.next_nodes for ref in refs] == [
         ("await_human_approval",),
         ("derive_rules",),
         ("resolve_entities",),
         ("extract_relations",),
+        ("merge_entities",),
         ("extract_entities",),
         ("__start__",),
     ], "each checkpoint names what it was about to run"
@@ -76,9 +79,10 @@ async def test_the_history_is_one_checkpoint_per_node_newest_first() -> None:
 async def test_the_history_can_be_capped() -> None:
     graph, _, ctx = await built()
 
+    everything = await history(graph, thread_of(ctx["config"]))
     refs = await history(graph, thread_of(ctx["config"]), limit=2)
 
-    assert [ref.step for ref in refs] == [4, 3]
+    assert refs == everything[:2], "the newest two, not the oldest"
 
 
 async def test_a_thread_with_no_history_has_no_checkpoints() -> None:
@@ -97,15 +101,12 @@ async def test_a_fork_starts_at_the_checkpoint_it_was_taken_from() -> None:
     source = thread_of(ctx["config"])
     into = uuid4()
 
-    point = await fork(
-        saver,
-        source=source,
-        checkpoint_id=await at(graph, ctx["config"], "derive_rules"),
-        into=into,
-    )
+    checkpoint_id = await at(graph, ctx["config"], "derive_rules")
+    expected = next(ref.step for ref in await history(graph, source) if ref.id == checkpoint_id)
+    point = await fork(saver, source=source, checkpoint_id=checkpoint_id, into=into)
     state = await graph.aget_state(thread_config(into))
 
-    assert point.step == 3
+    assert point.step == expected, "the fork remembers where in the original it began"
     assert state.next == ("derive_rules",)
     assert [entity["name"] for entity in state.values["entities"]] == ["Acme HR", "Beta Payroll"]
     assert state.values["rules"] == [], "which is exactly what has not happened yet"
@@ -153,16 +154,17 @@ async def test_a_fork_is_labelled_as_one() -> None:
     graph, saver, ctx = await built()
     into = uuid4()
 
-    await fork(
-        saver,
-        source=thread_of(ctx["config"]),
-        checkpoint_id=await at(graph, ctx["config"], "derive_rules"),
-        into=into,
+    checkpoint_id = await at(graph, ctx["config"], "derive_rules")
+    expected = next(
+        ref.step
+        for ref in await history(graph, thread_of(ctx["config"]))
+        if ref.id == checkpoint_id
     )
+    await fork(saver, source=thread_of(ctx["config"]), checkpoint_id=checkpoint_id, into=into)
     [first] = await history(graph, into)
 
     assert first.is_fork, "LangGraph's own label for the lineage"
-    assert first.step == 3, "and it remembers where in the original it was taken"
+    assert first.step == expected, "and it remembers where in the original it was taken"
 
 
 async def test_forking_from_a_checkpoint_that_does_not_exist_is_not_found() -> None:

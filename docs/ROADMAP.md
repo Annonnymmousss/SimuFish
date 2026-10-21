@@ -289,11 +289,11 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 - [x] Property-based tests (`hypothesis`): an edge holds iff both endpoints are entities · no out-of-range fraction is accepted anywhere · an entity cannot be duplicated however it is spelled · each archetype accepts its own actions and no others · `normalise` is idempotent and case-blind · a legal suffix never changes which entity a name means · any valid world survives a JSON round trip
 
 ### 4.2 Extraction pipeline
-- [ ] Chunk seed docs (semantic-ish chunking, overlap, max tokens) — chunking choices documented
-- [ ] `extract_entities`: typed output, per-item confidence, evidence span quoted from source
-- [ ] `extract_relations`: only between already-extracted entities (prevents hallucinated nodes)
-- [ ] `derive_rules`: the hard constraints (budgets, capacities, legal thresholds, diffusion limits) with `enforced_by: code|llm`
-- [ ] Every extracted item keeps `provenance` (doc, chunk, span)
+- [x] Chunk seed docs (`app/agents/chunking.py`): paragraph-first (an author's own topic boundaries are free semantics), sentence fallback for an oversized paragraph, a **token** budget using the same estimate the rate limiter bills against, and whole-sentence overlap. Chunked for **recall**, not context limits. Offsets are absolute within the document and chunks are *sliced* rather than re-joined, so a span survives re-chunking
+- [x] `extract_entities`: one `Send` branch per chunk, typed output, per-item confidence, and an evidence span **located** in that chunk — checked, not trusted. An item whose quote is nowhere in the text is dropped per item and named in `uncited`
+- [x] `extract_relations`: endpoints restricted to extracted entities, and deliberately **not** chunked — an edge needs both endpoints in view at once, which is exactly what chunking prevents
+- [x] `derive_rules`: unchunked for the same reason, with `enforced_by: code|llm` and "prefer code" in the prompt. A live build produced 9 rules across budget/capacity/legal/diffusion/pricing, 8 of them `code`
+- [x] Every extracted item keeps `provenance` (doc, chunk, span) — attached by the pipeline, never asked of the model, and plural because resolution unions the spans of the spellings it folds
 
 ### 4.3 Entity resolution
 - [ ] Normalize (case, legal suffixes, aliases) → blocking → embedding similarity → merge decision with threshold

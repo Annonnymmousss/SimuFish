@@ -123,8 +123,58 @@ ARCHETYPE_ACTIONS: Mapping[Archetype, frozenset[ActionName]] = {
 }
 
 
-class Entity(BaseModel):
-    """A node of the world graph."""
+class Provenance(BaseModel):
+    """Where in the sources an extracted item actually came from.
+
+    Offsets are absolute **within the document**, not within the chunk that
+    happened to be sent to the model: change the chunk budget and every boundary
+    moves, while "characters 1,204 to 1,251 of the seed document" is still the
+    same sentence. A report can only cite what it can point at (PRD 10), so this
+    is the difference between a finding and an assertion.
+
+    Attached by the pipeline, never asked of the model. A model asked for a chunk
+    index will supply one, and it will be plausible.
+
+    **The span is the authority, not the `evidence` string beside it.** Each span
+    records where one *mention* was found, and resolution unions the spans of the
+    spellings it folds — so after a merge an entity's spans may include one whose
+    words differ from the single `evidence` quote the surviving spelling kept.
+    Nothing is lost, because the offsets are absolute: slicing the document at the
+    span yields the exact words that supported it. A live build found this, and the
+    right response was to write the rule down rather than to make the merge throw
+    a citation away.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    #: `scenario`, or `doc_1`, `doc_2`... as the builder labelled the sources.
+    doc: str = Field(min_length=1, max_length=64)
+    #: Which chunk of that document the quote was found in.
+    chunk: int = Field(ge=0)
+    start: int = Field(ge=0)
+    end: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if self.end <= self.start:
+            raise ValueError("a span must end after it starts")
+        return self
+
+    @property
+    def length(self) -> int:
+        return self.end - self.start
+
+
+# What the *model* returns, and what the *world* holds, are deliberately two
+# shapes. The draft is the output contract an extraction prompt is given, so it
+# contains exactly what a model can honestly produce — and nothing else, because
+# a field in the contract is an invitation. `aliases` and `provenance` are facts
+# about the corpus that the pipeline establishes afterwards: one by resolving
+# duplicate spellings, the other by finding the quote in the source.
+
+
+class DraftEntity(BaseModel):
+    """A node of the world graph, as extraction returns it."""
 
     model_config = ConfigDict(frozen=True, str_strip_whitespace=True)
 
@@ -133,18 +183,32 @@ class Entity(BaseModel):
     summary: str = Field(min_length=3, max_length=300)
     confidence: Fraction
     #: Quoted from the source text, so every entity can be traced back to it.
+    #: Verified against the source, not trusted: see `app/agents/chunking.py`.
     evidence: str = Field(min_length=3, max_length=400)
+
+
+class Entity(DraftEntity):
+    """A node of the world graph, once the pipeline has placed it."""
+
     #: Alternative spellings folded in during resolution.
     aliases: tuple[str, ...] = ()
+    #: Every span that supports this entity. Plural because resolution unions the
+    #: provenance of the spellings it folds, and because overlapping chunks mean
+    #: one mention can legitimately be found twice.
+    provenance: tuple[Provenance, ...] = ()
 
     @property
     def key(self) -> str:
         """Normalised identity: what resolution deduplicates on."""
         return normalise(self.name)
 
+    @property
+    def cited(self) -> bool:
+        return bool(self.provenance)
 
-class Relationship(BaseModel):
-    """An edge of the world graph. Both endpoints must be extracted entities."""
+
+class DraftRelationship(BaseModel):
+    """An edge, as extraction returns it. Both endpoints must be known entities."""
 
     model_config = ConfigDict(frozen=True, str_strip_whitespace=True)
 
@@ -153,15 +217,20 @@ class Relationship(BaseModel):
     type: RelationshipType
     strength: Fraction
     confidence: Fraction
+    #: The words that assert this relationship. An edge is a claim about the world
+    #: and needs a source like any other.
+    evidence: str = Field(min_length=3, max_length=400)
     note: str = Field(default="", max_length=200)
 
 
-class WorldRule(BaseModel):
-    """A hard constraint of the world.
+class Relationship(DraftRelationship):
+    """An edge of the world graph, once the pipeline has placed it."""
 
-    `enforced_by` is the important field: anything the referee can compute, it
-    computes, because a model doing arithmetic is a source of drift (PRD 9.3).
-    """
+    provenance: tuple[Provenance, ...] = ()
+
+
+class DraftRule(BaseModel):
+    """A hard constraint, as derivation returns it."""
 
     model_config = ConfigDict(frozen=True, str_strip_whitespace=True)
 
@@ -169,6 +238,19 @@ class WorldRule(BaseModel):
     statement: str = Field(min_length=5, max_length=300)
     enforced_by: Enforcement
     confidence: Fraction
+    #: What in the sources imposes this constraint. A rule nobody can point at is
+    #: a rule the model invented, and it will be enforced on every agent.
+    evidence: str = Field(min_length=3, max_length=400)
+
+
+class WorldRule(DraftRule):
+    """A hard constraint of the world.
+
+    `enforced_by` is the important field: anything the referee can compute, it
+    computes, because a model doing arithmetic is a source of drift (PRD 9.3).
+    """
+
+    provenance: tuple[Provenance, ...] = ()
 
 
 class AgentProfile(BaseModel):

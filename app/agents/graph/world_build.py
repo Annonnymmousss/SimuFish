@@ -1,15 +1,20 @@
 """The world-build pipeline: the project's first real graph.
 
 ```
-extract_entities → extract_relations → resolve_entities → derive_rules
-        │                                                      │
-        │                                                      ▼
-        │                                         await_human_approval ◄──┐
-        │                                                      │          │
-        │                                                      ▼          │
-        │                                              apply_review ──────┘
-        │                                                      │  (revise, or refused)
-        └─(confidence too low)→ request_clarification → END    └─(approved)→ END
+START ──Send per chunk──▶ extract_entities ──▶ merge_entities (deferred)
+                                                     │
+                     ┌───────────────────────────────┴─────────────┐
+            (confidence too low)                            (confident)
+          request_clarification → END          extract_relations → resolve_entities
+                                                                        │
+                                                                        ▼
+                                                                  derive_rules
+                                                                        │
+                                                      await_human_approval ◄──┐
+                                                                        │     │
+                                                                apply_review ─┘
+                                                                        │  (revise/refused)
+                                                          (approved) → END
 ```
 
 Small nodes rather than one function, which is the rule this package states. The
@@ -36,15 +41,17 @@ the extraction evals that say whether any of it is accurate.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from typing import Annotated, Any, Literal, NotRequired, TypedDict
 
 from langgraph.cache.memory import InMemoryCache
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
-from langgraph.types import CachePolicy, interrupt
+from langgraph.types import CachePolicy, Send, interrupt
 from pydantic import BaseModel, Field
 
+from app.agents.chunking import DEFAULT_MAX_TOKENS, Chunk, chunk_sources, locate
 from app.agents.middleware import LLMPipeline
 from app.agents.prompts import PromptRegistry
 from app.agents.structured import run_structured
@@ -61,7 +68,11 @@ from app.domain.review import (
 from app.domain.review import apply_review as domain_apply_review
 from app.domain.world import (
     MIN_CONFIDENCE,
+    DraftEntity,
+    DraftRelationship,
+    DraftRule,
     Entity,
+    Provenance,
     Relationship,
     WorldRule,
     normalise,
@@ -82,15 +93,15 @@ _EXTRACTION_TTL_SECONDS = 3_600
 # a model that answered a different question, which is how a wrong-shaped reply
 # once became a silently empty world.
 class ExtractedEntities(BaseModel):
-    entities: list[Entity] = Field(max_length=20)
+    entities: list[DraftEntity] = Field(max_length=20)
 
 
 class ExtractedRelationships(BaseModel):
-    relationships: list[Relationship] = Field(max_length=60)
+    relationships: list[DraftRelationship] = Field(max_length=60)
 
 
 class DerivedRules(BaseModel):
-    rules: list[WorldRule] = Field(max_length=10)
+    rules: list[DraftRule] = Field(max_length=10)
 
 
 # -------------------------------------------------------------------- the state
@@ -119,6 +130,51 @@ def append_by_id(
     return merged
 
 
+def append_drafts(
+    current: list[dict[str, Any]] | None, incoming: list[dict[str, Any]] | None
+) -> list[dict[str, Any]]:
+    """Collect drafts from every chunk's branch, keyed by name and by where it was found.
+
+    The staging channel the chunk fan-out writes to. One entity may legitimately
+    arrive from several chunks — that is what overlap is for — so the key is the
+    *mention*: `(name, doc, chunk)`. Twice from one chunk under the same name is a
+    duplicate; twice from two chunks is two pieces of evidence for the same thing.
+
+    The name is taken **as written**, not normalised. Normalising here would mean
+    two spellings in one chunk collapse to whichever arrived first, and *which
+    spelling survives* is resolution's decision, made on confidence. A reducer
+    that quietly decided it would be a reducer making an editorial judgement.
+
+    Keyed rather than concatenated for the same reason `SimState.pending_actions`
+    is: a replayed branch must not double what it already contributed, and these
+    keys are derived from the source rather than generated.
+    """
+    merged = list(current or [])
+    seen = {_draft_key(draft) for draft in merged}
+    for draft in incoming or []:
+        key = _draft_key(draft)
+        if key not in seen:
+            seen.add(key)
+            merged.append(draft)
+    return merged
+
+
+def append_unique_strings(current: list[str] | None, incoming: list[str] | None) -> list[str]:
+    """Collect names from every branch, in order, without repeating one."""
+    merged = list(current or [])
+    seen = set(merged)
+    for name in incoming or []:
+        if name not in seen:
+            seen.add(name)
+            merged.append(name)
+    return merged
+
+
+def _draft_key(draft: dict[str, Any]) -> tuple[str, str, int]:
+    first = (draft.get("provenance") or [{}])[0]
+    return str(draft["name"]), str(first.get("doc", "")), int(first.get("chunk", -1))
+
+
 class WorldBuildState(TypedDict):
     """State for one build. Small by construction: text in, structured world out.
 
@@ -127,10 +183,18 @@ class WorldBuildState(TypedDict):
     refuse unregistered types in a future version, so keeping state to
     msgpack-native data avoids maintaining a serializer allowlist in 3.3's
     Postgres checkpointer. Nodes validate on read, where they want typed access.
+
+    Chunks are *not* here. They are a pure function of `scenario` and `documents`,
+    which are, so every node that needs them recomputes them instead of the state
+    carrying two copies of the same prose through every checkpoint.
     """
 
     scenario: str
-    documents: str
+    #: One entry per seed document, so a span can be cited to the document it came
+    #: from. Joining them first would make every citation say `doc_1`.
+    documents: list[str]
+    #: Where the chunk fan-out accumulates, before the fan-in makes it a draft world.
+    extracted: Annotated[list[dict[str, Any]], append_drafts]
     entities: Annotated[list[dict[str, Any]], replace_last]
     relationships: Annotated[list[dict[str, Any]], replace_last]
     rules: Annotated[list[dict[str, Any]], replace_last]
@@ -143,8 +207,15 @@ class WorldBuildState(TypedDict):
     #: it and the node that applies it. Cleared once applied, so a replay of the
     #: applying node cannot find a second decision to act on.
     review: NotRequired[dict[str, Any] | None]
-    #: Every human decision on this build, oldest first. Append-only.
+    #: Every human decision on this build, oldest first. Append-only. This is the
+    #: *review* trail — who changed what. The provenance of an extracted item,
+    #: which span in which document supports it, lives on the item.
     provenance: Annotated[list[dict[str, Any]], append_by_id]
+    #: Items dropped because their quoted evidence was not in the source. Kept so
+    #: the review screen can say what was discarded rather than quietly losing it.
+    #: Reduced, not replaced: every chunk's branch writes it in the same super-step,
+    #: and this is the third channel in the project to learn that lesson.
+    uncited: Annotated[list[str], append_unique_strings]
     #: Why the last round was refused, shown back with the next review request.
     rejected: NotRequired[list[str]]
     #: Set only on a build that was forked from another one: which build, which
@@ -167,53 +238,127 @@ class WorldBuildUpdate(TypedDict, total=False):
     review: dict[str, Any] | None
     provenance: list[dict[str, Any]]
     rejected: list[str]
+    extracted: list[dict[str, Any]]
+    uncited: list[str]
 
 
 # --------------------------------------------------------------------- the nodes
 
 
-def build_nodes(pipeline: LLMPipeline, prompts: PromptRegistry | None = None) -> dict[str, Any]:
-    """The five node callables, closed over the LLM pipeline they use."""
+class ChunkInput(TypedDict):
+    """What one branch of the chunk fan-out is handed.
+
+    The chunk text travels in the `Send` payload rather than in state: the branch
+    needs it, every later node can recompute it, and a checkpoint should not carry
+    the corpus twice.
+    """
+
+    doc: str
+    index: int
+    start: int
+    text: str
+
+
+def build_nodes(
+    pipeline: LLMPipeline,
+    prompts: PromptRegistry | None = None,
+    chunk_tokens: int = DEFAULT_MAX_TOKENS,
+) -> dict[str, Any]:
+    """The node callables, closed over the LLM pipeline they use."""
     registry = prompts or PromptRegistry()
 
-    async def extract_entities(state: WorldBuildState) -> WorldBuildUpdate:
+    async def extract_entities(state: ChunkInput) -> WorldBuildUpdate:
+        """One chunk, one call, and a quote located in that chunk for each entity.
+
+        The quote is checked against *this* chunk and no other. A span found
+        somewhere else in the corpus would still be a real quote, but it would not
+        be the evidence this extraction was looking at, and a citation that points
+        at a different passage than the one that produced the claim is worse than
+        no citation.
+        """
+        chunk = _as_chunk(state)
         result = await run_structured(
             pipeline,
             task="world_build",
-            prompt=registry.render(
-                "world.extract_entities",
-                scenario=state["scenario"],
-                documents=state["documents"] or "(none)",
-            ),
+            prompt=registry.render("world.extract_entities", source=chunk.text),
             output=ExtractedEntities,
             fallback=lambda: ExtractedEntities(entities=[]),
             max_output_tokens=4_000,
             prompts=registry,
         )
-        _log.info("world.entities_extracted", count=len(result.value.entities))
+        placed = _place(result.value.entities, [chunk])
+        _log.info(
+            "world.entities_extracted",
+            doc=chunk.doc,
+            chunk=chunk.index,
+            count=len(placed.cited),
+            uncited=len(placed.uncited),
+        )
+        # `status` is pointedly absent: it belongs to the fan-in. A branch that
+        # wrote it would be sixteen branches writing one value, which LangGraph
+        # refuses — the fourth channel in this project to teach that lesson.
         return {
-            "entities": [entity.model_dump() for entity in result.value.entities],
+            "extracted": [
+                Entity(**draft.model_dump(), provenance=(where,)).model_dump()
+                for draft, where in placed.cited
+            ],
+            "uncited": placed.uncited,
+        }
+
+    async def merge_entities(state: WorldBuildState) -> WorldBuildUpdate:
+        """Fan-in: every chunk's entities become one draft world.
+
+        No model call and no folding of duplicates — that is `resolve_entities`,
+        which gets its first real work here, because overlapping chunks guarantee
+        the same company arrives twice.
+        """
+        drafts = list(state["extracted"])
+        _log.info("world.entities_merged", mentions=len(drafts))
+        return {
+            "entities": drafts,
+            # Cleared, so a re-entry into the fan-out starts from the chunks
+            # rather than from what a previous pass left behind.
+            "extracted": [],
             "status": "extracting",
         }
 
     async def extract_relations(state: WorldBuildState) -> WorldBuildUpdate:
+        """One call over the whole corpus, deliberately not chunked.
+
+        Entity extraction is chunked because recall of many small items falls off
+        over a long context. Relationships are the opposite case: an edge needs
+        both of its endpoints in view at once, and chunking is precisely what
+        takes them out of view. So this reads everything, and the quote may be
+        found in any chunk.
+        """
+        chunks = _chunks(state, chunk_tokens)
         names = [entity["name"] for entity in state["entities"]]
         result = await run_structured(
             pipeline,
             task="world_build",
             prompt=registry.render(
-                "world.extract_relations", scenario=state["scenario"], entities=", ".join(names)
+                "world.extract_relations",
+                source=_corpus(chunks),
+                entities=", ".join(dict.fromkeys(names)),
             ),
             output=ExtractedRelationships,
-            # Gate 2 is what stops the model inventing nodes: a relationship may
-            # only connect entities extraction already found.
+            # One gate, not two: the model may not invent nodes by naming them in
+            # edges, and that is something it can genuinely fix on being told. An
+            # unquotable edge is dropped per item instead — see `_place`.
             checks=[_endpoints_exist(names)],
             fallback=lambda: ExtractedRelationships(relationships=[]),
             max_output_tokens=4_000,
             prompts=registry,
         )
-        _log.info("world.relations_extracted", count=len(result.value.relationships))
-        return {"relationships": [edge.model_dump() for edge in result.value.relationships]}
+        placed = _place(result.value.relationships, chunks)
+        _log.info("world.relations_extracted", count=len(placed.cited), uncited=len(placed.uncited))
+        return {
+            "relationships": [
+                Relationship(**draft.model_dump(), provenance=(where,)).model_dump()
+                for draft, where in placed.cited
+            ],
+            "uncited": placed.uncited,
+        }
 
     async def resolve_entities(state: WorldBuildState) -> WorldBuildUpdate:
         """Deterministic: fold duplicate spellings, then repoint relationships.
@@ -223,6 +368,9 @@ def build_nodes(pipeline: LLMPipeline, prompts: PromptRegistry | None = None) ->
         """
         entities = [Entity.model_validate(item) for item in state["entities"]]
         resolved, merged = _fold_duplicates(entities)
+        # Overlapping chunks mean the same company arrives more than once, so this
+        # node now has real work on every build rather than only on a model that
+        # spelled a name two ways.
 
         canonical = {alias: entity.name for entity in resolved for alias in entity.aliases}
         canonical |= {entity.name: entity.name for entity in resolved}
@@ -246,25 +394,41 @@ def build_nodes(pipeline: LLMPipeline, prompts: PromptRegistry | None = None) ->
         }
 
     async def derive_rules(state: WorldBuildState) -> WorldBuildUpdate:
+        """The constraints the referee will enforce on every agent, every round.
+
+        Unchunked for the same reason relationships are: a budget stated in one
+        paragraph and a capacity in another are one world's worth of rules, and a
+        chunk cannot tell that. A rule nobody can point at is a rule the model
+        invented, so the quote gate applies here most of all.
+        """
+        chunks = _chunks(state, chunk_tokens)
         result = await run_structured(
             pipeline,
             task="world_build",
             prompt=registry.render(
                 "world.derive_rules",
-                scenario=state["scenario"],
-                entities=", ".join(entity["name"] for entity in state["entities"]),
+                source=_corpus(chunks),
+                entities=", ".join(dict.fromkeys(entity["name"] for entity in state["entities"])),
             ),
             output=DerivedRules,
             fallback=lambda: DerivedRules(rules=[]),
             max_output_tokens=3_000,
             prompts=registry,
         )
+        placed = _place(result.value.rules, chunks)
         _log.info(
             "world.rules_derived",
-            count=len(result.value.rules),
-            code_enforced=sum(1 for rule in result.value.rules if rule.enforced_by == "code"),
+            count=len(placed.cited),
+            uncited=len(placed.uncited),
+            code_enforced=sum(1 for draft, _ in placed.cited if draft.enforced_by == "code"),
         )
-        return {"rules": [rule.model_dump() for rule in result.value.rules]}
+        return {
+            "rules": [
+                WorldRule(**draft.model_dump(), provenance=(where,)).model_dump()
+                for draft, where in placed.cited
+            ],
+            "uncited": placed.uncited,
+        }
 
     async def request_clarification(state: WorldBuildState) -> WorldBuildUpdate:
         """Stop and name what was unclear, rather than building on a guess."""
@@ -358,6 +522,7 @@ def build_nodes(pipeline: LLMPipeline, prompts: PromptRegistry | None = None) ->
 
     return {
         "extract_entities": extract_entities,
+        "merge_entities": merge_entities,
         "extract_relations": extract_relations,
         "resolve_entities": resolve_entities,
         "derive_rules": derive_rules,
@@ -384,6 +549,76 @@ def _review_request(state: WorldBuildState) -> PendingReview:
         rule_keys=tuple(rule_key(index, item) for index, item in enumerate(state["rules"])),
         rejected=tuple(state.get("rejected") or []),
     )
+
+
+# ------------------------------------------------------------------ placing quotes
+
+
+@dataclass(frozen=True, slots=True)
+class _Placed[T]:
+    """Drafts that could be cited, and the names of the ones that could not."""
+
+    cited: list[tuple[T, Provenance]]
+    uncited: list[str]
+
+
+def _place[T: DraftEntity | DraftRelationship | DraftRule](
+    drafts: Sequence[T], chunks: Sequence[Chunk]
+) -> _Placed[T]:
+    """Attach provenance by finding each draft's quote in the sources.
+
+    A draft whose quote is nowhere in the text is **dropped**, not kept with an
+    empty provenance: an item that survives with no citation is worse than a
+    missing one, because the report would cite it and the citation would point
+    nowhere. What is dropped is named in `uncited` rather than silently discarded.
+
+    Dropped **per item**, and deliberately not raised as a semantic check for the
+    repair loop. A batch-level gate was the first design and was wrong twice over:
+    one bad quote out of eight would reject the batch, and the repair is a fresh
+    generation, so the seven entities that were already right might come back
+    different or not at all. Paying for two repairs to lose good extractions is a
+    poor trade against dropping the one item nobody can cite. The prompt still
+    asks for verbatim quotes; 4.6's ablation can measure whether asking twice
+    would have been worth it.
+    """
+    cited: list[tuple[T, Provenance]] = []
+    uncited: list[str] = []
+    for draft in drafts:
+        where = locate(draft.evidence, chunks)
+        if where is None:
+            uncited.append(_describe(draft))
+        else:
+            cited.append((draft, where))
+    return _Placed(cited=cited, uncited=uncited)
+
+
+def _describe(draft: DraftEntity | DraftRelationship | DraftRule) -> str:
+    if isinstance(draft, DraftEntity):
+        return draft.name
+    if isinstance(draft, DraftRelationship):
+        return f"{draft.source} {draft.type} {draft.target}"
+    return draft.statement
+
+
+def _as_chunk(payload: ChunkInput) -> Chunk:
+    return Chunk(
+        doc=payload["doc"], index=payload["index"], start=payload["start"], text=payload["text"]
+    )
+
+
+def _chunks(state: WorldBuildState, max_tokens: int = DEFAULT_MAX_TOKENS) -> list[Chunk]:
+    """Recomputed rather than stored: a pure function of text already in state."""
+    return chunk_sources(state["scenario"], state["documents"], max_tokens=max_tokens)
+
+
+def _corpus(chunks: Sequence[Chunk]) -> str:
+    """Every chunk, labelled, for the nodes that must see the whole thing at once.
+
+    Overlap means a sentence can appear twice here; harmless for reading, and the
+    alternative — reassembling the documents — would mean two code paths producing
+    the text a quote is then located in.
+    """
+    return "\n\n".join(f"[{chunk.doc}#{chunk.index}]\n{chunk.text}" for chunk in chunks)
 
 
 def _endpoints_exist(names: Sequence[str]) -> Any:
@@ -427,12 +662,43 @@ def _fold_duplicates(entities: Sequence[Entity]) -> tuple[list[Entity], dict[str
             continue
         best, *rest = sorted(group, key=lambda entity: entity.confidence, reverse=True)
         aliases = tuple(dict.fromkeys([*best.aliases, *(other.name for other in rest)]))
-        resolved.append(best.model_copy(update={"aliases": aliases}))
+        # All the aliases *and* all the provenance: two mentions of one company is
+        # two pieces of evidence for it, and a merge that kept one would throw a
+        # citation away. The consequence, found on a live build: the survivor keeps
+        # one `evidence` string while holding spans from mentions that quoted
+        # something else. The spans are absolute, so each still yields its own
+        # words when the document is sliced — see `Provenance`.
+        provenance = tuple(
+            dict.fromkeys(span for entity in [best, *rest] for span in entity.provenance)
+        )
+        resolved.append(best.model_copy(update={"aliases": aliases, "provenance": provenance}))
         merged[best.name] = list(aliases)
     return resolved, merged
 
 
 # --------------------------------------------------------------------- the graph
+
+
+def dispatch_chunks(
+    chunk_tokens: int = DEFAULT_MAX_TOKENS,
+) -> Callable[[WorldBuildState], list[Send]]:
+    """One extraction branch per chunk, decided from the text at run time.
+
+    The same `Send` mechanism a simulation round uses for agents. The width here
+    is how much the user pasted, which is exactly the kind of thing that cannot be
+    drawn as a fixed graph.
+    """
+
+    def dispatch(state: WorldBuildState) -> list[Send]:
+        return [
+            Send(
+                "extract_entities",
+                ChunkInput(doc=chunk.doc, index=chunk.index, start=chunk.start, text=chunk.text),
+            )
+            for chunk in _chunks(state, chunk_tokens)
+        ]
+
+    return dispatch
 
 
 def needs_clarification(
@@ -469,6 +735,7 @@ def build_world_graph(
     prompts: PromptRegistry | None = None,
     cache_extraction: bool = False,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
+    chunk_tokens: int = DEFAULT_MAX_TOKENS,
 ) -> Any:
     """Compile the pipeline.
 
@@ -476,13 +743,18 @@ def build_world_graph(
     iterating on the nodes below it free — the scenario text does not change
     while you are fixing rule derivation.
 
+    `chunk_tokens` is how much text one extraction call is shown. It belongs here
+    rather than in the chunker's defaults because the right answer depends on the
+    model: the budget is set by where a model's recall of many small items starts
+    to fall off, not by its context window.
+
     A `checkpointer` is what makes the approval interrupt usable. Compiled
     without one the graph still pauses and still reports what it is waiting for,
     which is the trap: it looks like it worked, but there is nothing to resume
     from, so the extraction was paid for and thrown away. The service always
     supplies one.
     """
-    nodes = build_nodes(pipeline, prompts)
+    nodes = build_nodes(pipeline, prompts, chunk_tokens)
     graph: StateGraph[WorldBuildState, None, WorldBuildState, WorldBuildState] = StateGraph(
         WorldBuildState
     )
@@ -492,14 +764,18 @@ def build_world_graph(
         nodes["extract_entities"],
         cache_policy=CachePolicy(ttl=_EXTRACTION_TTL_SECONDS) if cache_extraction else None,
     )
+    # Deferred: the draft world is every chunk's entities, so it must wait for the
+    # last branch rather than the first (3.6 measures what that choice buys).
+    graph.add_node("merge_entities", nodes["merge_entities"], defer=True)
     for name in ("extract_relations", "resolve_entities", "derive_rules"):
         graph.add_node(name, nodes[name])
     graph.add_node("request_clarification", nodes["request_clarification"])
     graph.add_node("await_human_approval", nodes["await_human_approval"])
     graph.add_node("apply_review", nodes["apply_review"])
 
-    graph.add_edge(START, "extract_entities")
-    graph.add_conditional_edges("extract_entities", needs_clarification)
+    graph.add_conditional_edges(START, dispatch_chunks(chunk_tokens), ["extract_entities"])
+    graph.add_edge("extract_entities", "merge_entities")
+    graph.add_conditional_edges("merge_entities", needs_clarification)
     graph.add_edge("extract_relations", "resolve_entities")
     graph.add_edge("resolve_entities", "derive_rules")
     graph.add_edge("derive_rules", "await_human_approval")
@@ -512,10 +788,11 @@ def build_world_graph(
     )
 
 
-def initial_build_state(scenario: str, documents: str = "") -> WorldBuildState:
+def initial_build_state(scenario: str, documents: Sequence[str] = ()) -> WorldBuildState:
     return WorldBuildState(
         scenario=scenario,
-        documents=documents,
+        documents=list(documents),
+        extracted=[],
         entities=[],
         relationships=[],
         rules=[],
@@ -523,5 +800,6 @@ def initial_build_state(scenario: str, documents: str = "") -> WorldBuildState:
         review=None,
         provenance=[],
         rejected=[],
+        uncited=[],
         forked_from=None,
     )

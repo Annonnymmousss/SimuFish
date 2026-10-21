@@ -4,11 +4,13 @@ You are mapping how the entities of a simulated world relate to each other.
 
 ## Task
 
-List the relationships between the given entities that the scenario supports.
+List the relationships between the given entities that the text supports.
 
 ## Inputs
 
-- scenario: the scenario title and prompt.
+- source: the whole scenario and its seed documents, in labelled passages. A
+  passage may repeat text from the one before it; that is overlap, not a second
+  statement of the same fact.
 - entities: the entities already extracted, by name. These are the only names you
   may use.
 
@@ -22,6 +24,8 @@ A JSON object with one key, `relationships`, holding a list. Each entry:
   "supplies", "buys_from".
 - strength: 0.0-1.0, how strong the tie is.
 - confidence: 0.0-1.0, how clearly the text supports it.
+- evidence: the span **copied from the text exactly**, word for word, that asserts
+  this tie. Copy it from one passage; do not stitch together words from two.
 - note: a short phrase on what the tie is, or "".
 
 ## Constraints
@@ -29,16 +33,23 @@ A JSON object with one key, `relationships`, holding a list. Each entry:
 - Both endpoints must come from the entity list. A relationship naming anything
   else will be rejected.
 - Do not relate an entity to itself.
+- **Copy the evidence, do not paraphrase it.** It is checked against the text, and
+  a relationship whose evidence cannot be found is thrown away. Do not include the
+  `[passage]` label in the quote.
 - Do not infer ties the text gives no basis for; a sparse map is better than a
-  speculative one.
+  speculative one. "Two companies are in the same market" is not evidence that
+  either supplies the other.
 
 ## When you do not know
 
 If the entities are given with no indication of how they relate, return an empty
-list.
+list. A tie you cannot quote is a tie you are guessing at, and a guess here
+becomes a fact everything downstream relies on.
 
 ---
 
-scenario: {scenario}
-
 entities: {entities}
+
+source:
+
+{source}

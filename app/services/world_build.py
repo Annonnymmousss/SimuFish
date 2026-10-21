@@ -14,7 +14,7 @@ history instead of colliding with the one a reviewer already approved.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -83,7 +83,11 @@ class WorldBuildService:
         self._now = now or (lambda: datetime.now(UTC))
 
     async def start(
-        self, *, scenario: str, documents: str = "", build_id: UUID | None = None
+        self,
+        *,
+        scenario: str,
+        documents: Sequence[str] = (),
+        build_id: UUID | None = None,
     ) -> BuildSnapshot:
         """Run the pipeline until it finishes or suspends for review."""
         build_id = build_id or uuid4()
@@ -136,7 +140,7 @@ class WorldBuildService:
         *,
         checkpoint_id: str,
         scenario: str | None = None,
-        documents: str | None = None,
+        documents: Sequence[str] | None = None,
         into: UUID | None = None,
     ) -> BuildSnapshot:
         """Start a second build from a point in this one's history, then run it.
@@ -172,7 +176,7 @@ class WorldBuildService:
         if scenario is not None:
             overrides["scenario"] = scenario
         if documents is not None:
-            overrides["documents"] = documents
+            overrides["documents"] = list(documents)
 
         point = await fork(
             self._checkpointer,

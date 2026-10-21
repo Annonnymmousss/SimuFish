@@ -40,6 +40,7 @@ EDGE: dict[str, Any] = {
     "type": "competes_with",
     "strength": 0.7,
     "confidence": 0.8,
+    "evidence": "competing for the same Indian SMB buyers",
     "note": "",
 }
 RULE: dict[str, Any] = {
@@ -47,6 +48,7 @@ RULE: dict[str, Any] = {
     "statement": "Seats cannot be sold below 999 INR.",
     "enforced_by": "code",
     "confidence": 0.8,
+    "evidence": "999 INR per seat",
 }
 
 
