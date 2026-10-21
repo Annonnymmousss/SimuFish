@@ -5,6 +5,56 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 4 — World Builder & knowledge graph
+- 4.2 Extraction pipeline (`app/agents/chunking.py`, and the world-build graph rebuilt around it).
+  Seed documents are chunked, entity extraction fans out one branch per chunk, and every extracted
+  item carries a span in a named document that can be read back.
+  - **Why chunk at all: recall, not context limits.** Gemini Flash would swallow a seed document
+    whole. Asked for every entity in four thousand words it returns the ones at the beginning and
+    the end; asked about eight hundred it returns them all. Chunking trades one call for several in
+    exchange for not having to trust a long-context recall curve.
+  - **The chunking choices.** Paragraph-first, because blank lines are the author's own topic
+    boundaries and therefore free semantics — no model call, no similarity threshold. Sentences
+    only when one paragraph exceeds the budget on its own. A *token* budget, estimated with the
+    same four-characters-per-token rule the rate limiter bills against. Overlap in whole sentences,
+    so a fact stated across a boundary is visible to both sides; the duplicate extractions that
+    causes are free, since resolution folds them and keeps both citations.
+  - **Offsets are absolute within the document, never within the chunk.** Change the budget and
+    every boundary moves, but "characters 1,204 to 1,251 of the seed document" is still the same
+    sentence. Chunks are *sliced* from the document rather than re-joined from their paragraphs,
+    which is what makes an offset into one an offset into the other plus a constant.
+  - **Only entity extraction is chunked**, and the asymmetry is the point: an edge needs both of
+    its endpoints in view at once, and chunking is precisely what takes them out of view, so
+    relations and rules read the whole corpus. Entity recall degrades with length; relation recall
+    degrades with *truncation*.
+  - **Provenance is attached, never asked for.** The model quotes; the code locates the quote.
+    A model asked for a chunk index will supply one and it will be plausible.
+  - **An item whose quote is nowhere in the text is dropped, per item, and named in `uncited`.**
+    This started as a batch-level semantic check and that was wrong twice over: one bad quote in
+    eight rejected the batch, and the repair is a fresh generation, so the seven already-right
+    entities might come back different or missing. Paying for two repairs to lose good extractions
+    is a poor trade against dropping the one item nobody can cite. The prompt still demands
+    verbatim quotes; 4.6's ablation can measure whether asking twice would have helped.
+  - **Draft shapes are now separate from world shapes.** `DraftEntity` is the output contract a
+    prompt is given and contains only what a model can honestly produce; `Entity` adds the aliases
+    resolution folds and the provenance the pipeline locates. A field in the contract is an
+    invitation, and `aliases` had been in the extraction contract since 3.2 for no reason.
+  - **Four channels have now taught the same lesson.** The chunk fan-out meant `uncited` could not
+    be replace-on-write, and `status` turned out not to belong to a branch at all. `extracted` is a
+    staging channel keyed by `(name, doc, chunk)` — the name **as written**, because normalising
+    there would let a reducer decide which spelling survives, and that is resolution's decision,
+    made on confidence.
+  - **A live build found the merge/evidence subtlety.** Resolution unions the provenance of the
+    spellings it folds, so a surviving entity can hold a span whose words are not its own single
+    `evidence` string. Nothing is lost — the offsets are absolute, so slicing the document yields
+    each mention's own words — and the right response was to write the rule down (the span is the
+    authority) rather than make the merge throw a citation away.
+  - **A property test found a real packing bug.** Chunk size was checked by adding two floored
+    token estimates, which under-counts by up to a token per piece, so a chunk packed out of many
+    short paragraphs drifted over the budget a token at a time. It now measures the candidate chunk.
+  - Verified live on a scenario with two seed documents: three chunks, **8 entities and 9 rules,
+    every one cited**, eight of nine rules `code`-enforced, spans in `scenario`, `doc_1` and
+    `doc_2` all reading back as their quotes. It also showed what 4.3 is for: "Indian SMB market"
+    and "Indian SMBs" are the same thing and normalisation cannot fold them.
 - 4.1 Domain schemas (`app/domain/world.py`). `AgentProfile` and `World` join the three extraction
   shapes, and the invariants that were comments in Phase 3 are now checked on construction.
   - **The invariants are the deliverable**, and each one is a bug that would otherwise surface

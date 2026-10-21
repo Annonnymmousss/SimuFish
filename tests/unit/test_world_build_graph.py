@@ -24,33 +24,47 @@ from tests.unit.test_llm_router import ScriptedModel, build_router
 SCENARIO = "A new AI HR-tech startup enters the Indian SMB market at 999 INR per seat."
 
 
-def entity(name: str, *, confidence: float = 0.9, kind: str = "company") -> dict[str, Any]:
+def entity(
+    name: str,
+    *,
+    confidence: float = 0.9,
+    kind: str = "company",
+    evidence: str = "enters the Indian SMB market",
+) -> dict[str, Any]:
     return {
         "name": name,
         "type": kind,
         "summary": f"{name} takes part in this market.",
         "confidence": confidence,
-        "evidence": "enters the Indian SMB market",
+        "evidence": evidence,
     }
 
 
-def relationship(source: str, target: str, kind: str = "competes_with") -> dict[str, Any]:
+def relationship(
+    source: str, target: str, kind: str = "competes_with", evidence: str = "Indian SMB market"
+) -> dict[str, Any]:
     return {
         "source": source,
         "target": target,
         "type": kind,
         "strength": 0.7,
         "confidence": 0.8,
+        # Quoted from SCENARIO: evidence is located in the source now, and an
+        # item whose quote is not there is dropped.
+        "evidence": evidence,
         "note": "",
     }
 
 
-def rule(kind: str = "pricing", enforced_by: str = "code") -> dict[str, Any]:
+def rule(
+    kind: str = "pricing", enforced_by: str = "code", evidence: str = "999 INR per seat"
+) -> dict[str, Any]:
     return {
         "kind": kind,
         "statement": "Seats cannot be sold below 999 INR.",
         "enforced_by": enforced_by,
         "confidence": 0.8,
+        "evidence": evidence,
     }
 
 
@@ -59,7 +73,11 @@ def reply(payload: dict[str, Any]) -> AIMessage:
 
 
 def graph_for(
-    script: list[Any], *, cache: bool = False, saver: InMemorySaver | None = None
+    script: list[Any],
+    *,
+    cache: bool = False,
+    saver: InMemorySaver | None = None,
+    chunk_tokens: int = 10_000,
 ) -> tuple[Any, dict[str, ScriptedModel]]:
     """A compiled graph over a scripted model. All four nodes share one task.
 
@@ -70,7 +88,12 @@ def graph_for(
     """
     router, models = build_router({"gemini-3.8-flash": script}, llm_mode="live")
     graph = build_world_graph(
-        LLMPipeline(router), cache_extraction=cache, checkpointer=saver or InMemorySaver()
+        LLMPipeline(router),
+        cache_extraction=cache,
+        checkpointer=saver or InMemorySaver(),
+        # Generous by default, so a scenario is one chunk and one call, which is
+        # what most of these tests are about. The fan-out tests set it small.
+        chunk_tokens=chunk_tokens,
     )
     return graph, models
 
@@ -115,10 +138,12 @@ async def test_each_node_writes_only_what_it_owns() -> None:
             seen.append((node, set(update) if isinstance(update, dict) else set()))
 
     by_node = dict(seen)
-    assert by_node["extract_entities"] == {"entities", "status"}
-    assert by_node["extract_relations"] == {"relationships"}
+    # A fan-out branch writes to the staging channel, never to the draft world.
+    assert by_node["extract_entities"] == {"extracted", "uncited"}
+    assert by_node["merge_entities"] == {"entities", "extracted", "status"}
+    assert by_node["extract_relations"] == {"relationships", "uncited"}
     assert by_node["resolve_entities"] == {"entities", "relationships", "merged"}
-    assert by_node["derive_rules"] == {"rules"}
+    assert by_node["derive_rules"] == {"rules", "uncited"}
     # The approval node writes nothing on the way in — it suspends instead. What
     # it and `apply_review` write once a human answers is in
     # `test_world_build_review.py`.
@@ -141,7 +166,9 @@ async def test_each_node_writes_only_what_it_owns() -> None:
 def test_routing_depends_on_extraction_quality(confidences: list[float], expected: str) -> None:
     state = WorldBuildState(
         scenario=SCENARIO,
-        documents="",
+        documents=[],
+        extracted=[],
+        uncited=[],
         entities=[
             entity_model(index, score).model_dump() for index, score in enumerate(confidences)
         ],
@@ -165,7 +192,9 @@ def entity_model(index: int, confidence: float) -> Entity:
 
 async def test_a_thin_scenario_stops_and_names_what_is_unclear() -> None:
     """A world built on a guess is worse than no world: everything downstream trusts it."""
-    graph, models = graph_for([reply({"entities": [entity("Vague Co", confidence=0.2)]})])
+    graph, models = graph_for(
+        [reply({"entities": [entity("Vague Co", confidence=0.2, evidence="about a market")]})]
+    )
     result = await graph.ainvoke(
         initial_build_state("Something about a market."), config=one_build()
     )
@@ -291,6 +320,7 @@ def test_the_graph_shape_is_what_the_docstring_claims() -> None:
         "extract_relations",
         "resolve_entities",
         "derive_rules",
+        "merge_entities",
         "request_clarification",
         "await_human_approval",
         "apply_review",
@@ -317,3 +347,140 @@ def test_state_is_serialisable_without_a_type_allowlist() -> None:
 
     assert restored == state
     assert all(isinstance(item, dict) for item in restored["entities"])
+
+
+# ------------------------------------------------------- chunks and provenance
+
+
+LONG_SCENARIO = "\n\n".join(
+    [
+        "Acme HR enters the Indian SMB market at 999 INR per seat.",
+        "Beta Payroll has defended the Indian SMB market for a decade.",
+        "Payroll data in the Indian SMB market must stay inside India.",
+    ]
+)
+#: A phrase in every paragraph, so one scripted reply is valid in every chunk.
+#: The branches run concurrently and share one scripted model, so a script whose
+#: replies differ would hand a chunk evidence from a different chunk — and the
+#: test would fail for a reason that has nothing to do with the code.
+SHARED_QUOTE = "the Indian SMB market"
+
+
+async def test_extraction_fans_out_one_branch_per_chunk() -> None:
+    """The width of the fan-out is how much the user pasted, which is exactly the
+    sort of thing that cannot be drawn as a fixed graph."""
+    found = reply({"entities": [entity("Acme HR", evidence=SHARED_QUOTE)]})
+    graph, models = graph_for(
+        [found, found, found, reply({"relationships": []}), reply({"rules": []})],
+        chunk_tokens=16,
+    )
+
+    result = await graph.ainvoke(initial_build_state(LONG_SCENARIO), config=one_build())
+
+    # Three paragraphs, one chunk each at this budget: three extraction calls,
+    # then one for relations and one for rules.
+    assert models["gemini-3.8-flash"].calls == 5
+    [acme] = result["entities"]
+    assert len(acme["provenance"]) == 3, "one entity, found in all three chunks"
+    assert {where["chunk"] for where in acme["provenance"]} == {0, 1, 2}
+    for where in acme["provenance"]:
+        assert LONG_SCENARIO[where["start"] : where["end"]] == SHARED_QUOTE
+
+
+async def test_every_extracted_item_knows_where_it_came_from() -> None:
+    graph, _ = graph_for(HAPPY_SCRIPT)
+
+    result = await graph.ainvoke(initial_build_state(SCENARIO), config=one_build())
+
+    for item in [*result["entities"], *result["relationships"], *result["rules"]]:
+        [where] = item["provenance"]
+        assert where["doc"] == "scenario"
+        assert SCENARIO[where["start"] : where["end"]] == item["evidence"], (
+            "the span reads back as the quote it claims to be"
+        )
+
+
+async def test_an_item_whose_quote_is_not_in_the_text_is_dropped_and_named() -> None:
+    """An entity nobody can cite is worse than a missing one: the report would
+    cite it, and the citation would point nowhere."""
+    invented = entity("Ghost Corp", evidence="a price war broke out in Q3")
+    graph, models = graph_for(
+        [
+            reply({"entities": [entity("Acme HR"), invented]}),
+            reply({"relationships": []}),
+            reply({"rules": []}),
+        ]
+    )
+
+    result = await graph.ainvoke(initial_build_state(SCENARIO), config=one_build())
+
+    assert [e["name"] for e in result["entities"]] == ["Acme HR"], "the citable one survived"
+    assert result["uncited"] == ["Ghost Corp"], "and the other is named, not silently lost"
+    assert models["gemini-3.8-flash"].calls == 3, (
+        "dropped per item rather than sent back for repair: a batch gate would "
+        "have risked the entity that was already right"
+    )
+
+
+async def test_a_quote_the_model_re_wrapped_is_still_accepted() -> None:
+    """Benefit of the doubt where it is due: a model collapsing a line break has
+    not fabricated anything."""
+    source = "Acme HR enters the\nIndian SMB market at 999 INR per seat."
+    graph, _ = graph_for(
+        [
+            reply({"entities": [entity("Acme HR", evidence="Acme HR enters the Indian SMB")]}),
+            reply({"relationships": []}),
+            reply({"rules": []}),
+        ]
+    )
+
+    result = await graph.ainvoke(initial_build_state(source), config=one_build())
+
+    [where] = result["entities"][0]["provenance"]
+    assert source[where["start"] : where["end"]] == "Acme HR enters the\nIndian SMB"
+
+
+async def test_a_span_is_cited_to_the_document_it_came_from() -> None:
+    """Seed documents keep their own labels, which is why they are not joined into
+    one blob before chunking: every citation would say `doc_1`."""
+    document = f"Beta Payroll has served {SHARED_QUOTE} since 2015."
+    found = reply({"entities": [entity("Acme HR", evidence=SHARED_QUOTE)]})
+    graph, _ = graph_for([found, found, reply({"relationships": []}), reply({"rules": []})])
+
+    result = await graph.ainvoke(initial_build_state(SCENARIO, [document]), config=one_build())
+
+    [acme] = result["entities"]
+    assert {where["doc"] for where in acme["provenance"]} == {"scenario", "doc_1"}
+    by_doc = {where["doc"]: where for where in acme["provenance"]}
+    assert SCENARIO[by_doc["scenario"]["start"] : by_doc["scenario"]["end"]] == SHARED_QUOTE
+    assert document[by_doc["doc_1"]["start"] : by_doc["doc_1"]["end"]] == SHARED_QUOTE
+
+
+async def test_a_merge_keeps_every_citation_even_when_the_quotes_differ() -> None:
+    """Found on a live build. Two spellings of one company, quoted differently,
+    fold into one entity — which then holds a span whose words are not its own
+    `evidence` string. That is correct: the span is the authority, and slicing the
+    document at it yields the words that actually supported that mention."""
+    graph, _ = graph_for(
+        [
+            reply(
+                {
+                    "entities": [
+                        entity("Finch HR", confidence=0.7, evidence="A new AI HR-tech startup"),
+                        entity("Finch HR Inc.", confidence=0.95, evidence="999 INR per seat"),
+                    ]
+                }
+            ),
+            reply({"relationships": []}),
+            reply({"rules": []}),
+        ]
+    )
+
+    result = await graph.ainvoke(initial_build_state(SCENARIO), config=one_build())
+
+    [finch] = result["entities"]
+    assert finch["name"] == "Finch HR Inc.", "the most confident spelling survives"
+    assert finch["evidence"] == "999 INR per seat"
+    assert len(finch["provenance"]) == 2, "both citations kept"
+    quoted = {SCENARIO[w["start"] : w["end"]] for w in finch["provenance"]}
+    assert quoted == {"A new AI HR-tech startup", "999 INR per seat"}

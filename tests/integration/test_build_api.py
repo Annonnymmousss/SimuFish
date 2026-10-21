@@ -256,8 +256,11 @@ def test_a_build_lists_one_checkpoint_per_node(api: TestClient) -> None:
 
     items = checkpoints(api, started["build_id"])
 
-    assert [item["step"] for item in items] == [4, 3, 2, 1, 0, -1], "newest first"
+    # Consecutive and descending, ending at the input. A shape rather than
+    # literal numbers, which move whenever the pipeline gains a node.
+    assert [item["step"] for item in items] == list(range(len(items) - 2, -2, -1))
     assert [item["next"] for item in items][:2] == [["await_human_approval"], ["derive_rules"]]
+    assert ["extract_entities"] in [item["next"] for item in items], "the chunk fan-out"
     assert items[-1]["source"] == "input"
     assert all(item["created_at"] for item in items)
 
