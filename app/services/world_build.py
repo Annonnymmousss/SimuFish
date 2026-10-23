@@ -111,12 +111,13 @@ class WorldBuildService:
         *,
         scenario: str,
         documents: Sequence[str] = (),
+        scenario_id: UUID | None = None,
         build_id: UUID | None = None,
     ) -> BuildSnapshot:
         """Run the pipeline until it finishes or suspends for review."""
         build_id = build_id or uuid4()
         await self._graph.ainvoke(
-            initial_build_state(scenario, documents),
+            initial_build_state(scenario, documents, scenario_id=str(scenario_id or "")),
             config=thread_config(build_id),
             durability=self._durability,
         )

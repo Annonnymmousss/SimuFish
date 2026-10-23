@@ -33,7 +33,7 @@ export interface paths {
         };
         /**
          * Readiness probe
-         * @description Dependencies are reachable: database, model registry, embedding model.
+         * @description Dependencies are reachable: database, LLM providers, embedding model.
          */
         get: operations["readyz_readyz_get"];
         put?: never;
@@ -87,10 +87,373 @@ export interface paths {
         patch: operations["update_scenario_api_v1_scenarios__scenario_id__patch"];
         trace?: never;
     };
+    "/api/v1/scenarios/{scenario_id}/build": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Build World
+         * @description Extract a draft world from a scenario, then stop for review.
+         *
+         *     Returns 201 with the draft and the review request: the build is created and
+         *     waiting, not finished. A world is never used unreviewed (PRD 4.5).
+         */
+        post: operations["build_world_api_v1_scenarios__scenario_id__build_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builds/{build_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Build
+         * @description The draft, the decisions taken on it, and what is being asked now.
+         */
+        get: operations["get_build_api_v1_builds__build_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builds/{build_id}/checkpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Checkpoints
+         * @description Every point this build could be forked from, newest first.
+         *
+         *     One per node, because that is how often the graph checkpoints. `next` names
+         *     what the checkpoint was about to run, which is what a fork there would re-run.
+         */
+        get: operations["list_checkpoints_api_v1_builds__build_id__checkpoints_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builds/{build_id}/fork": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fork Build
+         * @description Start a second build from a point in this one's history and run it.
+         *
+         *     The new build has its own id and its own history from that point on; the
+         *     original is untouched, including by anything the fork goes on to do. What is
+         *     *shared* is everything before the fork point, which is the saving: the two
+         *     builds differ by the work after the checkpoint, not by a whole pipeline.
+         */
+        post: operations["fork_build_api_v1_builds__build_id__fork_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builds/{build_id}/graph/{entity}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Entity Graph
+         * @description Who an entity is connected to, and how far its influence travels.
+         *
+         *     The queries later phases need, exposed now because a reviewer looking at a
+         *     `disconnected_world` finding wants exactly this: what *is* this thing joined
+         *     to, and what did the extraction think it reaches.
+         */
+        get: operations["get_entity_graph_api_v1_builds__build_id__graph__entity__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builds/{build_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Build
+         * @description Resume a suspended build with an approval or a set of edits.
+         *
+         *     A revision is applied and the build comes straight back for another look, so
+         *     the reviewer judges what their edits produced. Reviewing a build that is not
+         *     waiting is a 409: approving twice must not look like it worked.
+         *
+         *     An **approval also stores the world**, and the response carries its id. This is
+         *     the only door to that transition: there is no `POST /worlds/{id}/approve`,
+         *     because two paths into one state change eventually disagree about it.
+         */
+        post: operations["review_build_api_v1_builds__build_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worlds/{world_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get World
+         * @description One version of a world, exactly as it was approved.
+         */
+        get: operations["get_world_api_v1_worlds__world_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Revise World
+         * @description Apply edits and store the result as the **next** version.
+         *
+         *     201, not 200: the response is a new resource at a new id. The version named in
+         *     the path is untouched and still readable, which is the whole point — a run that
+         *     cited it has not had the ground moved under it.
+         */
+        patch: operations["revise_world_api_v1_worlds__world_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/worlds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Versions
+         * @description Every version of one scenario's world, newest first.
+         */
+        get: operations["list_versions_api_v1_worlds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Run Cost
+         * @description Token and cost rollup for a run, from the ledger.
+         *
+         *     An unknown run is not an error: it reports zeros, because a run that has made
+         *     no model calls yet is a legitimate state (and runs themselves arrive in Phase 10).
+         */
+        get: operations["get_run_cost_api_v1_runs__run_id__cost_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AgentProfile
+         * @description One inhabitant of the world, frozen before the run starts (PRD 5.1).
+         *
+         *     Frozen is the point: a persona that drifts mid-run makes two runs
+         *     incomparable, and comparability is the only thing that makes a result mean
+         *     anything (PRD 11.1). Everything that *changes* during a run — memories,
+         *     beliefs, what the agent has spent — lives elsewhere and refers back to this.
+         *
+         *     `frozen=True` blocks reassignment, not mutation of a mapping already inside;
+         *     what it buys is that every invariant below was true at construction and no
+         *     attribute can be swapped out afterwards. The guarantee that a run's persona
+         *     cannot be edited at all is the storage boundary's (4.5), not a dataclass's.
+         */
+        AgentProfile: {
+            /** Agent Id */
+            agent_id: string;
+            /**
+             * Archetype
+             * @enum {string}
+             */
+            archetype: "customer_smb" | "customer_enterprise" | "incumbent" | "investor" | "influencer" | "regulator" | "journalist" | "startup";
+            /** Name */
+            name: string;
+            /** Goals */
+            goals: string[];
+            /** Traits */
+            traits?: {
+                [key: string]: components["schemas"]["Fraction"];
+            };
+            /**
+             * Initial Beliefs
+             * @default []
+             */
+            initial_beliefs: string[];
+            /** Resources */
+            resources?: {
+                [key: string]: number;
+            };
+            /** Action Set */
+            action_set: ("wait" | "trial" | "buy" | "churn" | "post" | "reply" | "dm" | "request_rfp" | "escalate_to_legal" | "price_change" | "launch_feature" | "fud_post" | "poach" | "invest" | "pass" | "publish_memo" | "pressure_founder" | "review" | "amplify" | "criticise" | "inquiry" | "warning" | "fine" | "no_action" | "interview" | "publish_story" | "launch" | "campaign" | "hire" | "respond")[];
+            /** Trust */
+            trust?: {
+                [key: string]: components["schemas"]["Fraction"];
+            };
+        };
+        /** BudgetStatus */
+        BudgetStatus: {
+            /** Ceiling */
+            ceiling: number;
+            /** Spent */
+            spent: number;
+            /** Remaining */
+            remaining: number;
+            /** Exhausted */
+            exhausted: boolean;
+        };
+        /** BuildResponse */
+        BuildResponse: {
+            /**
+             * Build Id
+             * Format: uuid
+             */
+            build_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "extracting" | "needs_clarification" | "awaiting_approval" | "approved" | "failed";
+            /** Next */
+            next: string[];
+            /** Entities */
+            entities: components["schemas"]["Entity"][];
+            /** Relationships */
+            relationships: components["schemas"]["Relationship"][];
+            /** Rules */
+            rules: components["schemas"]["WorldRule"][];
+            /** Merges */
+            merges: components["schemas"]["MergeRecord"][];
+            /** Unclear */
+            unclear: string[];
+            pending_review: components["schemas"]["PendingReview"] | null;
+            /** Rejected */
+            rejected: string[];
+            /** Uncited */
+            uncited: string[];
+            /** Provenance */
+            provenance: components["schemas"]["ReviewEntry"][];
+            /** Checkpoint Id */
+            checkpoint_id: string | null;
+            forked_from: components["schemas"]["ForkOrigin"] | null;
+            /** World Id */
+            world_id: string | null;
+            graph: components["schemas"]["GraphReport"];
+        };
+        /**
+         * Change
+         * @description One field moving from one value to another, by one reviewer.
+         *
+         *     `before` carries the whole item when the change is a drop, which is what
+         *     makes a deletion reversible from the audit trail alone.
+         */
+        Change: {
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "entity" | "relationship" | "rule";
+            /** Key */
+            key: string;
+            /** Field */
+            field: string;
+            /** Before */
+            before?: unknown;
+            /** After */
+            after?: unknown;
+            /**
+             * Cause
+             * @default edit
+             * @enum {string}
+             */
+            cause: "edit" | "cascade";
+        };
+        /** CheckpointListResponse */
+        CheckpointListResponse: {
+            /**
+             * Build Id
+             * Format: uuid
+             */
+            build_id: string;
+            /** Items */
+            items: components["schemas"]["CheckpointResponse"][];
+        };
+        /**
+         * CheckpointResponse
+         * @description One point in a build's history: the state a node was about to see.
+         */
+        CheckpointResponse: {
+            /** Checkpoint Id */
+            checkpoint_id: string;
+            /** Step */
+            step: number;
+            /** Next */
+            next: string[];
+            /** Created At */
+            created_at: string;
+            /** Source */
+            source: string;
+        };
         /** Component */
         Component: {
             /**
@@ -100,6 +463,202 @@ export interface components {
             status: "ok" | "disabled" | "error";
             /** Detail */
             detail?: string | null;
+        };
+        /** CostResponse */
+        CostResponse: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Calls */
+            calls: number;
+            /** Cache Hits */
+            cache_hits: number;
+            /** Cache Hit Rate */
+            cache_hit_rate: number;
+            /** Failures */
+            failures: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Total Tokens */
+            total_tokens: number;
+            /** Billable Tokens */
+            billable_tokens: number;
+            /** Notional Cost Usd */
+            notional_cost_usd: number;
+            /** Tokens By Model */
+            tokens_by_model: {
+                [key: string]: number;
+            };
+            /** Tokens By Task */
+            tokens_by_task: {
+                [key: string]: number;
+            };
+            /** Tokens By Prompt Version */
+            tokens_by_prompt_version: {
+                [key: string]: number;
+            };
+            /** Unattributed Tokens */
+            unattributed_tokens: number;
+            /** Structured Calls */
+            structured_calls: number;
+            /** Structured First Pass Rate */
+            structured_first_pass_rate: number;
+            budget: components["schemas"]["BudgetStatus"];
+        };
+        /**
+         * Entity
+         * @description A node of the world graph, once the pipeline has placed it.
+         */
+        Entity: {
+            /** Name */
+            name: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "company" | "product" | "market" | "regulation" | "channel" | "person";
+            /** Summary */
+            summary: string;
+            confidence: components["schemas"]["Fraction"];
+            /** Evidence */
+            evidence: string;
+            /**
+             * Aliases
+             * @default []
+             */
+            aliases: string[];
+            /**
+             * Provenance
+             * @default []
+             */
+            provenance: components["schemas"]["Provenance"][];
+        };
+        /**
+         * EntityEdit
+         * @description Every field carries the same constraint as `Entity`, so a malformed edit is
+         *     refused at the API boundary rather than inside a graph node — where the only
+         *     remedy left would be to suspend again and ask.
+         */
+        EntityEdit: {
+            /** Name */
+            name?: string | null;
+            /** Type */
+            type?: ("company" | "product" | "market" | "regulation" | "channel" | "person") | null;
+            /** Summary */
+            summary?: string | null;
+            /** Confidence */
+            confidence?: number | null;
+            /** Evidence */
+            evidence?: string | null;
+            /** Aliases */
+            aliases?: string[] | null;
+        };
+        /**
+         * EntityGraphResponse
+         * @description One entity's place in the world, as the rest of the system will ask for it.
+         */
+        EntityGraphResponse: {
+            /** Entity */
+            entity: string;
+            /** Neighbours */
+            neighbours: components["schemas"]["NeighbourResponse"][];
+            /** Reach */
+            reach: string[];
+            /** Communities */
+            communities: string[][];
+        };
+        /**
+         * ForkOrigin
+         * @description Where a forked build came from. Absent on a build that was started fresh.
+         */
+        ForkOrigin: {
+            /**
+             * Build Id
+             * Format: uuid
+             */
+            build_id: string;
+            /** Checkpoint Id */
+            checkpoint_id: string;
+            /** Step */
+            step: number;
+            /** At */
+            at: string;
+        };
+        /**
+         * ForkRequest
+         * @description Where to fork from, and what to change on the way.
+         *
+         *     The overrides are the inputs a build is a function of. Changing one and
+         *     forking at the checkpoint before it reads it is the smallest possible A/B:
+         *     everything upstream is shared, so the difference between the two builds is
+         *     the difference between the inputs and nothing else (PRD 11.1).
+         */
+        ForkRequest: {
+            /** Checkpoint Id */
+            checkpoint_id: string;
+            /** Scenario */
+            scenario?: string | null;
+            /** Documents */
+            documents?: string[] | null;
+        };
+        Fraction: number;
+        /**
+         * GraphFinding
+         * @description Something about the graph's shape that a human should look at.
+         *
+         *     Never an error. Every one of these is a world that *could* be right — a market
+         *     with no regulator is legal — so the report's job is to put the question in
+         *     front of a reviewer, not to refuse the build.
+         */
+        GraphFinding: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "isolated_entity" | "disconnected_world" | "too_dense" | "no_relationships" | "no_regulator";
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "info" | "warning";
+            /** Message */
+            message: string;
+            /**
+             * Entities
+             * @default []
+             */
+            entities: string[];
+        };
+        /**
+         * GraphReport
+         * @description What the graph looks like, and what looks wrong with it.
+         */
+        GraphReport: {
+            /** Entities */
+            entities: number;
+            /** Relationships */
+            relationships: number;
+            /** Density */
+            density: number;
+            /** Components */
+            components: number;
+            /**
+             * Central
+             * @default []
+             */
+            central: [
+                string,
+                number
+            ][];
+            /**
+             * Findings
+             * @default []
+             */
+            findings: components["schemas"]["GraphFinding"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -118,6 +677,115 @@ export interface components {
             /** Env */
             env: string;
         };
+        /**
+         * MergeRecord
+         * @description One resolution decision, with everything needed to undo it.
+         *
+         *     "Reversible" is the requirement, and it is why this holds the folded entities
+         *     whole rather than just their names: restoring one means putting back its type,
+         *     summary, confidence and citations, none of which the surviving entity keeps.
+         *     Over-merging two real competitors is the expensive failure mode here, so the
+         *     record is written to be read by a human who suspects exactly that.
+         */
+        MergeRecord: {
+            /** Survivor */
+            survivor: string;
+            /**
+             * Folded
+             * @default []
+             */
+            folded: components["schemas"]["Entity"][];
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "normalised" | "embedded";
+            /** Similarity */
+            similarity?: number | null;
+        };
+        /**
+         * NeighbourResponse
+         * @description An entity one edge away, and the edge that reaches it.
+         */
+        NeighbourResponse: {
+            /** Name */
+            name: string;
+            /** Type */
+            type: string;
+            /** Strength */
+            strength: number;
+            /** Direction */
+            direction: string;
+        };
+        /**
+         * PendingReview
+         * @description What the graph asks a reviewer when it suspends.
+         *
+         *     It carries the keys rather than the draft: the draft is already on the state
+         *     the inspect endpoint returns, while the keys are the one thing a reviewer
+         *     cannot derive for themselves — rules in particular are addressed by position.
+         */
+        PendingReview: {
+            /**
+             * Question
+             * @default Approve this world, or revise it.
+             */
+            question: string;
+            /** Revision */
+            revision: number;
+            /**
+             * Entity Keys
+             * @default []
+             */
+            entity_keys: string[];
+            /**
+             * Relationship Keys
+             * @default []
+             */
+            relationship_keys: string[];
+            /**
+             * Rule Keys
+             * @default []
+             */
+            rule_keys: string[];
+            /**
+             * Rejected
+             * @default []
+             */
+            rejected: string[];
+        };
+        /**
+         * Provenance
+         * @description Where in the sources an extracted item actually came from.
+         *
+         *     Offsets are absolute **within the document**, not within the chunk that
+         *     happened to be sent to the model: change the chunk budget and every boundary
+         *     moves, while "characters 1,204 to 1,251 of the seed document" is still the
+         *     same sentence. A report can only cite what it can point at (PRD 10), so this
+         *     is the difference between a finding and an assertion.
+         *
+         *     Attached by the pipeline, never asked of the model. A model asked for a chunk
+         *     index will supply one, and it will be plausible.
+         *
+         *     **The span is the authority, not the `evidence` string beside it.** Each span
+         *     records where one *mention* was found, and resolution unions the spans of the
+         *     spellings it folds — so after a merge an entity's spans may include one whose
+         *     words differ from the single `evidence` quote the surviving spelling kept.
+         *     Nothing is lost, because the offsets are absolute: slicing the document at the
+         *     span yields the exact words that supported it. A live build found this, and the
+         *     right response was to write the rule down rather than to make the merge throw
+         *     a citation away.
+         */
+        Provenance: {
+            /** Doc */
+            doc: string;
+            /** Chunk */
+            chunk: number;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+        };
         /** ReadyResponse */
         ReadyResponse: {
             /**
@@ -131,6 +799,172 @@ export interface components {
             components: {
                 [key: string]: components["schemas"]["Component"];
             };
+        };
+        /**
+         * Relationship
+         * @description An edge of the world graph, once the pipeline has placed it.
+         */
+        Relationship: {
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "competes_with" | "regulates" | "invests_in" | "follows" | "supplies" | "buys_from";
+            strength: components["schemas"]["Fraction"];
+            confidence: components["schemas"]["Fraction"];
+            /** Evidence */
+            evidence: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Provenance
+             * @default []
+             */
+            provenance: components["schemas"]["Provenance"][];
+        };
+        /** RelationshipEdit */
+        RelationshipEdit: {
+            /** Source */
+            source?: string | null;
+            /** Target */
+            target?: string | null;
+            /** Type */
+            type?: ("competes_with" | "regulates" | "invests_in" | "follows" | "supplies" | "buys_from") | null;
+            /** Strength */
+            strength?: number | null;
+            /** Confidence */
+            confidence?: number | null;
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * ReviewEdits
+         * @description What one review round asks for, keyed by the keys the draft was shown with.
+         */
+        ReviewEdits: {
+            /** Entities */
+            entities?: {
+                [key: string]: components["schemas"]["EntityEdit"];
+            };
+            /** Relationships */
+            relationships?: {
+                [key: string]: components["schemas"]["RelationshipEdit"];
+            };
+            /** Rules */
+            rules?: {
+                [key: string]: components["schemas"]["RuleEdit"];
+            };
+            /**
+             * Drop Entities
+             * @default []
+             */
+            drop_entities: string[];
+            /**
+             * Drop Relationships
+             * @default []
+             */
+            drop_relationships: string[];
+            /**
+             * Drop Rules
+             * @default []
+             */
+            drop_rules: string[];
+        };
+        /**
+         * ReviewEntry
+         * @description One decision in a build's history.
+         *
+         *     `id` is derived from the position of the decision in that history rather than
+         *     generated, so a replayed node produces the entry it produced the first time
+         *     and the append-only channel deduplicates it instead of doubling it.
+         */
+        ReviewEntry: {
+            /** Id */
+            id: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "revise";
+            /** By */
+            by: string;
+            /** At */
+            at: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Changes
+             * @default []
+             */
+            changes: components["schemas"]["Change"][];
+            /**
+             * Rejections
+             * @default []
+             */
+            rejections: string[];
+        };
+        /**
+         * ReviewRequest
+         * @description A reviewer's answer to the approval interrupt.
+         *
+         *     `edits` carries *fields*, keyed by the keys `pending_review` listed — never
+         *     whole objects. A reviewer who could post a replacement list would silently
+         *     drop the evidence spans and folded aliases their screen never showed.
+         */
+        ReviewRequest: {
+            /**
+             * Decision
+             * @example approve
+             * @enum {string}
+             */
+            decision: "approve" | "revise";
+            /**
+             * By
+             * @example jatin
+             */
+            by: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            edits?: components["schemas"]["ReviewEdits"];
+        };
+        /**
+         * ReviseRequest
+         * @description Field edits, keyed as the world lists its entities, relationships and rules.
+         *
+         *     The same shape a review round takes, and merged by the same code, so an edit
+         *     made here cannot behave differently from the same edit made during review.
+         */
+        ReviseRequest: {
+            /**
+             * By
+             * @example jatin
+             */
+            by: string;
+            edits: components["schemas"]["ReviewEdits"];
+        };
+        /** RuleEdit */
+        RuleEdit: {
+            /** Kind */
+            kind?: ("budget" | "capacity" | "legal" | "diffusion" | "pricing") | null;
+            /** Statement */
+            statement?: string | null;
+            /** Enforced By */
+            enforced_by?: ("code" | "llm") | null;
+            /** Confidence */
+            confidence?: number | null;
         };
         /** ScenarioCreateRequest */
         ScenarioCreateRequest: {
@@ -203,6 +1037,89 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WorldResponse */
+        WorldResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Scenario Id
+             * Format: uuid
+             */
+            scenario_id: string;
+            /** Version */
+            version: number;
+            /** Entities */
+            entities: components["schemas"]["Entity"][];
+            /** Relationships */
+            relationships: components["schemas"]["Relationship"][];
+            /** Rules */
+            rules: components["schemas"]["WorldRule"][];
+            /** Agent Profiles */
+            agent_profiles: components["schemas"]["AgentProfile"][];
+            /** Approved By Human */
+            approved_by_human: boolean;
+        };
+        /**
+         * WorldRule
+         * @description A hard constraint of the world.
+         *
+         *     `enforced_by` is the important field: anything the referee can compute, it
+         *     computes, because a model doing arithmetic is a source of drift (PRD 9.3).
+         */
+        WorldRule: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "budget" | "capacity" | "legal" | "diffusion" | "pricing";
+            /** Statement */
+            statement: string;
+            /**
+             * Enforced By
+             * @enum {string}
+             */
+            enforced_by: "code" | "llm";
+            confidence: components["schemas"]["Fraction"];
+            /** Evidence */
+            evidence: string;
+            /**
+             * Provenance
+             * @default []
+             */
+            provenance: components["schemas"]["Provenance"][];
+        };
+        /**
+         * WorldSummary
+         * @description One version in a scenario's history, without its contents.
+         */
+        WorldSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version */
+            version: number;
+            /** Entities */
+            entities: number;
+            /** Relationships */
+            relationships: number;
+            /** Rules */
+            rules: number;
+        };
+        /** WorldVersionsResponse */
+        WorldVersionsResponse: {
+            /**
+             * Scenario Id
+             * Format: uuid
+             */
+            scenario_id: string;
+            /** Items */
+            items: components["schemas"]["WorldSummary"][];
         };
     };
     responses: never;
@@ -400,6 +1317,333 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScenarioResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    build_world_api_v1_scenarios__scenario_id__build_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scenario_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_build_api_v1_builds__build_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_checkpoints_api_v1_builds__build_id__checkpoints_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fork_build_api_v1_builds__build_id__fork_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForkRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_entity_graph_api_v1_builds__build_id__graph__entity__get: {
+        parameters: {
+            query?: {
+                hops?: number;
+            };
+            header?: never;
+            path: {
+                build_id: string;
+                entity: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntityGraphResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_build_api_v1_builds__build_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                build_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_world_api_v1_worlds__world_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorldResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revise_world_api_v1_worlds__world_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorldResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_versions_api_v1_worlds_get: {
+        parameters: {
+            query: {
+                scenario_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorldVersionsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_run_cost_api_v1_runs__run_id__cost_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostResponse"];
                 };
             };
             /** @description Validation Error */

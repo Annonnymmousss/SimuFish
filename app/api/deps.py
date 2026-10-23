@@ -13,10 +13,12 @@ from app.core.config import Settings, get_settings
 from app.core.errors import DependencyUnavailableError
 from app.infra.db import Database
 from app.infra.repositories.scenarios import ScenarioRepository
+from app.infra.repositories.worlds import WorldRepository
 from app.llm.pool import ProviderPool
 from app.memory.embeddings import Embedder
 from app.services.scenarios import ScenarioService
 from app.services.world_build import WorldBuildService
+from app.services.worlds import WorldService
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -96,4 +98,18 @@ def get_scenario_service(session: SessionDep) -> ScenarioService:
 
 
 ScenarioServiceDep = Annotated[ScenarioService, Depends(get_scenario_service)]
+
+
+def get_world_service(
+    session: SessionDep, builds: Annotated[WorldBuildService, Depends(get_world_build_service)]
+) -> WorldService:
+    """Per request, because it writes: the repository needs this request's session.
+
+    It composes the build service rather than replacing it — approval has to resume
+    the graph's interrupt, and only one component knows how.
+    """
+    return WorldService(WorldRepository(session), builds)
+
+
+WorldServiceDep = Annotated[WorldService, Depends(get_world_service)]
 WorldBuildServiceDep = Annotated[WorldBuildService, Depends(get_world_build_service)]

@@ -190,6 +190,9 @@ class WorldBuildState(TypedDict):
     carrying two copies of the same prose through every checkpoint.
     """
 
+    #: Which scenario this build reads. Carried so an approved world can record
+    #: its parent: a world with no scenario cannot be compared with its siblings.
+    scenario_id: str
     scenario: str
     #: One entry per seed document, so a span can be cited to the document it came
     #: from. Joining them first would make every citation say `doc_1`.
@@ -775,8 +778,11 @@ def build_world_graph(
     )
 
 
-def initial_build_state(scenario: str, documents: Sequence[str] = ()) -> WorldBuildState:
+def initial_build_state(
+    scenario: str, documents: Sequence[str] = (), *, scenario_id: str = ""
+) -> WorldBuildState:
     return WorldBuildState(
+        scenario_id=scenario_id,
         scenario=scenario,
         documents=list(documents),
         extracted=[],

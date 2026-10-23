@@ -144,6 +144,45 @@ class LLMCacheRow(Base):
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class WorldRow(Base):
+    """An approved world. **Insert-only** — no `updated_at`, and no repository
+    method that issues an UPDATE.
+
+    A world is what a run cites, so editing one would change the meaning of every
+    result that referenced it. Editing therefore inserts the next version, and the
+    unique constraint on `(scenario_id, version)` makes that a database fact
+    rather than a convention someone has to remember.
+    """
+
+    __tablename__ = "worlds"
+    __table_args__ = (
+        CheckConstraint("version >= 1", name="version_from_one"),
+        CheckConstraint("jsonb_array_length(entities) > 0", name="entities_not_empty"),
+        UniqueConstraint("scenario_id", "version", name="uq_worlds_scenario_version"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    scenario_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
+    #: The build this world came out of, so it can be traced to its extraction.
+    build_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    entities: Mapped[list[dict[str, object]]] = mapped_column(JSONB, nullable=False)
+    relationships: Mapped[list[dict[str, object]]] = mapped_column(JSONB, nullable=False)
+    rules: Mapped[list[dict[str, object]]] = mapped_column(JSONB, nullable=False)
+    agent_profiles: Mapped[list[dict[str, object]]] = mapped_column(
+        JSONB, nullable=False, server_default=sql_text("'[]'::jsonb")
+    )
+    #: Not nullable: only approved worlds are stored. A draft lives in its build's
+    #: checkpoint, which is the one place it can still be changed.
+    approved_by: Mapped[str] = mapped_column(String(120), nullable=False)
+    approved_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
 class ScenarioRow(Base, TimestampMixin):
     __tablename__ = "scenarios"
     __table_args__ = (

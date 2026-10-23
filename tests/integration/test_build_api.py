@@ -16,11 +16,10 @@ from app.agents.graph.checkpointer import pooled_checkpointer
 from app.agents.middleware import LLMPipeline
 from app.core.config import Settings
 from app.services.world_build import WorldBuildService
-from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from tests.unit.test_llm_router import build_router
-from tests.unit.test_world_build_graph import HAPPY_SCRIPT, reply, rule
+from tests.unit.test_world_build_graph import HAPPY_SCRIPT
 
 pytestmark = pytest.mark.integration
 
@@ -29,35 +28,6 @@ SCENARIO = {
     "prompt": "A new AI HR-tech startup enters the Indian SMB market at 999 INR per seat.",
     "seed_docs": [],
 }
-
-
-@pytest.fixture
-def api(client: TestClient) -> TestClient:
-    """The real app, with a scripted model behind its real world-build service.
-
-    The service is rebuilt rather than patched so it closes over the scripted
-    pipeline; it keeps the app's own checkpointer, which is the thing under test.
-    """
-    app = _app(client)
-    # Two builds' worth of replies, then rules forever: one test builds the same
-    # scenario twice, and the fork tests resume at rule derivation, which is the
-    # only node that still runs. A script that runs dry silently becomes
-    # "nothing was extracted", which is why it ends in something rather than
-    # nothing.
-    script = [*HAPPY_SCRIPT, *HAPPY_SCRIPT, reply({"rules": [rule("budget")]})]
-    router, _ = build_router({"gemini-3.8-flash": script}, llm_mode="live")
-    pipeline = LLMPipeline(router)
-    app.state.llm = pipeline
-    app.state.world_build = WorldBuildService(
-        pipeline, app.state.checkpointer, settings=app.state.settings
-    )
-    return client
-
-
-def _app(client: TestClient) -> FastAPI:
-    app = client.app
-    assert isinstance(app, FastAPI)
-    return app
 
 
 def new_scenario(api: TestClient) -> str:

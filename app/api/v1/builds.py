@@ -20,7 +20,7 @@ from fastapi import APIRouter, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.agents.graph.timetravel import CheckpointRef
-from app.api.deps import ScenarioServiceDep, WorldBuildServiceDep
+from app.api.deps import ScenarioServiceDep, WorldBuildServiceDep, WorldServiceDep
 from app.core.errors import NotFoundError
 from app.domain.review import (
     BuildStatus,
@@ -137,12 +137,21 @@ class BuildResponse(BaseModel):
     checkpoint_id: str | None
     #: Set when this build was forked from another one.
     forked_from: ForkOrigin | None
+    #: The world this build's approval created. Null until it is approved: before
+    #: that the draft lives in the checkpoint, which is the one place it can still
+    #: be edited.
+    world_id: UUID | None
     #: What the draft looks like as a graph, and what looks wrong with it. Derived
     #: on read, so it cannot disagree with the entities above.
     graph: GraphReport
 
     @classmethod
-    def of(cls, snapshot: BuildSnapshot, report: GraphReport) -> BuildResponse:
+    def of(
+        cls,
+        snapshot: BuildSnapshot,
+        report: GraphReport,
+        world_id: UUID | None = None,
+    ) -> BuildResponse:
         values: dict[str, Any] = snapshot.values
         return cls(
             build_id=snapshot.build_id,
@@ -166,6 +175,7 @@ class BuildResponse(BaseModel):
                 ForkOrigin.model_validate(snapshot.forked_from) if snapshot.forked_from else None
             ),
             graph=report,
+            world_id=world_id,
         )
 
 
@@ -185,7 +195,9 @@ async def build_world(
     scenario = await scenarios.get(scenario_id)
     # Passed as separate documents, not joined: a citation has to be able to say
     # which document a span came from.
-    snapshot = await builds.start(scenario=scenario.prompt, documents=scenario.seed_docs)
+    snapshot = await builds.start(
+        scenario=scenario.prompt, documents=scenario.seed_docs, scenario_id=scenario.id
+    )
     return BuildResponse.of(snapshot, builds.report_of(snapshot))
 
 
@@ -291,15 +303,23 @@ def _neighbour(item: Neighbour) -> NeighbourResponse:
 
 @router.post("/builds/{build_id}/review", response_model=BuildResponse)
 async def review_build(
-    build_id: UUID, body: ReviewRequest, builds: WorldBuildServiceDep
+    build_id: UUID, body: ReviewRequest, builds: WorldBuildServiceDep, worlds: WorldServiceDep
 ) -> BuildResponse:
     """Resume a suspended build with an approval or a set of edits.
 
     A revision is applied and the build comes straight back for another look, so
     the reviewer judges what their edits produced. Reviewing a build that is not
     waiting is a 409: approving twice must not look like it worked.
+
+    An **approval also stores the world**, and the response carries its id. This is
+    the only door to that transition: there is no `POST /worlds/{id}/approve`,
+    because two paths into one state change eventually disagree about it.
     """
-    snapshot = await builds.review(
+    outcome = await worlds.review(
         build_id, decision=body.decision, by=body.by, note=body.note, edits=body.edits
     )
-    return BuildResponse.of(snapshot, builds.report_of(snapshot))
+    return BuildResponse.of(
+        outcome.snapshot,
+        builds.report_of(outcome.snapshot),
+        world_id=outcome.world.id if outcome.world else None,
+    )

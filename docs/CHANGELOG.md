@@ -5,6 +5,45 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 4 — World Builder & knowledge graph
+- 4.5 Versioning and approval (`alembic/versions/0010_worlds.py`, `app/services/worlds.py`,
+  `app/api/v1/worlds.py`, and a review screen in `platform/`). Approving a build stores a world;
+  editing a world stores the next version and never touches the one that was edited.
+  - **Only approved worlds are stored at all.** Before approval the draft lives in its build's
+    checkpoint, which is the one place review can still change it; after approval it is a numbered,
+    immutable row. That boundary means "a world is never used unreviewed" (PRD 4.5) stops being a
+    rule anyone enforces and becomes a property of where the rows come from — `approved_by` is
+    `NOT NULL` because there is no such thing as an unapproved row.
+  - **Insert-only, enforced by its absence.** The table has no `updated_at`, the repository has no
+    `update` method, and `(scenario_id, version)` is unique. The roadmap asks for immutability
+    "once a run references them"; doing it unconditionally is stronger *and* cheaper, because it
+    needs no knowledge of which runs exist. A `PATCH` returns **201** — it created a resource at a
+    new id, and the version named in the path is still readable.
+  - **One door to approval.** There is deliberately no `POST /worlds/{id}/approve`: approval
+    resumes the Phase-3 interrupt and `POST /builds/{id}/review` is where that lives. Two paths
+    into one state change eventually disagree about it. What approval *does* gained a step instead,
+    and the build response now carries the `world_id` it created. Noted as a deviation from the
+    roadmap's wording.
+  - **Editing reuses the review merge.** `PATCH` runs the same `apply_review` the interrupt uses —
+    field patches keyed by name, applied atomically or not at all — so an edit cannot behave
+    differently depending on which door it came through. A refused edit is a 422 naming the reason;
+    an empty one is refused too, because a version per no-op makes the history unreadable.
+  - A test expectation of mine was wrong and the code was right: dropping an entity an edge points
+    at does *not* break an invariant, because the merge cascades the edge away with it. So the
+    `World` construction in the service is a backstop rather than the thing doing the work, and it
+    stays because the merge is not its only caller.
+  - **The UI is assembly, not design** (PRD 11.1): shadcn `Table`, `Input` and `Badge` composed
+    into three editable tables, shared by the draft review screen and the world screen because the
+    edit payload is the same shape for both. It posts only the fields that changed — whole rows
+    would overwrite the evidence spans and folded aliases the screen does not show. Saving a world
+    navigates to the version it created, which is the immutability made visible.
+  - This Next version refuses to prerender a route that reads `params` outside a Suspense
+    boundary; `loading.tsx` on each dynamic route is both the fix and the loading state the
+    frontend practices ask for. Found by reading the error's own suggested options and the docs
+    bundled in `node_modules/next/dist/docs/`, as `platform/AGENTS.md` instructs.
+  - Verified live end to end: a scenario built, approved into **v1** (7 entities, 8 rules, every
+    one still carrying its citations), then edited — **v2** holds the new confidence and summary
+    with the evidence and provenance untouched, **v1** comes back unchanged, and both are listed
+    and readable. All three pages serve over the real dev server.
 - 4.4 Graph service (`app/memory/graph.py`, where PRD 12.1 puts it). The world's entities and
   relationships loaded into NetworkX, with the queries later phases need and a report on the
   graph's shape — surfaced on every view of a build, next to the contents a reviewer is approving.
