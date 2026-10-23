@@ -54,6 +54,7 @@ from pydantic import BaseModel, Field
 from app.agents.chunking import DEFAULT_MAX_TOKENS, Chunk, chunk_sources, locate
 from app.agents.middleware import LLMPipeline
 from app.agents.prompts import PromptRegistry
+from app.agents.resolution import DEFAULT_THRESHOLD, resolve
 from app.agents.structured import run_structured
 from app.core.logging import get_logger
 from app.domain.review import (
@@ -75,8 +76,8 @@ from app.domain.world import (
     Provenance,
     Relationship,
     WorldRule,
-    normalise,
 )
+from app.memory.embeddings import Embedder
 
 _log = get_logger("app.agents.graph.world_build")
 
@@ -201,8 +202,11 @@ class WorldBuildState(TypedDict):
     status: BuildStatus
     #: Names the user needs to clarify, when confidence was too low to proceed.
     unclear: NotRequired[list[str]]
-    #: Entity names folded together during resolution, for the review screen.
-    merged: NotRequired[dict[str, list[str]]]
+    #: Every resolution decision, with the folded entities kept whole so a merge
+    #: can be undone. Replaces the name-to-aliases map of 3.2: over-merging two
+    #: real competitors is the failure mode here, and a reviewer who suspects it
+    #: needs the body of what was folded, not a list of names.
+    merges: Annotated[list[dict[str, Any]], replace_last]
     #: The decision the reviewer just handed back, between the node that collected
     #: it and the node that applies it. Cleared once applied, so a replay of the
     #: applying node cannot find a second decision to act on.
@@ -234,7 +238,7 @@ class WorldBuildUpdate(TypedDict, total=False):
     rules: list[dict[str, Any]]
     status: BuildStatus
     unclear: list[str]
-    merged: dict[str, list[str]]
+    merges: list[dict[str, Any]]
     review: dict[str, Any] | None
     provenance: list[dict[str, Any]]
     rejected: list[str]
@@ -263,6 +267,8 @@ def build_nodes(
     pipeline: LLMPipeline,
     prompts: PromptRegistry | None = None,
     chunk_tokens: int = DEFAULT_MAX_TOKENS,
+    embedder: Embedder | None = None,
+    threshold: float = DEFAULT_THRESHOLD,
 ) -> dict[str, Any]:
     """The node callables, closed over the LLM pipeline they use."""
     registry = prompts or PromptRegistry()
@@ -361,19 +367,26 @@ def build_nodes(
         }
 
     async def resolve_entities(state: WorldBuildState) -> WorldBuildUpdate:
-        """Deterministic: fold duplicate spellings, then repoint relationships.
+        """Fold the entities that are one thing, then repoint the edges.
 
-        No model call. Phase 4 adds embedding similarity for the near-duplicates
-        normalisation cannot catch; this handles the ones it can, exactly.
+        No model call: the only cost is an embedding, and only for the pairs that
+        three cheaper tests could not settle (`app/agents/resolution.py`). With no
+        embedder configured this is exactly the normalisation-only fold it has
+        always been — the embedding stage is additive, so a machine without the
+        model still builds a world, it just leaves the near-duplicates for the
+        reviewer.
+
+        Overlapping chunks mean the same company arrives more than once, so this
+        node now has real work on every build rather than only when a model
+        spelled a name two ways.
         """
         entities = [Entity.model_validate(item) for item in state["entities"]]
-        resolved, merged = _fold_duplicates(entities)
-        # Overlapping chunks mean the same company arrives more than once, so this
-        # node now has real work on every build rather than only on a model that
-        # spelled a name two ways.
+        resolution = await resolve(entities, embedder=embedder, threshold=threshold)
 
-        canonical = {alias: entity.name for entity in resolved for alias in entity.aliases}
-        canonical |= {entity.name: entity.name for entity in resolved}
+        canonical = {
+            alias: entity.name for entity in resolution.entities for alias in entity.aliases
+        }
+        canonical |= {entity.name: entity.name for entity in resolution.entities}
 
         kept: list[dict[str, Any]] = []
         for item in state["relationships"]:
@@ -385,12 +398,12 @@ def build_nodes(
                 moved = edge.model_copy(update={"source": source, "target": target})
                 kept.append(moved.model_dump())
 
-        if merged:
-            _log.info("world.entities_merged", merges=merged)
+        for left, right, score in resolution.rejected:
+            _log.info("world.merge_refused", left=left, right=right, similarity=round(score, 3))
         return {
-            "entities": [entity.model_dump() for entity in resolved],
+            "entities": [entity.model_dump() for entity in resolution.entities],
             "relationships": kept,
-            "merged": merged,
+            "merges": [record.model_dump() for record in resolution.merges],
         }
 
     async def derive_rules(state: WorldBuildState) -> WorldBuildUpdate:
@@ -644,38 +657,6 @@ def _endpoints_exist(names: Sequence[str]) -> Any:
     return check
 
 
-def _fold_duplicates(entities: Sequence[Entity]) -> tuple[list[Entity], dict[str, list[str]]]:
-    """Merge entities whose names normalise to the same key.
-
-    The survivor is the most confident one; the others become its aliases, so the
-    review screen can show what was folded and a human can undo it.
-    """
-    groups: dict[str, list[Entity]] = {}
-    for entity in entities:
-        groups.setdefault(normalise(entity.name), []).append(entity)
-
-    resolved: list[Entity] = []
-    merged: dict[str, list[str]] = {}
-    for group in groups.values():
-        if len(group) == 1:
-            resolved.append(group[0])
-            continue
-        best, *rest = sorted(group, key=lambda entity: entity.confidence, reverse=True)
-        aliases = tuple(dict.fromkeys([*best.aliases, *(other.name for other in rest)]))
-        # All the aliases *and* all the provenance: two mentions of one company is
-        # two pieces of evidence for it, and a merge that kept one would throw a
-        # citation away. The consequence, found on a live build: the survivor keeps
-        # one `evidence` string while holding spans from mentions that quoted
-        # something else. The spans are absolute, so each still yields its own
-        # words when the document is sliced — see `Provenance`.
-        provenance = tuple(
-            dict.fromkeys(span for entity in [best, *rest] for span in entity.provenance)
-        )
-        resolved.append(best.model_copy(update={"aliases": aliases, "provenance": provenance}))
-        merged[best.name] = list(aliases)
-    return resolved, merged
-
-
 # --------------------------------------------------------------------- the graph
 
 
@@ -736,6 +717,8 @@ def build_world_graph(
     cache_extraction: bool = False,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
     chunk_tokens: int = DEFAULT_MAX_TOKENS,
+    embedder: Embedder | None = None,
+    threshold: float = DEFAULT_THRESHOLD,
 ) -> Any:
     """Compile the pipeline.
 
@@ -748,13 +731,17 @@ def build_world_graph(
     model: the budget is set by where a model's recall of many small items starts
     to fall off, not by its context window.
 
+    `embedder` is optional, and resolution degrades rather than failing without
+    one: no embedder means the normalisation-only fold, which is what this graph
+    did before Phase 4.3.
+
     A `checkpointer` is what makes the approval interrupt usable. Compiled
     without one the graph still pauses and still reports what it is waiting for,
     which is the trap: it looks like it worked, but there is nothing to resume
     from, so the extraction was paid for and thrown away. The service always
     supplies one.
     """
-    nodes = build_nodes(pipeline, prompts, chunk_tokens)
+    nodes = build_nodes(pipeline, prompts, chunk_tokens, embedder, threshold)
     graph: StateGraph[WorldBuildState, None, WorldBuildState, WorldBuildState] = StateGraph(
         WorldBuildState
     )
@@ -796,6 +783,7 @@ def initial_build_state(scenario: str, documents: Sequence[str] = ()) -> WorldBu
         entities=[],
         relationships=[],
         rules=[],
+        merges=[],
         status="extracting",
         review=None,
         provenance=[],

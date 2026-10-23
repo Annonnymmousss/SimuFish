@@ -296,9 +296,10 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 - [x] Every extracted item keeps `provenance` (doc, chunk, span) — attached by the pipeline, never asked of the model, and plural because resolution unions the spans of the spellings it folds
 
 ### 4.3 Entity resolution
-- [ ] Normalize (case, legal suffixes, aliases) → blocking → embedding similarity → merge decision with threshold
-- [ ] Merge keeps all aliases and all provenance; merges are logged and reversible
-- [ ] Test on a fixture with deliberate duplicates ("Acme Inc.", "ACME", "Acme Corporation")
+- [x] Normalise → block → guard → embed → merge (`app/agents/resolution.py`), cheapest stage first so nothing reaches the costly one that a string comparison could settle. Embeddings are local (`fastembed`, no torch, no quota) and fail soft, which is why `embeddings_enabled` now defaults to on
+- [x] Threshold **measured, not chosen** — and the measurement changed the design. Cosine over short names tracks shared domain, not identity: "labour ministry" vs "finance ministry" scores 0.779, *above* a genuine duplicate at 0.773. So containment of one name's words in the other's is a hard precondition and the threshold (0.75) only confirms it. Embedding the summaries as well was measured and made it worse
+- [x] Merge keeps all aliases and all provenance; `MergeRecord` holds the folded entities **whole** so a merge can be undone, and refused pairs are logged with their scores
+- [x] Fixture with deliberate duplicates: "Acme Inc." / "ACME" / "Acme Corporation" → one node carrying all three names. Two over-merge paths found by tests on the way (short tokens dropped from containment; the exact fold running before the type guard), and a live build found an entity listing its own name as an alias
 
 ### 4.4 Graph service
 - [ ] Load relationships into NetworkX; cache per world version

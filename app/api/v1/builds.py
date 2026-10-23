@@ -29,7 +29,7 @@ from app.domain.review import (
     ReviewEntry,
 )
 from app.domain.scenario import MAX_PROMPT_CHARS, MAX_SEED_DOCS, MIN_PROMPT_CHARS
-from app.domain.world import Entity, Relationship, WorldRule
+from app.domain.world import Entity, MergeRecord, Relationship, WorldRule
 from app.services.world_build import BuildSnapshot
 
 router = APIRouter(tags=["builds"])
@@ -115,9 +115,10 @@ class BuildResponse(BaseModel):
     entities: list[Entity]
     relationships: list[Relationship]
     rules: list[WorldRule]
-    #: Entity names resolution folded together, so a review screen can show what
-    #: was merged and a reviewer can undo it.
-    merged: dict[str, list[str]]
+    #: Every resolution decision, with the folded entities kept whole. A reviewer
+    #: who suspects two real competitors were merged needs the body of what was
+    #: folded, not a list of names — and needs it to be able to put one back.
+    merges: list[MergeRecord]
     #: What the scenario left too unclear to build on, when the build stopped to ask.
     unclear: list[str]
     #: Present while the graph is suspended: the question, and the keys to answer it with.
@@ -143,7 +144,7 @@ class BuildResponse(BaseModel):
                 Relationship.model_validate(item) for item in values.get("relationships") or []
             ],
             rules=[WorldRule.model_validate(item) for item in values.get("rules") or []],
-            merged=values.get("merged") or {},
+            merges=[MergeRecord.model_validate(item) for item in values.get("merges") or []],
             unclear=values.get("unclear") or [],
             pending_review=snapshot.pending,
             rejected=values.get("rejected") or [],

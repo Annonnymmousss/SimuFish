@@ -418,6 +418,101 @@ _LEGAL_SUFFIXES = (
 )
 
 
+class MergeRecord(BaseModel):
+    """One resolution decision, with everything needed to undo it.
+
+    "Reversible" is the requirement, and it is why this holds the folded entities
+    whole rather than just their names: restoring one means putting back its type,
+    summary, confidence and citations, none of which the surviving entity keeps.
+    Over-merging two real competitors is the expensive failure mode here, so the
+    record is written to be read by a human who suspects exactly that.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    #: The name that survived, and which the folded ones now point at.
+    survivor: str
+    #: The entities folded into it, kept whole so the merge can be undone.
+    folded: tuple[Entity, ...] = ()
+    #: Which rule fired: identical once normalised, or close enough once embedded.
+    rule: Literal["normalised", "embedded"]
+    #: Cosine similarity for an `embedded` merge; `None` for a `normalised` one,
+    #: where the names are the same string and a score would be noise.
+    similarity: float | None = None
+
+    @property
+    def folded_names(self) -> tuple[str, ...]:
+        return tuple(entity.name for entity in self.folded)
+
+
+#: Tokens shorter than this are too common to block or compare on: "HR", "AI",
+#: "of" would put half the graph in one block and tell us nothing.
+MIN_TOKEN_LENGTH = 3
+
+
+def tokens(name: str, *, min_length: int = MIN_TOKEN_LENGTH) -> frozenset[str]:
+    """The comparable words of a name, normalised and crudely singularised.
+
+    `min_length` is here because blocking and comparing want different answers.
+    A *block* key must drop short words — "HR" and "AI" would put half the graph
+    into one block and tell nobody anything. A *comparison* must keep them, and a
+    test found out why: with short words dropped, "Acme HR" reduces to "Acme",
+    which is contained in "Acme Payroll" and in every other Acme-prefixed name,
+    so the containment guard waved through exactly the brand-sharing merge it
+    exists to refuse. The short word was the whole difference between them.
+
+    Plurals are folded by stripping a trailing `s` because the motivating case is
+    exactly that: a live build produced both "Indian SMB market" and "Indian SMBs"
+    for one thing. Deliberately cruder than a stemmer — `ministries` folds to
+    `ministrie` and does not meet `ministry` — and that is the acceptable
+    direction to be wrong in, because a bad fold makes two tokens *differ*, which
+    refuses a merge. A missed merge is visible in the review screen; a wrong merge
+    deletes an entity nobody was looking at. A real stemmer is the upgrade when
+    this starts to hurt.
+    """
+    return frozenset(
+        _singular(token) for token in normalise(name).split() if len(token) >= min_length
+    )
+
+
+def _singular(token: str) -> str:
+    return token[:-1] if len(token) > MIN_TOKEN_LENGTH and token.endswith("s") else token
+
+
+def compact(name: str) -> str:
+    """The name with every separator removed, so "AcmeHR" meets "Acme HR"."""
+    return normalise(name).replace(" ", "")
+
+
+def names_may_be_one_entity(left: str, right: str) -> bool:
+    """A lexical precondition on merging, and the reason it exists is measured.
+
+    Cosine similarity over short noun phrases is dominated by their shared domain
+    rather than by their identity: `BAAI/bge-small-en-v1.5` scores "labour
+    ministry" against "finance ministry" at **0.779**, which is *above* a genuine
+    duplicate pair in the same measurement ("labour ministry" against "Labour
+    ministry payroll data regulation", 0.773). No threshold separates those two
+    cases, so a threshold alone cannot be the decision.
+
+    What does separate them is that one name's words are contained in the other's.
+    A longer name that adds detail to a shorter one ("Beta Payroll" inside "Beta
+    Payroll Services") is a plausible second mention of the same thing; two names
+    that each carry a word the other lacks are two things. Embedding similarity
+    then confirms the containment is not a coincidence — "HR" is inside "Acme HR"
+    without being it.
+    """
+    # Every word, including the short ones: see `tokens`.
+    left_tokens, right_tokens = tokens(left, min_length=1), tokens(right, min_length=1)
+    if (
+        left_tokens
+        and right_tokens
+        and (left_tokens <= right_tokens or right_tokens <= left_tokens)
+    ):
+        return True
+    # Spacing is not a difference: "AcmeHR" and "Acme HR" are one name typed twice.
+    return compact(left) == compact(right)
+
+
 def normalise(name: str) -> str:
     """Fold case, punctuation and legal suffixes, so "Acme Inc." == "ACME".
 

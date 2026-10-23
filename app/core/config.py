@@ -73,10 +73,17 @@ class Settings(BaseSettings):
     #: Fraction of the ceiling at which a run logs a single warning.
     run_token_warn_fraction: float = Field(default=0.8, gt=0, le=1)
 
-    # --- embeddings [phase 5] ------------------------------------------------
-    embeddings_enabled: bool = False
+    # --- embeddings [phase 4.3 onward] ---------------------------------------
+    #: On by default: entity resolution uses it, and the model is local, so there
+    #: is no quota to protect. The first load fetches ~70 MB and caches it; if that
+    #: cannot happen the embedder reports unavailable and callers degrade rather
+    #: than failing, which is why this can default to on at all.
+    embeddings_enabled: bool = True
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_dim: int = 384
+    #: Cosine above which two entity names that already share their words and type
+    #: are one entity. Measured rather than chosen; see `app/agents/resolution.py`.
+    entity_merge_threshold: float = Field(default=0.75, ge=0.0, le=1.0)
 
     # --- observability [phase 1] --------------------------------------------
     otel_enabled: bool = False
