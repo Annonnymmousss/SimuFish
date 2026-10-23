@@ -5,6 +5,38 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 4 — World Builder & knowledge graph
+- 4.4 Graph service (`app/memory/graph.py`, where PRD 12.1 puts it). The world's entities and
+  relationships loaded into NetworkX, with the queries later phases need and a report on the
+  graph's shape — surfaced on every view of a build, next to the contents a reviewer is approving.
+  - **Each query is something a later phase would otherwise invent badly.** `neighbours` is who a
+    persona can see and therefore who an action may target (Phase 9); `reach` and `distance` are
+    the graph term in the retrieval score (Phase 6); `centrality` is how the scheduler decides who
+    acts first when not everyone can (Phase 10); `communities` is how a report says "the incumbents
+    moved together" instead of listing six actors (Phase 12).
+  - **Directed truth, undirected questions.** `regulates` is not symmetric so the graph keeps
+    direction, but reachability, centrality and community are asked about *influence*, which flows
+    both ways along an edge — a supplier is affected by its customer. Those read an undirected view
+    of the same edges rather than a second graph free to disagree.
+  - **Betweenness rather than degree**, and the live world shows why: the market touches three
+    entities and is the busiest node by degree, while scoring **zero** betweenness because every
+    pair it joins is already joined another way. Nothing routes through it. What carries the
+    structure is whichever entity is some other entity's only way in.
+  - **Cached by content fingerprint, not by world version.** The roadmap's pitfall is a stored
+    graph drifting from the world it came from; a version number is a promise someone has to keep,
+    while a hash is a fact. Change an entity and the key changes, so the old graph is unreachable
+    rather than stale — and a draft mid-review caches correctly without having a version at all.
+    Only the fields the graph reads are in the key, so rewording a summary does not rebuild it.
+  - **Findings, never errors.** Every check describes a world that could legitimately be that
+    shape — an unregulated market is legal — so the report puts the question to a reviewer rather
+    than refusing the build, which is the contract the approval interrupt already has.
+  - **Its first live run found a real extraction problem.** The scenario that produced 7 cited
+    entities produced **one** relationship: 6 components, 5 entities connected to nothing, density
+    0.024, betweenness zero everywhere. The log says `uncited=0`, so nothing was dropped for a bad
+    quote — the model simply proposes almost no ties. Relation *recall*, not the citation
+    requirement, is the weak link, and 4.6's evals are where that gets measured and fixed.
+  - Reading that live build also found a 4.2 gap: items dropped for having no locatable quote were
+    logged and kept in state but never returned over HTTP, which makes "named rather than silently
+    discarded" untrue for anyone outside the process. `uncited` is now on the response.
 - 4.3 Entity resolution (`app/agents/resolution.py`, `app/memory/embeddings.py`). Four stages,
   cheapest first: **normalise → block → guard → embed → merge**, each allowed to say no so the
   next never runs. Embedding is the only step with a cost, so nothing reaches it that a string

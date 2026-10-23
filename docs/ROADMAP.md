@@ -302,9 +302,9 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 - [x] Fixture with deliberate duplicates: "Acme Inc." / "ACME" / "Acme Corporation" → one node carrying all three names. Two over-merge paths found by tests on the way (short tokens dropped from containment; the exact fold running before the type guard), and a live build found an entity listing its own name as an alias
 
 ### 4.4 Graph service
-- [ ] Load relationships into NetworkX; cache per world version
-- [ ] Queries the rest of the system needs: `neighbors`, `path_exists`, `centrality`, `reach(agent, k)`, `community`
-- [ ] Validation report: isolated entities, missing regulator, implausible density → surfaced for human fix
+- [x] Relationships loaded into NetworkX (`app/memory/graph.py`), cached by a **content fingerprint** rather than a version number: a version is a promise someone has to keep, a hash is a fact, so a changed world cannot reach a stale graph — and a draft mid-review caches without having a version at all. Only the fields the graph reads are in the key
+- [x] `neighbours`, `path_exists`/`distance`, `centrality`, `reach(start, k)`, `communities` — each one something a later phase needs (targets for an action, the graph term in the retrieval score, the scheduler's order, cluster-level reporting). Direction is kept but reachability and centrality read an undirected view, because influence flows both ways along an edge. Betweenness over degree: on the live world the busiest node by degree scores zero, because every pair it joins is joined another way
+- [x] Validation report — isolated entities, a world in pieces, implausible density, no regulator — surfaced on every build view as **findings, not errors**, since each describes a world that could legitimately be that shape. Its first live run flagged a genuine problem: 7 entities, **1** relationship, 6 components, and `uncited=0` proving nothing was dropped — relation recall is the weak link, for 4.6 to measure
 
 ### 4.5 Versioning & approval
 - [ ] `World` versions are immutable once a run references them; editing creates v+1

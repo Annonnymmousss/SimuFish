@@ -38,7 +38,9 @@ from app.domain.review import (
     ReviewDecision,
     ReviewEdits,
 )
+from app.domain.world import Entity, Relationship
 from app.memory.embeddings import Embedder
+from app.memory.graph import GraphReport, WorldGraph, WorldGraphCache
 
 _log = get_logger("app.services.world_build")
 
@@ -59,6 +61,17 @@ class BuildSnapshot:
     @property
     def awaiting_approval(self) -> bool:
         return self.pending is not None
+
+    @property
+    def entities(self) -> list[Entity]:
+        """The draft's entities, typed. Validated on read, as the graph nodes do."""
+        return [Entity.model_validate(item) for item in self.values.get("entities") or []]
+
+    @property
+    def relationships(self) -> list[Relationship]:
+        return [
+            Relationship.model_validate(item) for item in self.values.get("relationships") or []
+        ]
 
     @property
     def forked_from(self) -> dict[str, Any] | None:
@@ -89,6 +102,9 @@ class WorldBuildService:
         self._checkpointer = checkpointer
         self._durability = settings.graph_durability
         self._now = now or (lambda: datetime.now(UTC))
+        # Keyed by content, so a draft that changes between review rounds gets a
+        # new graph and one that does not gets the cached one.
+        self._graphs = WorldGraphCache()
 
     async def start(
         self,
@@ -132,6 +148,19 @@ class WorldBuildService:
             next_nodes=tuple(state.next),
             checkpoint_id=(state.config or {}).get("configurable", {}).get("checkpoint_id"),
         )
+
+    def graph_of(self, snapshot: BuildSnapshot) -> WorldGraph:
+        """The graph of a build's current draft, from the cache when unchanged.
+
+        Derived on read rather than stored in state: a graph written into the
+        build would be a second copy of the entities, free to disagree with the
+        first. The cache makes that cheap without making it stale.
+        """
+        return self._graphs.get(snapshot.entities, snapshot.relationships)
+
+    def report_of(self, snapshot: BuildSnapshot) -> GraphReport:
+        """What a reviewer should be asked about this draft's shape."""
+        return self.graph_of(snapshot).report()
 
     async def checkpoints(self, build_id: UUID, *, limit: int | None = None) -> list[CheckpointRef]:
         """A build's history, newest first.

@@ -357,3 +357,95 @@ async def test_a_fork_owns_its_data_and_outlives_the_build_it_came_from(
     body = surviving.json()
     assert body["entities"] == started["entities"], "its own copy, not a reference"
     assert body["rules"], "and the work it did after the fork"
+
+
+# ------------------------------------------------------------- the graph report
+
+
+def test_a_build_reports_the_shape_of_its_graph(api: TestClient) -> None:
+    """Surfaced on every view of the build, so a reviewer is asked about the shape
+    at the same moment they are asked to approve the contents."""
+    body = start_build(api)
+
+    report = body["graph"]
+    assert report["entities"] == len(body["entities"])
+    assert report["relationships"] == len(body["relationships"])
+    assert 0.0 <= report["density"] <= 1.0
+    assert report["components"] >= 1
+    assert [name for name, _ in report["central"]], "somebody is central"
+
+
+def test_the_report_flags_a_world_nothing_connects(api: TestClient) -> None:
+    """The scripted world has two entities and one edge, so dropping the edge
+    leaves two entities connected to nothing — which is exactly the finding."""
+    started = start_build(api)
+    assert started["relationships"], "the fixture has an edge to drop"
+
+    revised = review(
+        api,
+        started["build_id"],
+        decision="revise",
+        edits={
+            "drop_relationships": [
+                f"{r['source']}|{r['type']}|{r['target']}" for r in started["relationships"]
+            ]
+        },
+    )
+
+    codes = {finding["code"] for finding in revised["graph"]["findings"]}
+    assert "no_relationships" in codes
+    assert "isolated_entity" in codes
+    assert any(f["severity"] == "warning" for f in revised["graph"]["findings"])
+
+
+def test_the_report_is_derived_so_it_cannot_disagree_with_the_draft(api: TestClient) -> None:
+    """Dropping an entity changes the report on the very next read, because the
+    report is computed from the draft rather than stored beside it."""
+    started = start_build(api)
+    before = started["graph"]["entities"]
+
+    revised = review(
+        api,
+        started["build_id"],
+        decision="revise",
+        edits={"drop_entities": [started["entities"][-1]["name"]]},
+    )
+
+    assert revised["graph"]["entities"] == before - 1
+    assert revised["graph"]["entities"] == len(revised["entities"])
+
+
+def test_an_entity_s_place_in_the_world_is_queryable(api: TestClient) -> None:
+    """The queries later phases need: who can this persona see, and how far does
+    its influence travel."""
+    started = start_build(api)
+    name = started["entities"][0]["name"]
+
+    response = api.get(f"/api/v1/builds/{started['build_id']}/graph/{name}")
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["entity"] == name
+    assert {item["name"] for item in body["neighbours"]} <= {e["name"] for e in started["entities"]}
+    assert all(item["direction"] in {"in", "out"} for item in body["neighbours"])
+    assert name not in body["reach"], "reach excludes the entity asked about"
+    assert body["communities"], "every entity is in some cluster"
+
+
+def test_asking_about_an_entity_that_is_not_there_is_a_404(api: TestClient) -> None:
+    started = start_build(api)
+
+    response = api.get(f"/api/v1/builds/{started['build_id']}/graph/Ghost%20Corp")
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "not_found"
+
+
+def test_items_dropped_for_having_no_citation_are_visible_to_a_caller(api: TestClient) -> None:
+    """Found while reading a live build: the pipeline named what it dropped in its
+    logs and in state, but never over HTTP — which makes "named rather than
+    silently discarded" untrue for anyone outside the process."""
+    body = start_build(api)
+
+    assert "uncited" in body
+    assert body["uncited"] == [], "the scripted world quotes itself correctly"

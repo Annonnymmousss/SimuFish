@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.agents.graph.timetravel import CheckpointRef
 from app.api.deps import ScenarioServiceDep, WorldBuildServiceDep
+from app.core.errors import NotFoundError
 from app.domain.review import (
     BuildStatus,
     PendingReview,
@@ -30,6 +31,7 @@ from app.domain.review import (
 )
 from app.domain.scenario import MAX_PROMPT_CHARS, MAX_SEED_DOCS, MIN_PROMPT_CHARS
 from app.domain.world import Entity, MergeRecord, Relationship, WorldRule
+from app.memory.graph import GraphReport, Neighbour
 from app.services.world_build import BuildSnapshot
 
 router = APIRouter(tags=["builds"])
@@ -125,15 +127,22 @@ class BuildResponse(BaseModel):
     pending_review: PendingReview | None
     #: Why the last review round was refused. Empty when the last one was applied.
     rejected: list[str]
+    #: Items extraction produced and the pipeline dropped, because their quoted
+    #: evidence was not in the source. Surfaced rather than only logged: "named,
+    #: not silently discarded" is not true of something a caller cannot see.
+    uncited: list[str]
     #: Every human decision on this build, oldest first.
     provenance: list[ReviewEntry]
     #: The checkpoint this answer was read from — the handle a fork is taken at.
     checkpoint_id: str | None
     #: Set when this build was forked from another one.
     forked_from: ForkOrigin | None
+    #: What the draft looks like as a graph, and what looks wrong with it. Derived
+    #: on read, so it cannot disagree with the entities above.
+    graph: GraphReport
 
     @classmethod
-    def of(cls, snapshot: BuildSnapshot) -> BuildResponse:
+    def of(cls, snapshot: BuildSnapshot, report: GraphReport) -> BuildResponse:
         values: dict[str, Any] = snapshot.values
         return cls(
             build_id=snapshot.build_id,
@@ -148,6 +157,7 @@ class BuildResponse(BaseModel):
             unclear=values.get("unclear") or [],
             pending_review=snapshot.pending,
             rejected=values.get("rejected") or [],
+            uncited=values.get("uncited") or [],
             provenance=[
                 ReviewEntry.model_validate(entry) for entry in values.get("provenance") or []
             ],
@@ -155,6 +165,7 @@ class BuildResponse(BaseModel):
             forked_from=(
                 ForkOrigin.model_validate(snapshot.forked_from) if snapshot.forked_from else None
             ),
+            graph=report,
         )
 
 
@@ -175,13 +186,14 @@ async def build_world(
     # Passed as separate documents, not joined: a citation has to be able to say
     # which document a span came from.
     snapshot = await builds.start(scenario=scenario.prompt, documents=scenario.seed_docs)
-    return BuildResponse.of(snapshot)
+    return BuildResponse.of(snapshot, builds.report_of(snapshot))
 
 
 @router.get("/builds/{build_id}", response_model=BuildResponse)
 async def get_build(build_id: UUID, builds: WorldBuildServiceDep) -> BuildResponse:
     """The draft, the decisions taken on it, and what is being asked now."""
-    return BuildResponse.of(await builds.get(build_id))
+    snapshot = await builds.get(build_id)
+    return BuildResponse.of(snapshot, builds.report_of(snapshot))
 
 
 @router.get("/builds/{build_id}/checkpoints", response_model=CheckpointListResponse)
@@ -214,13 +226,66 @@ async def fork_build(
     *shared* is everything before the fork point, which is the saving: the two
     builds differ by the work after the checkpoint, not by a whole pipeline.
     """
-    return BuildResponse.of(
-        await builds.fork_build(
-            build_id,
-            checkpoint_id=body.checkpoint_id,
-            scenario=body.scenario,
-            documents=body.documents,
+    snapshot = await builds.fork_build(
+        build_id,
+        checkpoint_id=body.checkpoint_id,
+        scenario=body.scenario,
+        documents=body.documents,
+    )
+    return BuildResponse.of(snapshot, builds.report_of(snapshot))
+
+
+class NeighbourResponse(BaseModel):
+    """An entity one edge away, and the edge that reaches it."""
+
+    name: str
+    type: str
+    strength: float
+    direction: str
+
+
+class EntityGraphResponse(BaseModel):
+    """One entity's place in the world, as the rest of the system will ask for it."""
+
+    entity: str
+    neighbours: list[NeighbourResponse]
+    #: Everything within `hops` edges. The graph half of Phase 6's retrieval score.
+    reach: list[str]
+    #: Clusters this entity belongs to, as the whole partition of the world.
+    communities: list[list[str]]
+
+
+@router.get("/builds/{build_id}/graph/{entity}", response_model=EntityGraphResponse)
+async def get_entity_graph(
+    build_id: UUID,
+    entity: str,
+    builds: WorldBuildServiceDep,
+    hops: int = Query(default=2, ge=1, le=5),
+) -> EntityGraphResponse:
+    """Who an entity is connected to, and how far its influence travels.
+
+    The queries later phases need, exposed now because a reviewer looking at a
+    `disconnected_world` finding wants exactly this: what *is* this thing joined
+    to, and what did the extraction think it reaches.
+    """
+    snapshot = await builds.get(build_id)
+    graph = builds.graph_of(snapshot)
+    if entity not in graph.names:
+        raise NotFoundError(
+            f"Build {build_id} has no entity {entity!r}.",
+            details={"build_id": str(build_id), "entity": entity},
         )
+    return EntityGraphResponse(
+        entity=entity,
+        neighbours=[_neighbour(item) for item in graph.neighbours(entity)],
+        reach=sorted(graph.reach(entity, hops)),
+        communities=[sorted(group) for group in graph.communities()],
+    )
+
+
+def _neighbour(item: Neighbour) -> NeighbourResponse:
+    return NeighbourResponse(
+        name=item.name, type=item.type, strength=item.strength, direction=item.direction
     )
 
 
@@ -237,4 +302,4 @@ async def review_build(
     snapshot = await builds.review(
         build_id, decision=body.decision, by=body.by, note=body.note, edits=body.edits
     )
-    return BuildResponse.of(snapshot)
+    return BuildResponse.of(snapshot, builds.report_of(snapshot))
