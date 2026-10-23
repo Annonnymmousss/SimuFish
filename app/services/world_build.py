@@ -38,6 +38,7 @@ from app.domain.review import (
     ReviewDecision,
     ReviewEdits,
 )
+from app.memory.embeddings import Embedder
 
 _log = get_logger("app.services.world_build")
 
@@ -73,9 +74,16 @@ class WorldBuildService:
         *,
         settings: Settings,
         prompts: PromptRegistry | None = None,
+        embedder: Embedder | None = None,
         now: Callable[[], datetime] | None = None,
     ) -> None:
-        self._graph = build_world_graph(pipeline, prompts=prompts, checkpointer=checkpointer)
+        self._graph = build_world_graph(
+            pipeline,
+            prompts=prompts,
+            checkpointer=checkpointer,
+            embedder=embedder,
+            threshold=settings.entity_merge_threshold,
+        )
         # Kept as well as handed to the graph: forking reads and writes
         # checkpoints directly, which is below the level the graph exposes.
         self._checkpointer = checkpointer

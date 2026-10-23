@@ -14,6 +14,7 @@ from app.core.errors import DependencyUnavailableError
 from app.infra.db import Database
 from app.infra.repositories.scenarios import ScenarioRepository
 from app.llm.pool import ProviderPool
+from app.memory.embeddings import Embedder
 from app.services.scenarios import ScenarioService
 from app.services.world_build import WorldBuildService
 
@@ -55,6 +56,17 @@ def get_llm(request: Request) -> LLMPipeline:
     return pipeline
 
 
+def get_embedder(request: Request) -> Embedder | None:
+    """The embedding model, or `None` when there is not one.
+
+    Optional on purpose: it may be switched off, and it may simply have failed to
+    load on a machine with no network. Callers degrade — resolution folds names
+    without it — so the dependency hands back the honest answer rather than a 503.
+    """
+    embedder = getattr(request.app.state, "embedder", None)
+    return embedder if isinstance(embedder, Embedder) else None
+
+
 async def get_session(
     db: Annotated[Database, Depends(get_db)],
 ) -> AsyncIterator[AsyncSession]:
@@ -67,6 +79,7 @@ SettingsDep = Annotated[Settings, Depends(get_app_settings)]
 DatabaseDep = Annotated[Database, Depends(get_db)]
 LLMPoolDep = Annotated[ProviderPool, Depends(get_llm_pool)]
 LLMDep = Annotated[LLMPipeline, Depends(get_llm)]
+EmbedderDep = Annotated[Embedder | None, Depends(get_embedder)]
 
 
 def get_world_build_service(request: Request) -> WorldBuildService:

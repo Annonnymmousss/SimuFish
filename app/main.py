@@ -25,6 +25,7 @@ from app.infra.repositories.llm_usage import PostgresDailyCounters
 from app.llm.limits import RateLimiter
 from app.llm.pool import ProviderPool
 from app.llm.router import ModelRouter
+from app.memory.embeddings import build_embedder
 from app.services.world_build import WorldBuildService
 
 _log = get_logger("app.main")
@@ -64,8 +65,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # A build suspends on a human and may be resumed by a different process,
         # so its progress lives in Postgres, not in this one's memory.
         app.state.checkpointer = await resources.enter_async_context(pooled_checkpointer(settings))
+        # Loaded here rather than on first use: a 70 MB download in the middle of
+        # a graph looks exactly like a hung node.
+        app.state.embedder = await build_embedder(settings)
         app.state.world_build = WorldBuildService(
-            app.state.llm, app.state.checkpointer, settings=settings
+            app.state.llm,
+            app.state.checkpointer,
+            settings=settings,
+            embedder=app.state.embedder,
         )
         _log.info(
             "app.startup",
@@ -79,7 +86,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             run_token_ceiling=settings.run_token_ceiling,
             middleware=list(app.state.llm.middleware_names),
             llm_mode=settings.llm_mode,
-            embeddings_enabled=settings.embeddings_enabled,
+            embeddings=getattr(app.state.embedder, "model", None),
             tracing=tracing_enabled,
         )
         try:

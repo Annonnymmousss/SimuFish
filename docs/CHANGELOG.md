@@ -5,6 +5,46 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 4 — World Builder & knowledge graph
+- 4.3 Entity resolution (`app/agents/resolution.py`, `app/memory/embeddings.py`). Four stages,
+  cheapest first: **normalise → block → guard → embed → merge**, each allowed to say no so the
+  next never runs. Embedding is the only step with a cost, so nothing reaches it that a string
+  comparison could already have settled.
+  - **The threshold was measured, not chosen, and the measurement changed the design.** Cosine over
+    short names is dominated by shared domain rather than identity: `bge-small` scores "labour
+    ministry" against "finance ministry" at **0.779** — *above* a genuine duplicate pair in the
+    same table ("labour ministry" vs "Labour ministry payroll data regulation", **0.773**). No
+    threshold separates those, so a threshold cannot be the decision. What separates them is
+    whether one name's words contain the other's, which is now a hard precondition. The embedding
+    then confirms the containment is not coincidence — "market" sits inside "Indian SMB market"
+    at 0.720 and is refused.
+  - **Adding summaries to the embedded text made it worse**, also measured: two unrelated
+    companies described as "takes part in this market" scored 0.748 while a true duplicate pair
+    scored 0.780. Extraction writes formulaic summaries, so the formula dominates. Names only.
+  - **Blocking keeps it from being quadratic**, and its failure is silent: a pair that lands in no
+    common block is never compared and nothing says so. The key is any shared word, deliberately
+    loose. One instance is written down as a test — a name with no word long enough to block on
+    ("HR") is never a candidate at all.
+  - **Two over-merge paths were found by tests, both of which would have deleted an entity.**
+    Short tokens were dropped from the containment check, so "Acme HR" reduced to "Acme" and was
+    contained in "Acme Payroll" — the short word was the whole difference. Blocking and comparing
+    now use different token sets. And the exact-name fold ran *before* the type guard, so a company
+    and its product sharing a name were merged; it now keys on name **and** type.
+  - **Merges are logged and reversible**: a `MergeRecord` keeps the folded entities *whole*, not
+    their names, because restoring one means putting back its type, summary, confidence and
+    citations. Refused pairs are recorded with their scores too — "what did it nearly merge" is
+    the question asked of a resolution step that got something wrong.
+  - **The embedder is local, lazy and fails soft** (`fastembed` on onnxruntime: no torch, ~70 MB,
+    no quota). If it cannot load, callers get `None` and degrade — resolution folds names only —
+    which is what lets `embeddings_enabled` default to **on**. `/readyz` now asks the embedder
+    instead of reporting the flag, because "configured" and "loaded" are different facts.
+  - **A live build found two more defects.** An entity listed its own name among its aliases, and a
+    same-name mention merge was recorded as a resolution decision — both from overlapping chunks
+    finding one company twice under one spelling. That is two citations for one entity, not
+    something a reviewer needs to undo.
+  - Verified live end to end: the scenario that motivated this subphase now resolves 9 extracted
+    entities to **7**, folding "Indian SMBs" into "Indian SMB market" at 0.890 with all three
+    citations kept — while "Acme HR", "Acme Payroll", "Beta Payroll" and "Gamma Payroll" are not
+    merged, and are not even compared.
 - 4.2 Extraction pipeline (`app/agents/chunking.py`, and the world-build graph rebuilt around it).
   Seed documents are chunked, entity extraction fans out one branch per chunk, and every extracted
   item carries a span in a named document that can be read back.

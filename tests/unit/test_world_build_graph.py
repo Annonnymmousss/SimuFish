@@ -142,7 +142,7 @@ async def test_each_node_writes_only_what_it_owns() -> None:
     assert by_node["extract_entities"] == {"extracted", "uncited"}
     assert by_node["merge_entities"] == {"entities", "extracted", "status"}
     assert by_node["extract_relations"] == {"relationships", "uncited"}
-    assert by_node["resolve_entities"] == {"entities", "relationships", "merged"}
+    assert by_node["resolve_entities"] == {"entities", "relationships", "merges"}
     assert by_node["derive_rules"] == {"rules", "uncited"}
     # The approval node writes nothing on the way in — it suspends instead. What
     # it and `apply_review` write once a human answers is in
@@ -174,6 +174,7 @@ def test_routing_depends_on_extraction_quality(confidences: list[float], expecte
         ],
         relationships=[],
         rules=[],
+        merges=[],
         status="extracting",
         provenance=[],
     )
@@ -235,7 +236,10 @@ async def test_duplicate_spellings_fold_into_one_entity() -> None:
 
     names = [e["name"] for e in result["entities"]]
     assert names == ["ACME", "Beta Payroll"], "the most confident spelling survives"
-    assert result["merged"] == {"ACME": ["Acme Inc."]}
+    [merge] = result["merges"]
+    assert (merge["survivor"], merge["rule"]) == ("ACME", "normalised")
+    assert [folded["name"] for folded in merge["folded"]] == ["Acme Inc."]
+    assert merge["folded"][0]["evidence"], "folded whole, so the merge can be undone"
     # The relationship was repointed onto the surviving name.
     assert result["relationships"][0]["source"] == "ACME"
 

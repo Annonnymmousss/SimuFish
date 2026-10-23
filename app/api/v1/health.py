@@ -7,7 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, Response, status
 from pydantic import BaseModel
 
-from app.api.deps import DatabaseDep, LLMDep, LLMPoolDep, SettingsDep
+from app.api.deps import DatabaseDep, EmbedderDep, LLMDep, LLMPoolDep, SettingsDep
 from app.core.logging import get_logger
 
 router = APIRouter(tags=["health"])
@@ -46,6 +46,7 @@ async def readyz(
     db: DatabaseDep,
     pool: LLMPoolDep,
     llm: LLMDep,
+    embedder: EmbedderDep,
 ) -> ReadyResponse:
     """Dependencies are reachable: database, LLM providers, embedding model."""
     components: dict[str, Component] = {}
@@ -79,12 +80,19 @@ async def readyz(
     except Exception as exc:
         components["llm_providers"] = Component(status="error", detail=str(exc))
 
-    # Phase 5 loads FastEmbed here; until then the component is honestly 'disabled'.
-    components["embeddings"] = (
-        Component(status="disabled", detail="enabled in phase 5")
-        if not settings.embeddings_enabled
-        else Component(status="ok", detail=settings.embedding_model)
-    )
+    # Asked of the embedder, not read off the flag: "configured" and "loaded" are
+    # different facts, and the one that matters is whether resolution can embed.
+    if not settings.embeddings_enabled:
+        components["embeddings"] = Component(status="disabled", detail="switched off")
+    elif embedder is None:
+        components["embeddings"] = Component(
+            status="degraded",
+            detail=f"{settings.embedding_model} did not load; resolution folds by name only",
+        )
+    else:
+        components["embeddings"] = Component(
+            status="ok", detail=f"{embedder.model} ({embedder.dimensions}d)"
+        )
 
     ready = all(c.status != "error" for c in components.values())
     if not ready:
