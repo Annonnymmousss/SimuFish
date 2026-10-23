@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,11 +14,20 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ApiError } from "@/lib/api";
+import { useBuildWorld } from "@/features/worlds/use-worlds";
 import { useDeleteScenario, useScenarios } from "./use-scenarios";
 
 export function ScenarioList() {
+  const router = useRouter();
   const { data, isPending, error } = useScenarios();
   const remove = useDeleteScenario();
+  const build = useBuildWorld();
+
+  /** Building suspends on the review interrupt, so this lands on the review page. */
+  async function buildWorld(scenarioId: string) {
+    const draft = await build.mutateAsync(scenarioId);
+    router.push(`/builds/${draft.build_id}`);
+  }
 
   return (
     <Card>
@@ -48,6 +58,14 @@ export function ScenarioList() {
           </p>
         )}
 
+        {build.error ? (
+          <p className="text-destructive pb-2 text-sm">
+            {build.error instanceof ApiError
+              ? `${build.error.code}: ${build.error.message}`
+              : String(build.error)}
+          </p>
+        ) : null}
+
         {data && data.items.length > 0 && (
           <Table>
             <TableHeader>
@@ -56,7 +74,7 @@ export function ScenarioList() {
                 <TableHead>Prompt</TableHead>
                 <TableHead className="w-24">Seed docs</TableHead>
                 <TableHead className="w-40">Created</TableHead>
-                <TableHead className="w-20" />
+                <TableHead className="w-44" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -72,7 +90,14 @@ export function ScenarioList() {
                   <TableCell className="text-muted-foreground text-xs">
                     {new Date(scenario.created_at).toLocaleString()}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="space-x-1 whitespace-nowrap">
+                    <Button
+                      size="sm"
+                      onClick={() => buildWorld(scenario.id)}
+                      disabled={build.isPending}
+                    >
+                      {build.isPending ? "Building…" : "Build world"}
+                    </Button>
                     <Button
                       variant="ghost"
                       size="sm"

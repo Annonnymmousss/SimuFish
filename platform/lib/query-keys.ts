@@ -2,4 +2,7 @@
 export const queryKeys = {
   scenarios: (limit: number, offset: number) => ["scenarios", { limit, offset }] as const,
   readiness: ["readiness"] as const,
+  build: (id: string) => ["build", id] as const,
+  world: (id: string) => ["world", id] as const,
+  worldVersions: (scenarioId: string) => ["world-versions", scenarioId] as const,
 };

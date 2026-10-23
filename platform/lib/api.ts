@@ -20,6 +20,18 @@ export type ScenarioCreate =
   paths["/api/v1/scenarios"]["post"]["requestBody"]["content"]["application/json"];
 export type Readiness =
   paths["/readyz"]["get"]["responses"]["200"]["content"]["application/json"];
+export type Build =
+  paths["/api/v1/builds/{build_id}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type ReviewBody =
+  paths["/api/v1/builds/{build_id}/review"]["post"]["requestBody"]["content"]["application/json"];
+export type World =
+  paths["/api/v1/worlds/{world_id}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type WorldVersions =
+  paths["/api/v1/worlds"]["get"]["responses"]["200"]["content"]["application/json"];
+export type ReviseBody =
+  paths["/api/v1/worlds/{world_id}"]["patch"]["requestBody"]["content"]["application/json"];
+/** The field edits a review round or a revision carries. */
+export type Edits = ReviseBody["edits"];
 
 /** Mirrors the backend's single error envelope: {error:{code,message,details,request_id}}. */
 export class ApiError extends Error {
@@ -77,4 +89,23 @@ export const api = {
   deleteScenario: (id: string) =>
     request<void>(`/api/v1/scenarios/${id}`, { method: "DELETE" }),
   readiness: () => request<Readiness>("/readyz"),
+
+  buildWorld: (scenarioId: string) =>
+    request<Build>(`/api/v1/scenarios/${scenarioId}/build`, { method: "POST" }),
+  getBuild: (buildId: string) => request<Build>(`/api/v1/builds/${buildId}`),
+  reviewBuild: (buildId: string, body: ReviewBody) =>
+    request<Build>(`/api/v1/builds/${buildId}/review`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  getWorld: (worldId: string) => request<World>(`/api/v1/worlds/${worldId}`),
+  listWorldVersions: (scenarioId: string) =>
+    request<WorldVersions>(`/api/v1/worlds?scenario_id=${scenarioId}`),
+  /** Returns the *next* version: a world is never edited in place. */
+  reviseWorld: (worldId: string, body: ReviseBody) =>
+    request<World>(`/api/v1/worlds/${worldId}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
 };

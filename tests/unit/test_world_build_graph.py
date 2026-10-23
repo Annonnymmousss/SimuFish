@@ -165,6 +165,7 @@ async def test_each_node_writes_only_what_it_owns() -> None:
 )
 def test_routing_depends_on_extraction_quality(confidences: list[float], expected: str) -> None:
     state = WorldBuildState(
+        scenario_id="",
         scenario=SCENARIO,
         documents=[],
         extracted=[],

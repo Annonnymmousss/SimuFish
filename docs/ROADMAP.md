@@ -307,9 +307,10 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 - [x] Validation report — isolated entities, a world in pieces, implausible density, no regulator — surfaced on every build view as **findings, not errors**, since each describes a world that could legitimately be that shape. Its first live run flagged a genuine problem: 7 entities, **1** relationship, 6 components, and `uncited=0` proving nothing was dropped — relation recall is the weak link, for 4.6 to measure
 
 ### 4.5 Versioning & approval
-- [ ] `World` versions are immutable once a run references them; editing creates v+1
-- [ ] `PATCH /worlds/{id}` + `POST /worlds/{id}/approve` (resumes the Phase-3 interrupt)
-- [ ] Minimal UI: shadcn data-table of entities/relations/rules with inline edit (no custom components)
+- [x] `World` versions are immutable **always**, not only once a run references them — stronger and cheaper, since it needs no knowledge of which runs exist. Insert-only is enforced by its absence: no `updated_at`, no `update` method, unique `(scenario_id, version)`. Editing creates v+1 and returns **201**; the version named in the path stays readable
+- [x] `PATCH /worlds/{id}` creates the next version by running the **same** `apply_review` merge the interrupt uses, so an edit cannot behave differently depending on which door it came through. **Deviation:** there is no `POST /worlds/{id}/approve` — approval resumes the Phase-3 interrupt and `POST /builds/{id}/review` is where that lives, so a second path to the same transition would be two doors into one room. Approval now also stores the world, and the build response carries its `world_id`
+- [x] Minimal UI: shadcn `Table`/`Input`/`Badge` composed into three editable tables (`platform/features/worlds/`), shared by the draft review screen and the world screen, posting only the fields that changed. Saving navigates to the version it created, which is the immutability made visible
+- [~] Only approved worlds are stored, so an unapproved draft has no `worlds` row — `approved_by_human` is always true for a stored world, which is the honest reading of PRD 5.1 rather than a flag that could say otherwise
 
 ### 4.6 Extraction evals
 - [ ] 3 fixture scenarios with hand-labelled gold entities/relations

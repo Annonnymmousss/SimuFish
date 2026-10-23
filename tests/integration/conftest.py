@@ -18,6 +18,7 @@ from fastapi.testclient import TestClient
 ROOT = Path(__file__).resolve().parents[2]
 TABLES = (
     "scenarios",
+    "worlds",
     "llm_daily_usage",
     "llm_cache",
     "token_ledger",
@@ -99,3 +100,39 @@ def client(database: Settings) -> Iterator[TestClient]:
     """TestClient runs the real lifespan, so app.state is wired exactly as in prod."""
     with TestClient(create_app(database)) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def api(client: TestClient) -> TestClient:
+    """The real app, with a scripted model behind its real world-build service.
+
+    Lives here rather than in one test module because several modules need it: a
+    world is only created by approving a build, so the world tests drive the same
+    pipeline. The service is rebuilt rather than patched so it closes over the
+    scripted pipeline, and it keeps the app's own checkpointer and embedder.
+    """
+    from app.agents.middleware import LLMPipeline
+    from app.services.world_build import WorldBuildService
+    from fastapi import FastAPI
+
+    from tests.unit.test_llm_router import build_router
+    from tests.unit.test_world_build_graph import HAPPY_SCRIPT, reply, rule
+
+    app = client.app
+    assert isinstance(app, FastAPI)
+    # Two builds' worth of replies, then rules forever: one test builds the same
+    # scenario twice, and the fork tests resume at rule derivation, which is the
+    # only node that still runs. A script that runs dry silently becomes
+    # "nothing was extracted", which is why it ends in something rather than
+    # nothing.
+    script = [*HAPPY_SCRIPT, *HAPPY_SCRIPT, reply({"rules": [rule("budget")]})]
+    router, _ = build_router({"gemini-3.8-flash": script}, llm_mode="live")
+    pipeline = LLMPipeline(router)
+    app.state.llm = pipeline
+    app.state.world_build = WorldBuildService(
+        pipeline,
+        app.state.checkpointer,
+        settings=app.state.settings,
+        embedder=app.state.embedder,
+    )
+    return client
