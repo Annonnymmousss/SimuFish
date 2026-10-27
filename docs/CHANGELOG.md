@@ -5,6 +5,50 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 4 — World Builder & knowledge graph
+- 4.6 Extraction evals (`tests/evals/test_extraction.py`, `scoring.py`, `cases/extraction.yaml`,
+  `test_extraction_ablation.py`). Three hand-labelled scenarios, scored through the **whole**
+  pipeline — chunking, the fan-out, relations, resolution with real embeddings, rules — because
+  every stage can ruin a world independently.
+  - **Entity identification F1 1.00** (P 1.00, R 1.00), type accuracy 1.00, rule-kind coverage 1.00
+    on all three. That clears Phase 4's exit criterion of 0.8.
+  - **Relation F1 0.80, floored at 0.5 rather than gated at 0.8.** The roadmap asks for a gate
+    there and the measurement meets it, which is exactly why the gate is not set there: the same
+    unchanged suite produced 0.83, 0.71 and 0.59 across three recordings on one model and 0.11 on
+    another. With fourteen expected relations, two different decisions move F1 by more than a
+    tenth, so a bar on the measurement flips on sampling rather than on regressions — and a bar
+    fitted to today's figure cannot detect the regression it was fitted to. The floor catches a
+    collapse; earning a real gate means more scenarios, not a tighter number.
+  - **The eval found a prompt bug that 4.4 had recorded as a model weakness.** 4.4 noted relation
+    extraction as the weak link after a live build produced one relationship for seven entities.
+    True for both Gemini models, false for `gpt-oss-20b` on the same code — and the actual cause
+    was the prompt: "do not infer ties the text gives no basis for", when a text almost never says
+    "A competes with B" in those words. Stating that two companies selling to the same buyers *do*
+    compete, with co-presence as the evidence, took relation F1 from **0.11 to 0.80**.
+  - **And the entity version of the same bug.** Flash-Lite was missing every *channel* in one
+    scenario — word of mouth, paid advertising, an agency network — at precision 1.00 and recall
+    0.57. The type list named "channel" without saying what one is. A one-line gloss per type took
+    that scenario to 1.00, which is the ablation's own finding applied as a fix.
+  - **Ablations, both of which came out against the reasoning that produced them.** The closed
+    type set was argued for on query hygiene; its larger effect is on identification itself —
+    **0.94 with the list against 0.67 without** — and the sprawl is visible anyway, with the open
+    arm minting `regulator` where the closed set says `regulation`. The evidence requirement,
+    feared to suppress extraction, costs **no recall** and buys ten points of precision. Each arm
+    is derived from the production prompt in code with exactly one thing removed, after a first
+    attempt where the no-evidence arm differed in two ways and would have measured neither.
+  - **Extraction now asks for determinism**: `run_structured` takes a seed, and the world-build
+    calls use temperature 0 — reading facts out of a fixed text has one right answer. The
+    corpus-wide calls also got a far larger output budget, because a reasoning model that runs out
+    mid-thought returns an *unusable* completion rather than a truncated one.
+  - **Choosing a recording model took three attempts**, each instructive: production's
+    `gemini-3.8-flash` allows 20 requests a day; Groq's `gpt-oss-20b` has quota but intermittently
+    spends its whole output budget reasoning and returns nothing, and one such failure silently
+    records a scenario with no relations and scores it; and pinning by *provider* does nothing when
+    the task's model already belongs to that provider. The suites pin by **model**.
+  - Found by doing it: `make record t=tests/evals` re-records the whole directory, including Phase
+    2's fixtures, whose κ and first-pass numbers are quoted in a note that would then describe
+    recordings that no longer exist. They were restored from git; `tests/evals/README.md` now says
+    to record one module at a time, and that a `cache_first` run calls providers without keeping
+    the results — a suite that looks green and fails in CI.
 - 4.5 Versioning and approval (`alembic/versions/0010_worlds.py`, `app/services/worlds.py`,
   `app/api/v1/worlds.py`, and a review screen in `platform/`). Approving a build stores a world;
   editing a world stores the next version and never touches the one that was edited.

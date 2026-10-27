@@ -1,0 +1,32 @@
+{
+  "key": "9f762f2b3b92b282183f0ff5526cfa39a93f69eafc35dd255684948011877bc0",
+  "response": {
+    "estimated_usage": false,
+    "finish_reason": "stop",
+    "input_tokens": 624,
+    "latency_ms": 1634.47,
+    "model": "gemini-3.5-flash-lite",
+    "output_tokens": 327,
+    "provider": "google",
+    "request": {
+      "messages": [
+        [
+          "system",
+          "Reply with a single JSON object and nothing else: no prose, no explanation, no code fences.\n\nFill in this shape with real values. Do not reply with the shape itself, and do not\nadd keys such as \"properties\" or \"required\".\n\n{\n  \"entities\": [object, ...]\n}"
+        ],
+        [
+          "user",
+          "## Role\n\nYou are reading one passage from a scenario in order to build a small simulated\nworld from it. You extract only what this passage supports.\n\n## Task\n\nList the entities this passage describes: the companies, products, markets,\nregulations, channels and named people that matter to it.\n\n## Inputs\n\n- source: one passage of the scenario or of a seed document supplied with it. It\n  may be the whole text or one part of a longer one, so it can begin or end\n  mid-topic. Extract from what is here and do not guess at what surrounds it.\n\n## Output\n\nA JSON object with one key, `entities`, holding a list. Each entry:\n\n- name: the entity as the passage names it.\n- type: a short lower-case label for what kind of thing this is. Choose whatever\n  fits; there is no fixed list.\n- summary: one sentence on its role in this scenario.\n- confidence: 0.0-1.0, how clearly this passage establishes the entity.\n- evidence: a span **copied from the passage exactly**, word for word, that\n  supports the entity. Twenty to a hundred characters is a good length: enough to\n  show the claim, short enough to be one quote.\n\n## Constraints\n\n- Extract only entities this passage mentions. Do not add plausible competitors,\n  regulators or products that are not there.\n- **Copy the evidence, do not paraphrase it.** It is checked against the passage\n  character by character, and an entity whose evidence cannot be found is thrown\n  away \u2014 so a short exact quote is worth more than a long accurate summary.\n- One entry per entity. If the passage names the same company twice, that is one\n  entity, quoted once.\n- At most 20 entities; prefer the ones the scenario turns on.\n\n## When you do not know\n\nIf this passage is too thin to identify entities, return an empty list rather than\ninventing a world. Low confidence on a real entity is better than high confidence\non an imagined one, and a passage that is all background is allowed to contain\nnothing \u2014 the rest of the text is being read separately.\n\n---\n\nsource:\n\nTezkart, a ten-minute grocery delivery app, opens in Jaipur with 40 riders and a 199 INR minimum order. Each rider completes at most 18 deliveries a day. Two established apps, Zipcart and Nukkad, already operate in the city and have been cutting delivery fees for a month. Word of mouth in residential clusters drives most new signups; paid advertising converts poorly here."
+        ]
+      ],
+      "prompt_version": "world.extract_entities_open@69c37c06fb3f",
+      "sampling": {
+        "max_output_tokens": 4000,
+        "seed": 7,
+        "temperature": 0.2
+      }
+    },
+    "text": "{\n  \"entities\": [\n    {\n      \"name\": \"Tezkart\",\n      \"type\": \"company\",\n      \"summary\": \"Tezkart is a ten-minute grocery delivery app launching in Jaipur with specific operational constraints.\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Tezkart, a ten-minute grocery delivery app, opens in Jaipur\"\n    },\n    {\n      \"name\": \"Jaipur\",\n      \"type\": \"market\",\n      \"summary\": \"Jaipur is the city where Tezkart opens and Zipcart and Nukkad already operate.\",\n      \"confidence\": 1.0,\n      \"evidence\": \"opens in Jaipur with 40 riders and a 199 INR minimum order.\"\n    },\n    {\n      \"name\": \"Zipcart\",\n      \"type\": \"company\",\n      \"summary\": \"Zipcart is an established grocery delivery app in Jaipur that has been cutting delivery fees.\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Two established apps, Zipcart and Nukkad, already operate\"\n    },\n    {\n      \"name\": \"Nukkad\",\n      \"type\": \"company\",\n      \"summary\": \"Nukkad is an established grocery delivery app in Jaipur competing alongside Zipcart.\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Zipcart and Nukkad, already operate in the city\"\n    }\n  ]\n}",
+    "truncated": false
+  }
+}

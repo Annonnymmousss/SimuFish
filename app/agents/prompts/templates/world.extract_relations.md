@@ -39,6 +39,12 @@ A JSON object with one key, `relationships`, holding a list. Each entry:
 - Do not infer ties the text gives no basis for; a sparse map is better than a
   speculative one. "Two companies are in the same market" is not evidence that
   either supplies the other.
+- Two companies selling to the same buyers **do** compete, and the passage
+  establishing that they are both in that market is the evidence for it. A text
+  rarely says "A competes with B" in those words, and a map of a market with no
+  competition in it describes nothing.
+- A company that sells to a market `supplies` it. A channel that reaches those
+  buyers `supplies` whoever reaches them through it.
 
 ## When you do not know
 

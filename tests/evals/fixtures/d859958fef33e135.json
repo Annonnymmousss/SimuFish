@@ -1,0 +1,32 @@
+{
+  "key": "d859958fef33e1351b4e8df9d99ec53201dcabc5f9324a60b2c743dc44222a5c",
+  "response": {
+    "estimated_usage": false,
+    "finish_reason": "stop",
+    "input_tokens": 715,
+    "latency_ms": 1107.39,
+    "model": "gemini-3.5-flash-lite",
+    "output_tokens": 346,
+    "provider": "google",
+    "request": {
+      "messages": [
+        [
+          "system",
+          "Reply with a single JSON object and nothing else: no prose, no explanation, no code fences.\n\nFill in this shape with real values. Do not reply with the shape itself, and do not\nadd keys such as \"properties\" or \"required\".\n\n{\n  \"rules\": [object, ...]\n}"
+        ],
+        [
+          "user",
+          "## Role\n\nYou are stating the hard constraints of a simulated world \u2014 the things that are\ntrue regardless of what any actor wants.\n\n## Task\n\nList the rules this text implies: budgets, capacities, legal limits, how fast\ninformation or adoption can spread, and pricing constraints.\n\n## Inputs\n\n- source: the whole scenario and its seed documents, in labelled passages. A rule\n  may rest on a number in one passage and a limit in another.\n- entities: the extracted entities, for context on who the rules bind.\n\n## Output\n\nA JSON object with one key, `rules`, holding a list. Each entry:\n\n- kind: one of \"budget\", \"capacity\", \"legal\", \"diffusion\", \"pricing\".\n- statement: the rule in one sentence, with its numbers if the text gives any.\n- enforced_by: \"code\" if the rule is arithmetic that can be checked exactly\n  (a cash balance, a seat count, a price floor); \"llm\" if it needs judgement.\n- confidence: 0.0-1.0.\n- evidence: the span **copied from the text exactly**, word for word, that imposes\n  this constraint. Do not include the `[passage]` label in the quote.\n\n## Constraints\n\n- Prefer \"code\". A rule a program can check is a rule that cannot drift, and a\n  rule with a number in it can almost always be checked by a program.\n- Only state rules the text supports. Do not import general industry wisdom:\n  \"enterprise sales cycles are long\" is not a rule of this world unless the text\n  says so.\n- **Copy the evidence, do not paraphrase it.** A rule whose evidence cannot be\n  found in the text is thrown away, and rightly \u2014 it would otherwise be enforced\n  on every agent in every round on nobody's authority.\n- At most 10 rules. Prefer the ones that bind someone's behaviour over the ones\n  that merely describe the market.\n\n## When you do not know\n\nIf the text states no constraints, return an empty list. An invented budget is\nworse than no budget, because the simulation will treat it as fact and every\nresult will rest on it.\n\n---\n\nentities: Tezkart, Zipcart, Nukkad, Word of mouth, paid advertising, Jaipur, local agencies\n\nsource:\n\n[scenario#0]\nTezkart, a ten-minute grocery delivery app, opens in Jaipur with 40 riders and a 199 INR minimum order. Each rider completes at most 18 deliveries a day. Two established apps, Zipcart and Nukkad, already operate in the city and have been cutting delivery fees for a month. Word of mouth in residential clusters drives most new signups; paid advertising converts poorly here.\n\n[doc_1#0]\nRider supply note. Jaipur's rider pool is shared between the three apps, and riders switch employers for a 10 percent pay difference. Tezkart sources riders through the same local agencies Zipcart uses."
+        ]
+      ],
+      "prompt_version": "world.derive_rules@150d924bd00a",
+      "sampling": {
+        "max_output_tokens": 10000,
+        "seed": 7,
+        "temperature": 0.2
+      }
+    },
+    "text": "{\n  \"rules\": [\n    {\n      \"kind\": \"capacity\",\n      \"statement\": \"Tezkart opens in Jaipur with 40 riders.\",\n      \"enforced_by\": \"code\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Tezkart, a ten-minute grocery delivery app, opens in Jaipur with 40 riders and a 199 INR minimum order.\"\n    },\n    {\n      \"kind\": \"pricing\",\n      \"statement\": \"Tezkart has a 199 INR minimum order.\",\n      \"enforced_by\": \"code\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Tezkart, a ten-minute grocery delivery app, opens in Jaipur with 40 riders and a 199 INR minimum order.\"\n    },\n    {\n      \"kind\": \"capacity\",\n      \"statement\": \"Each rider completes at most 18 deliveries a day.\",\n      \"enforced_by\": \"code\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Each rider completes at most 18 deliveries a day.\"\n    },\n    {\n      \"kind\": \"diffusion\",\n      \"statement\": \"Word of mouth in residential clusters drives most new signups while paid advertising converts poorly here.\",\n      \"enforced_by\": \"llm\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Word of mouth in residential clusters drives most new signups; paid advertising converts poorly here.\"\n    }\n  ]\n}",
+    "truncated": false
+  }
+}

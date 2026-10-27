@@ -85,6 +85,25 @@ _log = get_logger("app.agents.graph.world_build")
 #: developer iterates on the nodes downstream of it.
 _EXTRACTION_TTL_SECONDS = 3_600
 
+# Reading facts out of a fixed text has one right answer, so every call in this
+# graph asks for the least sampling the provider will give it. The first
+# extraction eval is what forced this: two recordings of an unchanged suite moved
+# relation F1 by 0.12, which is more than the gate it was being measured against,
+# so the thing being measured was the sampler rather than the pipeline. A fixed
+# seed also makes the response cache useful — a key that includes a seed only
+# ever hits again if the seed was pinned.
+_EXTRACTION_TEMPERATURE = 0.0
+_EXTRACTION_SEED = 7
+
+# Reasoning models spend the output budget thinking *before* they emit anything,
+# so a budget that would comfortably hold the answer can still return nothing at
+# all — which arrives as an unusable completion rather than as a truncation. The
+# unchunked calls see the whole corpus and reason the longest, so they get the
+# most room. Measured on `openai/gpt-oss-20b`: one relation extraction spent
+# 2,700 output tokens to produce 1,600 characters of JSON.
+_ENTITY_OUTPUT_TOKENS = 4_000
+_CORPUS_OUTPUT_TOKENS = 10_000
+
 
 # ------------------------------------------------------------------ llm outputs
 
@@ -291,8 +310,10 @@ def build_nodes(
             task="world_build",
             prompt=registry.render("world.extract_entities", source=chunk.text),
             output=ExtractedEntities,
+            temperature=_EXTRACTION_TEMPERATURE,
+            seed=_EXTRACTION_SEED,
             fallback=lambda: ExtractedEntities(entities=[]),
-            max_output_tokens=4_000,
+            max_output_tokens=_ENTITY_OUTPUT_TOKENS,
             prompts=registry,
         )
         placed = _place(result.value.entities, [chunk])
@@ -351,12 +372,14 @@ def build_nodes(
                 entities=", ".join(dict.fromkeys(names)),
             ),
             output=ExtractedRelationships,
+            temperature=_EXTRACTION_TEMPERATURE,
+            seed=_EXTRACTION_SEED,
             # One gate, not two: the model may not invent nodes by naming them in
             # edges, and that is something it can genuinely fix on being told. An
             # unquotable edge is dropped per item instead — see `_place`.
             checks=[_endpoints_exist(names)],
             fallback=lambda: ExtractedRelationships(relationships=[]),
-            max_output_tokens=4_000,
+            max_output_tokens=_CORPUS_OUTPUT_TOKENS,
             prompts=registry,
         )
         placed = _place(result.value.relationships, chunks)
@@ -427,8 +450,10 @@ def build_nodes(
                 entities=", ".join(dict.fromkeys(entity["name"] for entity in state["entities"])),
             ),
             output=DerivedRules,
+            temperature=_EXTRACTION_TEMPERATURE,
+            seed=_EXTRACTION_SEED,
             fallback=lambda: DerivedRules(rules=[]),
-            max_output_tokens=3_000,
+            max_output_tokens=_CORPUS_OUTPUT_TOKENS,
             prompts=registry,
         )
         placed = _place(result.value.rules, chunks)
