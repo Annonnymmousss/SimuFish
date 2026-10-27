@@ -49,7 +49,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | 1 | LLM plumbing: ModelRouter & observability | Rate-limit engineering, reliability, tracing | 5–6 | [x] |
 | 2 | One agent, done properly | Agent anatomy, structured-output reliability | 4–5 | [x] |
 | 3 | LangGraph core: durable orchestration | Durable execution, interrupts, time travel, fan-out | 5–6 | [x] |
-| 4 | World Builder & knowledge graph | Structured extraction, entity resolution, graph context | 4–5 | [ ] |
+| 4 | World Builder & knowledge graph | Structured extraction, entity resolution, graph context | 4–5 | [~] |
 | 5 | **Memory I** — schema, write path, storage | Vector DB engineering, reconciliation | 5–6 | [ ] |
 | 6 | **Memory II** — retrieval | Hybrid search, RRF, reranking, ablation | 6–7 | [ ] |
 | 7 | **Memory III** — lifecycle | Reflection, bi-temporal invalidation, self-editing memory | 6–7 | [ ] |
@@ -63,6 +63,11 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | 15 | *Optional:* rent vs build comparison | Build-vs-buy judgment | 3–4 | [ ] |
 
 **Total:** ~65–80 sessions for Phases 0–14. First end-to-end demo lands at Phase 10.
+
+`[~]` means every subphase is done but an exit criterion is not met. Phase 4 is
+there because "16 agent profiles generated and editable" needs a persona
+generator that no 4.x subphase covers — the profiles are modelled, validated and
+editable, but nothing populates them, and generating a roster is Phase 9's job.
 
 ---
 
@@ -313,15 +318,16 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 - [~] Only approved worlds are stored, so an unapproved draft has no `worlds` row — `approved_by_human` is always true for a stored world, which is the honest reading of PRD 5.1 rather than a flag that could say otherwise
 
 ### 4.6 Extraction evals
-- [ ] 3 fixture scenarios with hand-labelled gold entities/relations
-- [ ] Metrics: entity P/R/F1, relation F1, rule coverage; CI gate at F1 ≥ 0.8
-- [ ] Ablation: with vs without closed type set; with vs without evidence-span requirement
+- [x] 3 fixture scenarios with hand-labelled gold entities/relations (`tests/evals/cases/extraction.yaml`), scored through the whole pipeline. The first run corrected my labels more than the code — I had labelled the market in one scenario and forgotten it in two others — which is the Phase 2.5 lesson arriving the same way it did then
+- [x] Metrics: entity **P 1.00 / R 1.00 / F1 1.00**, type accuracy 1.00, rule coverage 1.00, relation **F1 0.80** (P 0.75, R 0.86). CI gate at F1 ≥ 0.8 on entities
+- [~] Relation F1 is **floored at 0.5, not gated at 0.8**, though the measurement meets 0.8. Three recordings of the unchanged suite gave 0.83 / 0.71 / 0.59 on one model and 0.11 on another: with 14 expected relations, two model decisions move F1 by more than a tenth, so a bar on the measurement flips on noise. To earn the gate: more scenarios (or k samples per scenario, median scored), not a tighter number
+- [x] Ablation: closed type set **0.94** vs open **0.67** (and the open arm mints `regulator` where the closed set says `regulation`) · evidence requirement costs **no recall** and gains ten points of precision (0.89 vs 0.85). Both arms derived from the production prompt in code so each differs in exactly one thing
 
 **Exit criteria**
-- [ ] Paste the "AI startup enters HR-tech" scenario → approved `World v1` with ≥0.8 entity F1
-- [ ] Duplicate-entity fixture resolves to one node with 3 aliases
-- [ ] Graph validation flags a deliberately orphaned entity
-- [ ] 16 agent profiles generated and editable (profiles themselves get fleshed out in Phase 9)
+- [x] Paste the "AI startup enters HR-tech" scenario → approved `World v1` with ≥0.8 entity F1 — the eval's `hr_tech_entrant` case scores **1.00**, and the live path was verified end to end in 4.5: built, approved into v1 with every item cited, then revised into v2 with v1 unchanged
+- [x] Duplicate-entity fixture resolves to one node with 3 aliases — "Acme Inc." / "ACME" / "Acme Corporation" fold to one entity carrying all three names (one canonical, two aliases)
+- [x] Graph validation flags a deliberately orphaned entity — and flagged a real one on its first live run, along with a world in six pieces
+- [ ] 16 agent profiles generated and editable — **not done, and no subphase covers it.** `World.agent_profiles` is modelled, validated (archetype decides the action set) and editable through the world screen, but nothing populates it: generating a roster is the PRD's Tier-1 Persona Generator, which belongs to Phase 9. Flagged rather than quietly ticked
 
 **Note:** `docs/notes/04-extraction-and-entity-resolution.md`
 **Pitfalls:** letting the model invent relationship types · no provenance (then you can't debug or cite) · resolving too aggressively and merging two real competitors · graph in the DB *and* in memory drifting apart (make the graph a derived cache keyed by world version).

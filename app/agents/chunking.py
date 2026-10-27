@@ -105,6 +105,14 @@ def chunk_document(
         if current and approx_tokens(_joined([*current, piece])) > max_tokens:
             chunks.append(_as_chunk(text, current, doc=doc, index=len(chunks)))
             current = _tail(current, overlap_tokens)
+            # The carry must not put the next chunk over on its own. A property
+            # test found an overlap of 80 tokens against a budget of 20 handing
+            # the next chunk a tail that already filled it, with the piece
+            # appended on top spilling past — so the tail is trimmed from the
+            # front until the piece fits beside it. Dropping the oldest keeps
+            # the overlap adjacent to the boundary it exists to cover.
+            while current and approx_tokens(_joined([*current, piece])) > max_tokens:
+                current.pop(0)
         current.append(piece)
     if current:
         chunks.append(_as_chunk(text, current, doc=doc, index=len(chunks)))

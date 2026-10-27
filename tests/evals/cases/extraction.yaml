@@ -1,0 +1,175 @@
+# Gold labels for the world builder. Hand-written, and that is the point: these
+# are my judgements about what each text says, and an eval is only as good as
+# they are.
+#
+# Two rules I held myself to while labelling:
+#
+# 1. **Label only what the text plainly supports.** If I had to reason to get
+#    there, the model is not wrong for missing it. Recall is measured against
+#    this list, so a speculative label is a permanent false failure.
+# 2. **Label what a simulation would need.** A market scenario needs the actors,
+#    the market itself, the product in question, the constraints that bind them,
+#    and the channels they act through.
+#
+# **The first run corrected these labels more than it corrected the code**, which
+# is the Phase 2.5 lesson repeating: of four apparent failures, three were mine.
+# I had labelled the market in one scenario and forgotten it in the other two; I
+# had omitted a named product; and my alias list for a regulator did not include
+# the longer name an extractor reasonably gave it. Those are fixed and said out
+# loud rather than quietly. What I did *not* do is add every entity the model
+# produced: "residential clusters" stays unlabelled, because it is a facet of
+# word of mouth rather than a channel of its own, and it costs precision.
+#
+# `aliases` are the other names I accept for one thing — "the labour ministry"
+# and "Labour ministry" are the same regulator, and scoring the difference would
+# measure spelling.
+#
+# Relations may name **alternative endpoints** (`targets:` rather than `target:`).
+# A regulation requiring data residency binds the entrant, the incumbent and
+# arguably the market; which one an extractor makes the object is a modelling
+# choice, and pinning one would score my preference. `competes_with` gets no such
+# latitude: who competes with whom is a fact about the text.
+#
+# `rule_kinds` is coverage, not an exact set: extra kinds the text also supports
+# are not errors.
+cases:
+  - id: hr_tech_entrant
+    scenario: >-
+      Finch HR, a new AI HR-tech startup, enters the Indian SMB market at 999 INR
+      per seat. It has raised 2 crore INR and must reach 500 paying seats within
+      two quarters. Beta Payroll, the incumbent, has served Indian SMBs since 2015
+      and lists at 1,499 INR per seat. The labour ministry requires payroll data of
+      Indian employees to be stored in India.
+    documents: []
+    entities:
+      - name: Finch HR
+        type: company
+      - name: Indian SMB market
+        type: market
+        aliases: [Indian SMBs, the Indian SMB market]
+      - name: Beta Payroll
+        type: company
+      - name: labour ministry
+        type: regulation
+        aliases:
+          - Labour ministry
+          - payroll data residency
+          - data residency requirement
+          - labour ministry payroll data residency requirement
+    relations:
+      - source: Finch HR
+        type: competes_with
+        target: Beta Payroll
+      - source: Finch HR
+        type: supplies
+        target: Indian SMB market
+      - source: Beta Payroll
+        type: supplies
+        target: Indian SMB market
+      - source: labour ministry
+        type: regulates
+        targets: [Finch HR, Beta Payroll, Indian SMB market]
+    rule_kinds: [pricing, budget, capacity, legal]
+
+  - id: fintech_lending
+    scenario: >-
+      Kavach Credit launches a digital lending product for small shopkeepers in
+      Pune at 18 percent annual interest. The Reserve Bank caps unsecured lending
+      to this segment at 24 percent and requires every lender to verify borrower
+      identity before disbursal. Kavach Credit can process at most 400 loan
+      applications a week with its current underwriting team. Sahakari Finance,
+      the established local lender, charges 22 percent and reaches shopkeepers
+      through branch managers.
+    documents: []
+    entities:
+      - name: Kavach Credit
+        type: company
+      - name: Reserve Bank
+        type: regulation
+        aliases:
+          - the Reserve Bank
+          - unsecured lending cap
+          - RBI
+          - Reserve Bank cap on unsecured lending
+      - name: Sahakari Finance
+        type: company
+      - name: branch managers
+        type: channel
+        aliases: [branch manager channel, branches]
+      # Added after the first run: the text names a product and a segment, and I
+      # had labelled the equivalent of both in the scenario above. Omitting them
+      # here was my inconsistency, not the extractor's invention.
+      - name: digital lending product
+        type: product
+        aliases: [digital lending, lending product]
+      - name: small shopkeepers in Pune
+        type: market
+        aliases: [small shopkeepers, shopkeepers, Pune shopkeepers]
+    relations:
+      - source: Kavach Credit
+        type: competes_with
+        target: Sahakari Finance
+      - source: Reserve Bank
+        type: regulates
+        targets: [Kavach Credit, Sahakari Finance, small shopkeepers in Pune]
+      - source: Kavach Credit
+        type: supplies
+        targets: [small shopkeepers in Pune, digital lending product]
+      - source: Sahakari Finance
+        type: supplies
+        targets: [small shopkeepers in Pune]
+      - source: branch managers
+        type: supplies
+        targets: [small shopkeepers in Pune, Sahakari Finance]
+    rule_kinds: [pricing, capacity, legal]
+
+  - id: grocery_delivery
+    scenario: >-
+      Tezkart, a ten-minute grocery delivery app, opens in Jaipur with 40 riders
+      and a 199 INR minimum order. Each rider completes at most 18 deliveries a
+      day. Two established apps, Zipcart and Nukkad, already operate in the city
+      and have been cutting delivery fees for a month. Word of mouth in residential
+      clusters drives most new signups; paid advertising converts poorly here.
+    documents:
+      - >-
+        Rider supply note. Jaipur's rider pool is shared between the three apps,
+        and riders switch employers for a 10 percent pay difference. Tezkart
+        sources riders through the same local agencies Zipcart uses.
+    entities:
+      - name: Tezkart
+        type: company
+      - name: Zipcart
+        type: company
+      - name: Nukkad
+        type: company
+      - name: word of mouth
+        type: channel
+        aliases: [Word of mouth, word of mouth in residential clusters]
+      - name: paid advertising
+        type: channel
+        aliases: [paid ads, advertising, Paid advertising]
+      - name: local agencies
+        type: channel
+        aliases: [rider agencies, local rider agencies]
+      # Added after the first run, for the same consistency reason as above: the
+      # city is the market this scenario is about.
+      - name: Jaipur
+        type: market
+        aliases: [the city, Jaipur market]
+    relations:
+      - source: Tezkart
+        type: competes_with
+        target: Zipcart
+      - source: Tezkart
+        type: competes_with
+        target: Nukkad
+      - source: Zipcart
+        type: competes_with
+        target: Nukkad
+      - source: local agencies
+        type: supplies
+        target: Tezkart
+      - source: local agencies
+        type: supplies
+        target: Zipcart
+    rule_kinds: [capacity, pricing, diffusion]

@@ -1,0 +1,32 @@
+{
+  "key": "e5233c5e1d403a2d37e723307e24bd489fca2017bda4d4038434b113cd55134a",
+  "response": {
+    "estimated_usage": false,
+    "finish_reason": "stop",
+    "input_tokens": 631,
+    "latency_ms": 1237.07,
+    "model": "gemini-3.5-flash-lite",
+    "output_tokens": 242,
+    "provider": "google",
+    "request": {
+      "messages": [
+        [
+          "system",
+          "Reply with a single JSON object and nothing else: no prose, no explanation, no code fences.\n\nFill in this shape with real values. Do not reply with the shape itself, and do not\nadd keys such as \"properties\" or \"required\".\n\n{\n  \"entities\": [object, ...]\n}"
+        ],
+        [
+          "user",
+          "## Role\n\nYou are reading one passage from a scenario in order to build a small simulated\nworld from it. You extract only what this passage supports.\n\n## Task\n\nList the entities this passage describes: the companies, products, markets,\nregulations, channels and named people that matter to it.\n\n## Inputs\n\n- source: one passage of the scenario or of a seed document supplied with it. It\n  may be the whole text or one part of a longer one, so it can begin or end\n  mid-topic. Extract from what is here and do not guess at what surrounds it.\n\n## Output\n\nA JSON object with one key, `entities`, holding a list. Each entry:\n\n- name: the entity as the passage names it.\n- type: a short lower-case label for what kind of thing this is. Choose whatever\n  fits; there is no fixed list.\n- summary: one sentence on its role in this scenario.\n- confidence: 0.0-1.0, how clearly this passage establishes the entity.\n- evidence: a span **copied from the passage exactly**, word for word, that\n  supports the entity. Twenty to a hundred characters is a good length: enough to\n  show the claim, short enough to be one quote.\n\n## Constraints\n\n- Extract only entities this passage mentions. Do not add plausible competitors,\n  regulators or products that are not there.\n- **Copy the evidence, do not paraphrase it.** It is checked against the passage\n  character by character, and an entity whose evidence cannot be found is thrown\n  away \u2014 so a short exact quote is worth more than a long accurate summary.\n- One entry per entity. If the passage names the same company twice, that is one\n  entity, quoted once.\n- At most 20 entities; prefer the ones the scenario turns on.\n\n## When you do not know\n\nIf this passage is too thin to identify entities, return an empty list rather than\ninventing a world. Low confidence on a real entity is better than high confidence\non an imagined one, and a passage that is all background is allowed to contain\nnothing \u2014 the rest of the text is being read separately.\n\n---\n\nsource:\n\nKavach Credit launches a digital lending product for small shopkeepers in Pune at 18 percent annual interest. The Reserve Bank caps unsecured lending to this segment at 24 percent and requires every lender to verify borrower identity before disbursal. Kavach Credit can process at most 400 loan applications a week with its current underwriting team. Sahakari Finance, the established local lender, charges 22 percent and reaches shopkeepers through branch managers."
+        ]
+      ],
+      "prompt_version": "world.extract_entities_open@69c37c06fb3f",
+      "sampling": {
+        "max_output_tokens": 4000,
+        "seed": 7,
+        "temperature": 0.2
+      }
+    },
+    "text": "{\n  \"entities\": [\n    {\n      \"name\": \"Kavach Credit\",\n      \"type\": \"company\",\n      \"summary\": \"Kavach Credit is a digital lender launching a product for small shopkeepers in Pune.\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Kavach Credit launches a digital lending product\"\n    },\n    {\n      \"name\": \"Reserve Bank\",\n      \"type\": \"regulator\",\n      \"summary\": \"The Reserve Bank regulates lending caps and identity verification requirements for unsecured loans.\",\n      \"confidence\": 1.0,\n      \"evidence\": \"The Reserve Bank caps unsecured lending to this segment at 24 percent\"\n    },\n    {\n      \"name\": \"Sahakari Finance\",\n      \"type\": \"company\",\n      \"summary\": \"Sahakari Finance is an established local lender competing in the small shopkeeper segment.\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Sahakari Finance, the established local lender, charges 22 percent\"\n    }\n  ]\n}",
+    "truncated": false
+  }
+}

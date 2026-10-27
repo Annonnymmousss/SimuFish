@@ -1,0 +1,32 @@
+{
+  "key": "685bec4034c78ada9c3222e44c96204ffebaed4b0b1e14743ace39d60cc67b02",
+  "response": {
+    "estimated_usage": false,
+    "finish_reason": "stop",
+    "input_tokens": 761,
+    "latency_ms": 1255.09,
+    "model": "gemini-3.5-flash-lite",
+    "output_tokens": 314,
+    "provider": "google",
+    "request": {
+      "messages": [
+        [
+          "system",
+          "Reply with a single JSON object and nothing else: no prose, no explanation, no code fences.\n\nFill in this shape with real values. Do not reply with the shape itself, and do not\nadd keys such as \"properties\" or \"required\".\n\n{\n  \"entities\": [object, ...]\n}"
+        ],
+        [
+          "user",
+          "## Role\n\nYou are reading one passage from a scenario in order to build a small simulated\nworld from it. You extract only what this passage supports.\n\n## Task\n\nList the entities this passage describes: the companies, products, markets,\nregulations, channels and named people that matter to it.\n\n## Inputs\n\n- source: one passage of the scenario or of a seed document supplied with it. It\n  may be the whole text or one part of a longer one, so it can begin or end\n  mid-topic. Extract from what is here and do not guess at what surrounds it.\n\n## Output\n\nA JSON object with one key, `entities`, holding a list. Each entry:\n\n- name: the entity as the passage names it.\n- type: one of these six, and nothing else:\n  - \"company\" \u2014 an organisation that acts: a vendor, an incumbent, a lender.\n  - \"product\" \u2014 a named thing a company sells.\n  - \"market\" \u2014 the segment being sold to, however the passage names it: an\n    industry, a customer group, a city.\n  - \"regulation\" \u2014 a rule-making body or the rule it imposes.\n  - \"channel\" \u2014 a route by which something reaches people: word of mouth, paid\n    advertising, a sales team, an agency network, a publication.\n  - \"person\" \u2014 a named individual.\n- summary: one sentence on its role in this scenario.\n- confidence: 0.0-1.0, how clearly this passage establishes the entity.\n- evidence: a span **copied from the passage exactly**, word for word, that\n  supports the entity. Twenty to a hundred characters is a good length: enough to\n  show the claim, short enough to be one quote.\n\n## Constraints\n\n- Extract only entities this passage mentions. Do not add plausible competitors,\n  regulators or products that are not there.\n- Use the type list exactly. If something fits none of them, leave it out.\n- **Copy the evidence, do not paraphrase it.** It is checked against the passage\n  character by character, and an entity whose evidence cannot be found is thrown\n  away \u2014 so a short exact quote is worth more than a long accurate summary.\n- One entry per entity. If the passage names the same company twice, that is one\n  entity, quoted once.\n- At most 20 entities; prefer the ones the scenario turns on.\n\n## When you do not know\n\nIf this passage is too thin to identify entities, return an empty list rather than\ninventing a world. Low confidence on a real entity is better than high confidence\non an imagined one, and a passage that is all background is allowed to contain\nnothing \u2014 the rest of the text is being read separately.\n\n---\n\nsource:\n\nFinch HR, a new AI HR-tech startup, enters the Indian SMB market at 999 INR per seat. It has raised 2 crore INR and must reach 500 paying seats within two quarters. Beta Payroll, the incumbent, has served Indian SMBs since 2015 and lists at 1,499 INR per seat. The labour ministry requires payroll data of Indian employees to be stored in India."
+        ]
+      ],
+      "prompt_version": "world.extract_entities@f6b356434aca",
+      "sampling": {
+        "max_output_tokens": 4000,
+        "seed": 7,
+        "temperature": 0.2
+      }
+    },
+    "text": "{\n  \"entities\": [\n    {\n      \"name\": \"Finch HR\",\n      \"type\": \"company\",\n      \"summary\": \"Finch HR is a new AI HR-tech startup entering the Indian SMB market.\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Finch HR, a new AI HR-tech startup, enters the Indian SMB market\"\n    },\n    {\n      \"name\": \"Indian SMB market\",\n      \"type\": \"market\",\n      \"summary\": \"The target market segment consisting of Indian small and medium businesses.\",\n      \"confidence\": 1.0,\n      \"evidence\": \"enters the Indian SMB market at 999 INR per seat.\"\n    },\n    {\n      \"name\": \"Beta Payroll\",\n      \"type\": \"company\",\n      \"summary\": \"Beta Payroll is the incumbent competitor that has served Indian SMBs since 2015.\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Beta Payroll, the incumbent, has served Indian SMBs\"\n    },\n    {\n      \"name\": \"labour ministry\",\n      \"type\": \"regulation\",\n      \"summary\": \"The labour ministry regulates payroll data storage locations for Indian employees.\",\n      \"confidence\": 1.0,\n      \"evidence\": \"The labour ministry requires payroll data of Indian employees to be stored in India.\"\n    }\n  ]\n}",
+    "truncated": false
+  }
+}

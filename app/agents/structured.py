@@ -215,10 +215,19 @@ async def run_structured[T: BaseModel](
     fallback: Callable[[], T] | None = None,
     max_repairs: int = 2,
     temperature: float = 0.2,
+    seed: int | None = None,
     max_output_tokens: int | None = None,
     prompts: PromptRegistry | None = None,
 ) -> StructuredResult[T]:
-    """Ask for `output`, repairing up to `max_repairs` times, then degrade or raise."""
+    """Ask for `output`, repairing up to `max_repairs` times, then degrade or raise.
+
+    `seed` is for callers whose task has one right answer. Reading facts out of a
+    fixed text is such a task: two runs over the same scenario should produce the
+    same world, and an extractor that samples is one whose output nobody can
+    measure — the first extraction eval moved its own relation F1 by 0.12 between
+    two recordings of an unchanged suite. Every model in the registry accepts a
+    seed; `Sampling.for_spec` drops it for any that stops.
+    """
     prompts = prompts or PromptRegistry()
     contract = output_contract(output)
     instruction = prompts.render("system.json_only", contract=contract)
@@ -233,6 +242,7 @@ async def run_structured[T: BaseModel](
         request = ChatRequest(
             messages=tuple(history),
             temperature=temperature,
+            seed=seed,
             max_output_tokens=max_output_tokens,
             # The semantic prompt is the one worth attributing spend to; the
             # repair template is fixed infrastructure.

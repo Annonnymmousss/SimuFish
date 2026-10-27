@@ -1,0 +1,32 @@
+{
+  "key": "3ec37684f7879bcea635129ca43afb73589eac9dc2ad9580577bd5a50951f7a5",
+  "response": {
+    "estimated_usage": false,
+    "finish_reason": "stop",
+    "input_tokens": 802,
+    "latency_ms": 1972.43,
+    "model": "gemini-3.5-flash-lite",
+    "output_tokens": 493,
+    "provider": "google",
+    "request": {
+      "messages": [
+        [
+          "system",
+          "Reply with a single JSON object and nothing else: no prose, no explanation, no code fences.\n\nFill in this shape with real values. Do not reply with the shape itself, and do not\nadd keys such as \"properties\" or \"required\".\n\n{\n  \"relationships\": [object, ...]\n}"
+        ],
+        [
+          "user",
+          "## Role\n\nYou are mapping how the entities of a simulated world relate to each other.\n\n## Task\n\nList the relationships between the given entities that the text supports.\n\n## Inputs\n\n- source: the whole scenario and its seed documents, in labelled passages. A\n  passage may repeat text from the one before it; that is overlap, not a second\n  statement of the same fact.\n- entities: the entities already extracted, by name. These are the only names you\n  may use.\n\n## Output\n\nA JSON object with one key, `relationships`, holding a list. Each entry:\n\n- source: an entity name, exactly as given.\n- target: a different entity name, exactly as given.\n- type: one of \"competes_with\", \"regulates\", \"invests_in\", \"follows\",\n  \"supplies\", \"buys_from\".\n- strength: 0.0-1.0, how strong the tie is.\n- confidence: 0.0-1.0, how clearly the text supports it.\n- evidence: the span **copied from the text exactly**, word for word, that asserts\n  this tie. Copy it from one passage; do not stitch together words from two.\n- note: a short phrase on what the tie is, or \"\".\n\n## Constraints\n\n- Both endpoints must come from the entity list. A relationship naming anything\n  else will be rejected.\n- Do not relate an entity to itself.\n- **Copy the evidence, do not paraphrase it.** It is checked against the text, and\n  a relationship whose evidence cannot be found is thrown away. Do not include the\n  `[passage]` label in the quote.\n- Do not infer ties the text gives no basis for; a sparse map is better than a\n  speculative one. \"Two companies are in the same market\" is not evidence that\n  either supplies the other.\n- Two companies selling to the same buyers **do** compete, and the passage\n  establishing that they are both in that market is the evidence for it. A text\n  rarely says \"A competes with B\" in those words, and a map of a market with no\n  competition in it describes nothing.\n- A company that sells to a market `supplies` it. A channel that reaches those\n  buyers `supplies` whoever reaches them through it.\n\n## When you do not know\n\nIf the entities are given with no indication of how they relate, return an empty\nlist. A tie you cannot quote is a tie you are guessing at, and a guess here\nbecomes a fact everything downstream relies on.\n\n---\n\nentities: Tezkart, Zipcart, Nukkad, Word of mouth, paid advertising, Jaipur, local agencies\n\nsource:\n\n[scenario#0]\nTezkart, a ten-minute grocery delivery app, opens in Jaipur with 40 riders and a 199 INR minimum order. Each rider completes at most 18 deliveries a day. Two established apps, Zipcart and Nukkad, already operate in the city and have been cutting delivery fees for a month. Word of mouth in residential clusters drives most new signups; paid advertising converts poorly here.\n\n[doc_1#0]\nRider supply note. Jaipur's rider pool is shared between the three apps, and riders switch employers for a 10 percent pay difference. Tezkart sources riders through the same local agencies Zipcart uses."
+        ]
+      ],
+      "prompt_version": "world.extract_relations@b4f850523f38",
+      "sampling": {
+        "max_output_tokens": 10000,
+        "seed": 7,
+        "temperature": 0.2
+      }
+    },
+    "text": "{\n  \"relationships\": [\n    {\n      \"source\": \"Zipcart\",\n      \"target\": \"Tezkart\",\n      \"type\": \"competes_with\",\n      \"strength\": 0.8,\n      \"confidence\": 1.0,\n      \"evidence\": \"Two established apps, Zipcart and Nukkad, already operate in the city and have been cutting delivery fees for a month.\",\n      \"note\": \"Competitors operating in the same market\"\n    },\n    {\n      \"source\": \"Nukkad\",\n      \"target\": \"Tezkart\",\n      \"type\": \"competes_with\",\n      \"strength\": 0.8,\n      \"confidence\": 1.0,\n      \"evidence\": \"Two established apps, Zipcart and Nukkad, already operate in the city and have been cutting delivery fees for a month.\",\n      \"note\": \"Competitors operating in the same market\"\n    },\n    {\n      \"source\": \"Zipcart\",\n      \"target\": \"Nukkad\",\n      \"type\": \"competes_with\",\n      \"strength\": 0.8,\n      \"confidence\": 1.0,\n      \"evidence\": \"Two established apps, Zipcart and Nukkad, already operate in the city and have been cutting delivery fees for a month.\",\n      \"note\": \"Competitors operating in the same market\"\n    },\n    {\n      \"source\": \"local agencies\",\n      \"target\": \"Tezkart\",\n      \"type\": \"supplies\",\n      \"strength\": 0.9,\n      \"confidence\": 1.0,\n      \"evidence\": \"Tezkart sources riders through the same local agencies Zipcart uses.\",\n      \"note\": \"Supplies riders to Tezkart\"\n    },\n    {\n      \"source\": \"local agencies\",\n      \"target\": \"Zipcart\",\n      \"type\": \"supplies\",\n      \"strength\": 0.9,\n      \"confidence\": 1.0,\n      \"evidence\": \"Tezkart sources riders through the same local agencies Zipcart uses.\",\n      \"note\": \"Supplies riders to Zipcart\"\n    }\n  ]\n}",
+    "truncated": false
+  }
+}

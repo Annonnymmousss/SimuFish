@@ -1,0 +1,32 @@
+{
+  "key": "08fa9509b1c9871139ca530c543dc98bfc0a193cf6ec226aeeedda857b438d94",
+  "response": {
+    "estimated_usage": false,
+    "finish_reason": "stop",
+    "input_tokens": 671,
+    "latency_ms": 1449.96,
+    "model": "gemini-3.5-flash-lite",
+    "output_tokens": 446,
+    "provider": "google",
+    "request": {
+      "messages": [
+        [
+          "system",
+          "Reply with a single JSON object and nothing else: no prose, no explanation, no code fences.\n\nFill in this shape with real values. Do not reply with the shape itself, and do not\nadd keys such as \"properties\" or \"required\".\n\n{\n  \"rules\": [object, ...]\n}"
+        ],
+        [
+          "user",
+          "## Role\n\nYou are stating the hard constraints of a simulated world \u2014 the things that are\ntrue regardless of what any actor wants.\n\n## Task\n\nList the rules this text implies: budgets, capacities, legal limits, how fast\ninformation or adoption can spread, and pricing constraints.\n\n## Inputs\n\n- source: the whole scenario and its seed documents, in labelled passages. A rule\n  may rest on a number in one passage and a limit in another.\n- entities: the extracted entities, for context on who the rules bind.\n\n## Output\n\nA JSON object with one key, `rules`, holding a list. Each entry:\n\n- kind: one of \"budget\", \"capacity\", \"legal\", \"diffusion\", \"pricing\".\n- statement: the rule in one sentence, with its numbers if the text gives any.\n- enforced_by: \"code\" if the rule is arithmetic that can be checked exactly\n  (a cash balance, a seat count, a price floor); \"llm\" if it needs judgement.\n- confidence: 0.0-1.0.\n- evidence: the span **copied from the text exactly**, word for word, that imposes\n  this constraint. Do not include the `[passage]` label in the quote.\n\n## Constraints\n\n- Prefer \"code\". A rule a program can check is a rule that cannot drift, and a\n  rule with a number in it can almost always be checked by a program.\n- Only state rules the text supports. Do not import general industry wisdom:\n  \"enterprise sales cycles are long\" is not a rule of this world unless the text\n  says so.\n- **Copy the evidence, do not paraphrase it.** A rule whose evidence cannot be\n  found in the text is thrown away, and rightly \u2014 it would otherwise be enforced\n  on every agent in every round on nobody's authority.\n- At most 10 rules. Prefer the ones that bind someone's behaviour over the ones\n  that merely describe the market.\n\n## When you do not know\n\nIf the text states no constraints, return an empty list. An invented budget is\nworse than no budget, because the simulation will treat it as fact and every\nresult will rest on it.\n\n---\n\nentities: Kavach Credit, digital lending product, small shopkeepers in Pune, Reserve Bank, Sahakari Finance, branch managers\n\nsource:\n\n[scenario#0]\nKavach Credit launches a digital lending product for small shopkeepers in Pune at 18 percent annual interest. The Reserve Bank caps unsecured lending to this segment at 24 percent and requires every lender to verify borrower identity before disbursal. Kavach Credit can process at most 400 loan applications a week with its current underwriting team. Sahakari Finance, the established local lender, charges 22 percent and reaches shopkeepers through branch managers."
+        ]
+      ],
+      "prompt_version": "world.derive_rules@150d924bd00a",
+      "sampling": {
+        "max_output_tokens": 10000,
+        "seed": 7,
+        "temperature": 0.2
+      }
+    },
+    "text": "{\n  \"rules\": [\n    {\n      \"kind\": \"pricing\",\n      \"statement\": \"Kavach Credit offers its digital lending product at 18 percent annual interest.\",\n      \"enforced_by\": \"code\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Kavach Credit launches a digital lending product for small shopkeepers in Pune at 18 percent annual interest.\"\n    },\n    {\n      \"kind\": \"legal\",\n      \"statement\": \"The Reserve Bank caps unsecured lending to this segment at 24 percent.\",\n      \"enforced_by\": \"code\",\n      \"confidence\": 1.0,\n      \"evidence\": \"The Reserve Bank caps unsecured lending to this segment at 24 percent and requires every lender to verify borrower identity before disbursal.\"\n    },\n    {\n      \"kind\": \"legal\",\n      \"statement\": \"The Reserve Bank requires every lender to verify borrower identity before disbursal.\",\n      \"enforced_by\": \"llm\",\n      \"confidence\": 1.0,\n      \"evidence\": \"The Reserve Bank caps unsecured lending to this segment at 24 percent and requires every lender to verify borrower identity before disbursal.\"\n    },\n    {\n      \"kind\": \"capacity\",\n      \"statement\": \"Kavach Credit can process at most 400 loan applications a week with its current underwriting team.\",\n      \"enforced_by\": \"code\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Kavach Credit can process at most 400 loan applications a week with its current underwriting team.\"\n    },\n    {\n      \"kind\": \"pricing\",\n      \"statement\": \"Sahakari Finance charges 22 percent.\",\n      \"enforced_by\": \"code\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Sahakari Finance, the established local lender, charges 22 percent and reaches shopkeepers through branch managers.\"\n    }\n  ]\n}",
+    "truncated": false
+  }
+}

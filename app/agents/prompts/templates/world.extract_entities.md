@@ -19,7 +19,15 @@ regulations, channels and named people that matter to it.
 A JSON object with one key, `entities`, holding a list. Each entry:
 
 - name: the entity as the passage names it.
-- type: one of "company", "product", "market", "regulation", "channel", "person".
+- type: one of these six, and nothing else:
+  - "company" — an organisation that acts: a vendor, an incumbent, a lender.
+  - "product" — a named thing a company sells.
+  - "market" — the segment being sold to, however the passage names it: an
+    industry, a customer group, a city.
+  - "regulation" — a rule-making body or the rule it imposes.
+  - "channel" — a route by which something reaches people: word of mouth, paid
+    advertising, a sales team, an agency network, a publication.
+  - "person" — a named individual.
 - summary: one sentence on its role in this scenario.
 - confidence: 0.0-1.0, how clearly this passage establishes the entity.
 - evidence: a span **copied from the passage exactly**, word for word, that

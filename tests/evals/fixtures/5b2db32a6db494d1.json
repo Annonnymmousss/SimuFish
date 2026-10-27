@@ -1,0 +1,32 @@
+{
+  "key": "5b2db32a6db494d1504b09d644e043eac7561530e76a1dba6e00f1aaf65a5921",
+  "response": {
+    "estimated_usage": false,
+    "finish_reason": "stop",
+    "input_tokens": 657,
+    "latency_ms": 1438.27,
+    "model": "gemini-3.5-flash-lite",
+    "output_tokens": 430,
+    "provider": "google",
+    "request": {
+      "messages": [
+        [
+          "system",
+          "Reply with a single JSON object and nothing else: no prose, no explanation, no code fences.\n\nFill in this shape with real values. Do not reply with the shape itself, and do not\nadd keys such as \"properties\" or \"required\".\n\n{\n  \"rules\": [object, ...]\n}"
+        ],
+        [
+          "user",
+          "## Role\n\nYou are stating the hard constraints of a simulated world \u2014 the things that are\ntrue regardless of what any actor wants.\n\n## Task\n\nList the rules this text implies: budgets, capacities, legal limits, how fast\ninformation or adoption can spread, and pricing constraints.\n\n## Inputs\n\n- source: the whole scenario and its seed documents, in labelled passages. A rule\n  may rest on a number in one passage and a limit in another.\n- entities: the extracted entities, for context on who the rules bind.\n\n## Output\n\nA JSON object with one key, `rules`, holding a list. Each entry:\n\n- kind: one of \"budget\", \"capacity\", \"legal\", \"diffusion\", \"pricing\".\n- statement: the rule in one sentence, with its numbers if the text gives any.\n- enforced_by: \"code\" if the rule is arithmetic that can be checked exactly\n  (a cash balance, a seat count, a price floor); \"llm\" if it needs judgement.\n- confidence: 0.0-1.0.\n- evidence: the span **copied from the text exactly**, word for word, that imposes\n  this constraint. Do not include the `[passage]` label in the quote.\n\n## Constraints\n\n- Prefer \"code\". A rule a program can check is a rule that cannot drift, and a\n  rule with a number in it can almost always be checked by a program.\n- Only state rules the text supports. Do not import general industry wisdom:\n  \"enterprise sales cycles are long\" is not a rule of this world unless the text\n  says so.\n- **Copy the evidence, do not paraphrase it.** A rule whose evidence cannot be\n  found in the text is thrown away, and rightly \u2014 it would otherwise be enforced\n  on every agent in every round on nobody's authority.\n- At most 10 rules. Prefer the ones that bind someone's behaviour over the ones\n  that merely describe the market.\n\n## When you do not know\n\nIf the text states no constraints, return an empty list. An invented budget is\nworse than no budget, because the simulation will treat it as fact and every\nresult will rest on it.\n\n---\n\nentities: Finch HR, Indian SMB market, Beta Payroll, labour ministry\n\nsource:\n\n[scenario#0]\nFinch HR, a new AI HR-tech startup, enters the Indian SMB market at 999 INR per seat. It has raised 2 crore INR and must reach 500 paying seats within two quarters. Beta Payroll, the incumbent, has served Indian SMBs since 2015 and lists at 1,499 INR per seat. The labour ministry requires payroll data of Indian employees to be stored in India."
+        ]
+      ],
+      "prompt_version": "world.derive_rules@150d924bd00a",
+      "sampling": {
+        "max_output_tokens": 10000,
+        "seed": 7,
+        "temperature": 0.2
+      }
+    },
+    "text": "{\n  \"rules\": [\n    {\n      \"kind\": \"pricing\",\n      \"statement\": \"Finch HR enters the Indian SMB market at 999 INR per seat.\",\n      \"enforced_by\": \"code\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Finch HR, a new AI HR-tech startup, enters the Indian SMB market at 999 INR per seat.\"\n    },\n    {\n      \"kind\": \"budget\",\n      \"statement\": \"Finch HR has raised 2 crore INR.\",\n      \"enforced_by\": \"code\",\n      \"confidence\": 1.0,\n      \"evidence\": \"It has raised 2 crore INR and must reach 500 paying seats within two quarters.\"\n    },\n    {\n      \"kind\": \"capacity\",\n      \"statement\": \"Finch HR must reach 500 paying seats within two quarters.\",\n      \"enforced_by\": \"code\",\n      \"confidence\": 1.0,\n      \"evidence\": \"It has raised 2 crore INR and must reach 500 paying seats within two quarters.\"\n    },\n    {\n      \"kind\": \"pricing\",\n      \"statement\": \"Beta Payroll lists at 1,499 INR per seat.\",\n      \"enforced_by\": \"code\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Beta Payroll, the incumbent, has served Indian SMBs since 2015 and lists at 1,499 INR per seat.\"\n    },\n    {\n      \"kind\": \"legal\",\n      \"statement\": \"The labour ministry requires payroll data of Indian employees to be stored in India.\",\n      \"enforced_by\": \"llm\",\n      \"confidence\": 1.0,\n      \"evidence\": \"The labour ministry requires payroll data of Indian employees to be stored in India.\"\n    }\n  ]\n}",
+    "truncated": false
+  }
+}

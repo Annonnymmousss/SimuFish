@@ -1,0 +1,32 @@
+{
+  "key": "fcf53d87f5f3f81c640f7dce39a43dc5f2e5f6c3b53a99d71503b3e8b7b1cc12",
+  "response": {
+    "estimated_usage": false,
+    "finish_reason": "stop",
+    "input_tokens": 744,
+    "latency_ms": 1423.82,
+    "model": "gemini-3.5-flash-lite",
+    "output_tokens": 319,
+    "provider": "google",
+    "request": {
+      "messages": [
+        [
+          "system",
+          "Reply with a single JSON object and nothing else: no prose, no explanation, no code fences.\n\nFill in this shape with real values. Do not reply with the shape itself, and do not\nadd keys such as \"properties\" or \"required\".\n\n{\n  \"relationships\": [object, ...]\n}"
+        ],
+        [
+          "user",
+          "## Role\n\nYou are mapping how the entities of a simulated world relate to each other.\n\n## Task\n\nList the relationships between the given entities that the text supports.\n\n## Inputs\n\n- source: the whole scenario and its seed documents, in labelled passages. A\n  passage may repeat text from the one before it; that is overlap, not a second\n  statement of the same fact.\n- entities: the entities already extracted, by name. These are the only names you\n  may use.\n\n## Output\n\nA JSON object with one key, `relationships`, holding a list. Each entry:\n\n- source: an entity name, exactly as given.\n- target: a different entity name, exactly as given.\n- type: one of \"competes_with\", \"regulates\", \"invests_in\", \"follows\",\n  \"supplies\", \"buys_from\".\n- strength: 0.0-1.0, how strong the tie is.\n- confidence: 0.0-1.0, how clearly the text supports it.\n- evidence: the span **copied from the text exactly**, word for word, that asserts\n  this tie. Copy it from one passage; do not stitch together words from two.\n- note: a short phrase on what the tie is, or \"\".\n\n## Constraints\n\n- Both endpoints must come from the entity list. A relationship naming anything\n  else will be rejected.\n- Do not relate an entity to itself.\n- **Copy the evidence, do not paraphrase it.** It is checked against the text, and\n  a relationship whose evidence cannot be found is thrown away. Do not include the\n  `[passage]` label in the quote.\n- Do not infer ties the text gives no basis for; a sparse map is better than a\n  speculative one. \"Two companies are in the same market\" is not evidence that\n  either supplies the other.\n- Two companies selling to the same buyers **do** compete, and the passage\n  establishing that they are both in that market is the evidence for it. A text\n  rarely says \"A competes with B\" in those words, and a map of a market with no\n  competition in it describes nothing.\n- A company that sells to a market `supplies` it. A channel that reaches those\n  buyers `supplies` whoever reaches them through it.\n\n## When you do not know\n\nIf the entities are given with no indication of how they relate, return an empty\nlist. A tie you cannot quote is a tie you are guessing at, and a guess here\nbecomes a fact everything downstream relies on.\n\n---\n\nentities: Finch HR, Indian SMB market, Beta Payroll, labour ministry\n\nsource:\n\n[scenario#0]\nFinch HR, a new AI HR-tech startup, enters the Indian SMB market at 999 INR per seat. It has raised 2 crore INR and must reach 500 paying seats within two quarters. Beta Payroll, the incumbent, has served Indian SMBs since 2015 and lists at 1,499 INR per seat. The labour ministry requires payroll data of Indian employees to be stored in India."
+        ]
+      ],
+      "prompt_version": "world.extract_relations@b4f850523f38",
+      "sampling": {
+        "max_output_tokens": 10000,
+        "seed": 7,
+        "temperature": 0.2
+      }
+    },
+    "text": "{\n  \"relationships\": [\n    {\n      \"source\": \"Finch HR\",\n      \"target\": \"Indian SMB market\",\n      \"type\": \"supplies\",\n      \"strength\": 0.9,\n      \"confidence\": 1.0,\n      \"evidence\": \"Finch HR, a new AI HR-tech startup, enters the Indian SMB market at 999 INR per seat.\",\n      \"note\": \"Enters and sells to the market\"\n    },\n    {\n      \"source\": \"Finch HR\",\n      \"target\": \"Beta Payroll\",\n      \"type\": \"competes_with\",\n      \"strength\": 0.8,\n      \"confidence\": 0.9,\n      \"evidence\": \"Beta Payroll, the incumbent, has served Indian SMBs since 2015 and lists at 1,499 INR per seat.\",\n      \"note\": \"Competitors in the same market\"\n    },\n    {\n      \"source\": \"Beta Payroll\",\n      \"target\": \"Indian SMB market\",\n      \"type\": \"supplies\",\n      \"strength\": 0.9,\n      \"confidence\": 1.0,\n      \"evidence\": \"Beta Payroll, the incumbent, has served Indian SMBs since 2015 and lists at 1,499 INR per seat.\",\n      \"note\": \"Serves the market\"\n    }\n  ]\n}",
+    "truncated": false
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "key": "326764d6440dbb8032a37c24c91ab2c4001f993732127c9026ecb9d8755278c4",
+  "response": {
+    "estimated_usage": false,
+    "finish_reason": "stop",
+    "input_tokens": 582,
+    "latency_ms": 1032.12,
+    "model": "gemini-3.5-flash-lite",
+    "output_tokens": 241,
+    "provider": "google",
+    "request": {
+      "messages": [
+        [
+          "system",
+          "Reply with a single JSON object and nothing else: no prose, no explanation, no code fences.\n\nFill in this shape with real values. Do not reply with the shape itself, and do not\nadd keys such as \"properties\" or \"required\".\n\n{\n  \"entities\": [object, ...]\n}"
+        ],
+        [
+          "user",
+          "## Role\n\nYou are reading one passage from a scenario in order to build a small simulated\nworld from it. You extract only what this passage supports.\n\n## Task\n\nList the entities this passage describes: the companies, products, markets,\nregulations, channels and named people that matter to it.\n\n## Inputs\n\n- source: one passage of the scenario or of a seed document supplied with it. It\n  may be the whole text or one part of a longer one, so it can begin or end\n  mid-topic. Extract from what is here and do not guess at what surrounds it.\n\n## Output\n\nA JSON object with one key, `entities`, holding a list. Each entry:\n\n- name: the entity as the passage names it.\n- type: a short lower-case label for what kind of thing this is. Choose whatever\n  fits; there is no fixed list.\n- summary: one sentence on its role in this scenario.\n- confidence: 0.0-1.0, how clearly this passage establishes the entity.\n- evidence: a span **copied from the passage exactly**, word for word, that\n  supports the entity. Twenty to a hundred characters is a good length: enough to\n  show the claim, short enough to be one quote.\n\n## Constraints\n\n- Extract only entities this passage mentions. Do not add plausible competitors,\n  regulators or products that are not there.\n- **Copy the evidence, do not paraphrase it.** It is checked against the passage\n  character by character, and an entity whose evidence cannot be found is thrown\n  away \u2014 so a short exact quote is worth more than a long accurate summary.\n- One entry per entity. If the passage names the same company twice, that is one\n  entity, quoted once.\n- At most 20 entities; prefer the ones the scenario turns on.\n\n## When you do not know\n\nIf this passage is too thin to identify entities, return an empty list rather than\ninventing a world. Low confidence on a real entity is better than high confidence\non an imagined one, and a passage that is all background is allowed to contain\nnothing \u2014 the rest of the text is being read separately.\n\n---\n\nsource:\n\nRider supply note. Jaipur's rider pool is shared between the three apps, and riders switch employers for a 10 percent pay difference. Tezkart sources riders through the same local agencies Zipcart uses."
+        ]
+      ],
+      "prompt_version": "world.extract_entities_open@69c37c06fb3f",
+      "sampling": {
+        "max_output_tokens": 4000,
+        "seed": 7,
+        "temperature": 0.2
+      }
+    },
+    "text": "{\n  \"entities\": [\n    {\n      \"name\": \"Jaipur\",\n      \"type\": \"city\",\n      \"city\": \"Jaipur\",\n      \"summary\": \"Jaipur is the market location where the rider pool is shared between the three apps.\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Jaipur's rider pool is shared between the three apps\"\n    },\n    {\n      \"name\": \"Tezkart\",\n      \"type\": \"company\",\n      \"summary\": \"Tezkart is one of the delivery apps operating in Jaipur that sources riders through local agencies.\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Tezkart sources riders through the same local agencies\"\n    },\n    {\n      \"name\": \"Zipcart\",\n      \"type\": \"company\",\n      \"summary\": \"Zipcart is another delivery app that uses the same local agencies for sourcing riders as Tezkart.\",\n      \"confidence\": 1.0,\n      \"evidence\": \"Zipcart uses.\"\n    }\n  ]\n}",
+    "truncated": false
+  }
+}
