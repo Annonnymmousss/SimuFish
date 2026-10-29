@@ -19,6 +19,11 @@ ROOT = Path(__file__).resolve().parents[2]
 TABLES = (
     "scenarios",
     "worlds",
+    "memory_links",
+    "memories",
+    "beliefs",
+    "agent_core_memory",
+    "embedding_cache",
     "llm_daily_usage",
     "llm_cache",
     "token_ledger",

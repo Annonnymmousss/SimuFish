@@ -1,0 +1,382 @@
+"""Memory persistence, scoped to one agent in one run by construction.
+
+**The scope is a constructor argument, not a parameter.** Every method here
+filters by the `MemoryScope` the repository was built with, and there is no method
+that accepts a run or agent id. That is the whole design: cross-agent leakage is
+the failure that invalidates every result a simulation produces — an agent acting
+on what a competitor privately knew looks exactly like an agent acting on good
+inference — and it is invisible when it happens. A convention ("remember to filter
+by agent") is one forgotten `where` away from silently wrong output, so the filter
+is applied in one place that every read goes through.
+
+What that costs: a caller wanting two agents' memories builds two repositories.
+That is the intended friction. Anything that genuinely needs to cross the boundary
+— the decision inspector, the analyst reading a whole run — gets its own
+deliberately-named reader rather than an optional argument here.
+
+Writes do not commit. The service owns the transaction, so a round's memories and
+the links between them land together or not at all.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from uuid import UUID, uuid4
+
+from sqlalchemy import Select, func, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.domain.memory import (
+    Belief,
+    CoreMemory,
+    LinkKind,
+    Memory,
+    MemoryLink,
+    MemoryScope,
+)
+from app.infra.models import (
+    AgentCoreMemoryRow,
+    BeliefRow,
+    MemoryLinkRow,
+    MemoryRow,
+)
+from app.infra.repositories.base import SQLAlchemyRepository
+
+
+def _to_memory(row: MemoryRow) -> Memory:
+    return Memory(
+        id=row.id,
+        run_id=row.run_id,
+        agent_id=row.agent_id,
+        kind=row.kind,
+        text=row.text,
+        importance=row.importance,
+        round=row.round,
+        source_event_ids=tuple(row.source_event_ids),
+        provenance=dict(row.provenance),
+        valid_from=row.valid_from,
+        valid_to=row.valid_to,
+        ingested_at=row.ingested_at,
+        superseded_by=row.superseded_by,
+        access_count=row.access_count,
+        last_accessed_round=row.last_accessed_round,
+        decay=row.decay,
+        embedding_model=row.embedding_model,
+        dedupe_key=row.dedupe_key,
+    )
+
+
+def _to_belief(row: BeliefRow) -> Belief:
+    return Belief(
+        id=row.id,
+        run_id=row.run_id,
+        agent_id=row.agent_id,
+        subject=row.subject,
+        predicate=row.predicate,
+        object=row.object,
+        confidence=row.confidence,
+        evidence_memory_ids=tuple(UUID(str(value)) for value in row.evidence_memory_ids),
+        updated_round=row.updated_round,
+    )
+
+
+class MemoryRepository(SQLAlchemyRepository):
+    """Reads and writes for exactly one `(run_id, agent_id)`."""
+
+    def __init__(self, session: AsyncSession, scope: MemoryScope) -> None:
+        super().__init__(session)
+        self._scope = scope
+
+    @property
+    def scope(self) -> MemoryScope:
+        return self._scope
+
+    def _scoped[T](self, statement: Select[T]) -> Select[T]:
+        """The only place a memory query learns which agent it is for.
+
+        Generic over what is selected so that narrowing a query to ids or a count
+        still goes through the one filter — a second scoping helper would be a
+        second thing to forget.
+        """
+        return statement.where(
+            MemoryRow.run_id == self._scope.run_id,
+            MemoryRow.agent_id == self._scope.agent_id,
+        )
+
+    # ------------------------------------------------------------------ writing
+
+    async def add(self, memories: Sequence[Memory]) -> list[Memory]:
+        """Insert memories, ignoring any whose dedupe key is already present.
+
+        `ON CONFLICT DO NOTHING` rather than a prior `SELECT`: a replayed round
+        recomputes the same keys, and checking first leaves a window in which two
+        workers both find nothing and both insert. The unique constraint is the
+        only arbiter that cannot be raced.
+        """
+        rows = [self._row(memory) for memory in memories]
+        if not rows:
+            return []
+        statement = (
+            insert(MemoryRow)
+            .values(rows)
+            .on_conflict_do_nothing(constraint="uq_memories_dedupe")
+            .returning(MemoryRow)
+        )
+        inserted = (await self._session.execute(statement)).scalars().all()
+        return [_to_memory(row) for row in inserted]
+
+    def _row(self, memory: Memory) -> dict[str, object]:
+        if memory.scope != self._scope:
+            # A memory built for another agent cannot be written through this
+            # repository, even by a caller who assembled it correctly elsewhere.
+            raise ValueError(
+                f"memory belongs to {memory.scope} but this repository is scoped to {self._scope}"
+            )
+        return {
+            "id": memory.id,
+            "run_id": memory.run_id,
+            "agent_id": memory.agent_id,
+            "kind": memory.kind,
+            "text": memory.text,
+            "importance": memory.importance,
+            "round": memory.round,
+            "source_event_ids": list(memory.source_event_ids),
+            "provenance": memory.provenance,
+            "access_count": memory.access_count,
+            "last_accessed_round": memory.last_accessed_round,
+            "decay": memory.decay,
+            "valid_from": memory.valid_from,
+            "valid_to": memory.valid_to,
+            "superseded_by": memory.superseded_by,
+            "embedding_model": memory.embedding_model,
+            "dedupe_key": memory.dedupe_key,
+        }
+
+    async def set_embeddings(self, vectors: dict[UUID, Sequence[float]], *, model: str) -> int:
+        """Attach vectors to rows already written, scoped like everything else."""
+        if not vectors:
+            return 0
+        rows = (
+            (
+                await self._session.execute(
+                    self._scoped(select(MemoryRow)).where(MemoryRow.id.in_(list(vectors)))
+                )
+            )
+            .scalars()
+            .all()
+        )
+        for row in rows:
+            row.embedding = list(vectors[row.id])
+            row.embedding_model = model
+        return len(rows)
+
+    async def close(self, memory_id: UUID, *, at_round: int, superseded_by: UUID | None) -> bool:
+        """End a memory's validity in world time rather than deleting it.
+
+        What makes the store answerable about the past: the row stays, and a
+        question about an earlier round still sees it.
+        """
+        row = (
+            await self._session.execute(
+                self._scoped(select(MemoryRow)).where(MemoryRow.id == memory_id)
+            )
+        ).scalar_one_or_none()
+        if row is None:
+            return False
+        row.valid_to = at_round
+        row.superseded_by = superseded_by
+        return True
+
+    async def link(
+        self, source_id: UUID, target_id: UUID, kind: LinkKind, *, reason: str = ""
+    ) -> MemoryLink | None:
+        """Draw an edge between two memories **of this agent**.
+
+        Both endpoints are checked against the scope, so a link cannot be the
+        thing that joins two agents' memories together.
+        """
+        owned = set(
+            (
+                await self._session.execute(
+                    self._scoped(select(MemoryRow.id)).where(
+                        MemoryRow.id.in_([source_id, target_id])
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        if {source_id, target_id} - owned:
+            return None
+        link = MemoryLink(
+            id=uuid4(), source_id=source_id, target_id=target_id, kind=kind, reason=reason
+        )
+        self._session.add(
+            MemoryLinkRow(
+                id=link.id,
+                source_id=link.source_id,
+                target_id=link.target_id,
+                kind=link.kind,
+                reason=link.reason,
+            )
+        )
+        return link
+
+    # ------------------------------------------------------------------ reading
+
+    async def get(self, memory_id: UUID) -> Memory | None:
+        row = (
+            await self._session.execute(
+                self._scoped(select(MemoryRow)).where(MemoryRow.id == memory_id)
+            )
+        ).scalar_one_or_none()
+        return _to_memory(row) if row else None
+
+    async def by_dedupe_key(self, key: str) -> Memory | None:
+        row = (
+            await self._session.execute(
+                self._scoped(select(MemoryRow)).where(MemoryRow.dedupe_key == key)
+            )
+        ).scalar_one_or_none()
+        return _to_memory(row) if row else None
+
+    async def open_memories(self, *, limit: int = 100) -> list[Memory]:
+        """What this agent currently holds to be true, newest round first."""
+        statement = (
+            self._scoped(select(MemoryRow))
+            .where(MemoryRow.valid_to.is_(None), MemoryRow.superseded_by.is_(None))
+            .order_by(MemoryRow.round.desc(), MemoryRow.id)
+            .limit(limit)
+        )
+        return [_to_memory(row) for row in (await self._session.execute(statement)).scalars().all()]
+
+    async def as_of(self, round_number: int, *, limit: int = 100) -> list[Memory]:
+        """What this agent held to be true **at** a past round.
+
+        The question bi-temporality exists to answer, and the reason revision
+        closes rows instead of deleting them.
+        """
+        statement = (
+            self._scoped(select(MemoryRow))
+            .where(
+                MemoryRow.valid_from <= round_number,
+                (MemoryRow.valid_to.is_(None)) | (MemoryRow.valid_to > round_number),
+            )
+            .order_by(MemoryRow.round.desc(), MemoryRow.id)
+            .limit(limit)
+        )
+        return [_to_memory(row) for row in (await self._session.execute(statement)).scalars().all()]
+
+    async def count(self) -> int:
+        statement = self._scoped(select(MemoryRow)).with_only_columns(func.count())
+        return int((await self._session.execute(statement)).scalar_one())
+
+    async def links_from(self, memory_id: UUID) -> list[MemoryLink]:
+        """Edges out of one of this agent's memories."""
+        if await self.get(memory_id) is None:
+            return []
+        rows = (
+            (
+                await self._session.execute(
+                    select(MemoryLinkRow).where(MemoryLinkRow.source_id == memory_id)
+                )
+            )
+            .scalars()
+            .all()
+        )
+        return [
+            MemoryLink(
+                id=row.id,
+                source_id=row.source_id,
+                target_id=row.target_id,
+                kind=row.kind,
+                reason=row.reason,
+            )
+            for row in rows
+        ]
+
+    # ------------------------------------------------------- beliefs and core
+
+    async def upsert_belief(self, belief: Belief) -> Belief:
+        """Revise a held belief, or file it for the first time.
+
+        Keyed on `(subject, predicate)`, which is what makes revision an update:
+        a confidence that moves is the same belief, not a competing one.
+        """
+        if belief.scope != self._scope:
+            raise ValueError(f"belief belongs to {belief.scope}, not {self._scope}")
+        values = {
+            "id": belief.id,
+            "run_id": belief.run_id,
+            "agent_id": belief.agent_id,
+            "subject": belief.subject,
+            "predicate": belief.predicate,
+            "object": belief.object,
+            "confidence": belief.confidence,
+            "evidence_memory_ids": [str(value) for value in belief.evidence_memory_ids],
+            "updated_round": belief.updated_round,
+        }
+        statement = (
+            insert(BeliefRow)
+            .values(values)
+            .on_conflict_do_update(
+                constraint="uq_beliefs_claim",
+                set_={
+                    "object": values["object"],
+                    "confidence": values["confidence"],
+                    "evidence_memory_ids": values["evidence_memory_ids"],
+                    "updated_round": values["updated_round"],
+                },
+            )
+            .returning(BeliefRow)
+        )
+        return _to_belief((await self._session.execute(statement)).scalar_one())
+
+    async def beliefs(self) -> list[Belief]:
+        statement = (
+            select(BeliefRow)
+            .where(
+                BeliefRow.run_id == self._scope.run_id,
+                BeliefRow.agent_id == self._scope.agent_id,
+            )
+            .order_by(BeliefRow.subject, BeliefRow.predicate)
+        )
+        return [_to_belief(row) for row in (await self._session.execute(statement)).scalars().all()]
+
+    async def core_memory(self) -> CoreMemory:
+        """This agent's always-in-context block, empty if it has never been set."""
+        row = await self._session.get(
+            AgentCoreMemoryRow, (self._scope.run_id, self._scope.agent_id)
+        )
+        if row is None:
+            return CoreMemory(run_id=self._scope.run_id, agent_id=self._scope.agent_id)
+        return CoreMemory(
+            run_id=row.run_id,
+            agent_id=row.agent_id,
+            block=row.block,
+            updated_round=row.updated_round,
+        )
+
+    async def write_core_memory(self, block: str, *, at_round: int) -> CoreMemory:
+        """Replace the block. The agent edits this itself, so the cap is enforced
+        by the domain object before the database ever sees it."""
+        core = CoreMemory(
+            run_id=self._scope.run_id,
+            agent_id=self._scope.agent_id,
+            block=block,
+            updated_round=at_round,
+        )
+        statement = insert(AgentCoreMemoryRow).values(
+            run_id=core.run_id,
+            agent_id=core.agent_id,
+            block=core.block,
+            updated_round=core.updated_round,
+        )
+        await self._session.execute(
+            statement.on_conflict_do_update(
+                index_elements=["run_id", "agent_id"],
+                set_={"block": core.block, "updated_round": core.updated_round},
+            )
+        )
+        return core

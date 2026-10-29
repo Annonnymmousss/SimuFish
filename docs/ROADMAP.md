@@ -342,18 +342,18 @@ instead of blindly appending.
 **Depends on:** 4. **Sessions:** 5–6.
 
 ### 5.0 Learn
-- [ ] Read: pgvector README (vector / `halfvec`, operators, HNSW vs IVFFlat, `ef_construction`, `m`, `hnsw.ef_search`, iterative scan in 0.8+)
-- [ ] Read: how Mem0 extracts and **reconciles** facts (`ADD/UPDATE/DELETE/NOOP`); Letta's core/archival/recall tiers; Zep's bi-temporal model (for Phase 7)
-- [ ] Read: FastEmbed usage + model cards for `bge-small-en-v1.5`
-- [ ] Answer in note: Why HNSW over IVFFlat here? What does `halfvec` cost in recall and save in memory? Why does an append-only memory store degrade an agent's behaviour over 20 rounds?
+- [x] Read: pgvector README (vector / `halfvec`, operators, HNSW vs IVFFlat, `ef_construction`, `m`, `hnsw.ef_search`, iterative scan in 0.8+)
+- [x] Read: how Mem0 extracts and **reconciles** facts (`ADD/UPDATE/DELETE/NOOP`); Letta's core/archival/recall tiers; Zep's bi-temporal model (for Phase 7)
+- [x] Read: FastEmbed usage + model cards for `bge-small-en-v1.5`
+- [x] Answer in note: Why HNSW over IVFFlat here? What does `halfvec` cost in recall and save in memory? Why does an append-only memory store degrade an agent's behaviour over 20 rounds?
 
 ### 5.1 Schema design
-- [ ] `memories`: id, run_id, agent_id, kind, text, embedding `halfvec(384)`, embedding_model, importance, round, source_event_ids[], provenance, access_count, last_accessed_round, decay, valid_from, valid_to, ingested_at, superseded_by, dedupe_key
-- [ ] `memory_links` (derived_from / contradicts / merged_into) — a tiny graph over memories
-- [ ] `beliefs`, `agent_core_memory` (one small editable block per agent), `embedding_cache`
-- [ ] FTS column: generated `tsvector` with weighted fields
-- [ ] Constraints: unique `(run_id, agent_id, dedupe_key)`; CHECKs on ranges; partial index on `valid_to IS NULL`
-- [ ] Namespace discipline: **every** query is scoped by `(run_id, agent_id)` — enforced in the repository, not by convention
+- [x] `memories`: id, run_id, agent_id, kind, text, embedding `halfvec(384)`, embedding_model, importance, round, source_event_ids[], provenance, access_count, last_accessed_round, decay, valid_from, valid_to, ingested_at, superseded_by, dedupe_key
+- [x] `memory_links` (derived_from / contradicts / merged_into) — a tiny graph over memories
+- [x] `beliefs`, `agent_core_memory` (one small editable block per agent), `embedding_cache`
+- [x] FTS column: generated `tsvector` with weighted fields
+- [x] Constraints: unique `(run_id, agent_id, dedupe_key)`; CHECKs on ranges; partial index on `valid_to IS NULL`
+- [x] Namespace discipline: **every** query is scoped by `(run_id, agent_id)` — enforced in the repository, not by convention
 
 ### 5.2 Embedding service
 - [ ] FastEmbed wrapper: lazy model load, batch encode, normalize, 384-d assertion
