@@ -19,6 +19,7 @@ from app.core.logging import configure_logging, get_logger
 from app.core.middleware import RequestContextMiddleware
 from app.core.tracing import configure_tracing, shutdown_tracing
 from app.infra.db import Database
+from app.infra.repositories.embedding_cache import PostgresEmbeddingCache
 from app.infra.repositories.llm_cache import PostgresCacheStore
 from app.infra.repositories.llm_ledger import PostgresLedger
 from app.infra.repositories.llm_usage import PostgresDailyCounters
@@ -67,7 +68,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.checkpointer = await resources.enter_async_context(pooled_checkpointer(settings))
         # Loaded here rather than on first use: a 70 MB download in the middle of
         # a graph looks exactly like a hung node.
-        app.state.embedder = await build_embedder(settings)
+        # Vectors are cached by content hash, so a replayed round and a second
+        # run of the same scenario embed nothing twice.
+        app.state.embedder = await build_embedder(
+            settings, cache=PostgresEmbeddingCache(app.state.db)
+        )
         app.state.world_build = WorldBuildService(
             app.state.llm,
             app.state.checkpointer,

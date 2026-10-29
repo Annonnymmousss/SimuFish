@@ -5,6 +5,45 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 5 — Memory I: schema, write path, storage engineering
+- 5.2 Embedding service (`app/memory/embeddings.py`, `app/infra/repositories/embedding_cache.py`,
+  `scripts/embedding_bench.py`, `scripts/reembed.py`, `docs/notes/05-memory-storage-and-write-path.md`).
+  A content-addressed cache in front of the existing fastembed wrapper, a benchmark, and the
+  re-embedding tool written before it is needed.
+  - **fastembed already returns unit vectors** — measured, norm 1.000000 for a one-character text
+    and a 900-character one. Normalisation stayed in the encoder anyway: the guarantee is "every
+    vector leaving an `Embedder` has norm 1", which is what makes cosine distance and inner
+    product the same ranking, and it has to survive a model swap to one that does not normalise.
+    The existing test double had to learn a dot product to keep testing it.
+  - **Keyed by `(sha256 of the exact text, model)`.** A hash of the input is a fact about the
+    input, so the cache cannot serve a stale answer. Deliberately *not* whitespace-normalised,
+    unlike `dedupe_key`: two spellings are one memory but two model inputs, and folding them would
+    serve one's vector for the other.
+  - **Two savings, counted separately.** The store removes work repeated across rounds and runs;
+    in-batch deduplication removes work repeated inside one call, which is the common case when
+    sixteen agents compress the same event to the same sentence. `hits` and `deduped` are separate
+    counters because one hit-rate number would hide which mechanism earned the saving.
+  - **Measured, and it changed the write path's design.** 383 texts/s at batch 32 but only 165/s
+    at batch 1 — the same work costs **2.3× more** handed over one text at a time, so a round
+    embeds once for all sixteen agents rather than once per agent. 1,000 texts take 2.9 s cold and
+    48 ms warm from Postgres (64×), which also settles that embedding belongs inline in the round:
+    a round's ~50 observations cost ~140 ms, less than a single model call, so a background worker
+    would add a queue and a "vector not ready" state to save a tenth of a second.
+  - **What half precision costs, now rather than in Phase 6.** A `halfvec` round trip moves a
+    vector's similarity with itself by a median of 2.4e-5 and at most 1.1e-4 — a reordering would
+    need two neighbours closer than that, which is a tie, not a ranking. And a cache hit stores
+    *exactly* what a miss would: the memory column is `halfvec` too, so `half -> float -> half`
+    is a fixed point, tested rather than argued.
+  - **A cache failure degrades instead of failing a round**, because the vectors are reproducible
+    from the model — the same reasoning that already makes an unloadable model return `None`. A
+    stored vector of the wrong width is dropped and recomputed rather than served, since one model
+    name holding two encoders' vectors is a half-finished re-embedding, and serving it would push
+    a 768-d vector at a 384-d column three layers away.
+  - `scripts/reembed.py` is **resumable by construction** — it selects rows whose
+    `embedding_model` is not the configured one, so interrupting it loses a batch, not the run —
+    and it refuses a dimension change outright, because that needs a column migration and an index
+    rebuild rather than a thousand failed rows. It is also the one tool that deliberately crosses
+    every namespace, which is why it does not use `MemoryRepository`.
+  - 28 tests (21 unit, 7 integration) and `make bench-embeddings` / `make reembed`.
 - 5.1 Memory schema (`app/domain/memory.py`, `alembic/versions/0011_memory_layer.py`,
   `app/infra/repositories/memories.py`). Five tables — `memories`, `memory_links`, `beliefs`,
   `agent_core_memory`, `embedding_cache` — plus the vocabulary the write path will build and a

@@ -9,7 +9,7 @@ LANGFUSE_COMPOSE_URL ?= https://raw.githubusercontent.com/langfuse/langfuse/main
 OBS_COMPOSE := docker compose -p simufish-obs -f docker-compose.langfuse.yml -f docker-compose.observability.yml
 WEB_PORT ?= 3000
 
-.PHONY: help install up down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability llm-smoke record types eval eval-agent clean
+.PHONY: help install up down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability bench-embeddings reembed llm-smoke record types eval eval-agent clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -99,6 +99,12 @@ seed: ## Insert demo scenarios
 
 bench-durability: ## Measure the cost of each checkpoint durability mode
 	$(UV) run python -m scripts.durability_bench
+
+bench-embeddings: ## Measure embedding throughput, cache saving and halfvec drift
+	$(UV) run python -m scripts.embedding_bench
+
+reembed: ## Re-embed memories after an embedding model change (add ARGS=--dry-run)
+	$(UV) run python -m scripts.reembed $(ARGS)
 
 llm-smoke: ## One real call per configured LLM provider (uses free-tier quota)
 	$(UV) run python -m scripts.llm_smoke $(m)
