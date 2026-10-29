@@ -356,10 +356,10 @@ instead of blindly appending.
 - [x] Namespace discipline: **every** query is scoped by `(run_id, agent_id)` — enforced in the repository, not by convention
 
 ### 5.2 Embedding service
-- [ ] FastEmbed wrapper: lazy model load, batch encode, normalize, 384-d assertion
-- [ ] `embedding_cache` keyed by `(text_sha256, model)`; hit-rate metric
-- [ ] Versioning plan: `embedding_model` stored per row + a re-embed migration script (write it now, run it never — or run it when you swap models)
-- [ ] Benchmark: throughput for 1k texts on your CPU, recorded in the note
+- [x] FastEmbed wrapper: lazy model load, batch encode, normalize, 384-d assertion
+- [x] `embedding_cache` keyed by `(text_sha256, model)`; hit-rate metric
+- [x] Versioning plan: `embedding_model` stored per row + a re-embed migration script (write it now, run it never — or run it when you swap models)
+- [x] Benchmark: throughput for 1k texts on your CPU, recorded in the note
 
 ### 5.3 Index & query engineering
 - [ ] Create HNSW (`m=16, ef_construction=100`) on `halfvec` + GIN on the `tsvector`
