@@ -4,6 +4,54 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
+### Phase 5 — Memory I: schema, write path, storage engineering
+- 5.1 Memory schema (`app/domain/memory.py`, `alembic/versions/0011_memory_layer.py`,
+  `app/infra/repositories/memories.py`). Five tables — `memories`, `memory_links`, `beliefs`,
+  `agent_core_memory`, `embedding_cache` — plus the vocabulary the write path will build and a
+  repository that cannot read outside one agent's namespace.
+  - **The scope is a constructor argument, not a method parameter.** `MemoryRepository(session,
+    scope)` has no method that takes a run or an agent id, and every read goes through one
+    `_scoped()` helper. Cross-agent leakage is the failure that invalidates every result the
+    simulator produces — an agent acting on what a rival privately knew is indistinguishable from
+    an agent inferring well — and it is silent when it happens. "Remember to filter by agent" is
+    one forgotten `where` away from wrong output, so the filter is somewhere it cannot be
+    forgotten. The cost is real: two agents means two repositories. That friction is the point.
+    The property is tested the only way that means anything — a repository scoped to one agent
+    asking for another agent's row **by id** and getting nothing back.
+  - **Two clocks, because a memory store has to answer questions about the past.**
+    `valid_from`/`valid_to` are rounds (world time: when the remembered thing was true);
+    `ingested_at` is a timestamp (system time: when we learned it). Phase 7's revision closes a
+    row rather than deleting it, so `as_of(4)` still returns what the agent believed in round 4
+    after round 6 replaced it. An append-only store cannot distinguish "was true then" from "is
+    true now", which is exactly how a 20-round agent ends up acting on stale prices.
+  - **`halfvec(384)` over `vector(384)`**: 768 bytes a row instead of 1,536, which halves the HNSW
+    index too — and the index staying in memory is what makes retrieval fast. The recall cost is
+    5.3's measurement, not an assumption.
+  - **No HNSW or GIN index in this migration.** Both are 5.3, after the bulk load: building HNSW
+    before inserting 50k rows is slower *and* gives a worse graph. What is here are the two
+    indexes a correctness property leans on — the `(run_id, agent_id, round)` namespace index and
+    a partial index over open memories, which by round 20 are a minority of rows.
+  - **The dedupe key deliberately excludes the round.** `hash(agent, sorted source events,
+    normalised text)` — a replayed round recomputes the same key and must collide, which is what
+    makes replay idempotent without the write path reading before writing. Insertion is
+    `ON CONFLICT DO NOTHING` on the unique constraint rather than a prior `SELECT`, because two
+    workers can both find nothing and both insert; the constraint is the only arbiter that cannot
+    be raced.
+  - Bounds live in both the domain object and the schema: text 1–2,000 chars (an embedding model
+    truncates at 512 tokens, so a longer memory would be stored and never retrieved), core block
+    ≤ 1,000 chars (a context budget, since it is in every prompt that agent sends), importance
+    1–10, decay 0–1, validity that cannot run backwards, no self-supersede, no self-link. Both
+    layers check because the domain object is what the write path builds and the constraint is
+    what survives a caller who bypasses it.
+  - FTS is a generated `tsvector` column rather than a trigger, so no code path can forget to
+    update it; weighted even with one field so adding a reflection summary later is a migration
+    rather than a re-weighting of everything already stored.
+  - 45 tests (26 unit on the vocabulary, 19 integration against real Postgres and pgvector
+    **0.8.6**): leakage, cross-run isolation, a link that cannot join two namespaces, double-write
+    creating no duplicates, the past still answerable after a close, a 384-d `halfvec` round-trip,
+    a wrong-size vector refused, and the generated column matching `discount` against
+    "discounted".
+
 ### Phase 4 — World Builder & knowledge graph
 - 4.6 Extraction evals (`tests/evals/test_extraction.py`, `scoring.py`, `cases/extraction.yaml`,
   `test_extraction_ablation.py`). Three hand-labelled scenarios, scored through the **whole**

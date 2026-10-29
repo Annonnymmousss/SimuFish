@@ -6,12 +6,14 @@ import uuid
 from datetime import date as date_type
 from datetime import datetime
 
+from pgvector.sqlalchemy import HALFVEC
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Date,
     DateTime,
     Float,
+    ForeignKey,
     Integer,
     String,
     Text,
@@ -23,6 +25,9 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.infra.db import Base
+
+#: `bge-small-en-v1.5`, and the one number every vector column agrees on.
+EMBEDDING_DIMENSIONS = 384
 
 
 class TimestampMixin:
@@ -142,6 +147,166 @@ class LLMCacheRow(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class MemoryRow(Base):
+    """One thing an agent remembers.
+
+    Two clocks: `valid_from`/`valid_to` are rounds — when the remembered thing was
+    true of the world — while `ingested_at` is when we learned it. Revision closes
+    a row rather than editing it, so a question asked of round 5 still sees what
+    was believed then.
+
+    `embedding` is `halfvec`: half the bytes per row, half the index, and the
+    index is the thing that has to stay in memory for retrieval to be quick. What
+    that costs in recall is 5.3's measurement rather than this file's assumption.
+    """
+
+    __tablename__ = "memories"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('observation', 'reflection', 'belief', 'semantic')", name="kind_is_known"
+        ),
+        CheckConstraint("char_length(text) BETWEEN 1 AND 2000", name="text_is_bounded"),
+        CheckConstraint("importance BETWEEN 1 AND 10", name="importance_in_range"),
+        CheckConstraint("round >= 0 AND valid_from >= 0", name="rounds_are_not_negative"),
+        CheckConstraint("decay BETWEEN 0 AND 1", name="decay_is_a_fraction"),
+        CheckConstraint("access_count >= 0", name="access_count_is_not_negative"),
+        CheckConstraint(
+            "valid_to IS NULL OR valid_to >= valid_from", name="validity_does_not_run_backwards"
+        ),
+        CheckConstraint("superseded_by IS NULL OR superseded_by <> id", name="no_self_supersede"),
+        UniqueConstraint("run_id", "agent_id", "dedupe_key", name="uq_memories_dedupe"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    agent_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    #: Nullable while a batch is in flight: the row is written, then embedded.
+    embedding: Mapped[list[float] | None] = mapped_column(
+        HALFVEC(EMBEDDING_DIMENSIONS), nullable=True
+    )
+    embedding_model: Mapped[str | None] = mapped_column(String(128))
+    importance: Mapped[int] = mapped_column(Integer, nullable=False)
+    round: Mapped[int] = mapped_column(Integer, nullable=False)
+    source_event_ids: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, server_default=sql_text("'[]'::jsonb")
+    )
+    provenance: Mapped[dict[str, object]] = mapped_column(
+        JSONB, nullable=False, server_default=sql_text("'{}'::jsonb")
+    )
+    access_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=sql_text("0"))
+    last_accessed_round: Mapped[int | None] = mapped_column(Integer)
+    decay: Mapped[float] = mapped_column(Float, nullable=False, server_default=sql_text("1.0"))
+    valid_from: Mapped[int] = mapped_column(Integer, nullable=False)
+    valid_to: Mapped[int | None] = mapped_column(Integer)
+    ingested_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    superseded_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("memories.id", ondelete="SET NULL")
+    )
+    dedupe_key: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class MemoryLinkRow(Base):
+    """An edge between two memories: how one came from, or contradicts, another."""
+
+    __tablename__ = "memory_links"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('derived_from', 'contradicts', 'merged_into')", name="kind_is_known"
+        ),
+        CheckConstraint("source_id <> target_id", name="no_self_link"),
+        UniqueConstraint("source_id", "target_id", "kind", name="uq_memory_links_edge"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    source_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("memories.id", ondelete="CASCADE"), nullable=False
+    )
+    target_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("memories.id", ondelete="CASCADE"), nullable=False
+    )
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class BeliefRow(Base):
+    """What an agent holds to be true, as a revisable triple.
+
+    Unique on `(run, agent, subject, predicate)` so Phase 7's revision finds the
+    held belief and updates it, rather than filing a second opinion beside it.
+    """
+
+    __tablename__ = "beliefs"
+    __table_args__ = (
+        CheckConstraint("confidence BETWEEN 0 AND 1", name="confidence_is_a_fraction"),
+        CheckConstraint("updated_round >= 0", name="round_is_not_negative"),
+        UniqueConstraint("run_id", "agent_id", "subject", "predicate", name="uq_beliefs_claim"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    agent_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    subject: Mapped[str] = mapped_column(String(200), nullable=False)
+    predicate: Mapped[str] = mapped_column(String(120), nullable=False)
+    object: Mapped[str] = mapped_column(String(500), nullable=False)
+    confidence: Mapped[float] = mapped_column(Float, nullable=False)
+    evidence_memory_ids: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, server_default=sql_text("'[]'::jsonb")
+    )
+    updated_round: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+
+class AgentCoreMemoryRow(Base):
+    """The one block always in an agent's context. Bounded by the schema, because
+    the bound is a context budget rather than a storage one."""
+
+    __tablename__ = "agent_core_memory"
+    __table_args__ = (
+        CheckConstraint("char_length(block) <= 1000", name="block_is_bounded"),
+        CheckConstraint("updated_round >= 0", name="round_is_not_negative"),
+    )
+
+    run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    agent_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    block: Mapped[str] = mapped_column(Text, nullable=False, server_default="")
+    updated_round: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=sql_text("0")
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+
+class EmbeddingCacheRow(Base):
+    """A vector by the hash of what produced it, per model.
+
+    The model is in the key because the same text under a different encoder is a
+    different vector, and conflating them is how a re-embedding migration
+    silently half-finishes.
+    """
+
+    __tablename__ = "embedding_cache"
+
+    text_sha256: Mapped[str] = mapped_column(String(64), primary_key=True)
+    model: Mapped[str] = mapped_column(String(128), primary_key=True)
+    embedding: Mapped[list[float]] = mapped_column(HALFVEC(EMBEDDING_DIMENSIONS), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
 
 
 class WorldRow(Base):
