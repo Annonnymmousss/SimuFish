@@ -362,11 +362,14 @@ instead of blindly appending.
 - [x] Benchmark: throughput for 1k texts on your CPU, recorded in the note
 
 ### 5.3 Index & query engineering
-- [ ] Create HNSW (`m=16, ef_construction=100`) on `halfvec` + GIN on the `tsvector`
-- [ ] Measure: index build time, index size, p50/p95 latency at 1k / 10k / 50k rows
-- [ ] Sweep `hnsw.ef_search` ∈ {20,40,80,160} → recall-vs-latency curve (recall measured against exact `ORDER BY` brute force)
-- [ ] `EXPLAIN (ANALYZE, BUFFERS)` on the main query; confirm index usage with filters (iterative scan)
-- [ ] Record the chosen operating point and why
+- [~] GIN on the `tsvector` created (`0012`). **HNSW deliberately not created** — measured at
+      recall 0.068 under the per-agent filter against an exact scan's 1.000 at 1.1 ms, so it
+      would be slower *and* wrong; the DDL and the row count that would justify it are
+      recorded in `0012` and the note. `make bench-index` reproduces the measurement.
+- [x] Measure: index build time, index size, p50/p95 latency at 1k / 10k / 50k rows
+- [x] Sweep `hnsw.ef_search` ∈ {20,40,80,160} → recall-vs-latency curve (recall measured against exact `ORDER BY` brute force)
+- [x] `EXPLAIN (ANALYZE, BUFFERS)` on the main query; confirm index usage with filters (iterative scan)
+- [x] Record the chosen operating point and why
 
 ### 5.4 Write path
 - [ ] Visibility filter: given an event, which agents are an audience (public / dm / private)

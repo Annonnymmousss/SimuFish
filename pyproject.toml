@@ -26,6 +26,9 @@ dependencies = [
     "fastembed>=0.9.0",
     "networkx>=3.7",
     "pgvector>=0.5.1",
+    # Already present through fastembed; declared because the synthetic corpus and
+    # the index benchmark import it directly.
+    "numpy>=2.0",
 ]
 
 [dependency-groups]

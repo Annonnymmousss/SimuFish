@@ -21,9 +21,10 @@ the links between them land together or not at all.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import cast
 from uuid import UUID, uuid4
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -36,12 +37,25 @@ from app.domain.memory import (
     MemoryScope,
 )
 from app.infra.models import (
+    EMBEDDING_DIMENSIONS,
     AgentCoreMemoryRow,
     BeliefRow,
     MemoryLinkRow,
     MemoryRow,
 )
 from app.infra.repositories.base import SQLAlchemyRepository
+
+#: Rows per INSERT statement.
+#:
+#: Postgres accepts at most 32,767 bind parameters in a single statement, and a
+#: memory binds 17 of them — so one multi-row INSERT tops out at 1,927 memories
+#: and fails above that with a driver-level error that names neither the limit
+#: nor the caller. A thousand leaves room for a column to be added later without
+#: quietly re-introducing the ceiling.
+#:
+#: Found by a test that needed 2,500 rows to put Postgres over the threshold
+#: where it prefers an index, not by a round, which writes tens.
+_INSERT_CHUNK = 1_000
 
 
 def _to_memory(row: MemoryRow) -> Memory:
@@ -113,18 +127,24 @@ class MemoryRepository(SQLAlchemyRepository):
         recomputes the same keys, and checking first leaves a window in which two
         workers both find nothing and both insert. The unique constraint is the
         only arbiter that cannot be raced.
+
+        Written in chunks, all inside the caller's transaction, so a large batch
+        is still all-or-nothing. See `_INSERT_CHUNK` for why chunks exist at all.
         """
         rows = [self._row(memory) for memory in memories]
         if not rows:
             return []
-        statement = (
-            insert(MemoryRow)
-            .values(rows)
-            .on_conflict_do_nothing(constraint="uq_memories_dedupe")
-            .returning(MemoryRow)
-        )
-        inserted = (await self._session.execute(statement)).scalars().all()
-        return [_to_memory(row) for row in inserted]
+        inserted: list[Memory] = []
+        for start in range(0, len(rows), _INSERT_CHUNK):
+            statement = (
+                insert(MemoryRow)
+                .values(rows[start : start + _INSERT_CHUNK])
+                .on_conflict_do_nothing(constraint="uq_memories_dedupe")
+                .returning(MemoryRow)
+            )
+            batch = (await self._session.execute(statement)).scalars().all()
+            inserted.extend(_to_memory(row) for row in batch)
+        return inserted
 
     def _row(self, memory: Memory) -> dict[str, object]:
         if memory.scope != self._scope:
@@ -295,6 +315,76 @@ class MemoryRepository(SQLAlchemyRepository):
             )
             for row in rows
         ]
+
+    # ------------------------------------------------------- nearest neighbours
+
+    #: Nearest-neighbour retrieval for one agent, in two stages **on purpose**.
+    #:
+    #: `AS MATERIALIZED` forces the namespace restriction to be evaluated before
+    #: anything is ordered, so the distance comparison only ever runs over this
+    #: agent's open memories — a couple of thousand rows, which Postgres scans
+    #: exactly in about a millisecond.
+    #:
+    #: Without the fence the planner is free to answer the ordering from a vector
+    #: index if one exists, and 5.3 measured what that costs here: an HNSW index
+    #: walks a graph it cannot filter, so a search that returns 20 candidates from
+    #: 50,000 rows keeps only the one or two that belong to this agent. Recall at
+    #: `ef_search=20` was **0.068** — it silently drops nineteen of every twenty
+    #: correct memories, and an agent reasoning from a twentieth of its memory
+    #: looks thoughtful rather than broken.
+    #:
+    #: No such index is created today, exactly because of that measurement. The
+    #: fence is here so that adding one later for some other query — a whole-run
+    #: search, where it genuinely wins — cannot quietly degrade this one.
+    _NEAREST = text(
+        f"""
+        WITH scoped AS MATERIALIZED (
+            SELECT *
+            FROM memories
+            WHERE run_id = :run_id AND agent_id = :agent_id
+              AND valid_to IS NULL AND superseded_by IS NULL
+        )
+        SELECT *, embedding <=> CAST(:vector AS halfvec({EMBEDDING_DIMENSIONS})) AS distance
+        FROM scoped
+        WHERE embedding IS NOT NULL
+        ORDER BY distance
+        LIMIT :limit
+        """
+    )
+
+    async def nearest(
+        self, embedding: Sequence[float], *, limit: int = 10
+    ) -> list[tuple[Memory, float]]:
+        """This agent's open memories closest to `embedding`, nearest first.
+
+        Returns cosine distances alongside the memories, because Phase 6 scores
+        on them and recomputing a distance the database already calculated is
+        both slower and a second chance to disagree with it.
+
+        Rows with no vector yet are skipped rather than sorted last: a memory
+        written this round but not yet embedded is not "infinitely far away", it
+        is simply not comparable, and a null would sort into the results.
+        """
+        if not embedding:
+            return []
+        if len(embedding) != EMBEDDING_DIMENSIONS:
+            # Caught here rather than by Postgres, which would report a type
+            # mismatch naming neither the caller nor the model that produced it.
+            raise ValueError(f"expected {EMBEDDING_DIMENSIONS} dimensions, got {len(embedding)}")
+        rows = (
+            await self._session.execute(
+                self._NEAREST,
+                {
+                    "run_id": self._scope.run_id,
+                    "agent_id": self._scope.agent_id,
+                    "vector": "[" + ",".join(repr(float(value)) for value in embedding) + "]",
+                    "limit": limit,
+                },
+            )
+        ).all()
+        # The text query selects every column of `memories`, so each row carries
+        # the same attribute names the ORM row does and maps the same way.
+        return [(_to_memory(cast(MemoryRow, row)), float(row.distance)) for row in rows]
 
     # ------------------------------------------------------- beliefs and core
 

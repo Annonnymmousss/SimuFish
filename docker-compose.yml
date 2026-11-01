@@ -4,6 +4,11 @@ services:
   db:
     image: pgvector/pgvector:pg16
     container_name: simufish-db
+    # Docker's default /dev/shm is 64 MB, and a parallel HNSW build asks for a
+    # shared-memory segment sized from `maintenance_work_mem` — building the
+    # memory index with that raised fails with "No space left on device" on a
+    # machine with plenty of disk. Found by `make bench-index`, not by reasoning.
+    shm_size: 1gb
     environment:
       POSTGRES_USER: simufish
       POSTGRES_PASSWORD: simufish
