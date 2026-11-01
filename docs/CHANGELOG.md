@@ -5,6 +5,54 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 5 — Memory I: schema, write path, storage engineering
+- 5.3 Index & query engineering (`alembic/versions/0012_memory_indexes.py`,
+  `scripts/index_bench.py`, `scripts/synthetic.py`, `MemoryRepository.nearest()`,
+  `tests/integration/test_memory_retrieval.py`). The subphase asked which `ef_search` to pick;
+  the measurement answered a bigger question, so the deliverable is one index, not two.
+  - **No HNSW index, and that is the finding.** Every retrieval is scoped to one agent, which at
+    50k rows is ~2,200 open memories — so the candidate set is thousands, not fifty thousand, and
+    Postgres orders it **exactly in 1.1 ms (p95 1.2 ms)** against an exit criterion of 150 ms. An
+    HNSW search cannot filter as it walks its graph, so under that filter it returned **recall
+    0.068** at `ef_search=20`, 0.41 at 160, and 0.73 at 640 while being *slower* than the exact
+    scan. `ef_search` caps at 1000, so no setting fixes it. Unfiltered — the case the index is
+    built for — reaching 0.90 recall cost 3.4 ms against 6.1 ms exact: a 1.8x speed-up in exchange
+    for a tenth of every answer, 56 MB, and a rebuild obligation.
+  - **GIN *is* created, and the contrast is the lesson.** On a selective term it takes keyword
+    search from 1.3 ms to 0.3 ms for one agent and 6.4 ms to 0.3 ms across a run, for 3.9 MB — and
+    the planner uses it when the term is rare and declines it when it is in every row. Postgres
+    has statistics for a `tsquery` so its cost model chooses correctly; it has no way to know a
+    filter will discard most of what a vector index returns, so it chooses HNSW when it should
+    not. A well-behaved index can be left to the planner; a badly-behaved one must be kept out of
+    its reach.
+  - **Hence an optimisation fence in the one query that matters.** `nearest()` restricts to the
+    namespace inside `WITH ... AS MATERIALIZED`, so ordering can only run over this agent's open
+    rows. Unnecessary today, but it means adding HNSW later for the unscoped search cannot quietly
+    degrade per-agent retrieval — the failure mode being not slowness but fluent, confident,
+    differently-wrong behaviour from an agent reading a twentieth of its memory.
+  - **The corpus had to be built to a measurement before any of this meant anything.** Real
+    `bge-small` vectors sit in a narrow shell — all pairs p1 0.304, median 0.492, p99 0.688 over
+    135 real sentences — not spread out like uniform random vectors, where every top-10 is obvious
+    and recall numbers flatter the index. `scripts/synthetic.py` reproduces that distribution
+    (median 0.504) and prints its own statistics beside the real ones on every run.
+  - **Two benchmark bugs, both caught by instrumentation rather than inspection.** An index
+    leaked between sections and produced an "exact scan" of 140,000 vectors in 1.2 ms — about
+    128 GB/s, which is the only reason it was noticed; and several `recall@10 = 1.000` rows turned
+    out to be the planner declining the index rather than the index succeeding. Every vector index
+    is now dropped in one place, each baseline asserts its own plan, and the sweep reports which
+    plan it got.
+  - **A real bug in the write path, found by a test that needed a bigger corpus.**
+    `MemoryRepository.add()` built a single multi-row `INSERT`; Postgres caps bind parameters at
+    32,767, so with 17 columns it failed above 1,927 memories with a driver error naming neither
+    the limit nor the caller. Now chunked at 1,000 rows inside the caller's transaction.
+  - **And a test that proved nothing.** The first "retrieval stays exact with HNSW present" test
+    ran on 300 rows, where Postgres never picks the index anyway. Its companion now asserts the
+    planner *would* have used the index without the fence; the corpus sits at 2,500 because the
+    plan flips between 1,000 and 2,000.
+  - Also: `halfvec` ranking must be checked against `halfvec` arithmetic, not float64 — the two
+    disagreed at position 7 where the true gap was 2.4e-5 and half precision carries 6e-5. And a
+    raised `maintenance_work_mem` needs a matching `/dev/shm`: a parallel HNSW build failed with
+    "No space left on device" on Docker's default 64 MB, so `shm_size: 1gb` is now set.
+  - `make bench-index` reproduces all of it; 9 new integration tests.
 - 5.2 Embedding service (`app/memory/embeddings.py`, `app/infra/repositories/embedding_cache.py`,
   `scripts/embedding_bench.py`, `scripts/reembed.py`, `docs/notes/05-memory-storage-and-write-path.md`).
   A content-addressed cache in front of the existing fastembed wrapper, a benchmark, and the
