@@ -1,5 +1,5 @@
 # A memory store that can be asked about the past
-**Phase:** 5 · **Date:** 2026-11-01 · **In progress:** 5.1–5.3 landed
+**Phase:** 5 · **Date:** 2026-11-01 · **In progress:** 5.1–5.4 landed
 
 ## What problem does this solve?
 An agent that remembers everything it has ever seen behaves worse by round 20
@@ -9,8 +9,8 @@ hundred things it does not. Phase 5 is the storage underneath a memory that
 without losing either fact, and can be asked which it believed at the time.
 
 This note records the parts that are built: the schema (5.1), the embedding
-service (5.2) and the index engineering (5.3). The write path and the load
-harness follow.
+service (5.2), the index engineering (5.3) and the write path (5.4). The load
+harness follows.
 
 ## The schema (5.1)
 
@@ -278,6 +278,119 @@ a very long time: the 150 ms budget is not spent until roughly 1.5 million open
 memories for one agent.
 
 
+## The write path (5.4)
+
+```
+events ─▶ audience        who may remember this at all        pure, domain/
+       ─▶ compress        event → one sentence, their voice   pure, deterministic
+       ─▶ importance      one model call per (round, archetype)
+       ─▶ reconcile       against each agent's near neighbours, one call per candidate
+       ─▶ write           one transaction, chunked inserts, unique key arbitrates
+```
+
+**The audience rule is a pure function in `domain/`, and that placement is the
+point.** It is the most security-like decision in the system and it fails
+silently: an agent acting on a rival's private message is indistinguishable from
+an agent inferring well, and no test of *behaviour* catches it. As a total
+function of the event and the roster — no I/O, no model, no configuration — it can
+be exhausted by tests instead of sampled. Public reaches the roster, private
+reaches only the actor, a dm reaches the actor and the agents it named; every
+branch intersects with the roster, so an event naming an absent agent cannot
+conjure one and a fork with a smaller roster stops delivering to the agents it
+dropped. The actor is always in its own audience, which is what makes "I already
+tried lowering the price" possible.
+
+**Compression is deterministic, not a model call.** The roadmap warns against
+embedding raw events; it does not follow that the prose must be *generated*. The
+event already carries a one-sentence summary from whatever resolved it, so
+producing an observation is a change of grammatical person — "Beta Payroll cut
+its price" becomes "I did this: ..." for Beta and stays as it is for everyone
+else. A model call there would buy nothing and cost determinism, and determinism
+is load-bearing: the dedupe key hashes this text, so an unstable rendering makes
+a replayed round write duplicates. Whitespace is folded for the same reason.
+
+Two things are deliberately preserved. Entity names survive verbatim, because an
+observation reading "a competitor cut prices" can never be reconnected to the
+entity Phase 4 worked to make canonical. The event id travels in
+`source_event_ids`, *not* in the prose — it belongs to provenance, and embedded
+it would be treated as meaning.
+
+**Importance is scored per `(round, archetype)`.** A price cut means the same
+thing to all four SMB buyers, so scoring it four times buys the same answer four
+times. With 16 agents over 4 archetypes that is the difference between an
+affordable write path and an unaffordable one, and the exit criterion — at most
+one call per round per archetype — is a property of one function, asserted by a
+test that counts calls. Identical sentences collapse inside an archetype's batch
+too, so two buyers seeing one public event is one question.
+
+**The alignment check is the most important gate in the subphase.** A batch
+answer is useless unless it lines up with what was asked: a model that merges two
+similar observations or drops one it judged dull shifts every score after it onto
+the wrong memory. That is not a misjudged memory, it is a *confidently
+mislabelled* one, and nothing downstream could detect it. So the scorer requires
+exactly one entry per observation and quotes the mismatch back as a repair. The
+fallback has to be the right length for the same reason — a short fallback would
+make the caller's `zip` raise and turn a bad score into a failed round.
+
+**Reconciliation is the only per-candidate call, and it is skipped when there is
+nothing to reconcile.** No embedder, no reconciler, or no neighbour within
+`RECONCILE_DISTANCE` (0.35 cosine — closer than 5.3 measured a typical nearest
+neighbour at 0.30, and well inside the 0.49 median between unrelated sentences)
+all mean the same thing for the decision, and all are cheaper to answer in code.
+Round one therefore makes no reconciliation calls at all: an agent holding
+nothing has nothing to contradict.
+
+`UPDATE` and `DELETE` both *close* the old memory — `valid_to` set,
+`superseded_by` pointed at the replacement — so round 3's answer survives round 4
+correcting it. The difference between them is recorded rather than structural:
+the world changing is `merged_into`, the agent having been mistaken is
+`contradicts`, and the reason is stored in `provenance.decision_reason` so the
+inspector can show a human *why* a memory was retired. A decision with no reason
+is unauditable, and this is the subsystem most likely to be quietly wrong.
+
+Three asymmetries, all deliberate:
+
+- **Unsure means ADD.** A near-duplicate costs a row and some retrieval noise; a
+  wrong `NOOP` silently discards something the agent saw, and a wrong `UPDATE`
+  retires a memory that was still true. The prompt says so and the degraded
+  fallback does the same.
+- **A replacement must name what it replaces.** `UPDATE` without a target is
+  repaired, not tolerated — silently downgrading it to `ADD` would leave the
+  agent holding both prices while the logs claimed reconciliation had happened.
+  The model answers with a 1-based index into the list it was shown, which the
+  check bounds, so the writer is only ever handed the id of a row that really was
+  a candidate. Asking for a UUID instead invites a hallucinated one pointing at
+  no row at all.
+- **Closures apply only to memories that were actually inserted.** A duplicate
+  means this round already ran and its supersession was already applied; redoing
+  it would push `valid_to` into a round where the memory was no longer being
+  replaced, and the past would stop being answerable at the round where it
+  actually changed.
+
+**One transaction per round.** The memories, their embeddings, the closures and
+the links commit together or not at all — a half-written round would leave an
+agent holding a correction without the thing it corrected. The writer never
+commits; the service owns the boundary, and a test drives a reconciler that
+raises mid-round and then checks the round left no trace.
+
+**The scope still never travels as an argument.** The writer is handed a factory
+that builds a repository for one `(run, agent)`, because this is the one component
+that legitimately touches all sixteen agents in the same breath and so is exactly
+where 5.1's discipline would otherwise be undone.
+
+### When the budget runs out
+
+An exhausted budget, a daily quota or an unconfigured provider is a different
+failure from a model that answered badly — `run_structured` already repairs and
+degrades the second — so both callers catch `LLMError` and fall back. Importance
+falls back to a deliberately crude heuristic: base 4, +2 if the actor did it
+itself, +1 if private, +1 if it carries a number. The point is not accuracy but
+*ordering* — retrieval ranks on importance, and giving every memory a flat 5
+removes the signal entirely. The reason says "scored by heuristic", so a human
+reading the inspector can tell which memories a model weighted and which
+arithmetic did.
+
+
 ## What was got wrong first
 - **`postgresql.HALFVEC` does not exist.** The type comes from
   `pgvector.sqlalchemy`, not from SQLAlchemy's postgresql dialect. The error this
@@ -325,15 +438,30 @@ memories for one agent.
   assertion was asking it to agree with a calculation it never performed. There
   are now two tests: exact agreement at stored precision, and a separate one
   stating that full-precision disagreements only ever reorder ties.
+- **A reconciliation test that exercised no reconciliation.** The write path
+  only consults a reconciler when a neighbour is within 0.35 cosine, and the
+  test double returned near-orthogonal vectors — so every candidate
+  short-circuited to `ADD` and the test passed while running none of the code it
+  named. The same trap as the fence test in 5.3, found the same way: by an
+  assertion about the *decision* failing rather than by reading the double.
+- **And a test that asserted a `NOOP` on round one.** There was nothing held to
+  reconcile against, so the writer correctly never asked. The behaviour was
+  right; the test had to seed a round first. Worth keeping as a property in its
+  own right — an agent holding nothing costs no model calls.
 - **A raised `maintenance_work_mem` needs a matching `/dev/shm`.** Building HNSW
   with 512 MB failed on a machine with hundreds of gigabytes free: a parallel
   index build sizes a shared-memory segment from that setting, and Docker's
   default `/dev/shm` is 64 MB. `docker-compose.yml` now sets `shm_size: 1gb`.
 
 ## Open questions for the rest of Phase 5
-- What `hnsw.ef_search` operating point the recall-vs-latency curve justifies, and
-  whether iterative scan is needed once retrieval filters by agent (5.3).
-- Whether importance scoring per `(round, archetype)` is as good as per agent —
-  the roadmap asserts it is, at a seventh of the cost, and 5.4 should check.
-- How reconciliation decides `UPDATE` against `ADD` when a new observation is
-  merely more specific than an old one, rather than contradicting it (5.4).
+- Whether importance scoring per `(round, archetype)` is as *good* as per agent.
+  5.4 established that it is affordable and the exit criterion is met; whether
+  two SMB buyers with different histories would really assign the same weight to
+  the same event is an eval, not a benchmark, and belongs with Phase 8's.
+- How often reconciliation picks `UPDATE` when `ADD` was right, and the reverse.
+  The decisions are stored with reasons precisely so this can be graded rather
+  than guessed at, but nothing grades them yet.
+- Whether `RECONCILE_DISTANCE = 0.35` admits the right candidates. It is derived
+  from 5.3's measured geometry rather than tuned, and the honest test is how
+  often a true contradiction sits outside it.
+- Throughput and p95 under a real 50k corpus, which is 5.5.

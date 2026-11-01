@@ -20,7 +20,7 @@ the links between them land together or not at all.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import cast
 from uuid import UUID, uuid4
 
@@ -173,7 +173,7 @@ class MemoryRepository(SQLAlchemyRepository):
             "dedupe_key": memory.dedupe_key,
         }
 
-    async def set_embeddings(self, vectors: dict[UUID, Sequence[float]], *, model: str) -> int:
+    async def set_embeddings(self, vectors: Mapping[UUID, Sequence[float]], *, model: str) -> int:
         """Attach vectors to rows already written, scoped like everything else."""
         if not vectors:
             return 0

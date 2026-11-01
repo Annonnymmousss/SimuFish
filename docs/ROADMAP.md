@@ -372,12 +372,12 @@ instead of blindly appending.
 - [x] Record the chosen operating point and why
 
 ### 5.4 Write path
-- [ ] Visibility filter: given an event, which agents are an audience (public / dm / private)
-- [ ] Observation compression: event → one sentence in the agent's voice, with IDs preserved
-- [ ] **Importance scoring**: batched LLM call per (round, archetype) returning 1–10 + reason; cached; fallback heuristic if budget is exhausted
-- [ ] **Reconciliation** (Mem0-style): retrieve near neighbours → decide `ADD / UPDATE / DELETE / NOOP` with the reason stored
-- [ ] Idempotent writes via `dedupe_key = hash(agent, event_ids, text_norm)`; replay-safe
-- [ ] Batch insert with `execute_values`-style batching; one transaction per round
+- [x] Visibility filter: given an event, which agents are an audience (public / dm / private)
+- [x] Observation compression: event → one sentence in the agent's voice, with IDs preserved
+- [x] **Importance scoring**: batched LLM call per (round, archetype) returning 1–10 + reason; cached; fallback heuristic if budget is exhausted
+- [x] **Reconciliation** (Mem0-style): retrieve near neighbours → decide `ADD / UPDATE / DELETE / NOOP` with the reason stored
+- [x] Idempotent writes via `dedupe_key = hash(agent, event_ids, text_norm)`; replay-safe
+- [x] Batch insert with `execute_values`-style batching; one transaction per round
 
 ### 5.5 Load & correctness harness
 - [ ] Synthetic generator: 50k memories across 16 agents / 20 rounds
