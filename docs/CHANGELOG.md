@@ -5,6 +5,60 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 5 — Memory I: schema, write path, storage engineering
+- 5.4 Write path (`app/domain/events.py`, `app/memory/write.py`, `app/agents/reconcile.py`,
+  `BatchImportanceScorer`, `app/services/memory.py`, two new prompts, `reconcile` added to the
+  task registry). A round's events become per-agent memories: audience, compression, importance,
+  reconciliation, one transaction.
+  - **The audience rule is a pure function in `domain/`.** It is the most security-like decision
+    in the system and it fails silently — an agent acting on a rival's private message is
+    indistinguishable from an agent inferring well, and no test of behaviour catches it. Being a
+    total function of event and roster, it can be exhausted by tests rather than sampled. Every
+    branch intersects with the roster, so an event naming an absent agent cannot conjure one and a
+    fork with a smaller roster stops delivering to the agents it dropped.
+  - **Compression is deterministic, not a model call.** The event already carries a one-sentence
+    summary, so producing an observation is a change of grammatical person — the actor reads its
+    own move as "I did this", which is what lets it tell which of sixteen actors it is. A model
+    call there would buy nothing and cost determinism, and determinism is load-bearing: the dedupe
+    key hashes this text, so unstable rendering makes a replayed round write duplicates. Entity
+    names survive verbatim (an observation reading "a competitor" can never be reconnected to the
+    entity Phase 4 canonicalised); the event id travels in `source_event_ids`, not in the prose,
+    where it would be embedded as if it were meaning.
+  - **Importance is one call per `(round, archetype)`** — the exit criterion, now a property of one
+    function with a test that counts calls. Identical sentences collapse within an archetype's
+    batch, so two buyers seeing one public event is one question, not two.
+  - **The batch alignment check is the most important gate here.** A model that merges two similar
+    observations or drops a dull one shifts every later score onto the wrong memory: not a
+    misjudged memory but a *confidently mislabelled* one, undetectable downstream. The scorer
+    requires exactly one entry per observation and quotes the mismatch back as a repair — and the
+    degraded fallback must be the right length, or the caller's `zip` raises and a bad score
+    becomes a failed round.
+  - **Reconciliation is skipped when there is nothing to reconcile.** No embedder, no reconciler,
+    or no neighbour within 0.35 cosine all mean the same thing, and all are cheaper to answer in
+    code than with a model call — so round one makes no reconciliation calls at all. The threshold
+    comes from 5.3's measured geometry: closer than a typical nearest neighbour (0.30) and well
+    inside the 0.49 median between unrelated sentences.
+  - **UPDATE and DELETE close rather than delete**, so round 3 stays answerable after round 4
+    corrects it; the difference between them is recorded, not structural — the world changing is
+    `merged_into`, the agent having been wrong is `contradicts` — and the reason is stored in
+    provenance, because a decision with no reason is unauditable and this is the subsystem most
+    likely to be quietly wrong.
+  - **Three deliberate asymmetries.** Unsure means ADD, since a near-duplicate costs a row while a
+    wrong NOOP discards what the agent saw. A replacement must name what it replaces — UPDATE
+    without a target is repaired, not silently downgraded to ADD, which would leave the agent
+    holding both prices while the logs claimed otherwise; the model answers with a bounded index
+    into the list it was shown, so the writer only ever gets the id of a real candidate. And
+    closures apply only to rows actually inserted: redoing one on a replay would push `valid_to`
+    into a round where nothing was being replaced.
+  - **One transaction per round**, driven by a test whose reconciler raises mid-round and then
+    checks the round left no trace. The writer never commits; the service owns the boundary.
+  - **An exhausted budget degrades to ordered memory, not flat memory.** Both model-backed steps
+    catch `LLMError` — a different failure from a model that answered badly, which the structured
+    caller already repairs. Importance falls back to a crude heuristic whose purpose is *ordering*,
+    since retrieval ranks on importance and a flat 5 removes the signal; the reason says
+    "heuristic", so the inspector shows which memories a model weighted.
+  - 50 new tests (41 unit, 9 integration). Two of them were initially vacuous and said so: a
+    reconciliation test whose double returned near-orthogonal vectors exercised no reconciliation
+    at all, and a NOOP test asserted a decision that cannot happen on round one.
 - 5.3 Index & query engineering (`alembic/versions/0012_memory_indexes.py`,
   `scripts/index_bench.py`, `scripts/synthetic.py`, `MemoryRepository.nearest()`,
   `tests/integration/test_memory_retrieval.py`). The subphase asked which `ef_search` to pick;

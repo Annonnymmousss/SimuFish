@@ -75,6 +75,7 @@ def test_unroutable_tasks_are_reported_rather_than_crashing_startup() -> None:
     assert set(pool.unroutable_tasks()) == {
         "world_build",
         "importance",
+        "reconcile",
         "reflection",
         "report",
         "judge",

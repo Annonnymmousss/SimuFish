@@ -13,7 +13,20 @@ from zoneinfo import ZoneInfo
 from app.llm.errors import ModelNotAvailableError
 
 Provider = Literal["google", "groq", "ollama"]
-Task = Literal["world_build", "persona_turn", "importance", "reflection", "report", "judge"]
+Task = Literal[
+    "world_build",
+    "persona_turn",
+    "importance",
+    # Deciding what a new observation does to what an agent already believes.
+    # Its own task rather than part of `importance` because it is the most
+    # frequent call in the system — once per candidate memory per agent, where
+    # importance is once per archetype — so its model and its admission
+    # priority need to be tunable without moving the scorer too.
+    "reconcile",
+    "reflection",
+    "report",
+    "judge",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,6 +153,7 @@ TASK_MODELS: dict[Task, str] = {
     "world_build": "gemini-3.8-flash",
     "persona_turn": "openai/gpt-oss-20b",
     "importance": "gemini-3.5-flash-lite",
+    "reconcile": "gemini-3.5-flash-lite",
     "reflection": "gemini-3.5-flash-lite",
     "report": "gemini-3.8-flash",
     "judge": "gemini-3.5-flash-lite",
@@ -152,6 +166,9 @@ TASK_PRIORITY: dict[Task, int] = {
     "persona_turn": 10,
     "world_build": 20,
     "importance": 30,
+    # After importance, which feeds it, and before reflection: the next round's
+    # retrieval reads what this writes, so it holds up the loop.
+    "reconcile": 35,
     "reflection": 40,
     "judge": 50,
     "report": 60,
