@@ -9,7 +9,7 @@ LANGFUSE_COMPOSE_URL ?= https://raw.githubusercontent.com/langfuse/langfuse/main
 OBS_COMPOSE := docker compose -p simufish-obs -f docker-compose.langfuse.yml -f docker-compose.observability.yml
 WEB_PORT ?= 3000
 
-.PHONY: help install up down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability bench-embeddings bench-index load-test reembed llm-smoke record types eval eval-agent clean
+.PHONY: help install up down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability bench-embeddings bench-index load-test reembed llm-smoke record types eval eval-agent eval-retrieval clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -124,6 +124,9 @@ types: ## Regenerate platform/types/api.d.ts from the live OpenAPI schema
 
 eval: ## Run every eval suite from committed recordings (zero tokens)
 	SIMUFISH_LLM_MODE=replay_only $(UV) run pytest tests/evals -p no:randomly
+
+eval-retrieval: ## Retrieval probes over the golden run (needs `make up && make migrate`)
+	$(UV) run pytest tests/evals/test_retrieval_baseline.py -p no:randomly
 
 eval-agent: ## Eval the importance scorer and print its scorecard
 	SIMUFISH_LLM_MODE=replay_only $(UV) run pytest tests/evals/test_importance.py -q -s

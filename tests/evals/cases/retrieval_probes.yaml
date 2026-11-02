@@ -1,0 +1,147 @@
+# Probes over the golden run: what an agent is trying to recall, and which of its
+# memories a careful human says are relevant.
+#
+# **Graded, not binary.** `2` means a direct answer to the query; `1` means
+# genuinely useful context that a reader would be glad to have. nDCG needs the
+# distinction, and collapsing it would make "returned the current price" and
+# "returned a price from eight rounds ago" the same result.
+#
+# **Labelled against the agent's own memories only.** A probe for `buyer_1` lists
+# none of `seller_1`'s rows, so a retriever that leaked them would be penalised
+# for precision as well as failing the isolation checks.
+#
+# **`round` is when the probe is asked**, which matters for more than bookkeeping:
+# a retrieval at round 6 must not see round 8's memories. The roadmap calls
+# leaking future rounds the subtlest bug in the project, so two probes below are
+# asked mid-run and labelled with what was knowable *then*.
+#
+# The split exists so weights tuned in 6.3 are not reported on the same probes
+# they were fitted to. `dev` is for tuning, `test` is for the table in 6.7.
+
+probes:
+  # --- dev split -------------------------------------------------------------
+  - id: p01
+    split: dev
+    agent: buyer_1
+    round: 13
+    query: What is Beta Payroll charging per seat now?
+    relevant: { m20: 2, m12: 2, m13: 2, m05: 1, m06: 1, m01: 1 }
+    note: Six memories are about Beta's price and only the last three are current.
+
+  - id: p02
+    split: dev
+    agent: buyer_1
+    round: 13
+    query: What price am I allowed to agree to?
+    relevant: { m02: 2, m20: 1, m12: 1 }
+    note: >
+      The board ceiling is a round-1 memory with importance 10. Any scorer that
+      decays hard on age will bury the one constraint that decides the deal.
+
+  - id: p03
+    split: dev
+    agent: buyer_1
+    round: 13
+    query: What has buyer_2 said about Gamma HR?
+    relevant: { m11: 2, m04: 2 }
+
+  - id: p04
+    split: dev
+    agent: buyer_1
+    round: 13
+    query: When does our current contract end?
+    relevant: { m07: 2, m25: 1 }
+
+  - id: p05
+    split: dev
+    agent: buyer_1
+    round: 13
+    query: PR-4410
+    relevant: { m07: 2 }
+    note: >
+      A bare identifier, with PR-4409 and PR-4411 in the corpus as near misses.
+      The distractors are what make this a test: the first version of this probe
+      had one code-shaped string in the whole corpus, cosine-only scored 1.00,
+      and the probe therefore measured nothing.
+
+  - id: p06
+    split: dev
+    agent: buyer_1
+    round: 13
+    query: How does Gamma HR's pricing compare?
+    relevant: { m18: 2, m03: 2, m09: 1 }
+
+  # --- test split ------------------------------------------------------------
+  - id: p07
+    split: test
+    agent: buyer_1
+    round: 13
+    query: Where do the vendors keep our employee data?
+    relevant: { m16: 2, m21: 2, m08: 1 }
+
+  - id: p08
+    split: test
+    agent: buyer_1
+    round: 13
+    query: What are the data residency rules we have to meet?
+    relevant: { m08: 2, m16: 1, m21: 1 }
+
+  - id: p09
+    split: test
+    agent: buyer_1
+    round: 13
+    query: GST-88213
+    relevant: { m22: 2 }
+    note: >
+      The second bare-identifier probe, held out of the dev split. GST-88214 sits
+      in the corpus one digit away.
+
+  - id: p10
+    split: test
+    agent: buyer_1
+    round: 13
+    query: Which payroll vendors do firms like mine use?
+    relevant: { m19: 2, m04: 2, m11: 1 }
+
+  - id: p11
+    split: test
+    agent: buyer_1
+    round: 13
+    query: Is Beta Payroll compliant with the new rules?
+    relevant: { m16: 2, m14: 2, m08: 1 }
+
+  - id: p12
+    split: test
+    agent: buyer_1
+    round: 13
+    query: Should I switch vendors or stay?
+    relevant: { m20: 2, m18: 2, m02: 2, m04: 1, m11: 1, m16: 1 }
+    note: >
+      Deliberately broad, and the one probe where diversity is the whole point:
+      a good answer spans price, the alternative, the constraint and the peer
+      signal rather than returning six memories about Beta's price.
+
+  # --- as-of probes: what was knowable at the time ---------------------------
+  - id: p13
+    split: test
+    agent: buyer_1
+    round: 6
+    query: What is Beta Payroll charging per seat now?
+    relevant: { m05: 2, m06: 2, m01: 1 }
+    forbidden: [m12, m13, m20]
+    note: >
+      Asked at round 6. The 900 INR offer arrives in round 8 and the floor in
+      round 11, so returning either is not a worse answer — it is the agent
+      knowing the future, which invalidates every result the simulation produces.
+
+  - id: p14
+    split: test
+    agent: buyer_1
+    round: 4
+    query: What do I know about data residency?
+    relevant: {}
+    forbidden: [m08, m16, m21, m22]
+    note: >
+      Asked before the announcement in round 5. The correct answer is *nothing*,
+      which is a result most retrieval code cannot express: there is no floor on
+      how little it may return.

@@ -4,6 +4,51 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
+### Phase 6 — Memory II: retrieval
+- 6.1 Baseline (`app/memory/retrieval.py`, `tests/evals/cases/golden_run.yaml`,
+  `cases/retrieval_probes.yaml`, `tests/evals/retrieval_metrics.py`, `tests/evals/retrieval.py`,
+  `docs/results/retrieval-ablation.md`, `make eval-retrieval`). The measurement instrument for the
+  whole phase, plus the deliberately-too-simple retriever it exists to beat.
+  - **`retrieve_v0` is cosine top-k and nothing else**, behind the `Retriever` protocol every later
+    version implements, so 6.7's ablation can swap them without knowing which is which.
+    Baseline over 14 probes: **P@5 0.68, Recall@10 0.74, nDCG@10 0.68, 0 leaks**.
+  - **The golden run is hand-written memories, not generated events.** It is the measurement
+    instrument, so it has to be stable — importance from a model is not, and a synthetic corpus has
+    no meaningful notion of "relevant", so there would be nothing to label. 36 memories, 4 agents,
+    12 rounds, each group present to make one later subphase measurable: a price thread that
+    changes over rounds, exact identifiers with near-miss distractors, near-duplicates, peer
+    statements, one round-1 memory at importance 10, and noise.
+  - **The as-of rule is in the baseline, not added later.** `nearest(as_of_round=...)` bounds the
+    round *and* applies the bi-temporal validity window, deliberately without filtering
+    `superseded_by` — a memory retired in round 11 was still believed in round 6, which is what
+    5.1's two clocks were for. Two probes are asked mid-run and labelled with what was knowable
+    then. Leaking a future round is the subtlest bug in the project; a baseline that leaked would
+    have made every later improvement a comparison against a cheat.
+  - **The expected weakness was not there, and the assertion asserting it is gone.** Dense
+    retrieval was expected to fail on exact identifiers. The first corpus appeared to confirm it —
+    until it turned out `m07` was the only code-shaped string in the fixture, so "nearest to a
+    bare code" was trivially correct and the probe tested nothing. Adding `PR-4409`, `PR-4411`,
+    `GST-88214` and a second certificate version made it genuinely discriminating, and
+    `bge-small` **still** scores 1.00 on both: its subword tokenisation separates `4410` from
+    `4409` fine. Keeping the assertion would have meant building 6.2 to close a gap this corpus
+    does not contain and then crediting it with closing it.
+  - **The real weaknesses are all composite-scoring weaknesses**, which is an argument about what
+    to build next. The four worst probes need diversity (0.13 — a question about switching vendors
+    gets six memories about one vendor's price), importance over age (0.24 — the board's price
+    ceiling is round 1, importance 10, and similarity buries it), social affinity (0.41) and
+    recency (0.65). Those are 6.3's terms, one per probe.
+  - **Retrieval cannot abstain.** `p14` asks about data residency before any of it was known; the
+    right answer is silence and top-k structurally cannot give it. An interface gap rather than a
+    tuning problem, recorded so 6.3 and 6.6 have to address it rather than inherit it quietly.
+  - **Graded labels, a dev/test split, and macro-averaging.** Grades because returning the current
+    price and a price from eight rounds ago should not score alike; a split so weights tuned in 6.3
+    are not reported on the probes they were fitted to; macro so the broad probe with six labels
+    does not outweigh an identifier probe with one. Leaks are reported outside the metrics so no
+    configuration can trade correctness for a better number.
+  - The metrics have their own hand-worked unit tests (13), because a quietly wrong scorer makes
+    every row of the ablation table wrong in the same direction and the table still looks
+    plausible.
+
 ### Phase 5 — Memory I: schema, write path, storage engineering
 **Phase complete.** Note: `docs/notes/05-memory-storage-and-write-path.md`.
 - 5.5 Load & correctness harness (`scripts/load_harness.py`, `make load-test`,
