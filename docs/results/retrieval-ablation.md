@@ -5,8 +5,8 @@ One corpus, one set of labels, one command. Every row below is produced by
 `tests/evals/cases/golden_run.yaml` and the probes in
 `tests/evals/cases/retrieval_probes.yaml`.
 
-**Status: baseline, hybrid fusion and composite scoring.** Reranking is added by
-6.4 and the table is completed in 6.7.
+**Status: baseline, hybrid fusion, composite scoring and reranking.** The table
+is completed in 6.7.
 
 Weights are chosen on the **dev** split (6 probes) and reported on the **test**
 split (10 probes), which is the roadmap's own pitfall avoided: a configuration
@@ -39,6 +39,9 @@ All 16 probes:
 | `hybrid(RRF)` | 0.731 | **0.781** | **0.734** | 0 |
 | `hybrid + PRD §7.3 weights` | 0.610 | 0.760 | 0.647 | 0 |
 | `hybrid + composite (tuned on dev)` | 0.710 | 0.740 | 0.688 | 0 |
+| `cosine + rerank` | 0.729 | 0.854 | 0.777 | 0 |
+| `hybrid + rerank` | 0.729 | **0.854** | **0.777** | 0 |
+| `hybrid + rerank + MMR` | **0.765** | 0.792 | 0.728 | 0 |
 
 Held out — chosen on dev, reported on test (10 probes):
 
@@ -47,7 +50,9 @@ Held out — chosen on dev, reported on test (10 probes):
 | `cosine-only` | 0.687 | 0.767 | 0.654 |
 | `hybrid(RRF)` | 0.687 | **0.767** | **0.705** |
 | `hybrid + PRD §7.3 weights` | 0.620 | 0.733 | 0.613 |
-| `hybrid + composite (tuned)` | **0.707** | 0.733 | 0.687 |
+| `hybrid + composite (tuned)` | 0.707 | 0.733 | 0.687 |
+| `hybrid + rerank` | 0.633 | **0.767** | **0.712** |
+| `hybrid + rerank + MMR` | **0.707** | 0.750 | 0.646 |
 
 Embedder `bge-small-en-v1.5`, 384-d `halfvec`, exact scan within one agent's
 namespace (5.3), 36 memories across 4 agents and 12 rounds, 16 probes, RRF k=60,
@@ -57,9 +62,11 @@ Hybrid fusion is worth **+0.049 nDCG@10** over the baseline, concentrated rather
 than broad: six probes improve, three get worse, seven do not move.
 
 **Composite scoring does not improve on it**, on either split, and the PRD's
-published weights are the worst configuration measured. The recommended
-configuration after 6.3 is therefore `hybrid(RRF)` alone. See below — this is a
-result, not an omission.
+published weights are the worst configuration measured.
+
+**Reranking is the largest gain in the phase**: +0.092 nDCG@10 and +0.083
+Recall@10 over the baseline. The recommended configuration after 6.4 is
+`hybrid + rerank`. Two caveats qualify that, both measured and both below.
 
 ## Per-probe, nDCG@10
 
@@ -110,6 +117,66 @@ the dilution the tests fail and have to be retired deliberately.
 The honest summary of 6.2: fusion is worth about five points of nDCG here, it is
 decisive on exact lookups of near-identical strings, and it actively hurts broad
 queries until the query sent to the keyword half stops containing common words.
+
+## Reranking: the largest gain, and two caveats
+
+A cross-encoder is the first stage in the pipeline that reads the query *with*
+the candidate. Everything before it compares precomputed representations: an
+embedding made without seeing the query, a term count, properties of the memory.
+That is why the gain is here and not in the scoring terms — and also why it
+cannot replace retrieval, which is arithmetic rather than principle. Scoring one
+pair costs about a millisecond, so ranking 50,000 memories per agent per round
+would be a minute of CPU a turn. Recall comes from the cheap stage, precision
+from the expensive one.
+
+`ms-marco-MiniLM-L-6-v2` through fastembed rather than FlashRank: it is the model
+FlashRank defaults to, already available on the onnxruntime this project depends
+on, so it arrives with no new dependency. 80 MB, fetched once.
+
+**Latency, cold cache:** p50 **27.6 ms**, p95 **31.7 ms** end to end, against a
+120 ms budget for the rerank and 300 ms for retrieval overall. The rerank itself
+is 24 ms of that for 30 candidates. Results are cached by
+`(model, query, candidate texts in order)`, which cannot go stale because the
+pair is deterministic given the model.
+
+### Caveat 1: the P@5 exit criterion is not met
+
+Phase 6 asks for `hybrid+rerank` to beat `cosine-only` by **10 points of P@5**.
+It gains **1 point** over all probes, and is *worse* on the held-out split
+(0.633 against 0.687).
+
+The gain is real and it is in the other two metrics — nDCG +9.2 points,
+Recall@10 +8.3. P@5 simply has little room on this probe set: it is normalised by
+`min(5, labels)`, and most probes have one to three labelled memories that cosine
+already placed in the top five. What reranking fixes is the *ordering* within
+those five and what reaches the top ten at all.
+
+Meeting the criterion as written would need probes with more labelled memories
+each — a change to the measuring instrument, which must not be made in the same
+breath as reporting a result against it. A test asserts the shortfall so it
+cannot be quietly forgotten.
+
+### Caveat 2: the candidate window exceeds the corpus, so the two stages collapse
+
+`buyer_1` holds **27** retrievable memories and the candidate window is **30**.
+The shortlist is therefore the entire namespace, the cheap stage is bypassed, and
+`cosine+rerank` and `hybrid+rerank` come out **bit-identical** — which is how the
+problem was noticed rather than merely suspected. What the rerank rows above
+measure is a cross-encoder ranking a whole small corpus, not a two-stage
+pipeline.
+
+Narrowing the window below the corpus size restores the comparison, and the
+candidate stage does earn its place:
+
+| window = 12 over a corpus of 27 | P@5 | Recall@10 | nDCG@10 |
+|---|---|---|---|
+| `cosine + rerank` | 0.762 | 0.781 | 0.749 |
+| `hybrid + rerank` | **0.771** | **0.812** | **0.761** |
+
+Fusion feeds the cross-encoder a better twelve than dense search alone. That is
+the only evidence here for the two-stage design, and it is thin — one corpus, one
+window size. A larger golden run is the fix, and it is 6.7's business rather than
+something to change while quoting numbers from the current one.
 
 ## Composite scoring: what each term does, and why the total still loses
 

@@ -27,6 +27,7 @@ from app.llm.limits import RateLimiter
 from app.llm.pool import ProviderPool
 from app.llm.router import ModelRouter
 from app.memory.embeddings import build_embedder
+from app.memory.rerank import build_reranker
 from app.services.world_build import WorldBuildService
 
 _log = get_logger("app.main")
@@ -73,6 +74,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.embedder = await build_embedder(
             settings, cache=PostgresEmbeddingCache(app.state.db)
         )
+        # Warmed here for the same reason as the embedder: an 80 MB download in
+        # the middle of a round looks exactly like a hung node. A failure is
+        # logged and the handle is left as None, so retrieval falls back to the
+        # order its cheap stage produced.
+        app.state.reranker = await build_reranker(settings)
         app.state.world_build = WorldBuildService(
             app.state.llm,
             app.state.checkpointer,
@@ -92,6 +98,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             middleware=list(app.state.llm.middleware_names),
             llm_mode=settings.llm_mode,
             embeddings=getattr(app.state.embedder, "model", None),
+            reranker=getattr(app.state.reranker, "model", None),
             tracing=tracing_enabled,
         )
         try:
