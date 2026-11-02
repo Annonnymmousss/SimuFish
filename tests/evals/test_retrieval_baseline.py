@@ -35,7 +35,11 @@ from app.infra.db import Database
 from app.infra.repositories.embedding_cache import PostgresEmbeddingCache
 from app.infra.repositories.memories import MemoryRepository
 from app.memory.embeddings import build_embedder
-from app.memory.retrieval import CosineRetriever, RetrievalRequest
+from app.memory.retrieval import (
+    CosineRetriever,
+    HybridRetriever,
+    RetrievalRequest,
+)
 
 from tests.evals.retrieval import (
     GoldenRun,
@@ -123,6 +127,19 @@ class _SessionScopedStore:
             return await MemoryRepository(session, self._scope).nearest(
                 embedding, limit=limit, as_of_round=as_of_round
             )
+
+    async def hybrid(self, embedding: Any, keywords: str, **kwargs: Any) -> Any:
+        async with self._db.session() as session:
+            return await MemoryRepository(session, self._scope).hybrid(
+                embedding, keywords, **kwargs
+            )
+
+
+def hybrid_for(db: Database, embedder: Any) -> Any:
+    def build(scope: MemoryScope) -> HybridRetriever:
+        return HybridRetriever(_SessionScopedStore(db, scope), embedder)
+
+    return build
 
 
 async def test_the_golden_run_loads_as_frozen(
@@ -309,3 +326,94 @@ async def test_the_baseline_cannot_abstain(
     assert scores[0].returned > 0, "if this ever returns nothing, retrieval learned to abstain"
     assert scores[0].ndcg_at_10 == 0.0
     assert scores[0].clean, "it returned the wrong things, but not future ones"
+
+
+# ------------------------------------------------------- 6.2: hybrid, measured
+
+
+async def test_hybrid_beats_the_baseline_and_the_margin_is_recorded(
+    harness: tuple[Database, Any, GoldenRun], scorecard: dict[str, Any]
+) -> None:
+    """The comparison 6.2 exists to make, on the same corpus and labels.
+
+    Asserted as "better on nDCG, no worse on leaks" rather than against a target:
+    the exit criterion for the phase is about `hybrid+rerank`, which does not
+    exist yet, and pinning 6.2 to today's margin would fail the suite the next
+    time the embedder changes without telling anyone anything.
+    """
+    db, embedder, golden = harness
+    probes = load_probes()
+
+    _, baseline = await run_probes(cosine_for(db, embedder), golden, probes)
+    scores, hybrid = await run_probes(hybrid_for(db, embedder), golden, probes)
+
+    scorecard["retrieval hybrid (RRF) P@5"] = hybrid.precision_at_5
+    scorecard["retrieval hybrid (RRF) Recall@10"] = hybrid.recall_at_10
+    scorecard["retrieval hybrid (RRF) nDCG@10"] = hybrid.ndcg_at_10
+    scorecard["retrieval hybrid (RRF) leaks"] = hybrid.leaks
+    scorecard["retrieval hybrid nDCG@10 gain"] = hybrid.ndcg_at_10 - baseline.ndcg_at_10
+
+    assert hybrid.leaks == 0
+    assert hybrid.ndcg_at_10 > baseline.ndcg_at_10, (
+        "fusion did not improve the ranking; the keyword half is not earning its "
+        "place on this corpus and that should be reported, not assumed away"
+    )
+    assert len(scores) == len(probes)
+
+
+async def test_hybrid_wins_the_near_miss_identifier_probes(
+    harness: tuple[Database, Any, GoldenRun], scorecard: dict[str, Any]
+) -> None:
+    """Where the keyword half is unambiguously right.
+
+    `p15` asks for `GST-88214` with `GST-88213` in the corpus, and `p16` names
+    the invoice that is not the live renewal. Dense retrieval ranks the wrong one
+    first on both; exact matching does not. These two probes were added *because*
+    6.2's measurement found this disagreement — the earlier identifier probes ask
+    for the code whose memory is also the most semantically typical, and dense
+    retrieval handles those perfectly.
+    """
+    db, embedder, golden = harness
+    near_miss = [probe for probe in load_probes() if probe.id in ("p15", "p16")]
+
+    base_scores, base = await run_probes(cosine_for(db, embedder), golden, near_miss)
+    hybrid_scores, fused = await run_probes(hybrid_for(db, embedder), golden, near_miss)
+
+    scorecard["retrieval near-miss probes, cosine nDCG@10"] = base.ndcg_at_10
+    scorecard["retrieval near-miss probes, hybrid nDCG@10"] = fused.ndcg_at_10
+    assert fused.ndcg_at_10 > base.ndcg_at_10
+    assert all(score.ndcg_at_10 == 1.0 for score in hybrid_scores), (
+        "fusion should rank the exact match first on both"
+    )
+    assert any(score.ndcg_at_10 < 1.0 for score in base_scores), (
+        "if dense retrieval now handles these too, the probes no longer separate "
+        "the configurations and the case for the keyword half needs remaking"
+    )
+
+
+async def test_fusion_costs_precision_on_broad_common_word_queries(
+    harness: tuple[Database, Any, GoldenRun], scorecard: dict[str, Any]
+) -> None:
+    """The cost of OR semantics, recorded rather than hidden.
+
+    `keyword_query` joins terms with OR because ANDing a question matches nothing.
+    The price is that a query made of common words — "which payroll vendors do
+    firms like mine use" — pulls in every memory containing "payroll" or
+    "vendors", and `ts_rank` cannot tell which of them answers the question. On
+    this corpus that loses 0.22 nDCG on `p10` and 0.12 on `p02`.
+
+    This is what 6.5's query construction is for: the fix is to stop sending
+    common words to the keyword half, not to abandon fusion.
+    """
+    db, embedder, golden = harness
+    diluted = [probe for probe in load_probes() if probe.id in ("p02", "p10")]
+
+    _, base = await run_probes(cosine_for(db, embedder), golden, diluted)
+    _, fused = await run_probes(hybrid_for(db, embedder), golden, diluted)
+
+    scorecard["retrieval OR-dilution probes, cosine nDCG@10"] = base.ndcg_at_10
+    scorecard["retrieval OR-dilution probes, hybrid nDCG@10"] = fused.ndcg_at_10
+    assert fused.ndcg_at_10 < base.ndcg_at_10, (
+        "the dilution has gone away, so 6.5's query construction has one fewer "
+        "problem to solve and this test should be retired"
+    )

@@ -413,10 +413,14 @@ fusion and reranking, measured by ablation rather than vibes.
 - [x] Freeze a **golden run** fixture (events + memories) that every later experiment reuses
 
 ### 6.2 Hybrid search in one SQL statement
-- [ ] Vector CTE (HNSW) + FTS CTE (GIN, `plainto_tsquery`/`websearch_to_tsquery`) → RRF fusion → top-30 candidates
-- [ ] Hard filters pushed down: `run_id`, `agent_id`, `round <= t`, `valid_to IS NULL` (the "no peeking into the future" rule)
-- [ ] Verify index usage under filters; tune for iterative scan
-- [ ] Unit test proving a keyword-only match (a product code, a number) is retrieved that pure vector search misses
+- [x] Vector CTE + FTS CTE (`websearch_to_tsquery`) → RRF fusion (k=60) → top-30 candidates.
+      **No HNSW and no GIN in the plan**: both halves scan a materialised per-agent candidate
+      set, because 5.3 measured HNSW at recall 0.068 under this filter and the fence that keeps
+      it out is the same CTE that gives both halves one definition of the visibility predicate.
+- [x] Hard filters pushed down: `run_id`, `agent_id`, `round <= t`, `valid_to IS NULL` (the "no peeking into the future" rule)
+- [x] Plan verified by `EXPLAIN` in a test: the namespace index narrows, nothing reaches for a
+      vector index. Iterative scan is moot without an HNSW index to scan iteratively.
+- [x] Unit test proving a keyword-only match (a product code, a number) is retrieved that pure vector search misses
 
 ### 6.3 Composite scoring
 - [ ] Implement the PRD §7.3 score: relevance + recency decay + importance + **social affinity** + redundancy penalty
