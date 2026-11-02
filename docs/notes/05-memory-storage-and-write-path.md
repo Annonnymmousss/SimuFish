@@ -1,5 +1,5 @@
 # A memory store that can be asked about the past
-**Phase:** 5 · **Date:** 2026-11-01 · **In progress:** 5.1–5.4 landed
+**Phase:** 5 · **Date:** 2026-11-02 · **Complete**
 
 ## What problem does this solve?
 An agent that remembers everything it has ever seen behaves worse by round 20
@@ -8,9 +8,8 @@ hundred things it does not. Phase 5 is the storage underneath a memory that
 *reconciles* — one that can say a price was 1,100 in round 3 and is 900 now,
 without losing either fact, and can be asked which it believed at the time.
 
-This note records the parts that are built: the schema (5.1), the embedding
-service (5.2), the index engineering (5.3) and the write path (5.4). The load
-harness follows.
+The schema (5.1), the embedding service (5.2), the index engineering (5.3), the
+write path (5.4) and the load harness (5.5).
 
 ## The schema (5.1)
 
@@ -391,6 +390,97 @@ reading the inspector can tell which memories a model weighted and which
 arithmetic did.
 
 
+## Load and correctness at 50k (5.5)
+
+`make load-test` drives the **real write path** rather than inserting rows. That
+is the whole value of it: a harness that bulk-inserted into `memories` would
+measure Postgres, which 5.3 already did, while this measures what the simulation
+will run — the audience rule fanning one event out to sixteen agents,
+deterministic compression, per-archetype scoring, chunked inserts, one
+transaction per round. It exits non-zero on any failed assertion, so it can be a
+gate rather than a report.
+
+Two substitutions, both deliberate and both printed in the output. The scorer is
+the budget-exhausted **heuristic**, not a model: 50k memories would otherwise be
+thousands of scoring calls, which is neither affordable on a free tier nor the
+thing being measured — and it means the fallback path gets exercised at scale,
+which nothing else does. The embedder returns vectors from the fitted synthetic
+corpus rather than running fastembed, because embedding 50k texts takes about
+130 s at 5.2's measured throughput and would dominate a number meant to describe
+storage; the geometry is still the measured one, so retrieval latency is over
+realistically-packed vectors rather than over noise. Reconciliation is off for
+the same reason as the scorer. What the harness therefore does **not** cover is
+judgement quality — that is an eval, and it belongs with Phase 8's.
+
+### Numbers, on this machine
+
+| | |
+|---|---:|
+| memories written | **50,982** |
+| through the full write path | **2,635 / s** (19.4 s) |
+| one round (216 events → ~2,550 memories) | 969 ms median, 1,064 ms worst |
+| single-agent retrieval p50 | **3.4 ms** |
+| single-agent retrieval p95 | **3.6 ms** (budget 150 ms) |
+| retrieval worst of 200 | 5.1 ms |
+| agents checked for leakage | 16, **0 leaks** |
+| memories written by a full replay | **0** |
+
+A round at this volume is ten times what a real round produces — sixteen agents
+make roughly sixteen events, not two hundred — which is the point of a load test.
+At realistic volume a round's memory write is tens of milliseconds, against the
+seconds a round spends waiting on models.
+
+**The leakage check is deliberately asymmetric.** "Every row this repository
+returned belongs to this agent" is the weak half: a filter that works is expected
+to return only owned rows. The half that matters asks for another agent's row **by
+primary key**, across all 16 agents against each other, because that is how a
+filter gets bypassed in practice. Both halves pass, and the repository's
+constructor-scoping is what makes the second one structurally hard to break.
+
+**The replay check re-runs every round, not one.** The generator is deterministic
+in `(round, seed)` for exactly that reason — a generator that produced different
+events the second time would make the check meaningless rather than failing it.
+
+## What the harness found
+
+**Deleting a run was quadratic.** The 50k corpus wrote in 18.6 s and then sat for
+over ninety seconds trying to delete itself. `memories.superseded_by` references
+`memories.id` — that self-reference is what makes revision a chain rather than a
+deletion — and a foreign key is enforced in both directions, so every deleted row
+makes Postgres ask "does anything still point at this?". With no index on the
+referencing column, each of those questions is a full table scan. Measured
+cleanly, both ways:
+
+| rows | DELETE without the index | with it | ratio |
+|---|---:|---:|---:|
+| 5,000 | 0.35 s | 21.7 ms | 16x |
+| 20,000 | 11.14 s | 83.7 ms | 133x |
+
+Four times the rows cost thirty-two times the time — the quadratic shape showing
+itself — and with the index the same work is linear. Migration `0013` adds a
+partial index on `superseded_by IS NOT NULL`: most memories are never superseded,
+so it stays small, and the foreign-key check looks for `superseded_by = <id>`,
+which implies not-null, so the planner can prove the partial index applies. That
+last part was verified by measurement rather than assumed, because it is exactly
+the kind of thing that silently does not happen.
+
+This matters past a benchmark's tidy-up. Deleting a run is an ordinary operation —
+a cancelled experiment, a cleanup, a deletion request — and one that takes ninety
+seconds per 50k rows is one that gets a timeout wrapped around it instead of an
+index. Nothing in 5.1–5.4 would have surfaced it: every test until now worked on
+tens of rows, where the scan is free.
+
+## Phase 5 exit criteria
+
+| criterion | status |
+|---|---|
+| 50k memories stored; p95 single-agent retrieval < 150 ms | **met** — 50,982 stored, p95 3.6 ms |
+| Recall-vs-`ef_search` curve plotted and a choice justified | **met** — the curve is in 5.3, and the choice it justifies is *no vector index*: recall 0.068 under the per-agent filter against an exact scan's 1.000 at 1.1 ms |
+| Replaying a whole round twice creates zero duplicate memories | **met** — all 20 rounds replayed, 0 written, row count unchanged |
+| Leakage test passes (an agent can never read another's rows) | **met** — 16 agents, each asked for every other's rows by primary key |
+| Importance-scoring LLM calls ≤ 1 per round per archetype | **met** — a property of one function, asserted by a test that counts calls |
+
+
 ## What was got wrong first
 - **`postgresql.HALFVEC` does not exist.** The type comes from
   `pgvector.sqlalchemy`, not from SQLAlchemy's postgresql dialect. The error this
@@ -448,12 +538,17 @@ arithmetic did.
   reconcile against, so the writer correctly never asked. The behaviour was
   right; the test had to seed a round first. Worth keeping as a property in its
   own right — an agent holding nothing costs no model calls.
+- **A harness that hung on its own cleanup.** The quadratic delete above looked
+  at first like a deadlock — the process sat at 0% CPU for ninety seconds — and
+  the thing that identified it was `pg_stat_activity`, which showed the query
+  *active* rather than waiting on a lock. Worth remembering: 0% CPU in the client
+  says nothing about what the server is doing.
 - **A raised `maintenance_work_mem` needs a matching `/dev/shm`.** Building HNSW
   with 512 MB failed on a machine with hundreds of gigabytes free: a parallel
   index build sizes a shared-memory segment from that setting, and Docker's
   default `/dev/shm` is 64 MB. `docker-compose.yml` now sets `shm_size: 1gb`.
 
-## Open questions for the rest of Phase 5
+## Open questions, now Phase 5 is done
 - Whether importance scoring per `(round, archetype)` is as *good* as per agent.
   5.4 established that it is affordable and the exit criterion is met; whether
   two SMB buyers with different histories would really assign the same weight to
@@ -464,4 +559,11 @@ arithmetic did.
 - Whether `RECONCILE_DISTANCE = 0.35` admits the right candidates. It is derived
   from 5.3's measured geometry rather than tuned, and the honest test is how
   often a true contradiction sits outside it.
-- Throughput and p95 under a real 50k corpus, which is 5.5.
+- What the write path costs with reconciliation *on*. The harness measures it
+  off, because reconciliation is one model call per candidate memory; the real
+  per-round cost is therefore dominated by model latency, not by storage, and
+  Phase 7 is where that becomes measurable.
+- Whether the heuristic scorer's ordering is good enough to be a fallback rather
+  than a liability. It keeps memories ordered rather than flat, which is the
+  property that matters for retrieval, but nothing has compared its ranking to a
+  model's.

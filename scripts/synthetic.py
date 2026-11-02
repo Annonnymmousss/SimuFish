@@ -39,9 +39,10 @@ from __future__ import annotations
 
 import hashlib
 import uuid
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 
 import numpy as np
+from app.domain.events import Event, Visibility
 
 AGENTS = 16
 ROUNDS = 20
@@ -136,3 +137,70 @@ def rows(
             min(ROUNDS, round_number + 3) if closed[index] else None,
             key,
         )
+
+
+# ------------------------------------------------------------------- as events
+
+#: How a round's events divide by visibility. Chosen so the fan-out resembles a
+#: real round rather than maximising rows: most of what happens in a market is
+#: public, a fair amount is a decision nobody announces, and a little is a side
+#: conversation. The mix matters because it decides how many memories an event
+#: becomes — 16 for a public one against 1 for a private one — and therefore
+#: what the write path is actually being asked to do.
+PUBLIC_SHARE = 0.7
+PRIVATE_SHARE = 0.2
+#: Memories per event under that mix, for a 16-agent roster: 0.7*16 + 0.2*1 +
+#: 0.1*2. Used to work backwards from a target corpus size to an event count.
+MEMORIES_PER_EVENT = PUBLIC_SHARE * AGENTS + PRIVATE_SHARE + (1 - PUBLIC_SHARE - PRIVATE_SHARE) * 2
+
+ARCHETYPES = ("smb_buyer", "incumbent", "regulator", "analyst")
+
+
+def roster(count: int = AGENTS) -> dict[str, str]:
+    """Agent id to archetype. Four archetypes over sixteen agents, which is what
+    makes per-archetype importance scoring a 4x saving rather than a rounding
+    error."""
+    return {
+        agent: ARCHETYPES[index % len(ARCHETYPES)] for index, agent in enumerate(agent_ids(count))
+    }
+
+
+def events_for_round(
+    round_number: int, *, count: int, agents: Sequence[str], seed: int = 21
+) -> list[Event]:
+    """One round's events, deterministic in `(round_number, seed)`.
+
+    Deterministic because the harness replays every round to check that doing so
+    writes nothing twice — and a generator that produced different events the
+    second time would make that check meaningless rather than failing it.
+    """
+    rng = np.random.default_rng(seed * 1_000 + round_number)
+    events = []
+    for index in range(count):
+        actor = agents[int(rng.integers(0, len(agents)))]
+        recipients: tuple[str, ...] = ()
+        roll = float(rng.random())
+        visibility: Visibility = "public"
+        if PUBLIC_SHARE <= roll < PUBLIC_SHARE + PRIVATE_SHARE:
+            visibility = "private"
+        elif roll >= PUBLIC_SHARE + PRIVATE_SHARE:
+            others = [agent for agent in agents if agent != actor]
+            visibility = "dm"
+            recipients = (others[int(rng.integers(0, len(others)))],)
+        events.append(
+            Event(
+                # Derived from the round and its position, never random: the id is
+                # what a replayed round has to reproduce.
+                id=f"ev_{round_number}_{index}",
+                round=round_number,
+                actor_id=actor,
+                visibility=visibility,
+                recipients=recipients,
+                summary=(
+                    f"{actor} moved its seat price to {900 + (index * 7) % 400} INR "
+                    f"in round {round_number}."
+                ),
+                payload={"price": 900 + (index * 7) % 400},
+            )
+        )
+    return events

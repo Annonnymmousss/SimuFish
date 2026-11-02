@@ -363,3 +363,64 @@ async def test_the_service_without_an_embedder_stores_without_reconciling(db: Da
         repository = MemoryRepository(session, MemoryScope(run_id=run_id, agent_id="buyer_1"))
         [memory] = await repository.open_memories()
     assert memory.embedding_model is None
+
+
+# ------------------------------------------------- the harness, in miniature
+
+
+async def test_several_rounds_leave_every_agent_holding_only_its_own(db: Database) -> None:
+    """What `make load-test` checks at 50k, small enough to run in the gate.
+
+    Shares the harness's event generator rather than defining a second corpus, so
+    the thing the gate protects is the thing the harness measures. Four rounds of
+    a mixed-visibility feed, then: every agent sees only its own rows, no agent
+    can fetch another's by primary key, and replaying every round writes nothing.
+    """
+    from scripts.synthetic import events_for_round, roster
+
+    run_id = uuid4()
+    people = roster(4)
+    embedder = SequenceEmbedder()
+    rounds = range(1, 5)
+
+    async def run_rounds() -> list[int]:
+        written = []
+        for round_number in rounds:
+            events = events_for_round(round_number, count=6, agents=list(people))
+            async with db.session() as session:
+
+                def store_for(scope: MemoryScope, bound: object = session) -> MemoryStore:
+                    return MemoryRepository(bound, scope)  # type: ignore[arg-type]
+
+                result = await MemoryWriter(
+                    store_for, embedder=embedder, scorer=FlatScorer(), reconciler=None
+                ).write_round(
+                    run_id=run_id,
+                    round_number=round_number,
+                    events=events,
+                    roster=people,
+                )
+                await session.commit()
+            written.append(result.written)
+        return written
+
+    first = await run_rounds()
+    assert sum(first) > 0, "the generator produced a feed somebody could see"
+
+    async with db.session() as session:
+        owned = {}
+        for agent_id in people:
+            repository = MemoryRepository(session, MemoryScope(run_id=run_id, agent_id=agent_id))
+            rows = await repository.as_of(max(rounds), limit=10_000)
+            assert all(memory.agent_id == agent_id for memory in rows)
+            owned[agent_id] = [memory.id for memory in rows]
+
+        for agent_id in people:
+            repository = MemoryRepository(session, MemoryScope(run_id=run_id, agent_id=agent_id))
+            for other, ids in owned.items():
+                if other != agent_id and ids:
+                    assert await repository.get(ids[0]) is None, (
+                        f"{agent_id} read {other}'s memory by primary key"
+                    )
+
+    assert await run_rounds() == [0 for _ in rounds], "a full replay writes nothing"

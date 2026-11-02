@@ -5,6 +5,41 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 5 — Memory I: schema, write path, storage engineering
+**Phase complete.** Note: `docs/notes/05-memory-storage-and-write-path.md`.
+- 5.5 Load & correctness harness (`scripts/load_harness.py`, `make load-test`,
+  `scripts/synthetic.py` event generator, `alembic/versions/0013_index_superseded_by.py`).
+  - **It drives the real write path, not bulk inserts.** A harness that inserted rows directly
+    would measure Postgres, which 5.3 already did; this measures what the simulation runs — the
+    audience fan-out, compression, per-archetype scoring, chunked inserts, one transaction per
+    round — and exits non-zero on a failed assertion so it can be a gate rather than a report.
+  - **50,982 memories at 2,635/s through the full path**; a round of 216 events (~2,550 memories)
+    took 969 ms median. Single-agent retrieval **p50 3.4 ms, p95 3.6 ms** against the roadmap's
+    150 ms budget — which is the exact-scan path from 5.3, with no vector index. 16 agents checked
+    for leakage, 0 leaks; a full 20-round replay wrote 0 memories and left the row count unchanged.
+  - **The harness found a real bug within minutes: deleting a run was quadratic.** The corpus
+    wrote in 18.6 s and then sat for over ninety seconds deleting itself.
+    `memories.superseded_by` references `memories.id` — the self-reference that makes revision a
+    chain — and a foreign key is enforced both ways, so each deleted row makes Postgres ask "does
+    anything still point at this?"; with no index on the referencing column, each question is a
+    table scan. Measured: 0.35 s at 5k rows, **11.14 s at 20k** (4x the rows, 32x the time) against
+    21.7 ms and 83.7 ms with a partial index on `superseded_by IS NOT NULL`. Migration `0013`
+    adds it. Nothing in 5.1–5.4 could have surfaced this: every test until now worked on tens of
+    rows, where the scan is free. And deleting a run is an ordinary operation — a cancelled
+    experiment, a cleanup, a deletion request — not just a benchmark's tidy-up.
+  - **The leakage check is deliberately asymmetric.** "Every row returned belongs to this agent"
+    is the weak half; the half that matters asks for another agent's row **by primary key**, all 16
+    agents against each other. The repository's constructor-scoping is what makes that structurally
+    hard to break.
+  - **The replay check re-runs every round**, and the event generator is deterministic in
+    `(round, seed)` for exactly that reason — one that produced different events the second time
+    would make the check meaningless rather than failing it.
+  - Two substitutions, stated in the harness output: the scorer is the budget-exhausted heuristic
+    (so that path finally runs at scale) and the embedder returns fitted synthetic vectors rather
+    than running fastembed, which at 130 s for 50k texts would dominate a storage number.
+    Reconciliation is off for the same reason — one model call per candidate. Judgement quality is
+    therefore untested here; it is an eval, and belongs with Phase 8's.
+  - A miniature version of the same invariants runs in `make check`, sharing the harness's
+    generator so the gate protects what the harness measures.
 - 5.4 Write path (`app/domain/events.py`, `app/memory/write.py`, `app/agents/reconcile.py`,
   `BatchImportanceScorer`, `app/services/memory.py`, two new prompts, `reconcile` added to the
   task registry). A round's events become per-agent memories: audience, compression, importance,

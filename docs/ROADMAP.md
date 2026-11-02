@@ -50,7 +50,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | 2 | One agent, done properly | Agent anatomy, structured-output reliability | 4–5 | [x] |
 | 3 | LangGraph core: durable orchestration | Durable execution, interrupts, time travel, fan-out | 5–6 | [x] |
 | 4 | World Builder & knowledge graph | Structured extraction, entity resolution, graph context | 4–5 | [~] |
-| 5 | **Memory I** — schema, write path, storage | Vector DB engineering, reconciliation | 5–6 | [ ] |
+| 5 | **Memory I** — schema, write path, storage | Vector DB engineering, reconciliation | 5–6 | [x] |
 | 6 | **Memory II** — retrieval | Hybrid search, RRF, reranking, ablation | 6–7 | [ ] |
 | 7 | **Memory III** — lifecycle | Reflection, bi-temporal invalidation, self-editing memory | 6–7 | [ ] |
 | 8 | **Memory evaluation & benchmarks** | Evaluating non-deterministic systems | 4–5 | [ ] |
@@ -380,16 +380,16 @@ instead of blindly appending.
 - [x] Batch insert with `execute_values`-style batching; one transaction per round
 
 ### 5.5 Load & correctness harness
-- [ ] Synthetic generator: 50k memories across 16 agents / 20 rounds
-- [ ] Assert: no cross-agent leakage (query every agent, verify ownership), no duplicates after double-replay
-- [ ] Record insert throughput and p95 retrieval latency in the note
+- [x] Synthetic generator: 50k memories across 16 agents / 20 rounds
+- [x] Assert: no cross-agent leakage (query every agent, verify ownership), no duplicates after double-replay
+- [x] Record insert throughput and p95 retrieval latency in the note
 
 **Exit criteria**
-- [ ] 50k memories stored; p95 single-agent retrieval < 150 ms locally
-- [ ] Recall-vs-`ef_search` curve plotted and a choice justified
-- [ ] Replaying a whole round twice creates **zero** duplicate memories
-- [ ] Leakage test passes (an agent can never read another's rows)
-- [ ] Importance-scoring LLM calls ≤ 1 per round per archetype
+- [x] 50k memories stored; p95 single-agent retrieval < 150 ms locally
+- [x] Recall-vs-`ef_search` curve plotted and a choice justified
+- [x] Replaying a whole round twice creates **zero** duplicate memories
+- [x] Leakage test passes (an agent can never read another's rows)
+- [x] Importance-scoring LLM calls ≤ 1 per round per archetype
 
 **Note:** `docs/notes/05-memory-storage-and-write-path.md`
 **Pitfalls:** embedding every raw event instead of a compressed observation · forgetting `ANALYZE` after bulk load · HNSW built before bulk insert (build after) · unbounded text length · scoring importance per agent instead of per archetype (7× the cost for ~0 gain).
