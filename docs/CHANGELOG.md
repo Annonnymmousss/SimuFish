@@ -5,6 +5,50 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 6 — Memory II: retrieval
+- 6.3 Composite scoring (`app/memory/scoring.py`, `CompositeRetriever`, `RetrievalWeights`,
+  `ProvenanceAffinity`, MMR selection). PRD §7.3's five terms, implemented, measured, and
+  **not adopted as the default** — fusion alone still ranks better.
+  - **The headline is a negative result, and it is the deliverable.** Composite scoring scores
+    0.757 nDCG on dev against `hybrid(RRF)`'s 0.781, and 0.687 against 0.705 on the held-out test
+    split. The PRD's published weights are the worst configuration measured (0.613 on test). Each
+    term does help the probe it was designed for — importance takes p02 from 0.242 to 0.395 and
+    doubles its recall, redundancy takes p12 from 0.125 to 0.330 — but every term also perturbs
+    the probes fusion already ranked correctly, and with 16 probes that costs more than the two
+    rescues gain. Weights were chosen on dev and reported on test, which is the roadmap's own
+    pitfall avoided rather than described.
+  - **The relevance term was silently the weakest despite the largest weight.** First measurement
+    came out at 0.584, well below the 0.685 baseline, and the cause follows directly from 5.3's
+    geometry: raw cosine similarity spans only 0.330 across 30 candidates because real embeddings
+    sit in a narrow shell, so relevance weighted 0.35 discriminated over 0.116 while recency
+    weighted 0.20 got its full 0.200. The weights did not mean what they said. Rescaling the
+    candidate scores to span [0, 1] recovers most of the loss, at the cost of making relevance
+    relative to the candidate set — which is the `p14` abstention problem, already unsolved and not
+    made worse.
+  - **The social term has the wrong sign, so its weight is zero.** `trust × graph_proximity` needs
+    Phase 9's graph; until then the only signal the data supports is first-hand versus reported,
+    and that prior is backwards for this world — almost everything that matters to a buyer was said
+    by someone else, so rewarding first-hand memories promotes an agent's own trivia over a rival's
+    price announcement. Turning it off is worth +0.033 nDCG on dev and +0.037 on test, and a test
+    asserts the cost so raising the weight has to be deliberate.
+  - **λ is derived, and the first derivation was wrong.** The PRD's λ ≈ 0.25 is a 2.8-round
+    half-life: right for Generative Agents' minute-scale steps, wrong for a 20-round negotiation.
+    The requirement — an old high-importance memory must outrank a fresh mediocre one — constrains
+    the ratio of two terms, so it can be solved: the recency term must not have halved across the
+    longest gap a run can produce. Setting the half-life *to* 14 rounds makes them exactly tie at a
+    gap of 14, which is a tie and not the required win; the half-life is the run length. The test
+    asserts the property at every gap rather than the constant.
+  - **The fixture was under-specified and it inflated a result.** Sixteen golden-run memories had
+    no `actor`, which the write path never produces — 5.4 always stores the event's actor — and the
+    artefact was overstating the importance term's gain on p02 as 0.28 when it is 0.153. Every
+    memory now names its source, including a non-roster vendor, which is realistic.
+  - Redundancy takes the **maximum** similarity to anything already selected rather than the mean,
+    since one near-duplicate already chosen is the whole objection to adding another; and it
+    combines embedding similarity with token overlap by taking the larger, because they fail
+    differently — a paraphrase with no shared words is caught by the vector, and two near-identical
+    sentences are caught by the tokens. Candidates are re-embedded through 5.2's content-hash
+    cache rather than carrying 384 floats on the domain object.
+  - 25 unit tests asserting mechanisms rather than aggregates, since the aggregate result does not
+    support an improvement claim.
 - 6.2 Hybrid search (`MemoryRepository.hybrid()`, `HybridRetriever`, `keyword_query`,
   `FusedHit`, `tests/integration/test_hybrid_search.py`). Dense and keyword search in one
   statement, fused by reciprocal rank. **nDCG@10 0.685 → 0.734** on the 16 probes, no leaks.

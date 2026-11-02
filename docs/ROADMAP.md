@@ -423,10 +423,20 @@ fusion and reranking, measured by ablation rather than vibes.
 - [x] Unit test proving a keyword-only match (a product code, a number) is retrieved that pure vector search misses
 
 ### 6.3 Composite scoring
-- [ ] Implement the PRD §7.3 score: relevance + recency decay + importance + **social affinity** + redundancy penalty
-- [ ] `RetrievalWeights` config object with validation; defaults from the PRD; per-agent overrides from traits (Phase 9 feeds `w_soc` from `herd_bias`)
-- [ ] MMR selection over the reranked candidates for diversity
-- [ ] Decay λ calibrated so a round-1 memory still surfaces at round 15 if importance is high (test it)
+- [x] Implemented (`app/memory/scoring.py`). **Measured worse than `hybrid(RRF)` alone on both
+      splits**, and the PRD's published weights are the worst configuration tried — so fusion
+      remains the recommended default. Per-term gains are real (importance rescues p02,
+      redundancy fixes p12); the aggregate loses because each term also perturbs the probes
+      fusion already got right. Recorded in `docs/results/retrieval-ablation.md`.
+- [x] `RetrievalWeights` with validation and PRD defaults. **`w_soc` is set to 0 in the tuned
+      configuration**: the only affinity signal available before Phase 9 is first-hand versus
+      reported, and that prior is backwards here — most of what matters to an agent was said
+      by someone else. Turning it off is worth +0.033 nDCG on dev and +0.037 on test.
+- [x] MMR selection over the reranked candidates for diversity
+- [x] λ derived rather than adopted: the half-life is the run length (20 rounds, λ ≈ 0.0347),
+      because the recency term must not have halved across the longest gap a run can produce.
+      A half-life of 14 makes the terms exactly tie at a gap of 14 — the first attempt's bug.
+      The test asserts the property at every gap, not the constant.
 
 ### 6.4 Reranking
 - [ ] FlashRank cross-encoder on top-30 → top-8; model loaded once, CPU, warm-up at startup

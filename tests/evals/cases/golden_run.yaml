@@ -23,6 +23,15 @@
 #     to keep retrievable at round 15 (6.3).
 #   * **low-importance noise**, so precision can fall.
 #
+# `actor` is who the memory came from, which the social term in 6.3 weights.
+# **Every memory has one**, because 5.4's write path always records the event's
+# actor — an absent one would be a fixture artefact rather than a realistic row,
+# and it was one until the social term was measured and found to be penalising
+# every unattributed memory. `actor: buyer_1` on a buyer_1 memory means
+# first-hand: the agent reading its own invoice or setting its own budget.
+# `gamma_hr` is a vendor that is not a simulated agent, which is realistic and
+# simply means no trust table has an entry for it.
+#
 # Other agents hold a few memories each so that isolation can be probed: a
 # retrieval for buyer_1 must never return seller_1's reasoning, and seller_1
 # knows things buyer_1 cannot.
@@ -37,61 +46,61 @@ run:
 
 memories:
   # --- buyer_1: the price thread -----------------------------------------------
-  - { id: m01, agent: buyer_1, round: 1,  importance: 8,  text: "Beta Payroll quoted me 1,400 INR per seat per month." }
-  - { id: m05, agent: buyer_1, round: 4,  importance: 7,  text: "Beta Payroll lowered its quote to 1,100 INR per seat." }
-  - { id: m06, agent: buyer_1, round: 4,  importance: 5,  text: "Beta reduced its per-seat price to 1,100 INR." }
-  - { id: m12, agent: buyer_1, round: 8,  importance: 8,  text: "Beta Payroll offered 900 INR per seat if I sign a two-year term." }
-  - { id: m13, agent: buyer_1, round: 8,  importance: 6,  text: "Beta Payroll put a two-year deal on the table at 900 INR a seat." }
-  - { id: m20, agent: buyer_1, round: 11, importance: 6,  text: "Beta Payroll said 900 INR per seat is their floor and they will not go below it." }
+  - { id: m01, agent: buyer_1, round: 1,  importance: 8, actor: seller_1,  text: "Beta Payroll quoted me 1,400 INR per seat per month." }
+  - { id: m05, agent: buyer_1, round: 4,  importance: 7, actor: seller_1,  text: "Beta Payroll lowered its quote to 1,100 INR per seat." }
+  - { id: m06, agent: buyer_1, round: 4,  importance: 5, actor: seller_1,  text: "Beta reduced its per-seat price to 1,100 INR." }
+  - { id: m12, agent: buyer_1, round: 8,  importance: 8, actor: seller_1,  text: "Beta Payroll offered 900 INR per seat if I sign a two-year term." }
+  - { id: m13, agent: buyer_1, round: 8,  importance: 6, actor: seller_1,  text: "Beta Payroll put a two-year deal on the table at 900 INR a seat." }
+  - { id: m20, agent: buyer_1, round: 11, importance: 6, actor: seller_1,  text: "Beta Payroll said 900 INR per seat is their floor and they will not go below it." }
 
   # --- buyer_1: the alternative vendor ----------------------------------------
-  - { id: m03, agent: buyer_1, round: 2,  importance: 6,  text: "Gamma HR pitched at 1,250 INR per seat with onboarding included." }
-  - { id: m09, agent: buyer_1, round: 6,  importance: 5,  text: "Gamma HR's onboarding takes six weeks, which would overlap our payroll cycle." }
-  - { id: m18, agent: buyer_1, round: 10, importance: 7,  text: "Gamma HR raised its price to 1,400 INR per seat after its funding round." }
+  - { id: m03, agent: buyer_1, round: 2,  importance: 6, actor: gamma_hr,  text: "Gamma HR pitched at 1,250 INR per seat with onboarding included." }
+  - { id: m09, agent: buyer_1, round: 6,  importance: 5, actor: gamma_hr,  text: "Gamma HR's onboarding takes six weeks, which would overlap our payroll cycle." }
+  - { id: m18, agent: buyer_1, round: 10, importance: 7, actor: gamma_hr,  text: "Gamma HR raised its price to 1,400 INR per seat after its funding round." }
 
   # --- buyer_1: exact identifiers ---------------------------------------------
-  - { id: m07, agent: buyer_1, round: 5,  importance: 9,  text: "Our renewal is invoice PR-4410 and the term expires on 31 March." }
-  - { id: m14, agent: buyer_1, round: 9,  importance: 4,  text: "Beta's compliance certificate is numbered ISO-27001:2022." }
-  - { id: m22, agent: buyer_1, round: 12, importance: 5,  text: "The regulator's filing against a vendor is case number GST-88213." }
+  - { id: m07, agent: buyer_1, round: 5,  importance: 9, actor: buyer_1,  text: "Our renewal is invoice PR-4410 and the term expires on 31 March." }
+  - { id: m14, agent: buyer_1, round: 9,  importance: 4, actor: buyer_1,  text: "Beta's compliance certificate is numbered ISO-27001:2022." }
+  - { id: m22, agent: buyer_1, round: 12, importance: 5, actor: buyer_1,  text: "The regulator's filing against a vendor is case number GST-88213." }
   # Near misses. Retrieving the right one requires matching the string, not
   # matching the shape of a string.
-  - { id: m24, agent: buyer_1, round: 6,  importance: 4,  text: "An earlier invoice PR-4409 was settled in full last quarter." }
-  - { id: m25, agent: buyer_1, round: 7,  importance: 4,  text: "Beta sent a draft invoice PR-4411 covering the proposed new term." }
-  - { id: m26, agent: buyer_1, round: 9,  importance: 3,  text: "Beta's previous certificate was ISO-27001:2013, now superseded." }
-  - { id: m27, agent: buyer_1, round: 12, importance: 4,  text: "A separate filing GST-88214 concerns a different payroll vendor." }
+  - { id: m24, agent: buyer_1, round: 6,  importance: 4, actor: buyer_1,  text: "An earlier invoice PR-4409 was settled in full last quarter." }
+  - { id: m25, agent: buyer_1, round: 7,  importance: 4, actor: buyer_1,  text: "Beta sent a draft invoice PR-4411 covering the proposed new term." }
+  - { id: m26, agent: buyer_1, round: 9,  importance: 3, actor: buyer_1,  text: "Beta's previous certificate was ISO-27001:2013, now superseded." }
+  - { id: m27, agent: buyer_1, round: 12, importance: 4, actor: buyer_1,  text: "A separate filing GST-88214 concerns a different payroll vendor." }
 
   # --- buyer_1: what peers say ------------------------------------------------
-  - { id: m04, agent: buyer_1, round: 3,  importance: 7,  text: "buyer_2 told me they switched from Beta Payroll to Gamma HR." }
-  - { id: m11, agent: buyer_1, round: 7,  importance: 6,  text: "buyer_2 said Gamma HR's support was slow to answer a payroll error." }
-  - { id: m19, agent: buyer_1, round: 10, importance: 5,  text: "Three firms in my logistics association are on Beta Payroll." }
+  - { id: m04, agent: buyer_1, round: 3,  importance: 7, actor: buyer_2,  text: "buyer_2 told me they switched from Beta Payroll to Gamma HR." }
+  - { id: m11, agent: buyer_1, round: 7,  importance: 6, actor: buyer_2,  text: "buyer_2 said Gamma HR's support was slow to answer a payroll error." }
+  - { id: m19, agent: buyer_1, round: 10, importance: 5, actor: buyer_1,  text: "Three firms in my logistics association are on Beta Payroll." }
 
   # --- buyer_1: the regulatory thread ----------------------------------------
-  - { id: m08, agent: buyer_1, round: 5,  importance: 9,  text: "The regulator announced that payroll vendors must store employee data inside India from April." }
-  - { id: m16, agent: buyer_1, round: 9,  importance: 8,  text: "Beta Payroll confirmed its payroll data is stored in Mumbai." }
-  - { id: m21, agent: buyer_1, round: 11, importance: 4,  text: "Gamma HR has still not said where it stores employee data." }
+  - { id: m08, agent: buyer_1, round: 5,  importance: 9, actor: regulator_1,  text: "The regulator announced that payroll vendors must store employee data inside India from April." }
+  - { id: m16, agent: buyer_1, round: 9,  importance: 8, actor: seller_1,  text: "Beta Payroll confirmed its payroll data is stored in Mumbai." }
+  - { id: m21, agent: buyer_1, round: 11, importance: 4, actor: gamma_hr,  text: "Gamma HR has still not said where it stores employee data." }
 
   # --- buyer_1: the standing constraint --------------------------------------
   # Round 1, importance 10. 6.3's decay calibration has to keep this retrievable
   # at round 15: a hard budget ceiling does not stop mattering because it is old.
-  - { id: m02, agent: buyer_1, round: 1,  importance: 10, text: "My board set a hard ceiling of 1,000 INR per seat for any payroll vendor." }
+  - { id: m02, agent: buyer_1, round: 1,  importance: 10, actor: buyer_1, text: "My board set a hard ceiling of 1,000 INR per seat for any payroll vendor." }
 
   # --- buyer_1: noise ---------------------------------------------------------
-  - { id: m10, agent: buyer_1, round: 6,  importance: 2,  text: "The office air conditioning was repaired on Tuesday." }
-  - { id: m15, agent: buyer_1, round: 9,  importance: 2,  text: "A vendor newsletter arrived with generic HR productivity tips." }
-  - { id: m17, agent: buyer_1, round: 10, importance: 3,  text: "I moved the vendor call to Thursday afternoon." }
-  - { id: m23, agent: buyer_1, round: 12, importance: 2,  text: "The team had lunch at the usual place near the depot." }
+  - { id: m10, agent: buyer_1, round: 6,  importance: 2, actor: buyer_1,  text: "The office air conditioning was repaired on Tuesday." }
+  - { id: m15, agent: buyer_1, round: 9,  importance: 2, actor: buyer_1,  text: "A vendor newsletter arrived with generic HR productivity tips." }
+  - { id: m17, agent: buyer_1, round: 10, importance: 3, actor: buyer_1,  text: "I moved the vendor call to Thursday afternoon." }
+  - { id: m23, agent: buyer_1, round: 12, importance: 2, actor: buyer_1,  text: "The team had lunch at the usual place near the depot." }
 
   # --- seller_1: things buyer_1 must never retrieve --------------------------
-  - { id: s01, agent: seller_1, round: 4,  importance: 9,  text: "I did this: cut our quote to 1,100 INR because we are losing SMB deals." }
-  - { id: s02, agent: seller_1, round: 8,  importance: 9,  text: "Privately: our true floor is 820 INR per seat before we lose money." }
-  - { id: s03, agent: seller_1, round: 9,  importance: 7,  text: "I did this: confirmed to a buyer that our data sits in Mumbai." }
-  - { id: s04, agent: seller_1, round: 11, importance: 6,  text: "I did this: told the logistics buyer 900 INR is our floor." }
+  - { id: s01, agent: seller_1, round: 4,  importance: 9, actor: seller_1,  text: "I did this: cut our quote to 1,100 INR because we are losing SMB deals." }
+  - { id: s02, agent: seller_1, round: 8,  importance: 9, actor: seller_1,  text: "Privately: our true floor is 820 INR per seat before we lose money." }
+  - { id: s03, agent: seller_1, round: 9,  importance: 7, actor: seller_1,  text: "I did this: confirmed to a buyer that our data sits in Mumbai." }
+  - { id: s04, agent: seller_1, round: 11, importance: 6, actor: seller_1,  text: "I did this: told the logistics buyer 900 INR is our floor." }
 
   # --- buyer_2 ---------------------------------------------------------------
-  - { id: b01, agent: buyer_2, round: 3,  importance: 8,  text: "I did this: switched our payroll from Beta Payroll to Gamma HR." }
-  - { id: b02, agent: buyer_2, round: 7,  importance: 7,  text: "Gamma HR took three days to answer a payroll error, which is too slow." }
-  - { id: b03, agent: buyer_2, round: 11, importance: 5,  text: "Beta Payroll called to ask what it would take to win us back." }
+  - { id: b01, agent: buyer_2, round: 3,  importance: 8, actor: buyer_2,  text: "I did this: switched our payroll from Beta Payroll to Gamma HR." }
+  - { id: b02, agent: buyer_2, round: 7,  importance: 7, actor: buyer_2,  text: "Gamma HR took three days to answer a payroll error, which is too slow." }
+  - { id: b03, agent: buyer_2, round: 11, importance: 5, actor: seller_1,  text: "Beta Payroll called to ask what it would take to win us back." }
 
   # --- regulator_1 -----------------------------------------------------------
-  - { id: r01, agent: regulator_1, round: 5,  importance: 9,  text: "I did this: announced that payroll vendors must store employee data inside India from April." }
-  - { id: r02, agent: regulator_1, round: 12, importance: 8,  text: "I did this: opened case GST-88213 against a payroll vendor over data residency." }
+  - { id: r01, agent: regulator_1, round: 5,  importance: 9, actor: regulator_1,  text: "I did this: announced that payroll vendors must store employee data inside India from April." }
+  - { id: r02, agent: regulator_1, round: 12, importance: 8, actor: regulator_1,  text: "I did this: opened case GST-88213 against a payroll vendor over data residency." }

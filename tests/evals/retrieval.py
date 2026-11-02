@@ -106,7 +106,13 @@ async def load_golden_run(db: Database, embedder: Any) -> GoldenRun:
                 importance=entry["importance"],
                 round=entry["round"],
                 source_event_ids=(f"ev_{entry['id']}",),
-                provenance={"fixture": entry["id"]},
+                # `actor_id` is the key the write path uses (5.4), so the
+                # fixture reaches the social term by the same route a real
+                # memory does rather than through a special case.
+                provenance={
+                    "fixture": entry["id"],
+                    **({"actor_id": entry["actor"]} if entry.get("actor") else {}),
+                },
                 valid_from=entry["round"],
                 embedding_model=embedder.model,
                 dedupe_key=dedupe_key(entry["agent"], (f"ev_{entry['id']}",), entry["text"]),
