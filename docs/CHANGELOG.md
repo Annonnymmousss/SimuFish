@@ -5,6 +5,44 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 6 — Memory II: retrieval
+- 6.2 Hybrid search (`MemoryRepository.hybrid()`, `HybridRetriever`, `keyword_query`,
+  `FusedHit`, `tests/integration/test_hybrid_search.py`). Dense and keyword search in one
+  statement, fused by reciprocal rank. **nDCG@10 0.685 → 0.734** on the 16 probes, no leaks.
+  - **One `scoped` CTE shared by both halves, not one filter per half.** Repeating the visibility
+    predicate would be about a millisecond faster and would duplicate the one predicate in this
+    system that must never be wrong — the roadmap calls leaking a future round the subtlest bug in
+    the project, and writing its guard twice is how that bug gets written. `AS MATERIALIZED` also
+    fences the planner out of the vector ordering, which matters because 5.3 measured HNSW at
+    recall 0.068 under exactly this filter.
+  - **RRF rather than a weighted sum**, because a cosine similarity and a `ts_rank` are different
+    units on different scales: normalising them means choosing a normalisation, and that choice
+    silently decides the ranking. Fusing on rank keeps only what the two halves agree on the
+    meaning of. The ranks are kept alongside the fused score, since 0.032 cannot tell anyone
+    whether a memory arrived because it reads like the query or because it contains a word from it.
+  - **Ranking on a random id made the ablation table irreproducible, and that is the real find.**
+    RRF scores tie often, so the tie-break decides real orderings; tie-breaking on `id` — a UUID
+    the fixture regenerates per load — moved one probe's nDCG from 0.526 to 0.351 between two runs
+    of an unchanged suite. Every ranking now ends on `(round DESC, dedupe_key)`: stable because the
+    key is content-derived, and preferring the later round is the better answer on a tie anyway.
+    Worth +0.024 nDCG to hybrid on its own, and a test asserts the ordering repeats.
+  - **Two new probes, added because the old ones could not separate the configurations.** 6.1
+    found cosine answering the identifier probes perfectly even with one-digit-away distractors.
+    6.2's measurement explains why: dense retrieval handles an identifier when the memory holding
+    it is also the most semantically typical candidate. Ask for the *near miss* and it fails —
+    querying `GST-88214` returns `GST-88213` first, and `invoice PR-4411` returns `PR-4410`. Those
+    two probes go 0.631 → 1.000 and 0.797 → 1.000 under fusion, and they are the rows that justify
+    the keyword half existing.
+  - **The cost is OR semantics, measured and left in place.** `websearch_to_tsquery` ANDs its
+    terms, so a question passed verbatim matches nothing; `keyword_query` joins with `OR` instead.
+    The price is that common-word queries pull in everything containing any of them: −0.224 nDCG
+    on "which payroll vendors do firms like mine use", −0.121 on the board-ceiling probe. Recorded
+    as a test, so if 6.5's query construction fixes it the test fails and gets retired
+    deliberately rather than silently.
+  - Eight integration tests on the parts a score cannot see: the keyword half honouring the as-of
+    bound (the half most likely to miss it), a closed memory still visible as of an earlier round,
+    another agent's exact match being unreachable, a one-half-only match still scoring through the
+    full outer join, an empty keyword query degrading to dense-only, and the plan read by `EXPLAIN`
+    rather than inferred.
 - 6.1 Baseline (`app/memory/retrieval.py`, `tests/evals/cases/golden_run.yaml`,
   `cases/retrieval_probes.yaml`, `tests/evals/retrieval_metrics.py`, `tests/evals/retrieval.py`,
   `docs/results/retrieval-ablation.md`, `make eval-retrieval`). The measurement instrument for the

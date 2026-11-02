@@ -31,6 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.domain.memory import (
     Belief,
     CoreMemory,
+    FusedHit,
     LinkKind,
     Memory,
     MemoryLink,
@@ -347,7 +348,7 @@ class MemoryRepository(SQLAlchemyRepository):
         SELECT *, embedding <=> CAST(:vector AS halfvec({EMBEDDING_DIMENSIONS})) AS distance
         FROM scoped
         WHERE embedding IS NOT NULL
-        ORDER BY distance
+        ORDER BY distance, round DESC, dedupe_key
         LIMIT :limit
         """
     )
@@ -380,10 +381,161 @@ class MemoryRepository(SQLAlchemyRepository):
         SELECT *, embedding <=> CAST(:vector AS halfvec({EMBEDDING_DIMENSIONS})) AS distance
         FROM scoped
         WHERE embedding IS NOT NULL
-        ORDER BY distance
+        ORDER BY distance, round DESC, dedupe_key
         LIMIT :limit
         """
     )
+
+    #: Hybrid retrieval: dense and keyword in one statement, fused by RRF.
+    #:
+    #: **One definition of "what this agent knew by round t", shared by both
+    #: halves.** The `scoped` CTE is computed once and both the vector and
+    #: keyword searches run over it. The alternative — repeating the filter
+    #: predicate in each half so each can reach its own index — is faster by
+    #: about a millisecond and duplicates the one predicate in this system that
+    #: must never be wrong. The roadmap calls leaking a future round the subtlest
+    #: bug in the project; writing its guard twice is how that bug gets written.
+    #:
+    #: **`AS MATERIALIZED` is doing two jobs here.** It shares the work, and it
+    #: fences the planner out of the vector ordering — 5.3 measured that an HNSW
+    #: index under this filter returns recall 0.068, so if one is ever added for
+    #: a whole-run search it must not be reachable from here.
+    #:
+    #: **RRF rather than a weighted sum of scores.** A cosine similarity and a
+    #: `ts_rank` are different units on different scales with different
+    #: distributions; normalising them into comparability means choosing a
+    #: normalisation, and that choice silently decides the ranking. Fusing on
+    #: *rank* throws the magnitudes away and keeps only the orderings, which is
+    #: the one thing the two halves agree on the meaning of. `1/(k + rank)` with
+    #: k=60 is the standard form: large enough that the top few ranks are not
+    #: wildly dominant, small enough that rank 1 still beats rank 20.
+    #:
+    #: A memory found by only one half keeps that half's contribution and scores
+    #: zero for the other, via the full outer join — which is the behaviour that
+    #: lets an exact keyword match surface something dense retrieval ranked
+    #: nowhere, and vice versa.
+    #: **Ties are broken on `(round DESC, dedupe_key)`, never on `id`.**
+    #: RRF scores collide often — a memory found only by the dense half at rank 3
+    #: and one found only by the keyword half at rank 3 score identically — so the
+    #: tie-break decides real orderings, not edge cases. `id` is a random UUID, so
+    #: ranking on it makes the same query over the same corpus return a different
+    #: order after a reload: measured, it moved one probe's nDCG from 0.526 to
+    #: 0.351 between two runs of an unchanged suite. `dedupe_key` is derived from
+    #: the agent, the source events and the text, so it is stable for the life of
+    #: the memory; preferring the later round first is also the better answer when
+    #: two memories are otherwise equally good.
+    _HYBRID = text(
+        f"""
+        WITH scoped AS MATERIALIZED (
+            SELECT *
+            FROM memories
+            WHERE run_id = :run_id AND agent_id = :agent_id
+              AND round <= :as_of
+              AND valid_from <= :as_of
+              AND (valid_to IS NULL OR valid_to > :as_of)
+        ),
+        asked AS (
+            SELECT websearch_to_tsquery('english', :keywords) AS query
+        ),
+        vector_hits AS (
+            SELECT
+                id,
+                row_number() OVER (
+                    ORDER BY
+                        embedding <=> CAST(:vector AS halfvec({EMBEDDING_DIMENSIONS})),
+                        round DESC,
+                        dedupe_key
+                ) AS rank
+            FROM scoped
+            WHERE embedding IS NOT NULL
+            ORDER BY
+                embedding <=> CAST(:vector AS halfvec({EMBEDDING_DIMENSIONS})),
+                round DESC,
+                dedupe_key
+            LIMIT :candidates
+        ),
+        keyword_hits AS (
+            SELECT
+                scoped.id,
+                row_number() OVER (
+                    ORDER BY
+                        ts_rank(scoped.search, asked.query) DESC,
+                        scoped.round DESC,
+                        scoped.dedupe_key
+                ) AS rank
+            FROM scoped, asked
+            WHERE scoped.search @@ asked.query
+            ORDER BY
+                ts_rank(scoped.search, asked.query) DESC,
+                scoped.round DESC,
+                scoped.dedupe_key
+            LIMIT :candidates
+        ),
+        fused AS (
+            SELECT
+                COALESCE(v.id, k.id) AS id,
+                COALESCE(1.0 / (:rrf_k + v.rank), 0.0)
+                    + COALESCE(1.0 / (:rrf_k + k.rank), 0.0) AS score,
+                v.rank AS vector_rank,
+                k.rank AS keyword_rank
+            FROM vector_hits v
+            FULL OUTER JOIN keyword_hits k ON v.id = k.id
+        )
+        SELECT scoped.*, fused.score, fused.vector_rank, fused.keyword_rank
+        FROM fused
+        JOIN scoped ON scoped.id = fused.id
+        ORDER BY fused.score DESC, scoped.round DESC, scoped.dedupe_key
+        LIMIT :limit
+        """
+    )
+
+    async def hybrid(
+        self,
+        embedding: Sequence[float],
+        keywords: str,
+        *,
+        as_of_round: int,
+        limit: int = 30,
+        candidates: int = 30,
+        rrf_k: int = 60,
+    ) -> list[FusedHit]:
+        """Dense and keyword search over one agent's memories, fused by rank.
+
+        `keywords` is a `websearch_to_tsquery` expression, not raw prose: that
+        function ANDs its terms, so a question asked verbatim matches nothing.
+        Building the disjunction is the caller's job because it is a retrieval
+        decision rather than a storage one — see `keyword_query`.
+
+        An empty `keywords` is safe and means "dense only": Postgres returns an
+        empty tsquery, which matches nothing, so the keyword half contributes no
+        ranks rather than erroring.
+        """
+        if len(embedding) != EMBEDDING_DIMENSIONS:
+            raise ValueError(f"expected {EMBEDDING_DIMENSIONS} dimensions, got {len(embedding)}")
+        rows = (
+            await self._session.execute(
+                self._HYBRID,
+                {
+                    "run_id": self._scope.run_id,
+                    "agent_id": self._scope.agent_id,
+                    "vector": "[" + ",".join(repr(float(value)) for value in embedding) + "]",
+                    "keywords": keywords,
+                    "as_of": as_of_round,
+                    "limit": limit,
+                    "candidates": candidates,
+                    "rrf_k": rrf_k,
+                },
+            )
+        ).all()
+        return [
+            FusedHit(
+                memory=_to_memory(cast(MemoryRow, row)),
+                score=float(row.score),
+                vector_rank=row.vector_rank,
+                keyword_rank=row.keyword_rank,
+            )
+            for row in rows
+        ]
 
     async def nearest(
         self, embedding: Sequence[float], *, limit: int = 10, as_of_round: int | None = None

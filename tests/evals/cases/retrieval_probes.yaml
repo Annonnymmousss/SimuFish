@@ -121,6 +121,34 @@ probes:
       a good answer spans price, the alternative, the constraint and the peer
       signal rather than returning six memories about Beta's price.
 
+  # --- the probes that separate dense from keyword --------------------------
+  # Added after 6.2 measured where the two halves actually disagree. The earlier
+  # identifier probes (p05, p09) ask for the code whose memory is *also* the most
+  # semantically typical of the three, and dense retrieval gets those right. These
+  # ask for the near miss, where it does not: cosine-only returns GST-88213 for a
+  # query of GST-88214, and PR-4410 for a query naming PR-4411.
+  - id: p15
+    split: test
+    agent: buyer_1
+    round: 13
+    query: GST-88214
+    relevant: { m27: 2 }
+    note: >
+      The corpus holds GST-88213 and GST-88214. Dense retrieval ranks the wrong
+      one first; exact matching does not. This is the probe that justifies the
+      keyword half.
+
+  - id: p16
+    split: test
+    agent: buyer_1
+    round: 13
+    query: invoice PR-4411
+    relevant: { m25: 2, m07: 1 }
+    note: >
+      Three invoice codes, and the query names the one that is *not* the current
+      renewal. m07 stays relevant as context — it is the live contract — but the
+      answer is m25.
+
   # --- as-of probes: what was knowable at the time ---------------------------
   - id: p13
     split: test

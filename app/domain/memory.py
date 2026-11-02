@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal, Self
 from uuid import UUID
@@ -226,3 +227,25 @@ class CoreMemory(BaseModel):
     @property
     def scope(self) -> MemoryScope:
         return MemoryScope(run_id=self.run_id, agent_id=self.agent_id)
+
+
+@dataclass(frozen=True)
+class FusedHit:
+    """One result of a hybrid search, with the ranks that produced it.
+
+    Lives here because both the repository that computes it and the memory layer
+    that consumes it need the shape, and neither may import the other's module.
+
+    The ranks are kept rather than thrown away once fused. Reciprocal rank fusion
+    collapses two orderings into one number, and that number is meaningless on
+    its own — 0.032 says nothing about whether a memory arrived because it reads
+    like the query or because it contains a word from it. `vector_rank` and
+    `keyword_rank` are what let the decision inspector answer "why did this
+    surface", and what let an ablation attribute a win to the half that earned
+    it. `None` means that half did not return this memory at all.
+    """
+
+    memory: Memory
+    score: float
+    vector_rank: int | None
+    keyword_rank: int | None
