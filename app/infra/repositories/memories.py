@@ -352,10 +352,49 @@ class MemoryRepository(SQLAlchemyRepository):
         """
     )
 
+    #: The same query asked *of a past round*, which is the one retrieval the
+    #: simulation actually issues: an agent acting in round `t` may only see what
+    #: it knew by round `t`.
+    #:
+    #: Three predicates, and all three are needed. `round <= :as_of` excludes
+    #: memories recorded later. `valid_from <= :as_of` excludes memories about a
+    #: state of the world that had not begun. `valid_to IS NULL OR valid_to >
+    #: :as_of` *includes* memories that were later retired — they were believed
+    #: then, which is the whole reason 5.1 gave memories two clocks and closed
+    #: rows instead of deleting them.
+    #:
+    #: Note what is deliberately absent: `superseded_by IS NULL`. A memory
+    #: superseded in round 11 was still what the agent believed in round 6, so
+    #: filtering on it would answer a question about the past with the present's
+    #: opinions. The validity window already excludes anything closed by then.
+    _NEAREST_AS_OF = text(
+        f"""
+        WITH scoped AS MATERIALIZED (
+            SELECT *
+            FROM memories
+            WHERE run_id = :run_id AND agent_id = :agent_id
+              AND round <= :as_of
+              AND valid_from <= :as_of
+              AND (valid_to IS NULL OR valid_to > :as_of)
+        )
+        SELECT *, embedding <=> CAST(:vector AS halfvec({EMBEDDING_DIMENSIONS})) AS distance
+        FROM scoped
+        WHERE embedding IS NOT NULL
+        ORDER BY distance
+        LIMIT :limit
+        """
+    )
+
     async def nearest(
-        self, embedding: Sequence[float], *, limit: int = 10
+        self, embedding: Sequence[float], *, limit: int = 10, as_of_round: int | None = None
     ) -> list[tuple[Memory, float]]:
-        """This agent's open memories closest to `embedding`, nearest first.
+        """This agent's memories closest to `embedding`, nearest first.
+
+        With `as_of_round`, answers as of that round: only what the agent knew by
+        then, including memories later retired. Without it, answers from what is
+        currently held. Retrieval during a run always passes it — an agent that
+        can see the next round's memories is not a better agent, it is a
+        simulation whose results mean nothing.
 
         Returns cosine distances alongside the memories, because Phase 6 scores
         on them and recomputing a distance the database already calculated is
@@ -371,17 +410,17 @@ class MemoryRepository(SQLAlchemyRepository):
             # Caught here rather than by Postgres, which would report a type
             # mismatch naming neither the caller nor the model that produced it.
             raise ValueError(f"expected {EMBEDDING_DIMENSIONS} dimensions, got {len(embedding)}")
-        rows = (
-            await self._session.execute(
-                self._NEAREST,
-                {
-                    "run_id": self._scope.run_id,
-                    "agent_id": self._scope.agent_id,
-                    "vector": "[" + ",".join(repr(float(value)) for value in embedding) + "]",
-                    "limit": limit,
-                },
-            )
-        ).all()
+        parameters: dict[str, object] = {
+            "run_id": self._scope.run_id,
+            "agent_id": self._scope.agent_id,
+            "vector": "[" + ",".join(repr(float(value)) for value in embedding) + "]",
+            "limit": limit,
+        }
+        statement = self._NEAREST
+        if as_of_round is not None:
+            statement = self._NEAREST_AS_OF
+            parameters["as_of"] = as_of_round
+        rows = (await self._session.execute(statement, parameters)).all()
         # The text query selects every column of `memories`, so each row carries
         # the same attribute names the ORM row does and maps the same way.
         return [(_to_memory(cast(MemoryRow, row)), float(row.distance)) for row in rows]

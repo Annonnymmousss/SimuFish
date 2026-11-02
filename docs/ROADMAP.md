@@ -403,14 +403,14 @@ fusion and reranking, measured by ablation rather than vibes.
 **Depends on:** 5. **Sessions:** 6–7.
 
 ### 6.0 Learn
-- [ ] Read: hybrid search with pgvector + `tsvector` fused by **RRF** (`Σ 1/(k+rank)`, k=60) in one SQL statement
-- [ ] Read: cross-encoder reranking (FlashRank, `bge-reranker` family); MMR for diversity; query rewriting / HyDE
-- [ ] Read: Generative Agents retrieval (recency · importance · relevance) — then our two added terms
-- [ ] Answer in note: why does RRF beat score-normalized weighted sums across heterogeneous scorers? Where exactly does a cross-encoder help, and why can't it replace retrieval?
+- [x] Read: hybrid search with pgvector + `tsvector` fused by **RRF** (`Σ 1/(k+rank)`, k=60) in one SQL statement
+- [x] Read: cross-encoder reranking (FlashRank, `bge-reranker` family); MMR for diversity; query rewriting / HyDE
+- [x] Read: Generative Agents retrieval (recency · importance · relevance) — then our two added terms
+- [x] Answer in note: why does RRF beat score-normalized weighted sums across heterogeneous scorers? Where exactly does a cross-encoder help, and why can't it replace retrieval?
 
 ### 6.1 Baseline (measure before improving)
-- [ ] `retrieve_v0`: cosine top-k only; wire it into the probe harness and record scores
-- [ ] Freeze a **golden run** fixture (events + memories) that every later experiment reuses
+- [x] `retrieve_v0`: cosine top-k only; wire it into the probe harness and record scores
+- [x] Freeze a **golden run** fixture (events + memories) that every later experiment reuses
 
 ### 6.2 Hybrid search in one SQL statement
 - [ ] Vector CTE (HNSW) + FTS CTE (GIN, `plainto_tsquery`/`websearch_to_tsquery`) → RRF fusion → top-30 candidates
