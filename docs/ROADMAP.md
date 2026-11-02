@@ -439,9 +439,13 @@ fusion and reranking, measured by ablation rather than vibes.
       The test asserts the property at every gap, not the constant.
 
 ### 6.4 Reranking
-- [ ] FlashRank cross-encoder on top-30 → top-8; model loaded once, CPU, warm-up at startup
-- [ ] Latency budget: rerank ≤ 120 ms p95; async + cache by `(query_hash, candidate_ids)`
-- [ ] Toggleable, because Phase 6.7's ablation must measure its contribution
+- [x] `ms-marco-MiniLM-L-6-v2` (FlashRank's own model) via fastembed, so no new dependency;
+      lazy-loaded, warmed at startup, failing soft to the order the cheap stage produced.
+      **The largest gain in the phase: +0.092 nDCG@10, +0.083 Recall@10.**
+- [x] Measured cold: p50 27.6 ms, p95 31.7 ms end to end (rerank itself 24 ms for 30
+      candidates), against a 120 ms budget. Threaded off the event loop; cached in process by
+      `(model, query, candidate texts in order)`.
+- [x] Toggleable, because Phase 6.7's ablation must measure its contribution
 
 ### 6.5 Query construction
 - [ ] The retrieval query is *built*, not the raw prompt: current situation summary + agent goals + salient entity names

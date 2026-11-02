@@ -81,6 +81,11 @@ class Settings(BaseSettings):
     embeddings_enabled: bool = True
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_dim: int = 384
+    #: Cross-encoder reranking (phase 6.4). On by default and failing soft, like
+    #: embeddings: a machine that cannot fetch the 80 MB model still retrieves,
+    #: with the shortlist in the order the cheap stage produced.
+    rerank_enabled: bool = True
+    rerank_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
     #: Cosine above which two entity names that already share their words and type
     #: are one entity. Measured rather than chosen; see `app/agents/resolution.py`.
     entity_merge_threshold: float = Field(default=0.75, ge=0.0, le=1.0)

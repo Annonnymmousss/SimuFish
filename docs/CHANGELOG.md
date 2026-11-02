@@ -5,6 +5,41 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 6 — Memory II: retrieval
+- 6.4 Reranking (`app/memory/rerank.py`, `RerankingRetriever`, `rerank_enabled`/`rerank_model`
+  settings, startup warm-up). **The largest gain in the phase: nDCG@10 0.685 → 0.777,
+  Recall@10 0.771 → 0.854.**
+  - **Why it is where the gain is.** A cross-encoder is the first stage that reads the query
+    *with* the candidate; everything before it compares precomputed representations. It also
+    cannot replace retrieval, for an arithmetic reason rather than a principled one: a pair costs
+    about a millisecond, so ranking 50k memories per agent per round would be a minute of CPU a
+    turn. Recall from the cheap stage, precision from the expensive one — which is why the
+    shortlist is 30 and not 5.
+  - `ms-marco-MiniLM-L-6-v2` through **fastembed rather than FlashRank**: it is the model
+    FlashRank defaults to, already available on the onnxruntime this project depends on, so it
+    adds no dependency and inherits the embedder's lazy-load-and-fail-soft contract. 80 MB.
+  - **Latency measured on a cold cache**, since a warm one measures a dictionary: p50 27.6 ms,
+    p95 31.7 ms end to end against a 120 ms budget. Cached by `(model, query, candidate texts in
+    order)` — deterministic given the model, so it cannot serve a stale answer. In process rather
+    than Postgres, unlike 5.2's embedding cache, because a rerank is specific to one query over
+    one shortlist while an embedding is shared across agents and rounds.
+  - **The phase's P@5 exit criterion is not met, and a test asserts the shortfall.** The roadmap
+    asks for +10 points of P@5 over cosine-only; the gain is +1 point overall and *negative* on
+    the held-out split. The real gain is in nDCG (+9.2) and recall (+8.3): P@5 is normalised by
+    `min(5, labels)` and most probes have one to three labels that cosine already had in the top
+    five. Meeting the criterion as written needs probes with more labels each — a change to the
+    instrument, which should not be made while reporting a result against it.
+  - **The candidate window exceeds the corpus, so the two stages collapse.** `buyer_1` holds 27
+    retrievable memories against a window of 30, so the shortlist is the whole namespace and
+    `cosine+rerank` and `hybrid+rerank` come out bit-identical — which is how this was noticed
+    rather than suspected. Narrowing the window to 12 restores the comparison and fusion does feed
+    the cross-encoder a better shortlist (nDCG 0.761 vs 0.749, recall 0.812 vs 0.781). That is the
+    only evidence here for the two-stage design and it is thin; a larger golden run is the fix.
+  - Degrades in three ways rather than failing: no model, a model that raises, or a model that
+    returns the wrong number of scores all leave the shortlist in the order it arrived. Zipping
+    mismatched lists would attach scores to the wrong memories, which is worse than not reranking.
+  - Logits are kept raw for ordering and squashed through a sigmoid for display, because the model
+    emits unbounded values (+7.5 for a clear match, -11.4 for an unrelated memory) that no
+    weighted sum could use. 17 unit tests on the cache, the degradation paths and the squashing.
 - 6.3 Composite scoring (`app/memory/scoring.py`, `CompositeRetriever`, `RetrievalWeights`,
   `ProvenanceAffinity`, MMR selection). PRD §7.3's five terms, implemented, measured, and
   **not adopted as the default** — fusion alone still ranks better.

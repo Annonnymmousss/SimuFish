@@ -28,7 +28,9 @@ from dataclasses import dataclass, field
 from typing import Protocol
 from uuid import UUID
 
+from app.core.logging import get_logger
 from app.domain.memory import FusedHit, Memory
+from app.memory.rerank import Reranker, confidence
 from app.memory.scoring import (
     RECENCY_LAMBDA,
     AffinitySource,
@@ -38,6 +40,8 @@ from app.memory.scoring import (
     select_mmr,
     term_scores,
 )
+
+_log = get_logger("app.memory.retrieval")
 
 #: How many memories a retrieval returns by default. Eight is the roadmap's
 #: packing target: more than that does not fit a 900-token context alongside the
@@ -370,3 +374,82 @@ class CompositeRetriever:
         except Exception:
             # Diversity degrades to token overlap; retrieval still works.
             return []
+
+
+class RerankingRetriever:
+    """Take a wide shortlist from another retriever, reorder it with a cross-encoder.
+
+    **Wide in, narrow out — thirty to eight.** The roadmap lists reranking the
+    top five as a pitfall and it is the right warning: a cross-encoder can only
+    reorder what it is given, so handing it the five a cheap scorer already liked
+    forfeits the whole point. The memory that should win may be twentieth on
+    similarity, and a cross-encoder is the only stage that can tell.
+
+    **A separate class rather than a flag.** 6.7 has to measure reranking's
+    contribution, and a configuration that is a different object is one the
+    ablation can construct explicitly. A boolean threaded through the pipeline
+    would make "with and without" a property of state rather than of the thing
+    under test.
+
+    **It degrades to the order it was given.** If the model cannot be loaded, or
+    returns the wrong number of scores, the shortlist is truncated and passed
+    through. A reranker improves a ranking that already works, so it must not be
+    able to make retrieval fail.
+    """
+
+    def __init__(
+        self,
+        candidates: Retriever,
+        reranker: Reranker,
+        *,
+        name: str | None = None,
+    ) -> None:
+        self._candidates = candidates
+        self._reranker = reranker
+        self._name = name or f"rerank({candidates.name})"
+
+    @property
+    def name(self) -> str:
+        return self._name
+
+    async def retrieve(self, request: RetrievalRequest) -> list[Retrieved]:
+        shortlist = await self._candidates.retrieve(
+            RetrievalRequest(
+                query=request.query,
+                as_of_round=request.as_of_round,
+                limit=request.candidates,
+                candidates=request.candidates,
+            )
+        )
+        if not shortlist:
+            return []
+        try:
+            logits = await self._reranker.scores(
+                request.query, [result.memory.text for result in shortlist]
+            )
+        except Exception as exc:
+            _log.warning(
+                "rerank.failed", error=f"{type(exc).__name__}: {exc}", candidates=len(shortlist)
+            )
+            logits = []
+        if len(logits) != len(shortlist):
+            # Either the model is unavailable or it disagreed about how many
+            # documents it was given; neither is a reason to lose the shortlist.
+            return shortlist[: request.limit]
+
+        order = sorted(range(len(shortlist)), key=lambda index: logits[index], reverse=True)
+        return [
+            Retrieved(
+                memory=shortlist[index].memory,
+                score=confidence(logits[index]),
+                components={
+                    **shortlist[index].components,
+                    # The raw logit, because the squashed score saturates: two
+                    # candidates at +7 and +11 both read as 1.0 while the model
+                    # is quite sure about which it prefers.
+                    "rerank_logit": logits[index],
+                    "rerank_rank": float(position + 1),
+                },
+            )
+            for position, index in enumerate(order[: request.limit])
+        ]
