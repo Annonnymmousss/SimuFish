@@ -5,8 +5,12 @@ One corpus, one set of labels, one command. Every row below is produced by
 `tests/evals/cases/golden_run.yaml` and the probes in
 `tests/evals/cases/retrieval_probes.yaml`.
 
-**Status: baseline and hybrid fusion.** Rows for composite scoring, reranking
-and MMR are added by 6.3–6.4 and the table is completed in 6.7.
+**Status: baseline, hybrid fusion and composite scoring.** Reranking is added by
+6.4 and the table is completed in 6.7.
+
+Weights are chosen on the **dev** split (6 probes) and reported on the **test**
+split (10 probes), which is the roadmap's own pitfall avoided: a configuration
+tuned and reported on the same probes measures its own fitting.
 
 ## How to read it
 
@@ -27,18 +31,35 @@ same as an identifier probe with one.
 
 ## Results
 
+All 16 probes:
+
 | configuration | P@5 | Recall@10 | nDCG@10 | leaks |
 |---|---|---|---|---|
 | `cosine-only` (`retrieve_v0`) | 0.719 | 0.771 | 0.685 | 0 |
-| `hybrid(RRF)` | **0.731** | **0.781** | **0.734** | 0 |
+| `hybrid(RRF)` | 0.731 | **0.781** | **0.734** | 0 |
+| `hybrid + PRD §7.3 weights` | 0.610 | 0.760 | 0.647 | 0 |
+| `hybrid + composite (tuned on dev)` | 0.710 | 0.740 | 0.688 | 0 |
+
+Held out — chosen on dev, reported on test (10 probes):
+
+| configuration | P@5 | Recall@10 | nDCG@10 |
+|---|---|---|---|
+| `cosine-only` | 0.687 | 0.767 | 0.654 |
+| `hybrid(RRF)` | 0.687 | **0.767** | **0.705** |
+| `hybrid + PRD §7.3 weights` | 0.620 | 0.733 | 0.613 |
+| `hybrid + composite (tuned)` | **0.707** | 0.733 | 0.687 |
 
 Embedder `bge-small-en-v1.5`, 384-d `halfvec`, exact scan within one agent's
 namespace (5.3), 36 memories across 4 agents and 12 rounds, 16 probes, RRF k=60,
 30 candidates per half.
 
-Hybrid fusion is worth **+0.049 nDCG@10**, +0.012 P@5 and +0.010 Recall@10. The
-gain is concentrated rather than broad: six probes improve, three get worse, and
-seven do not move at all.
+Hybrid fusion is worth **+0.049 nDCG@10** over the baseline, concentrated rather
+than broad: six probes improve, three get worse, seven do not move.
+
+**Composite scoring does not improve on it**, on either split, and the PRD's
+published weights are the worst configuration measured. The recommended
+configuration after 6.3 is therefore `hybrid(RRF)` alone. See below — this is a
+result, not an omission.
 
 ## Per-probe, nDCG@10
 
@@ -89,6 +110,75 @@ the dilution the tests fail and have to be retired deliberately.
 The honest summary of 6.2: fusion is worth about five points of nDCG here, it is
 decisive on exact lookups of near-identical strings, and it actively hurts broad
 queries until the query sent to the keyword half stops containing common words.
+
+## Composite scoring: what each term does, and why the total still loses
+
+Each of PRD §7.3's terms helps the probe it was designed for:
+
+| term | probe | cosine | with the term | what it fixes |
+|---|---|---|---|---|
+| importance | p02 what price I may agree to | 0.242 | 0.395 | the board's ceiling is round 1, importance 10; similarity leaves it out of the top ten entirely, and recall goes from 1/3 to 2/3 |
+| redundancy (MMR) | p12 switch vendors or stay | 0.125 | 0.330 | six phrasings of one vendor's price become a spread across price, alternative, constraint and peer |
+| recency | p01 Beta's price now | 0.649 | — | roughly neutral: at a late round everything is old, so the term separates little |
+| social | p11 which vendors firms like mine use | 0.413 | **worse** | see below |
+
+And the total still loses to fusion alone. The mechanism is not mysterious: each
+term perturbs *every* probe, including the many where fusion's ranking was
+already right, and with 16 probes the damage outweighs the two rescues.
+
+### The relevance term was silently the weakest, despite the largest weight
+
+The first measurement of composite scoring came out at **0.584 nDCG, well below
+the 0.685 baseline**. The cause is a direct consequence of 5.3's geometry
+measurement: raw cosine similarity spans only **0.330** across 30 candidates,
+because real `bge-small` embeddings sit in a narrow shell — unrelated sentences
+at 0.49 cosine distance, nearest neighbours at 0.30. So relevance weighted 0.35
+discriminated over 0.35 × 0.330 = **0.116**, while recency weighted 0.20
+discriminated over its full **0.200** and importance over **0.180**. The weights
+did not mean what they said.
+
+Rescaling the candidate set's scores to span [0, 1] fixes it and recovers most of
+the loss. It has a cost worth naming: relevance becomes relative to the candidate
+set, so a query with no good answer still has a candidate scoring 1.0 — the `p14`
+abstention problem, which was already unsolved and is not made worse.
+
+### The social term has the wrong sign, so its weight is zero
+
+`trust(a, actor) · graph_proximity` needs Phase 9's trust graph. Until then the
+only distinction the stored data supports is first-hand against reported, and
+**that prior is backwards for this world.** Almost everything that matters to a
+buyer was said by somebody else: the whole price thread is the seller's
+statements, the residency rule is the regulator's. Rewarding first-hand memories
+promotes an agent's own trivia — a repaired air conditioner, where the team had
+lunch — over a rival's price announcement.
+
+Measured by turning the term off and changing nothing else: **+0.033 nDCG on dev,
++0.037 on test.** A term that costs accuracy is worse than a term that does
+nothing, so it is weighted zero until there is a real signal behind it, and a
+test asserts the cost so that raising the weight has to be a deliberate act.
+
+This also exposed an under-specified fixture. Sixteen golden-run memories had no
+`actor` recorded, which the write path never produces — it always stores the
+event's actor — and that artefact was inflating the importance term's apparent
+gain on `p02` from 0.153 to 0.28. Every memory now names its source.
+
+### λ is derived, and the first derivation was wrong
+
+The PRD suggests λ ≈ 0.25 per round: a half-life of 2.8 rounds, which is right
+for Generative Agents, whose steps are minutes of a simulated day, and wrong for
+a 20-round negotiation where a round-2 memory would be at half weight by round 5.
+
+The requirement that fixes it — a round-1 memory with high importance must still
+outrank a fresh mediocre one — is a claim about the relative size of two terms,
+so it can be solved: the recency term must not have halved across the longest gap
+a run can produce. Setting the half-life *to* 14 rounds, as the first attempt
+did, makes the two terms exactly **equal** at a gap of 14, which is a tie rather
+than the required win. The half-life is the run length, 20 rounds, giving
+λ ≈ 0.0347, and the test asserts the property at every gap rather than asserting
+the constant.
+
+On this corpus λ barely matters either way, because the probes are asked late
+when every memory is old. The derivation is still why the number is what it is.
 
 ## What the baseline already tells us
 

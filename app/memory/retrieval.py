@@ -29,6 +29,15 @@ from typing import Protocol
 from uuid import UUID
 
 from app.domain.memory import FusedHit, Memory
+from app.memory.scoring import (
+    RECENCY_LAMBDA,
+    AffinitySource,
+    Candidate,
+    ProvenanceAffinity,
+    RetrievalWeights,
+    select_mmr,
+    term_scores,
+)
 
 #: How many memories a retrieval returns by default. Eight is the roadmap's
 #: packing target: more than that does not fit a 900-token context alongside the
@@ -227,3 +236,137 @@ class HybridRetriever:
             )
             for hit in hits
         ]
+
+
+class CompositeRetriever:
+    """PRD §7.3: candidates from one source, then scored on five terms and
+    selected for diversity.
+
+    **Candidate gathering is injected.** The same scoring runs over cosine
+    candidates or over hybrid ones, which is what makes 6.7's table a matrix
+    rather than a pile of bespoke retrievers: `+recency`, `+importance` and
+    `+social` are this class with different weights, and `hybrid+MMR` is this
+    class with a different candidate source.
+
+    **Candidates are gathered wide and returned narrow.** Thirty in, eight out.
+    Scoring the top eight would leave nothing for recency or importance to
+    promote — the memory that should win may be twentieth on similarity alone,
+    which is precisely the case `p02` describes.
+
+    **Re-embedding the candidates is how redundancy gets vectors.** 5.2's cache
+    is keyed by content hash, so the second round onwards this is one batched
+    lookup, and the vectors match the stored ones because the model is the same.
+    If the embedder is unavailable the redundancy term falls back to token
+    overlap alone, which degrades diversity rather than retrieval.
+    """
+
+    def __init__(
+        self,
+        candidates: Retriever,
+        embedder: Embedder,
+        *,
+        viewer: str,
+        weights: RetrievalWeights | None = None,
+        affinity: AffinitySource | None = None,
+        # Configurable so the calibration can be *tested* rather than asserted in
+        # a docstring, and so Phase 9 can vary how fast a given agent forgets.
+        lam: float = RECENCY_LAMBDA,
+        name: str | None = None,
+    ) -> None:
+        self._candidates = candidates
+        self._embedder = embedder
+        self._viewer = viewer
+        self._weights = weights or RetrievalWeights()
+        self._affinity = affinity or ProvenanceAffinity()
+        self._lam = lam
+        self._name = name or f"composite({candidates.name})"
+
+    @property
+    def name(self) -> str:
+        return self._name
+
+    @property
+    def weights(self) -> RetrievalWeights:
+        return self._weights
+
+    async def retrieve(self, request: RetrievalRequest) -> list[Retrieved]:
+        wide = await self._candidates.retrieve(
+            RetrievalRequest(
+                query=request.query,
+                as_of_round=request.as_of_round,
+                limit=request.candidates,
+                candidates=request.candidates,
+            )
+        )
+        if not wide:
+            return []
+
+        vectors = await self._vectors([result.memory.text for result in wide])
+        scaled = self._relevance_scale(wide)
+        candidates = [
+            Candidate(
+                memory=result.memory,
+                relevance=scaled[index],
+                vector=vectors[index] if vectors else None,
+            )
+            for index, result in enumerate(wide)
+        ]
+        components = {}
+        for index, candidate in enumerate(candidates):
+            parts = term_scores(
+                candidate,
+                viewer=self._viewer,
+                as_of_round=request.as_of_round,
+                affinity=self._affinity,
+                lam=self._lam,
+            )
+            # The source's own number, kept for the inspector: a scaled
+            # relevance of 1.0 says "best of this candidate set", which is not
+            # the same claim as a cosine similarity of 0.81.
+            parts["source_score"] = wide[index].score
+            components[str(candidate.memory.id)] = parts
+        selected = select_mmr(candidates, components, self._weights, limit=request.limit)
+        return [
+            Retrieved(memory=candidate.memory, score=score, components=parts)
+            for candidate, score, parts in selected
+        ]
+
+    @staticmethod
+    def _relevance_scale(results: Sequence[Retrieved]) -> list[float]:
+        """Rescale the candidate source's scores to span [0, 1].
+
+        **This is the difference between the weights meaning what they say and
+        not.** Measured on this corpus: raw cosine similarity spans only 0.330
+        across 30 candidates, because real embeddings sit in the narrow shell
+        5.3 measured — unrelated sentences at 0.49 cosine distance, nearest
+        neighbours at 0.30. So a relevance term weighted 0.35 discriminates over
+        0.35 x 0.330 = 0.116, while recency weighted 0.20 discriminates over its
+        full 0.200 and importance over 0.180. The term with the largest nominal
+        weight was the weakest in effect, and the first measurement of composite
+        scoring came out *below* the cosine baseline because of it: 0.685 nDCG
+        down to 0.584.
+
+        Rescaling costs something real and worth stating: the term becomes
+        relative to the candidate set, so a query with no good answer still has a
+        candidate scoring 1.0. That is the abstention problem `p14` describes,
+        and it was already unsolved — top-k returns k regardless. It is not made
+        worse by fixing the weights.
+
+        A degenerate set (one candidate, or all tied) scales to 1.0 rather than
+        to 0: the candidates are the best available, and scoring them all zero
+        would hand the ranking entirely to the other terms.
+        """
+        scores = [result.score for result in results]
+        if not scores:
+            return []
+        low, high = min(scores), max(scores)
+        if high - low < 1e-9:
+            return [1.0] * len(scores)
+        return [(score - low) / (high - low) for score in scores]
+
+    async def _vectors(self, texts: Sequence[str]) -> list[list[float]]:
+        try:
+            return await self._embedder.embed(texts)
+        except Exception:
+            # Diversity degrades to token overlap; retrieval still works.
+            return []

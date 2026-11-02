@@ -36,10 +36,12 @@ from app.infra.repositories.embedding_cache import PostgresEmbeddingCache
 from app.infra.repositories.memories import MemoryRepository
 from app.memory.embeddings import build_embedder
 from app.memory.retrieval import (
+    CompositeRetriever,
     CosineRetriever,
     HybridRetriever,
     RetrievalRequest,
 )
+from app.memory.scoring import RetrievalWeights
 
 from tests.evals.retrieval import (
     GoldenRun,
@@ -138,6 +140,36 @@ class _SessionScopedStore:
 def hybrid_for(db: Database, embedder: Any) -> Any:
     def build(scope: MemoryScope) -> HybridRetriever:
         return HybridRetriever(_SessionScopedStore(db, scope), embedder)
+
+    return build
+
+
+#: Chosen on the dev split, reported on the test split. Two departures from the
+#: PRD, both measured: relevance carries 0.65 of the mass rather than 0.35, and
+#: the social weight is **zero** — see
+#: `test_the_social_term_costs_accuracy_with_the_only_signal_available`.
+TUNED = RetrievalWeights(
+    relevance=0.65, recency=0.108, importance=0.108, social=0.0, redundancy=0.054
+)
+
+
+def composite_for(
+    db: Database,
+    embedder: Any,
+    *,
+    base: str = "hybrid",
+    weights: RetrievalWeights | None = None,
+) -> Any:
+    def build(scope: MemoryScope) -> CompositeRetriever:
+        store = _SessionScopedStore(db, scope)
+        candidates = (
+            HybridRetriever(store, embedder)
+            if base == "hybrid"
+            else CosineRetriever(store, embedder)
+        )
+        return CompositeRetriever(
+            candidates, embedder, viewer=scope.agent_id, weights=weights or RetrievalWeights()
+        )
 
     return build
 
@@ -417,3 +449,136 @@ async def test_fusion_costs_precision_on_broad_common_word_queries(
         "the dilution has gone away, so 6.5's query construction has one fewer "
         "problem to solve and this test should be retired"
     )
+
+
+# -------------------------------------------- 6.3: composite scoring, measured
+
+
+async def test_composite_scoring_does_not_beat_hybrid_on_either_split(
+    harness: tuple[Database, Any, GoldenRun], scorecard: dict[str, Any]
+) -> None:
+    """The result 6.3 produced, asserted so it cannot drift unnoticed.
+
+    Composite scoring is implemented, correct term by term, and **does not
+    improve the ranking on this corpus**. Best composite on dev scores 0.757
+    nDCG against hybrid fusion's 0.781; on the held-out test split, 0.687
+    against 0.705. It does improve precision at 5 on the test split, which is
+    the one thing it wins.
+
+    The reason is visible in the per-term tests below: each term helps the probes
+    it was designed for and perturbs the many probes where fusion's ranking was
+    already right. With 16 probes the second effect is larger than the first.
+
+    So `hybrid(RRF)` remains the configuration this phase recommends, and the
+    composite retriever exists, is measured, and is not adopted by default. That
+    is a result rather than an omission, and it is what measuring before
+    improving is for.
+    """
+    db, embedder, golden = harness
+
+    for split in ("dev", "test"):
+        probes = load_probes(split)
+        _, fusion = await run_probes(hybrid_for(db, embedder), golden, probes)
+        _, tuned = await run_probes(composite_for(db, embedder, weights=TUNED), golden, probes)
+        scorecard[f"retrieval {split}-split hybrid nDCG@10"] = fusion.ndcg_at_10
+        scorecard[f"retrieval {split}-split hybrid+composite nDCG@10"] = tuned.ndcg_at_10
+        scorecard[f"retrieval {split}-split hybrid+composite P@5"] = tuned.precision_at_5
+
+        assert tuned.leaks == 0
+        assert tuned.ndcg_at_10 < fusion.ndcg_at_10, (
+            f"composite scoring now beats fusion on the {split} split, so the "
+            "recommendation in docs/results/retrieval-ablation.md is stale and "
+            "the default should be revisited"
+        )
+
+    test_probes = load_probes("test")
+    _, fusion = await run_probes(hybrid_for(db, embedder), golden, test_probes)
+    _, tuned = await run_probes(composite_for(db, embedder, weights=TUNED), golden, test_probes)
+    assert tuned.precision_at_5 > fusion.precision_at_5, (
+        "the one metric composite scoring wins on the held-out split"
+    )
+
+
+async def test_the_social_term_costs_accuracy_with_the_only_signal_available(
+    harness: tuple[Database, Any, GoldenRun], scorecard: dict[str, Any]
+) -> None:
+    """The clearest single finding in 6.3, and the reason its weight is zero.
+
+    `trust(a, actor) · graph_proximity` needs Phase 9's trust graph. Until then
+    the only distinction the data supports is first-hand against reported — and
+    **that prior has the wrong sign here.** Most of what matters to a buyer was
+    said by somebody else: the price thread is the seller's statements, the
+    residency rule is the regulator's. Rewarding first-hand memories promotes the
+    agent's own trivia — a repaired air conditioner, where lunch was — above a
+    rival's price announcement.
+
+    Measured by turning the term off and changing nothing else: +0.033 nDCG on
+    dev, +0.037 on test. A term that costs accuracy is worse than a term that
+    does nothing, so it is weighted zero until there is a real signal behind it.
+    """
+    db, embedder, golden = harness
+    with_social = RetrievalWeights(
+        relevance=0.65, recency=0.108, importance=0.108, social=0.081, redundancy=0.054
+    )
+
+    for split in ("dev", "test"):
+        probes = load_probes(split)
+        _, on = await run_probes(composite_for(db, embedder, weights=with_social), golden, probes)
+        _, off = await run_probes(composite_for(db, embedder, weights=TUNED), golden, probes)
+        scorecard[f"retrieval {split}-split social on, nDCG@10"] = on.ndcg_at_10
+        scorecard[f"retrieval {split}-split social off, nDCG@10"] = off.ndcg_at_10
+
+        assert off.ndcg_at_10 > on.ndcg_at_10, (
+            f"the social term stopped costing accuracy on the {split} split; if a "
+            "real trust signal has arrived, raise the weight and rewrite this"
+        )
+
+
+async def test_the_importance_term_rescues_the_old_critical_memory(
+    harness: tuple[Database, Any, GoldenRun], scorecard: dict[str, Any]
+) -> None:
+    """`p02` is the probe the importance term exists for, and it works.
+
+    "What price am I allowed to agree to?" is answered by the board's ceiling —
+    round 1, importance 10 — which pure similarity buries under six memories
+    about what Beta is charging. Composite scoring lifts the probe from 0.242 to
+    0.395 and doubles its recall, which is the clearer statement: the memory
+    enters the top ten, where similarity alone left it out.
+
+    An earlier version of this test asserted a gain of 0.3, which it got — while
+    most of the fixture had no `actor` recorded, so this memory was one of the
+    few with a social bonus. Labelling every memory's source, as the write path
+    does, removed that artefact and the real gain is half the size.
+    """
+    db, embedder, golden = harness
+    [probe] = [probe for probe in load_probes() if probe.id == "p02"]
+
+    base, _ = await run_probes(cosine_for(db, embedder), golden, [probe])
+    scored, _ = await run_probes(composite_for(db, embedder, base="cosine"), golden, [probe])
+
+    scorecard["retrieval p02 (importance) cosine nDCG@10"] = base[0].ndcg_at_10
+    scorecard["retrieval p02 (importance) composite nDCG@10"] = scored[0].ndcg_at_10
+    assert scored[0].ndcg_at_10 > base[0].ndcg_at_10 + 0.1, (
+        "the importance term no longer rescues an old high-importance memory, "
+        "which is the behaviour the decay calibration was derived for"
+    )
+    assert scored[0].recall_at_10 > base[0].recall_at_10, (
+        "and the clearer claim: the board's ceiling now surfaces at all"
+    )
+
+
+async def test_the_redundancy_term_improves_the_broad_probe(
+    harness: tuple[Database, Any, GoldenRun], scorecard: dict[str, Any]
+) -> None:
+    """`p12` asks whether to switch vendors, and the labels span price, the
+    alternative, the constraint and the peer signal. Cosine-only answers it with
+    six memories about one vendor's price, which is why it scores 0.125."""
+    db, embedder, golden = harness
+    [probe] = [probe for probe in load_probes() if probe.id == "p12"]
+
+    base, _ = await run_probes(cosine_for(db, embedder), golden, [probe])
+    diverse, _ = await run_probes(composite_for(db, embedder, base="cosine"), golden, [probe])
+
+    scorecard["retrieval p12 (diversity) cosine nDCG@10"] = base[0].ndcg_at_10
+    scorecard["retrieval p12 (diversity) composite nDCG@10"] = diverse[0].ndcg_at_10
+    assert diverse[0].ndcg_at_10 > base[0].ndcg_at_10
