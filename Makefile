@@ -9,7 +9,7 @@ LANGFUSE_COMPOSE_URL ?= https://raw.githubusercontent.com/langfuse/langfuse/main
 OBS_COMPOSE := docker compose -p simufish-obs -f docker-compose.langfuse.yml -f docker-compose.observability.yml
 WEB_PORT ?= 3000
 
-.PHONY: help install up down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability bench-embeddings bench-index reembed llm-smoke record types eval eval-agent clean
+.PHONY: help install up down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability bench-embeddings bench-index load-test reembed llm-smoke record types eval eval-agent clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -102,6 +102,9 @@ bench-durability: ## Measure the cost of each checkpoint durability mode
 
 bench-embeddings: ## Measure embedding throughput, cache saving and halfvec drift
 	$(UV) run python -m scripts.embedding_bench
+
+load-test: ## 50k memories through the real write path: throughput, p95, leakage, replay
+	$(UV) run python -m scripts.load_harness $(ARGS)
 
 bench-index: ## Measure index build, size, recall and latency at 1k/10k/50k rows
 	$(UV) run python -m scripts.index_bench
