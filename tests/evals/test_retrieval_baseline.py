@@ -24,13 +24,14 @@ weighting. That is an argument for building 6.3 before expecting much from 6.2.
 
 from __future__ import annotations
 
+import uuid
 from collections.abc import AsyncIterator, Iterator
 from typing import Any
 
 import asyncpg
 import pytest
 from app.core.config import Settings
-from app.domain.memory import MemoryScope
+from app.domain.memory import Memory, MemoryScope
 from app.infra.db import Database
 from app.infra.repositories.embedding_cache import PostgresEmbeddingCache
 from app.infra.repositories.memories import MemoryRepository
@@ -998,3 +999,151 @@ async def test_every_packed_memory_can_be_cited_back(
         assert parse_citations(quoted, packed) == [item.memory.id for item in packed.items], (
             f"{probe.id}: a packed memory could not be cited back"
         )
+
+
+# ------------------------------------------------- 7.6: decay, measured
+
+
+async def test_decay_changes_no_retrieval_outcome_on_this_corpus(
+    harness: tuple[Database, Any, GoldenRun], scorecard: dict[str, Any]
+) -> None:
+    """7.6's experiment, and its result is a negative one.
+
+    The golden run is replayed as twenty rounds of retrieval: each round asks one
+    probe and the memories it returns are recorded as accessed, so the ones that
+    answer questions accumulate use and the rest go idle. That produces a real
+    spread of decay — measured at a minimum of 0.43 — and then the probe set is
+    scored twice over the same corpus, with the decay multiplier on and off.
+
+    **The scores are identical.** The mechanism works: a memory at decay 0.19
+    scores 0.018 lower, verified directly. But decay scales only the importance
+    term, so its *maximum* influence on any score is
+    `w_importance x (1 - floor)` = 0.092 — and the memories that decay are
+    precisely the ones that were never retrieved, which is to say the ones
+    already outside the top eight. Down-weighting what was already losing
+    changes no ordering.
+
+    The honest conclusion: decay would matter on a corpus large enough that
+    low-value memories compete for the returned slots. On 27 memories per agent
+    returning 8, there is no competition to lose. This is the same
+    corpus-size limitation 6.4 and 6.7 recorded, reaching a different subsystem.
+
+    Asserted as "no change", so that if a larger fixture ever makes decay matter
+    this test fails and the finding gets rewritten rather than quietly inherited.
+    """
+    from app.memory.decay import (
+        ACCESS_BOOST,
+        IDLE_LAMBDA,
+        MIN_DECAY,
+        AccessLog,
+        summarise,
+    )
+
+    db, embedder, golden = harness
+    probes = load_probes()
+    agents = {probe.agent for probe in probes}
+
+    log = AccessLog()
+    for round_number in range(1, 21):
+        probe = probes[(round_number - 1) % len(probes)]
+        scope = MemoryScope(run_id=golden.run_id, agent_id=probe.agent)
+        found = await hybrid_for(db, embedder)(scope).retrieve(
+            RetrievalRequest(query=probe.query, as_of_round=probe.round)
+        )
+        log.record([result.memory.id for result in found], round_number=round_number)
+
+    async with db.session() as session:
+        for agent in agents:
+            repository = MemoryRepository(
+                session, MemoryScope(run_id=golden.run_id, agent_id=agent)
+            )
+            await repository.record_access(
+                log.pending(),
+                as_of_round=20,
+                lam=IDLE_LAMBDA,
+                boost=ACCESS_BOOST,
+                floor=MIN_DECAY,
+            )
+            await repository.decay_for_all(
+                as_of_round=20, lam=IDLE_LAMBDA, boost=ACCESS_BOOST, floor=MIN_DECAY
+            )
+        await session.commit()
+
+    async with db.session() as session:
+        rows = await MemoryRepository(
+            session, MemoryScope(run_id=golden.run_id, agent_id="buyer_1")
+        ).as_of(13, limit=100)
+    mean, low, high = summarise({memory.id: memory.decay for memory in rows})
+
+    def composite(use_decay: bool) -> Any:
+        def build(scope: MemoryScope) -> CompositeRetriever:
+            return CompositeRetriever(
+                HybridRetriever(_SessionScopedStore(db, scope), embedder),
+                embedder,
+                viewer=scope.agent_id,
+                weights=TUNED,
+                use_decay=use_decay,
+            )
+
+        return build
+
+    _, without = await run_probes(composite(False), golden, probes, strategy=BUILT)
+    _, with_decay = await run_probes(composite(True), golden, probes, strategy=BUILT)
+
+    scorecard["decay after 20 rounds (mean/min/max)"] = f"{mean:.2f}/{low:.2f}/{high:.2f}"
+    scorecard["retrieval decay off, nDCG@10"] = without.ndcg_at_10
+    scorecard["retrieval decay on, nDCG@10"] = with_decay.ndcg_at_10
+    scorecard["decay max influence on a score"] = TUNED.importance * (1 - MIN_DECAY)
+
+    assert low < 0.5, "twenty rounds of use produced a real spread of decay"
+    assert high == pytest.approx(1.0), "and the memories in regular use kept full weight"
+    assert with_decay.leaks == 0 and without.leaks == 0
+    assert with_decay.ndcg_at_10 == pytest.approx(without.ndcg_at_10), (
+        "decay now changes retrieval on this corpus, so the negative result in "
+        "docs/results/retrieval-ablation.md is stale and should be rewritten"
+    )
+
+
+async def test_decay_does_reach_the_score_even_though_it_changes_no_ranking(
+    harness: tuple[Database, Any, GoldenRun],
+) -> None:
+    """Separating "the mechanism is wired" from "the mechanism matters here".
+
+    Without this, the null result above would be indistinguishable from decay
+    never reaching the scorer at all — which is the first thing to suspect when
+    an experiment shows no effect, and would have been a real possibility since
+    the value travels from a SQL expression through a column, a domain object and
+    a term weight before it can do anything.
+    """
+    from app.memory.decay import MIN_DECAY
+    from app.memory.scoring import Candidate, ProvenanceAffinity, term_scores, weighted
+
+    _, _, golden = harness
+    memory = Memory(
+        id=uuid.uuid4(),
+        run_id=golden.run_id,
+        agent_id="buyer_1",
+        kind="observation",
+        text="A memory nothing has retrieved for a long time.",
+        importance=10,
+        round=1,
+        valid_from=1,
+        decay=MIN_DECAY,
+        dedupe_key="decayed-probe",
+    )
+    candidate = Candidate(memory=memory, relevance=0.8)
+    affinity = ProvenanceAffinity()
+
+    with_decay = weighted(
+        term_scores(candidate, viewer="buyer_1", as_of_round=13, affinity=affinity, use_decay=True),
+        TUNED,
+    )
+    without = weighted(
+        term_scores(
+            candidate, viewer="buyer_1", as_of_round=13, affinity=affinity, use_decay=False
+        ),
+        TUNED,
+    )
+
+    assert without > with_decay
+    assert without - with_decay == pytest.approx(TUNED.importance * (1 - MIN_DECAY), abs=1e-6)

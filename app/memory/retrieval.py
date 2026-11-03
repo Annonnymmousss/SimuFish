@@ -297,6 +297,9 @@ class CompositeRetriever:
         # Configurable so the calibration can be *tested* rather than asserted in
         # a docstring, and so Phase 9 can vary how fast a given agent forgets.
         lam: float = RECENCY_LAMBDA,
+        #: Off is the ablation row for 7.6: "disable decay and show the
+        #: degradation in retrieval precision over 20 rounds".
+        use_decay: bool = True,
         name: str | None = None,
     ) -> None:
         self._candidates = candidates
@@ -305,6 +308,7 @@ class CompositeRetriever:
         self._weights = weights or RetrievalWeights()
         self._affinity = affinity or ProvenanceAffinity()
         self._lam = lam
+        self._use_decay = use_decay
         self._name = name or f"composite({candidates.name})"
 
     @property
@@ -348,6 +352,7 @@ class CompositeRetriever:
                 as_of_round=request.as_of_round,
                 affinity=self._affinity,
                 lam=self._lam,
+                use_decay=self._use_decay,
             )
             # The source's own number, kept for the inspector: a scaled
             # relevance of 1.0 says "best of this candidate set", which is not

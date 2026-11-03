@@ -5,6 +5,40 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 7 — Memory III: lifecycle intelligence
+- 7.6 Decay & forgetting (`app/memory/decay.py`, `MemoryService.settle_round`, batched access SQL).
+  Forgetting as a weight, never as a delete — **and the experiment produced a negative result**.
+  - **Decay scales the importance term and nothing else.** Importance is the claim "this mattered
+    to this actor", and a memory nothing has retrieved in ten rounds has had that claim quietly
+    disconfirmed. Relevance and recency are facts about a memory that use cannot change. Adding a
+    sixth weighted term would have meant re-tuning the five 6.3 already measured.
+  - **A floor of 0.15, because zero is an absorbing state.** A memory at zero decay can never be
+    retrieved and so can never be used again, which is deletion by arithmetic — and this layer does
+    not delete. The roadmap's pitfall is "decay so aggressive the agent develops amnesia at round
+    10"; the floor makes that impossible rather than unlikely.
+  - **Idleness is measured from the last access, or from when the memory was recorded if it has
+    never been retrieved.** Measuring from the recorded round for everything would reward a
+    never-used memory for being recent; measuring from the last access only would leave
+    never-accessed memories undecayed forever.
+  - **Reads never wait on writes.** Accesses are buffered and flushed in one statement per round,
+    because eight memories per retrieval across sixteen agents is 128 round trips a round, each
+    inside the window an agent waits to think. Losing a round of counts to a crash is the right
+    thing to lose: decay is a ranking heuristic and nothing reads it for correctness. Decay is
+    computed in SQL from the columns being updated, so the stored value cannot disagree with the
+    counts that produced it. A second pass recomputes every memory, since a memory decays by *not*
+    being retrieved and nothing touches an unretrieved row.
+  - **The experiment: no degradation, and the reason is quantified.** Twenty rounds of
+    probe-driven retrieval produced a real spread (min 0.43, mean 0.94), and scoring the probe set
+    with decay on and off gave *identical* nDCG. The mechanism is wired — a memory at decay 0.19
+    scores 0.018 lower, asserted by its own test so a null result could never be confused with an
+    unwired one — but decay's maximum influence on any score is `w_importance x (1 - floor)` =
+    **0.092**, and the memories that decay are precisely those never retrieved, already outside the
+    top eight. Down-weighting what was already losing reorders nothing. Decay needs a corpus where
+    low-value memories compete for the returned slots; 27 memories per agent returning 8 offers no
+    competition to lose. Asserted as "no change", so a larger fixture making decay matter fails the
+    test rather than quietly inheriting a stale finding.
+  - Also fixed: `-:lam` cannot be resolved by Postgres, because unary minus on an untyped bind
+    parameter is ambiguous. Every numeric parameter in the two decay statements is now cast.
+  - 19 tests (17 policy, 2 eval), plus the round-settle service method.
 - 7.5 Core memory block (`app/agents/tools/core_memory.py`). The one block an agent edits about
   itself, with the size bound, the audit trail and the leak guard enforced rather than described.
   - **The guard is the sharp end of 5.1's namespace discipline.** Every other path is filtered by

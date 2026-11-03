@@ -55,6 +55,12 @@ from app.memory.contradiction import (
     candidates_for_contradiction,
     shares_subject,
 )
+from app.memory.decay import (
+    ACCESS_BOOST,
+    IDLE_LAMBDA,
+    MIN_DECAY,
+    AccessLog,
+)
 from app.memory.reflection import (
     DEFAULT_CADENCE_ROUNDS,
     DEFAULT_IMPORTANCE_THRESHOLD,
@@ -585,3 +591,60 @@ class MemoryService:
                     stance_flipped=change.stance_flipped,
                 )
         return changes
+
+    # --------------------------------------------------------- decay & access
+
+    async def settle_round(
+        self,
+        *,
+        run_id: UUID,
+        agent_id: str,
+        round_number: int,
+        accesses: AccessLog | None = None,
+    ) -> tuple[int, int]:
+        """Flush a round's retrievals and recompute decay for this agent.
+
+        Returns `(rows whose access counts moved, rows whose decay was
+        recomputed)`.
+
+        Called at the end of a round, by the fan-in that already exists for
+        cross-agent bookkeeping (3.6). Two statements, in that order and for
+        different reasons:
+
+        * **the access flush** applies what retrieval buffered, which keeps the
+          write off the critical path of a turn — 128 single-row updates a round
+          would each be a round trip inside the window an agent is waiting on.
+        * **the decay pass** then recomputes *every* memory, because a memory
+          decays by **not** being retrieved and nothing touches an unretrieved
+          row. Without the second statement decay would only ever be
+          recalculated for memories that were used, which is precisely backwards.
+        """
+        scope = MemoryScope(run_id=run_id, agent_id=agent_id)
+        pending = accesses.pending() if accesses is not None else {}
+        async with self._db.session() as session:
+            repository = MemoryRepository(session, scope)
+            touched = await repository.record_access(
+                pending,
+                as_of_round=round_number,
+                lam=IDLE_LAMBDA,
+                boost=ACCESS_BOOST,
+                floor=MIN_DECAY,
+            )
+            decayed = await repository.decay_for_all(
+                as_of_round=round_number,
+                lam=IDLE_LAMBDA,
+                boost=ACCESS_BOOST,
+                floor=MIN_DECAY,
+            )
+            await session.commit()
+        if accesses is not None:
+            accesses.clear()
+        _log.info(
+            "memory.round_settled",
+            run_id=str(run_id),
+            agent_id=agent_id,
+            round=round_number,
+            accessed=touched,
+            decayed=decayed,
+        )
+        return touched, decayed
