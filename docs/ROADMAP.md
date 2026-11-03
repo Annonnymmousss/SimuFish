@@ -575,10 +575,24 @@ consolidation, bi-temporal invalidation, belief revision, self-editing core memo
       rather than as a perfect fit. The measurement found a real flaw — see the changelog.
 
 ### 7.5 Core memory block (agent-editable)
-- [ ] Small block (≤400 tokens): self-summary, active goals, 3 key relationships — always in context
-- [ ] Tools: `core_memory_replace`, `core_memory_append`, with size enforcement and an edit audit log
-- [ ] Policy: the agent updates it after reflection; measure how often and whether behaviour changes
-- [ ] Guard: the block is the agent's *own* view — it never contains another agent's private information
+- [x] Bounded by the schema at 1,000 characters (~250 tokens), stricter than the roadmap's 400,
+      and prepended to every prompt by 6.6's packer.
+- [x] Two tools rather than one with a flag, because the model chooses between them and a flag
+      is a thing to get wrong. `append` **refuses rather than truncates** when the block is
+      full and names `core_memory_replace` as the way out. Both mutate, so Phase 2's
+      `ToolBelt` commits the edit and its audit row in one transaction and a replayed round
+      returns the first result instead of appending twice — the edit history comes for free.
+- [~] The tools and the guard are in place and the identity comes from the turn's ambient
+      context rather than an argument. **Not wired to run after reflection, and not measured**:
+      "whether behaviour changes" needs an agent whose turn consumes the block, which is
+      Phase 9. Wiring it now would mean reporting an unmeasured policy as done.
+- [x] **Enforced, not documented.** The block bypasses every retrieval filter — prepended
+      unconditionally, never through `nearest()` — so it is the one place a leak can be
+      laundered by hand. An edit is checked against what other agents privately hold in this
+      run *as of this round*, by six-word runs: whole strings miss half a copied sentence and
+      embeddings would flag the paraphrase of a public fact that two agents in one market
+      should both know. The refusal names the quoted text, since a model told only "not
+      allowed" retries the same content reworded.
 
 ### 7.6 Decay & forgetting
 - [ ] Decay multiplier driven by `access_count` / `last_accessed_round`; never delete
