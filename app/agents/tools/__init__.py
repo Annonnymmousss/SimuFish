@@ -188,7 +188,21 @@ class ToolBelt:
         if tool.mutates and key.replayable and (recorded := await self.log.get(key)) is not None:
             return self._replay(tool, key, recorded)
 
-        if tool.mutates and key.replayable:
+        if tool.mutates and not key.replayable:
+            # Exactly-once needs a run, round and agent to key on, which is
+            # precisely what this module's docstring promises — so a mutating
+            # tool called outside a turn is refused rather than run with a
+            # weaker guarantee. Before this check it fell through to the
+            # read-only path and crashed on arity, producing a `tool_error`
+            # with a TypeError in it: the least informative possible answer to
+            # a caller who simply forgot the context.
+            return ToolResult.failed(
+                "no_context",
+                f"{tool.name} changes state and can only be called inside an "
+                "agent's turn, which is what makes it exactly-once.",
+            )
+
+        if tool.mutates:
             return await self._execute_mutating(tool, args, key)
 
         self.calls_made += 1

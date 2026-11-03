@@ -5,6 +5,38 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 7 — Memory III: lifecycle intelligence
+- 7.5 Core memory block (`app/agents/tools/core_memory.py`). The one block an agent edits about
+  itself, with the size bound, the audit trail and the leak guard enforced rather than described.
+  - **The guard is the sharp end of 5.1's namespace discipline.** Every other path is filtered by
+    namespace at the query; the block is free text written by a model and prepended to every
+    prompt unconditionally, never passing through `nearest()`. So it is the one place a rival's
+    private memory can arrive *by hand* — an agent told a floor price that writes it into its
+    self-summary has moved it somewhere no filter applies. An edit is now checked against what
+    other agents privately hold in this run, as of this round, and refused if it quotes them.
+  - **Six-word runs, not whole strings or embeddings.** Whole strings miss a block that copies
+    half a sentence; embeddings would flag a *paraphrase* of a public fact, and two agents in one
+    market should both know that Beta cut its price. Six consecutive words in common is copying.
+    The refusal names the quoted text, because a model told only "that is not allowed" retries the
+    same content reworded.
+  - **The identity is never an argument.** It comes from the turn's ambient `call_context` — the
+    same source the tool-call key uses — so an agent cannot name the block it is editing. That is
+    5.1's "the scope is never a parameter" applied to a tool, and the reason neither argument model
+    has an `agent_id` field (asserted by a test).
+  - **Append refuses rather than truncates** when the block is full, and names
+    `core_memory_replace` as the way out: a self-summary cut mid-sentence is worse than an edit
+    that failed and said why.
+  - **A real hole in the tools framework, found by a test.** A mutating tool called outside a turn
+    has no replayable key, so it fell through to the read-only path and crashed on handler arity —
+    producing `tool_error` with a `TypeError` in it, the least informative possible answer to a
+    caller who forgot the context. It is now refused with `no_context` and an explanation, since
+    exactly-once needs a run, round and agent to key on and that is what the module promises.
+  - The audit trail and replay safety come for free from Phase 2: the edit and its record commit
+    in one transaction, and a replayed round returns the first result rather than appending twice
+    (both asserted against real Postgres).
+  - **One sub-item marked `[~]`:** the policy of updating the block after reflection is not wired
+    and not measured. "Whether behaviour changes" needs an agent whose turn actually consumes the
+    block, which is Phase 9 — wiring it now would mean reporting an unmeasured policy as done.
+  - 23 tests (11 guard and bounds, 12 integration).
 - 7.4 Belief store & revision (`app/memory/beliefs.py`, `MemoryService.revise_beliefs`).
   PRD §7.4's rule — `confidence +/- alpha * trust * evidence_strength` — with the clamping and
   hysteresis that make it survive twenty rounds of contradictory evidence.
