@@ -595,9 +595,27 @@ consolidation, bi-temporal invalidation, belief revision, self-editing core memo
       allowed" retries the same content reworded.
 
 ### 7.6 Decay & forgetting
-- [ ] Decay multiplier driven by `access_count` / `last_accessed_round`; never delete
-- [ ] Access statistics written on every retrieval (batched, async — don't make reads slow)
-- [ ] Experiment: disable decay and show the degradation in retrieval precision over 20 rounds
+- [x] `app/memory/decay.py`. Idle rounds push decay down, retrievals push it back up, and
+      there is a **floor of 0.15**: a memory at zero can never be retrieved and so can never
+      recover, which is deletion by arithmetic. Decay scales the *importance* term only —
+      importance is the claim "this mattered", which disuse disconfirms, while relevance and
+      recency are facts use cannot change. Adding a sixth weight would have meant re-tuning
+      the five 6.3 measured.
+- [x] Buffered by `AccessLog` and flushed in **one statement** per round: eight memories per
+      retrieval across sixteen agents would be 128 round trips a round, each inside the window
+      an agent waits to think. Decay is computed in SQL from the columns being updated, so the
+      stored value cannot disagree with the counts that produced it. A second pass recomputes
+      *every* memory, because a memory decays by **not** being retrieved and nothing touches
+      an unretrieved row.
+- [~] **The experiment ran and the predicted degradation did not appear.** Twenty rounds of
+      probe-driven retrieval produce a real spread (decay min 0.43), and scoring the probe set
+      with decay on and off gives *identical* nDCG. The mechanism is wired — a memory at decay
+      0.19 scores 0.018 lower, asserted separately — but its maximum influence on any score is
+      `w_importance x (1 - floor)` = **0.092**, and the memories that decay are the ones never
+      retrieved, i.e. already outside the top eight. Down-weighting what was already losing
+      reorders nothing. Decay needs a corpus where low-value memories compete for the returned
+      slots; at 27 memories per agent returning 8 there is no competition to lose — the same
+      limitation 6.4 and 6.7 recorded, reaching a different subsystem.
 
 ### 7.7 Cross-run semantic memory
 - [ ] `world_semantic_memory` namespace (per world, not per run), populated from end-of-run distillation

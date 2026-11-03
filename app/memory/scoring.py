@@ -67,6 +67,7 @@ from typing import Protocol
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.domain.memory import MAX_IMPORTANCE, Memory
+from app.memory.decay import applied
 
 #: Rounds over which the recency term halves. The length of a run, so that the
 #: recency term has not halved for *any* gap a run can produce — which is what
@@ -217,13 +218,29 @@ def term_scores(
     as_of_round: int,
     affinity: AffinitySource,
     lam: float = RECENCY_LAMBDA,
+    use_decay: bool = True,
 ) -> dict[str, float]:
-    """The four additive terms, each in [0, 1]. Redundancy is added by selection."""
+    """The four additive terms, each in [0, 1]. Redundancy is added by selection.
+
+    **Decay scales importance and nothing else.** Importance is the claim "this
+    mattered to this actor", and a memory nothing has retrieved in ten rounds has
+    had that claim quietly disconfirmed (7.6). Relevance and recency are facts
+    about a memory that use cannot change — how well it matches a query, and when
+    it was recorded — so decay has no business touching them. Adding a sixth
+    weighted term instead would have meant re-tuning the five 6.3 measured.
+
+    `use_decay=False` is what the ablation row runs, so "disable decay and show
+    the degradation" is one argument rather than a second code path.
+    """
+    weighted_importance = importance(candidate.memory)
+    if use_decay:
+        weighted_importance = applied(weighted_importance, candidate.memory.decay)
     return {
         "relevance": max(0.0, min(1.0, candidate.relevance)),
         "recency": recency(candidate.memory, as_of_round, lam=lam),
-        "importance": importance(candidate.memory),
+        "importance": weighted_importance,
         "social": affinity.affinity(viewer, candidate.memory),
+        "decay": candidate.memory.decay,
     }
 
 

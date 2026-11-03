@@ -20,11 +20,12 @@ the links between them land together or not at all.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping, Sequence
-from typing import cast
+from typing import Any, cast
 from uuid import UUID, uuid4
 
-from sqlalchemy import Select, func, select, text
+from sqlalchemy import CursorResult, Select, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -697,6 +698,134 @@ class MemoryRepository(SQLAlchemyRepository):
             .order_by(MemoryRow.round, MemoryRow.id)
         )
         return list((await self._session.execute(statement)).scalars().all())
+
+    # --------------------------------------------------------- access & decay
+
+    #: Record a round's retrievals and recompute decay, in one statement.
+    #:
+    #: **One statement for the whole round, not one per memory.** Retrieval is on
+    #: the critical path of a turn — eight memories per retrieval, sixteen agents,
+    #: 128 round trips a round if each access were its own `UPDATE`, every one of
+    #: them inside the window an agent is waiting to think. The accesses are
+    #: buffered by `AccessLog` and land here together.
+    #:
+    #: Decay is computed in SQL from the columns being updated, so the stored
+    #: value is always consistent with the counts that produced it. Computing it
+    #: in Python would mean reading every row, deciding, and writing back — three
+    #: times the work and a window in which the two disagree.
+    #:
+    #: `GREATEST`/`LEAST` enforce the floor and ceiling here as well as in Python:
+    #: a memory at zero decay can never be retrieved and so can never recover,
+    #: which is deletion by arithmetic, and this layer does not delete.
+    _RECORD_ACCESS = text(
+        """
+        UPDATE memories AS m
+        SET access_count = m.access_count + v.rounds_used,
+            last_accessed_round = GREATEST(
+                COALESCE(m.last_accessed_round, 0), v.last_round
+            ),
+            decay = GREATEST(CAST(:floor AS float8), LEAST(CAST(:ceiling AS float8),
+                EXP(-CAST(:lam AS float8) * GREATEST(0, CAST(:as_of AS int) - GREATEST(
+                    COALESCE(m.last_accessed_round, 0), v.last_round
+                )))
+                * (1.0 + CAST(:boost AS float8) * LN(1.0 + m.access_count + v.rounds_used))
+            ))
+        FROM (
+            SELECT
+                (value ->> 'id')::uuid AS id,
+                (value ->> 'rounds')::int AS rounds_used,
+                (value ->> 'last')::int AS last_round
+            FROM jsonb_array_elements(CAST(:batch AS jsonb))
+        ) AS v
+        WHERE m.id = v.id
+          AND m.run_id = :run_id
+          AND m.agent_id = :agent_id
+        """
+    )
+
+    async def record_access(
+        self,
+        accesses: Mapping[UUID, tuple[int, int]],
+        *,
+        as_of_round: int,
+        lam: float,
+        boost: float,
+        floor: float,
+        ceiling: float = 1.0,
+    ) -> int:
+        """Apply a buffered round of retrievals. Returns rows updated.
+
+        Scoped like every other write here, so a buffered access for another
+        agent's memory updates nothing rather than reaching across the
+        namespace — which matters because the buffer is a plain dict and the one
+        thing a dict cannot enforce is whose ids are in it.
+        """
+        if not accesses:
+            return 0
+        batch = json.dumps(
+            [
+                {"id": str(memory_id), "rounds": rounds, "last": last}
+                for memory_id, (rounds, last) in accesses.items()
+            ]
+        )
+        # `CursorResult` carries `rowcount`; the generic `Result` protocol does
+        # not, so the cast is the honest way to read it rather than a wrapper.
+        result = cast(
+            CursorResult[Any],
+            await self._session.execute(
+                self._RECORD_ACCESS,
+                {
+                    "batch": batch,
+                    "run_id": self._scope.run_id,
+                    "agent_id": self._scope.agent_id,
+                    "as_of": as_of_round,
+                    "lam": lam,
+                    "boost": boost,
+                    "floor": floor,
+                    "ceiling": ceiling,
+                },
+            ),
+        )
+        return int(result.rowcount or 0)
+
+    async def decay_for_all(
+        self, *, as_of_round: int, lam: float, boost: float, floor: float
+    ) -> int:
+        """Recompute decay for every memory this agent holds.
+
+        Run once at the end of a round rather than on access, because a memory
+        decays by *not* being retrieved and nothing touches an unretrieved row.
+        Without this pass decay would only ever be recalculated for memories that
+        were used — which is precisely backwards.
+        """
+        statement = text(
+            """
+            UPDATE memories
+            SET decay = GREATEST(CAST(:floor AS float8), LEAST(1.0,
+                EXP(-CAST(:lam AS float8) * GREATEST(
+                    0, CAST(:as_of AS int) - COALESCE(last_accessed_round, round)
+                ))
+                * (1.0 + CAST(:boost AS float8) * LN(1.0 + access_count))
+            ))
+            WHERE run_id = :run_id AND agent_id = :agent_id
+              AND round <= CAST(:as_of AS int)
+            """
+        )
+        result = cast(
+            CursorResult[Any],
+            await self._session.execute(
+                statement,
+                {
+                    "run_id": self._scope.run_id,
+                    "agent_id": self._scope.agent_id,
+                    "as_of": as_of_round,
+                    "lam": lam,
+                    "boost": boost,
+                    "floor": floor,
+                },
+            ),
+        )
+        return int(result.rowcount or 0)
 
     # ------------------------------------------------------- beliefs and core
 
