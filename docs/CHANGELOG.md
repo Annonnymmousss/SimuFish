@@ -5,6 +5,37 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 6 — Memory II: retrieval
+- 6.6 Context packing (`app/memory/packing.py`). Ranked memories into a bounded, citable block.
+  - **The budget is enforced in characters derived from `approx_tokens`'s own constant**, so
+    "never exceeds the budget" is exactly true with respect to how this project counts tokens and
+    approximately true against any real tokeniser — which is the honest version of the claim. A
+    packer with its own estimator would report a budget the ledger disagreed with.
+  - **Measured: median 202 tokens, p95 213** against the phase's 900/1100 criterion, with nothing
+    dropped. Met with four times the headroom, and that says more about the corpus than the
+    packer: 5.4 compresses each observation to one sentence, so eight plus a core block is a
+    quarter of the budget. The overflow path is exercised by unit tests with oversized memories
+    instead. What would make the budget bind: the schema's 2,000-character cap on one memory is
+    500 tokens, so two verbose memories fill a context — relevant if Phase 7's reflections turn
+    out to be paragraphs.
+  - **The no-exceed rule is a `hypothesis` property**, not an example: the failure mode is an
+    off-by-one in separator accounting, which only appears at a boundary that moves with every
+    item's length.
+  - **Items are whole or absent.** A memory truncated mid-sentence is worse than one omitted — the
+    agent reads "lowered its quote to 1," and acts on a price nobody offered. Overflow skips and
+    continues rather than stopping at the first item that does not fit, which leaves less budget
+    unused while preserving the guarantee people rely on: nothing better was dropped in favour of
+    something worse.
+  - **Citation tags are 8 hex characters.** A full UUID costs about nine tokens an item, seventy of
+    nine hundred across eight memories. Collisions lengthen the prefix rather than appending a
+    suffix, so a tag is always a prefix of its id and resolves without a lookup table — and a model
+    that copies too few or too many characters still points at the right memory. An invented
+    citation resolves to nothing rather than raising: a model citing what does not exist is a
+    finding for the decision inspector, not a reason to lose a turn.
+  - The rendered line carries the round and deliberately not the importance — the round orders
+    events, while importance is a retrieval signal and showing it invites the model to argue with
+    the scorer instead of using the memory.
+  - 21 unit tests plus two eval checks, including that every packed memory can be cited back for
+    every probe.
 - 6.5 Query construction (`app/memory/query.py`, `app/agents/query.py`, `memory.hyde` prompt,
   `MultiQueryRetriever`, `RetrievalRequest.keywords`/`question`). The query is built; the dense
   and keyword halves get different text.

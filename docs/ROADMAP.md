@@ -462,10 +462,17 @@ fusion and reranking, measured by ablation rather than vibes.
       embedding work and twice the SQL. Implemented, recorded, not adopted.
 
 ### 6.6 Context packing
-- [ ] Pack to a strict token budget (≤900): dedup, order by score, include `[m:id]` tags so the agent can cite
-- [ ] Core memory block (Phase 7.5) always prepended; archival retrieval fills the rest
-- [ ] Overflow strategy: drop lowest-score first; never truncate mid-item
-- [ ] Assertion in code: packed context never exceeds budget
+- [x] `app/memory/packing.py`. Budget enforced in characters derived from `approx_tokens`'s own
+      constant, so "never exceeds" is exact with respect to how this project counts. Tags are
+      8 hex characters (a UUID would cost 70 of the 900 tokens across 8 items), lengthened on
+      collision so a tag stays a prefix of its id and needs no lookup table.
+- [x] Core memory block (Phase 7.5) always prepended; archival retrieval fills the rest
+- [x] Overflow strategy: drop lowest-score first; never truncate mid-item
+- [x] Asserted as a `hypothesis` property over generated item lengths, core blocks and budgets,
+      because the failure mode is an off-by-one in separator accounting that only shows up at
+      a boundary which moves with every item. **Measured: median 202 tokens, p95 213** against
+      the 900/1100 criterion — met with four times the headroom, which says more about 5.4's
+      one-sentence compression than about the packer.
 
 ### 6.7 Ablation harness
 - [ ] Configurations: `cosine-only`, `+recency`, `+importance`, `+social`, `hybrid(RRF)`, `hybrid+rerank`, `hybrid+rerank+MMR`
