@@ -28,6 +28,7 @@ from collections.abc import Callable, Sequence
 from uuid import UUID, uuid4
 
 from app.agents.consolidate import compact_span
+from app.agents.contradict import LLMClassifier
 from app.agents.graph.reflection import build_reflection_graph, initial_state
 from app.agents.importance import BatchImportanceScorer
 from app.agents.middleware import LLMPipeline
@@ -45,6 +46,12 @@ from app.memory.consolidation import (
     ConsolidationResult,
     plan_compaction,
     plan_merges,
+)
+from app.memory.contradiction import (
+    CONTRADICTION_DISTANCE,
+    Classifier,
+    Invalidation,
+    candidates_for_contradiction,
 )
 from app.memory.reflection import (
     DEFAULT_CADENCE_ROUNDS,
@@ -387,3 +394,100 @@ class MemoryService:
             compacted=result.compacted,
         )
         return result
+
+    # ------------------------------------------------- bi-temporal invalidation
+
+    async def invalidate_contradicted(
+        self,
+        *,
+        run_id: UUID,
+        agent_id: str,
+        round_number: int,
+        incoming: Sequence[Memory],
+        entities: Sequence[str] = (),
+        classifier: Classifier | None = None,
+    ) -> list[Invalidation]:
+        """Retire the facts this round's memories contradict.
+
+        Returns one `Invalidation` per retired fact, which the caller puts on the
+        timeline — `fact_invalidated` is one of the few things in a run a human
+        can check at a glance, and "the price this agent believed changed at
+        round 7" is exactly the kind of claim a report has to be able to defend.
+
+        **Nothing is deleted.** The predecessor's `valid_to` becomes this round
+        and a `contradicts` link records which memory retired it, so `as_of(3)`,
+        `as_of(7)` and `as_of(12)` each answer with what the agent believed
+        *then*. That is what 5.1's two clocks were for, and the exit criterion
+        this subphase is measured by.
+
+        Runs after the write rather than inside it: the successor has to exist
+        before anything can point at it, and the classifier makes a model call
+        per candidate, which has no business inside the transaction that wrote
+        the round.
+        """
+        if not incoming or self._embedder is None:
+            return []
+        judge = classifier or LLMClassifier(self._pipeline)
+        scope = MemoryScope(run_id=run_id, agent_id=agent_id)
+        invalidations: list[Invalidation] = []
+
+        for memory in incoming:
+            [vector] = await self._embedder.embed([memory.text])
+            async with self._db.session() as session:
+                neighbours = await MemoryRepository(session, scope).nearest(
+                    vector, limit=12, as_of_round=round_number
+                )
+            candidates = [
+                (held, gap)
+                for held, gap in neighbours
+                # A memory never contradicts itself, and this round's own writes
+                # are already in the store by the time this runs.
+                if held.id != memory.id
+            ]
+            for held in candidates_for_contradiction(
+                memory.text,
+                candidates,
+                entities=entities,
+                distance=CONTRADICTION_DISTANCE,
+            ):
+                verdict = await judge.classify(held.text, memory.text)
+                if verdict.classification != "contradicts":
+                    continue
+                async with self._db.session() as session:
+                    repository = MemoryRepository(session, scope)
+                    closed = await repository.close(
+                        held.id, at_round=round_number, superseded_by=memory.id
+                    )
+                    if closed:
+                        await repository.link(
+                            memory.id, held.id, "contradicts", reason=verdict.reason
+                        )
+                    await session.commit()
+                if not closed:
+                    continue
+                invalidations.append(
+                    Invalidation(
+                        agent_id=agent_id,
+                        round=round_number,
+                        retired_id=held.id,
+                        retired_text=held.text,
+                        successor_id=memory.id,
+                        successor_text=memory.text,
+                        reason=verdict.reason,
+                    )
+                )
+                _log.info(
+                    "memory.fact_invalidated",
+                    run_id=str(run_id),
+                    agent_id=agent_id,
+                    round=round_number,
+                    retired=str(held.id),
+                    successor=str(memory.id),
+                    reason=verdict.reason,
+                )
+                # One contradiction per incoming memory. A new fact replaces the
+                # one claim it supersedes; retiring several at once is how a
+                # single mis-classification empties an agent's memory of a
+                # subject.
+                break
+        return invalidations

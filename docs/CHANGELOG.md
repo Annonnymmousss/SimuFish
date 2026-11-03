@@ -5,6 +5,43 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 7 — Memory III: lifecycle intelligence
+- 7.3 Bi-temporal invalidation (`app/memory/contradiction.py`, `app/agents/contradict.py`,
+  `memory.contradiction` prompt, `MemoryService.invalidate_contradicted`). **The exit criterion is
+  met and measured**: a price quoted at round 2, changed at 6 and again at 10 gives `as_of(3)` =
+  1,400, `as_of(7)` = 1,100, `as_of(12)` = 900, with all three rows still on disk.
+  - **Relationship to 5.4.** Reconciliation already decides `ADD/UPDATE/DELETE/NOOP` on write and
+    closes a predecessor when it replaces one. This is the narrower question underneath —
+    *same subject, and do they disagree?* — and it exists for two things that framing does not
+    cover: scoping, and distinguishing `supports` from `unrelated`. Both act identically, but a
+    corroboration is evidence and 7.4 weights confidence by how much evidence a claim has.
+  - **Scoping is the roadmap's pitfall avoided, and a test caught a real flaw in it.** A candidate
+    reaches the classifier only if it shares a *subject*, decided by 6.5's salient terms. But that
+    extractor keeps any digit-bearing token, so "Beta Payroll charges 900 INR" and "Gamma HR
+    charges 900 INR" shared the term `900` and would have been compared — the most dangerous pair
+    available, since the sentences are near-identical and a model asked whether they conflict will
+    often say yes. A term now counts as a subject only if it contains a letter: `PR-4410` does,
+    `1,100` does not.
+  - **The asymmetry is deliberate and stated in the prompt.** A missed contradiction leaves an
+    agent holding two versions of a fact, which retrieval surfaces together and a later round can
+    sort out. A wrong contradiction retires a memory that was still true, and nothing downstream
+    notices — the agent simply stops knowing something. So the degraded answer is `unrelated`, the
+    fallback is `unrelated`, and an exhausted budget means `unrelated`.
+  - **Time is not a contradiction**, enforced by a gate rather than trusted to the prompt. "Beta
+    charged 1,400 in round 1" and "Beta charges 900 now" are both true, and retiring the first
+    destroys the trend an agent needs to see that Beta is conceding. That is the most common false
+    positive and the one with the worst consequence.
+  - **Reflections and summaries are never invalidated by an observation.** A reflection is a
+    conclusion drawn from evidence that still exists; retiring it would break 7.1's provenance
+    chain, and the conclusion was not wrong — the world moved. Beliefs *can* be contradicted,
+    because a belief is a claim about the world and that is what new evidence bears on.
+  - **One contradiction per incoming memory.** A new fact replaces the one claim it supersedes;
+    retiring several at once is how a single mis-classification empties an agent's memory of a
+    subject.
+  - `Invalidation` records are returned rather than only logged, since `fact_invalidated` is one of
+    the few things in a run a human can check at a glance. Persisting them to a timeline is Phase
+    9's business; producing them is this layer's.
+  - 24 tests (17 scoping, 7 integration), including that another agent's fact is never invalidated
+    and that a different-subject memory never reaches the classifier at all.
 - 7.2 Consolidation & compaction (`app/memory/consolidation.py`, `app/agents/consolidate.py`,
   `MemoryService.consolidate`, `alembic/versions/0014_summary_memories.py`). Two remedies for two
   different kinds of growth. **Measured: 27 retrievable memories to 9, a 67% reduction, with

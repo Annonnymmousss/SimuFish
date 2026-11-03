@@ -541,10 +541,21 @@ consolidation, bi-temporal invalidation, belief revision, self-editing core memo
       count rather than in context: the budget was never the binding constraint (6.6).
 
 ### 7.3 Bi-temporal invalidation
-- [ ] Contradiction detection on write (retrieve + classify: `supports | contradicts | unrelated`)
-- [ ] On contradiction: set predecessor `valid_to = round`, insert successor, write a `contradicts` link, emit a `fact_invalidated` event
-- [ ] **As-of queries**: `get_memories(agent, as_of_round=k)` returns the world as the agent believed it at round *k*
-- [ ] Test: a price changes twice; as-of queries at rounds 3/7/12 each return the then-current fact
+- [x] **Scoped**, which is the roadmap's own pitfall avoided: a candidate reaches the classifier
+      only if it shares a *subject* — an entity name or identifier, reusing 6.5's extractor.
+      A shared bare number does not count, which a test caught: "Beta charges 900" and
+      "Gamma charges 900" shared the term `900` and would have been compared, which is the
+      most dangerous pair to ask about since the sentences are near-identical.
+      `supports` is distinguished from `unrelated` even though both act the same, because 7.4
+      weights confidence by evidence. Reflections and summaries are never invalidated by an
+      observation: the conclusion was drawn from evidence that still exists.
+- [x] Predecessor closed, `contradicts` link with the reason stored, `Invalidation` records
+      returned for the timeline. **One contradiction per incoming memory**: retiring several
+      at once is how a single mis-classification empties an agent's memory of a subject.
+- [x] **As-of queries**: `get_memories(agent, as_of_round=k)` returns the world as the agent believed it at round *k*
+- [x] The exit criterion, measured: a price quoted at round 2, changed at 6 and again at 10 —
+      `as_of(3)` returns 1,400, `as_of(7)` returns 1,100, `as_of(12)` returns 900, and all
+      three rows are still on disk.
 
 ### 7.4 Belief store & revision
 - [ ] Typed beliefs (subject, predicate, object, confidence, evidence[])
