@@ -165,7 +165,8 @@ class MemoryRow(Base):
     __tablename__ = "memories"
     __table_args__ = (
         CheckConstraint(
-            "kind IN ('observation', 'reflection', 'belief', 'semantic')", name="kind_is_known"
+            "kind IN ('observation', 'reflection', 'belief', 'semantic', 'summary')",
+            name="kind_is_known",
         ),
         CheckConstraint("char_length(text) BETWEEN 1 AND 2000", name="text_is_bounded"),
         CheckConstraint("importance BETWEEN 1 AND 10", name="importance_in_range"),

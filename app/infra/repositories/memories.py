@@ -277,10 +277,21 @@ class MemoryRepository(SQLAlchemyRepository):
 
         The question bi-temporality exists to answer, and the reason revision
         closes rows instead of deleting them.
+
+        **Three predicates, because the two clocks answer different questions.**
+        `valid_from`/`valid_to` say when the remembered thing was true of the
+        world; `round` says when this agent recorded it. "What did it know at
+        round 4" needs both — and the `round` half was missing here until
+        compaction wrote a summary with `valid_from = 1` at round 20 and an
+        as-of query about round 4 returned it. The agent could not have held a
+        summary that did not exist yet, and `nearest(as_of_round=...)` has
+        filtered on `round` since 6.1 while this method did not: two ways of
+        asking the same question that disagreed.
         """
         statement = (
             self._scoped(select(MemoryRow))
             .where(
+                MemoryRow.round <= round_number,
                 MemoryRow.valid_from <= round_number,
                 (MemoryRow.valid_to.is_(None)) | (MemoryRow.valid_to > round_number),
             )
@@ -576,6 +587,116 @@ class MemoryRepository(SQLAlchemyRepository):
         # The text query selects every column of `memories`, so each row carries
         # the same attribute names the ORM row does and maps the same way.
         return [(_to_memory(cast(MemoryRow, row)), float(row.distance)) for row in rows]
+
+    # ------------------------------------------------------- consolidation
+
+    #: Near-duplicate pairs within one agent, found by the database.
+    #:
+    #: A self-join on the vector column, which is the right place for it: 2,000
+    #: memories is two million pairs, and pgvector compares them with SIMD while
+    #: Python would need two million round trips or two million list operations.
+    #:
+    #: `a.id < b.id` gives each pair once and in a stable order — without it every
+    #: pair appears twice and the union-find upstream does twice the work for the
+    #: same answer. Only open memories are considered: merging something already
+    #: superseded would re-close a closed row and move its `valid_to` forward.
+    _DUPLICATE_PAIRS = text(
+        """
+        SELECT a.id AS left_id, b.id AS right_id, a.embedding <=> b.embedding AS distance
+        FROM memories a
+        JOIN memories b
+          ON b.run_id = a.run_id
+         AND b.agent_id = a.agent_id
+         AND a.id < b.id
+        WHERE a.run_id = :run_id AND a.agent_id = :agent_id
+          AND a.embedding IS NOT NULL AND b.embedding IS NOT NULL
+          AND a.valid_to IS NULL AND a.superseded_by IS NULL
+          AND b.valid_to IS NULL AND b.superseded_by IS NULL
+          AND a.kind = b.kind
+          AND a.embedding <=> b.embedding <= :threshold
+        ORDER BY distance, a.id, b.id
+        LIMIT :limit
+        """
+    )
+
+    async def duplicate_pairs(
+        self, *, threshold: float, limit: int = 500
+    ) -> list[tuple[UUID, UUID, float]]:
+        """Pairs of this agent's memories closer than `threshold`.
+
+        Restricted to pairs of the same `kind`: an observation and the reflection
+        drawn from it can sit very close in embedding space, and merging them
+        would destroy the distinction 7.1's depth accounting rests on.
+        """
+        rows = (
+            await self._session.execute(
+                self._DUPLICATE_PAIRS,
+                {
+                    "run_id": self._scope.run_id,
+                    "agent_id": self._scope.agent_id,
+                    "threshold": threshold,
+                    "limit": limit,
+                },
+            )
+        ).all()
+        return [(row.left_id, row.right_id, float(row.distance)) for row in rows]
+
+    async def absorb(
+        self,
+        survivor_id: UUID,
+        duplicate_ids: Sequence[UUID],
+        *,
+        at_round: int,
+        source_events: Sequence[str],
+        reason: str,
+    ) -> int:
+        """Merge duplicates into a survivor, keeping every source event.
+
+        The survivor inherits the union of event ids, so the provenance of the
+        rows that disappear from retrieval is not lost — a report tracing a
+        finding back to events still reaches all of them. The duplicates are
+        closed and linked `merged_into`, never deleted.
+
+        Returns how many duplicates were actually absorbed; a duplicate outside
+        this agent's scope is ignored rather than merged, because a merge across
+        namespaces would join two agents' memories into one.
+        """
+        survivor = (
+            await self._session.execute(
+                self._scoped(select(MemoryRow)).where(MemoryRow.id == survivor_id)
+            )
+        ).scalar_one_or_none()
+        if survivor is None:
+            return 0
+        survivor.source_event_ids = sorted({*survivor.source_event_ids, *source_events})
+        survivor.provenance = {**survivor.provenance, "merge_reason": reason}
+
+        absorbed = 0
+        for duplicate_id in duplicate_ids:
+            if duplicate_id == survivor_id:
+                continue
+            if await self.close(duplicate_id, at_round=at_round, superseded_by=survivor_id):
+                await self.link(duplicate_id, survivor_id, "merged_into", reason=reason)
+                absorbed += 1
+        return absorbed
+
+    async def candidates_for_consolidation(self, *, as_of_round: int) -> list[MemoryRow]:
+        """This agent's open memories as of a round, oldest first.
+
+        Oldest first because compaction reads from the old end, and a stable
+        order makes a plan reproducible — which matters because the summary's
+        dedupe key is derived from the memories it covers.
+        """
+        statement = (
+            self._scoped(select(MemoryRow))
+            .where(
+                MemoryRow.round <= as_of_round,
+                MemoryRow.valid_to.is_(None),
+                MemoryRow.superseded_by.is_(None),
+            )
+            .order_by(MemoryRow.round, MemoryRow.id)
+        )
+        return list((await self._session.execute(statement)).scalars().all())
 
     # ------------------------------------------------------- beliefs and core
 
