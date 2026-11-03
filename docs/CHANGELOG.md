@@ -5,6 +5,40 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 7 — Memory III: lifecycle intelligence
+- 7.4 Belief store & revision (`app/memory/beliefs.py`, `MemoryService.revise_beliefs`).
+  PRD §7.4's rule — `confidence +/- alpha * trust * evidence_strength` — with the clamping and
+  hysteresis that make it survive twenty rounds of contradictory evidence.
+  - **Hysteresis, and the bug that only a sequence revealed.** Movement within a side is free;
+    *crossing* the middle must clear a 0.08 band, so a flip costs two pieces of evidence and
+    flipping back costs two more — alternating evidence never flaps, which is the whole point,
+    since a belief crossing the middle every round turns the timeline into noise. The first
+    version applied the band to every result rather than only to crossings and **froze beliefs
+    solid**: one at 0.55 met with contradicting evidence was pushed back to 0.55 every time, so no
+    amount of evidence could move it. Every single-step test passed; watching a sequence is what
+    showed it.
+  - **The calibration measurement found a second flaw.** Asking whether high-confidence beliefs
+    are the well-evidenced ones exposed that a belief at the 0.95 ceiling **discarded further
+    evidence entirely** — so one with four supporting memories looked identical to one with two,
+    and the check whose entire question is "is this confidence justified" could not see the
+    difference. Evidence that carried weight is now recorded whether or not the confidence had room
+    to move. The converse is also enforced: a claim from a zero-trust source is *not* evidence and
+    must not inflate the same count in the other direction, so the test is whether the step had
+    weight rather than whether the confidence moved.
+  - **Trust here is the opposite judgement from trust in retrieval**, and that is worth stating
+    because the two subphases reach opposite conclusions about the same table. 6.3 measured that
+    weighting retrieval by source made ranking *worse*; for belief revision the same signal is
+    right, because how much a claim should move a conviction genuinely does depend on who said it.
+    Relevance and credibility are not the same property.
+  - **Scoped like 7.3**, reusing the same subject test: a memory about Beta's price has no bearing
+    on a belief about Gamma's support, and asking a model otherwise is a call per pair for an
+    answer the names already gave. An agent with no beliefs costs no calls at all.
+  - Evidence within one round compounds: the second revision starts from the first's result rather
+    than both revising from a stale value and half-counting the round.
+  - Calibration is a **rank** correlation, not Pearson: neither quantity is linear in the other and
+    the question is only about ordering. Tied confidences share averaged ranks, so a corpus of
+    identical convictions reads as 0 rather than as a perfect fit. Measured at **1.0 over three
+    beliefs** fed 1, 2 and 4 supporting memories.
+  - 32 tests (22 policy, 10 integration).
 - 7.3 Bi-temporal invalidation (`app/memory/contradiction.py`, `app/agents/contradict.py`,
   `memory.contradiction` prompt, `MemoryService.invalidate_contradicted`). **The exit criterion is
   met and measured**: a price quoted at round 2, changed at 6 and again at 10 gives `as_of(3)` =
