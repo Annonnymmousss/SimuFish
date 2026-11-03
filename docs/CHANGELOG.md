@@ -5,6 +5,40 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 6 — Memory II: retrieval
+**Phase complete**, with one exit criterion unmet and recorded as such. Note:
+`docs/notes/06-hybrid-retrieval-and-reranking.md`. Table: `docs/results/retrieval-ablation.md`.
+- 6.7 Ablation harness (`scripts/retrieval_ablation.py`, `make ablate`). Ten configurations, one
+  corpus, one set of labels, five numbers each — and the table is **generated between markers**
+  in the results doc rather than transcribed, because a hand-assembled table is one where two rows
+  can drift apart without anyone noticing.
+  - **The ranking, settled:** reranking is the largest gain (+0.092 nDCG@10, +0.083 Recall@10 over
+    the baseline), hybrid fusion second (+0.049), query construction matters mostly by being got
+    wrong (raw feed 0.206 against 0.750), and composite scoring does not pay — the PRD's §7.3
+    weights are the worst scoring configuration measured. Nothing leaks in any configuration, and
+    token cost is flat at ~200 of 900 across all of them.
+  - **The P@5 exit criterion is not met: +1 point against a required +10.** The gain is in nDCG
+    and recall. P@5 is normalised by `min(5, labels)` and most probes have one to three labels
+    that cosine already placed in the top five, so the metric has nearly no headroom here.
+    Meeting it as written needs probes with more labels each — a change to the instrument, not the
+    retriever, and not made in the change that reports results against it. Marked `[~]`.
+  - **The other three criteria are met**: the table regenerates with one command, packed context
+    is 202 tokens median against a 900 budget, and the slowest configuration is 34 ms p95 cold
+    against 300 ms.
+  - **The limitation that qualifies two rows, stated in the table itself.** `buyer_1` holds 27
+    retrievable memories against a candidate window of 30, so the shortlist is the whole namespace
+    and `cosine+rerank` and `hybrid+rerank` are bit-identical. A second table at window 12 restores
+    the comparison — and shows something new: with the *built* query the two converge again,
+    because salient-term filtering often leaves the keyword half with nothing, so hybrid
+    degenerates to dense-only. Two improvements that partly cancel, visible only because both
+    query forms are measured.
+  - The note answers 6.0's two questions with this project's own measurements: why RRF beats a
+    normalised weighted sum (the composite score's relevance term discriminated over 0.116 while
+    recency weighted *less* discriminated over 0.200 — the weights did not mean what they said),
+    and where a cross-encoder helps and why it cannot replace retrieval (a millisecond a pair is a
+    minute of CPU per turn over 50k memories).
+  - A larger golden run is recorded as the single most valuable follow-up: it would make the
+    candidate window a real shortlist, give P@5 room to move, and let the keyword half matter on
+    more than two probes.
 - 6.6 Context packing (`app/memory/packing.py`). Ranked memories into a bounded, citable block.
   - **The budget is enforced in characters derived from `approx_tokens`'s own constant**, so
     "never exceeds the budget" is exactly true with respect to how this project counts tokens and

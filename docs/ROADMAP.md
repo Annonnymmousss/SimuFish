@@ -51,7 +51,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | 3 | LangGraph core: durable orchestration | Durable execution, interrupts, time travel, fan-out | 5–6 | [x] |
 | 4 | World Builder & knowledge graph | Structured extraction, entity resolution, graph context | 4–5 | [~] |
 | 5 | **Memory I** — schema, write path, storage | Vector DB engineering, reconciliation | 5–6 | [x] |
-| 6 | **Memory II** — retrieval | Hybrid search, RRF, reranking, ablation | 6–7 | [ ] |
+| 6 | **Memory II** — retrieval | Hybrid search, RRF, reranking, ablation | 6–7 | [~] |
 | 7 | **Memory III** — lifecycle | Reflection, bi-temporal invalidation, self-editing memory | 6–7 | [ ] |
 | 8 | **Memory evaluation & benchmarks** | Evaluating non-deterministic systems | 4–5 | [ ] |
 | 9 | Persona agents & action system | Personas as mechanisms, rule engines | 4–5 | [ ] |
@@ -475,15 +475,22 @@ fusion and reranking, measured by ablation rather than vibes.
       one-sentence compression than about the packer.
 
 ### 6.7 Ablation harness
-- [ ] Configurations: `cosine-only`, `+recency`, `+importance`, `+social`, `hybrid(RRF)`, `hybrid+rerank`, `hybrid+rerank+MMR`
-- [ ] Run all over the probe set → table of P@5 / Recall@10 / nDCG@10 / tokens / latency
-- [ ] Commit the table to `docs/results/retrieval-ablation.md` (this is the blog post)
+- [x] Configurations: `cosine-only`, `+recency`, `+importance`, `+social`, `hybrid(RRF)`, `hybrid+rerank`, `hybrid+rerank+MMR`
+- [x] `make ablate` emits the whole table, generated between markers in the results doc rather
+      than transcribed, so no two rows can drift apart unnoticed.
+- [x] Committed. **Reranking is the largest gain (+0.092 nDCG, +0.083 recall), fusion second
+      (+0.049), and composite scoring does not pay** — the PRD's §7.3 weights are the worst
+      scoring configuration measured. Retrieving on the raw feed scores 0.206 against 0.750.
 
 **Exit criteria**
-- [ ] `hybrid+rerank` beats `cosine-only` by ≥10 points P@5 on the probe set
-- [ ] Ablation table committed, every row reproducible with one command
-- [ ] Packed context ≤900 tokens median, ≤1100 p95
-- [ ] Retrieval p95 (including rerank) < 300 ms locally
+- [~] **Not met: +1 point of P@5.** The gain is +9.2 nDCG and +8.3 recall. P@5 is normalised
+      by `min(5, labels)` and most probes have one to three labels that cosine already placed
+      in the top five, so the metric has almost no headroom on this probe set. Meeting it as
+      written requires probes with more labels each — a change to the measuring instrument,
+      not to the retriever, and deliberately not made while reporting against it.
+- [x] `make up && make migrate && make ablate ARGS=--write`
+- [x] Median 202 tokens, p95 213
+- [x] 34 ms p95 cold on the slowest configuration
 
 **Note:** `docs/notes/06-hybrid-retrieval-and-reranking.md`
 **Pitfalls:** leaking future rounds into retrieval (the subtlest bug in the project — test it explicitly) · reranking the top-5 instead of the top-30 (nothing to re-order) · weights tuned on the same probes you report (hold out a split) · forgetting that FTS needs its own analyzer config for product names.
