@@ -38,7 +38,17 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 #: The four tiers a memory can belong to (PRD 7.1). `observation` is what an
 #: agent saw, `reflection` is what it concluded, `belief` is what it holds to be
 #: true, `semantic` is background knowledge that did not come from a round.
-MemoryKind = Literal["observation", "reflection", "belief", "semantic"]
+MemoryKind = Literal[
+    "observation",
+    "reflection",
+    # A compression of a window of rounds, kept distinct from a reflection:
+    # a reflection is a conclusion *drawn from* memories, a summary is those
+    # memories compressed. Conflating them would make "insights per
+    # reflection" count bookkeeping.
+    "summary",
+    "belief",
+    "semantic",
+]
 #: How two memories relate. A tiny graph, not a general one: these three are what
 #: reconciliation and belief revision need to explain themselves.
 LinkKind = Literal["derived_from", "contradicts", "merged_into"]

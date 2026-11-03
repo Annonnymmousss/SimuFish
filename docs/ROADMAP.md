@@ -504,10 +504,10 @@ consolidation, bi-temporal invalidation, belief revision, self-editing core memo
 **Depends on:** 6. **Sessions:** 6–7.
 
 ### 7.0 Learn
-- [ ] Read: Generative Agents reflection loop (question → retrieve → synthesize → write back)
-- [ ] Read: Zep/Graphiti bi-temporal validity and fact invalidation; temporal "as-of" querying
-- [ ] Read: Letta/MemGPT core-memory editing via tools; context engineering moves (write / select / compress / isolate) and compaction over an append-only log
-- [ ] Answer in note: why invalidate rather than delete? What breaks if reflections can reflect on reflections without bound? What is the smallest useful core-memory block?
+- [x] Read: Generative Agents reflection loop (question → retrieve → synthesize → write back)
+- [x] Read: Zep/Graphiti bi-temporal validity and fact invalidation; temporal "as-of" querying
+- [x] Read: Letta/MemGPT core-memory editing via tools; context engineering moves (write / select / compress / isolate) and compaction over an append-only log
+- [x] Answer in note: why invalidate rather than delete? What breaks if reflections can reflect on reflections without bound? What is the smallest useful core-memory block?
 
 ### 7.1 Reflection engine
 - [x] `should_reflect`: cadence of 4 rounds or 3x max importance accumulated, whichever first.
@@ -524,9 +524,21 @@ consolidation, bi-temporal invalidation, belief revision, self-editing core memo
       a replayed round produces, because the same question retrieves the previous answer.
 
 ### 7.2 Consolidation & compaction
-- [ ] Near-duplicate detection (cosine > 0.95 within agent) → merge with union of `source_event_ids`
-- [ ] Round-window compaction: summarize rounds older than *W* into one `kind=summary` memory, originals retained and linked (offloading, not deletion)
-- [ ] Measure: memory count growth curve with and without consolidation; token cost per turn before/after
+- [x] Pairwise detection in SQL (2,000 memories is two million pairs; pgvector compares them
+      with SIMD). Survivor is highest-importance then earliest — earliest because keeping a
+      later copy moves the fact forward in time. Union-find groups chains, as Phase 4 did for
+      entities. Only pairs of the same `kind`: an observation and the reflection about it sit
+      very close, and merging them would destroy 7.1's depth accounting.
+- [x] `kind='summary'` (migration `0014`), its own kind because a reflection is a conclusion
+      *drawn from* memories while a summary is those memories compressed. **Offloading means
+      out of the retrieval set, not merely still on disk** — the first implementation left the
+      originals retrievable, so compaction *raised* the count by one. The model's own list of
+      kept facts is checked against its own summary text, because this is the one step that
+      can quietly destroy information.
+- [x] Measured on a 20-round corpus with a duplicate every third round: **27 retrievable
+      memories to 9, a 67% reduction**, with rows on disk going 27 to 28 — nothing deleted.
+      A packed turn moves 115 to 123 tokens, so the saving is in retrieval noise and row
+      count rather than in context: the budget was never the binding constraint (6.6).
 
 ### 7.3 Bi-temporal invalidation
 - [ ] Contradiction detection on write (retrieve + classify: `supports | contradicts | unrelated`)

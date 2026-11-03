@@ -393,3 +393,61 @@ async def test_a_core_block_over_the_cap_is_refused_by_the_schema(db: Database) 
                 {"run": RUN, "block": "x" * 1001},
             )
         await session.rollback()
+
+
+async def test_an_as_of_query_does_not_return_a_memory_recorded_later(
+    db: Database,
+) -> None:
+    """The two clocks answer different questions, and both predicates are needed.
+
+    A memory can be *about* an earlier span than the round it was written in —
+    compaction produces exactly that, a summary recorded at round 20 with
+    `valid_from = 1`. Filtering only on validity returns it from an as-of query
+    about round 4, which is the agent holding something that did not exist yet.
+
+    This was a real defect: `nearest(as_of_round=...)` filtered on `round` from
+    6.1 onwards while `as_of()` did not, so two ways of asking the same question
+    disagreed. It was found by a compaction measurement, not by either method's
+    own tests.
+    """
+    scope = MemoryScope(run_id=uuid4(), agent_id="buyer_1")
+    async with db.session() as session:
+        repository = MemoryRepository(session, scope)
+        await repository.add(
+            [
+                Memory(
+                    id=uuid4(),
+                    run_id=scope.run_id,
+                    agent_id="buyer_1",
+                    kind="observation",
+                    text="Beta quoted 1,400 INR.",
+                    importance=6,
+                    round=2,
+                    valid_from=2,
+                    dedupe_key="observed-early",
+                ),
+                Memory(
+                    id=uuid4(),
+                    run_id=scope.run_id,
+                    agent_id="buyer_1",
+                    kind="summary",
+                    text="Across rounds 1 to 6 Beta's quote fell from 1,400 INR.",
+                    importance=6,
+                    # Recorded late, describing an early span.
+                    round=20,
+                    valid_from=1,
+                    dedupe_key="summary-late",
+                ),
+            ]
+        )
+        await session.commit()
+
+    async with db.session() as session:
+        repository = MemoryRepository(session, scope)
+        at_four = await repository.as_of(4)
+        at_twenty = await repository.as_of(20)
+
+    assert [memory.kind for memory in at_four] == ["observation"], (
+        "a summary written at round 20 was not available at round 4"
+    )
+    assert {memory.kind for memory in at_twenty} == {"observation", "summary"}

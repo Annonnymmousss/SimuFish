@@ -5,6 +5,42 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 7 — Memory III: lifecycle intelligence
+- 7.2 Consolidation & compaction (`app/memory/consolidation.py`, `app/agents/consolidate.py`,
+  `MemoryService.consolidate`, `alembic/versions/0014_summary_memories.py`). Two remedies for two
+  different kinds of growth. **Measured: 27 retrievable memories to 9, a 67% reduction, with
+  nothing deleted.**
+  - **Merging, for the same fact arriving twice.** Pairwise detection is SQL because 2,000
+    memories is two million pairs and pgvector compares them with SIMD. The survivor is the
+    highest-importance row, then the earliest — earliest because keeping a later copy would move
+    the fact forward in time, and the first record of something is the one whose round is
+    historically right. Chains collapse by union-find, as Phase 4 did for entities. Only pairs of
+    the same `kind`: an observation and the reflection drawn from it sit very close in embedding
+    space, and merging them would destroy the distinction 7.1's depth accounting rests on.
+  - **Compaction, for old rounds in full detail** — and the measurement caught a design error.
+    "Originals retained" first meant "retained in retrieval", so the summary was an *extra* row and
+    compaction raised the retrievable count by one, measuring a 19% reduction against a 25%
+    criterion. Offloading means out of the *retrieval set*: the originals are now closed as of the
+    compaction round, so later rounds read one summary while an as-of query about an earlier round
+    still returns the detail, and every row stays on disk and linked. A test had asserted the wrong
+    behaviour and passed, which is why the number is what found it.
+  - **The summary's faithfulness is checked against itself.** The model lists the facts it kept and
+    a gate verifies each appears in its own summary text — a promise to keep `1,100 INR` followed by
+    "prices fell" is the failure this step is most prone to and the one nothing downstream could
+    detect. There is no fallback: an unfaithful summary becomes *the* record, and leaving the span
+    uncompacted costs rows and loses nothing.
+  - **A real bug in `as_of()`, found by this subphase rather than by its own tests.** The method
+    filtered on world validity but not on the round a memory was *recorded* in, so a summary
+    written at round 20 with `valid_from = 1` was returned by an as-of query about round 4 — the
+    agent holding something that did not exist yet. `nearest(as_of_round=...)` has filtered on
+    `round` since 6.1, so two ways of asking the same question disagreed. Fixed and pinned by a
+    test; this matters directly for 7.3's exit criterion.
+  - Merges run before compaction, because compacting first would write a summary that counted the
+    same fact three times — and the summary is what later rounds read. Two transactions, not one:
+    the merge is pure SQL, while compaction needs a model call and holding a transaction across it
+    would pin a connection with sixteen agents waiting.
+  - A packed turn moves 115 to 123 tokens, so the saving is in retrieval noise and row count rather
+    than in context — 6.6 already established the budget was not the binding constraint.
+  - 29 tests (16 policy, 13 integration).
 - 7.1 Reflection engine (`app/memory/reflection.py`, `app/agents/graph/reflection.py`, two
   prompts, `MemoryService.reflect`/`reflection_due`). Question → retrieve → synthesise → write
   back, as four graph nodes.

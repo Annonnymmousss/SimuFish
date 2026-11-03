@@ -25,8 +25,9 @@ where the pieces come from. Three things are decided here and nowhere else:
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from uuid import UUID
+from uuid import UUID, uuid4
 
+from app.agents.consolidate import compact_span
 from app.agents.graph.reflection import build_reflection_graph, initial_state
 from app.agents.importance import BatchImportanceScorer
 from app.agents.middleware import LLMPipeline
@@ -34,9 +35,17 @@ from app.agents.prompts import PromptRegistry
 from app.agents.reconcile import LLMReconciler
 from app.core.logging import get_logger
 from app.domain.events import Event
-from app.domain.memory import Memory, MemoryScope
+from app.domain.memory import Memory, MemoryScope, dedupe_key
 from app.infra.db import Database
 from app.infra.repositories.memories import MemoryRepository
+from app.memory.consolidation import (
+    DEFAULT_COMPACTION_WINDOW,
+    DUPLICATE_DISTANCE,
+    Candidate,
+    ConsolidationResult,
+    plan_compaction,
+    plan_merges,
+)
 from app.memory.reflection import (
     DEFAULT_CADENCE_ROUNDS,
     DEFAULT_IMPORTANCE_THRESHOLD,
@@ -205,3 +214,176 @@ class MemoryService:
                 if memory is not None:
                     stored.append(memory)
             return stored
+
+    # ---------------------------------------------------------- consolidation
+
+    async def consolidate(
+        self,
+        *,
+        run_id: UUID,
+        agent_id: str,
+        archetype: str,
+        round_number: int,
+        threshold: float = DUPLICATE_DISTANCE,
+        window: int = DEFAULT_COMPACTION_WINDOW,
+    ) -> ConsolidationResult:
+        """Merge duplicates and compact old rounds for one agent.
+
+        Merges first, then compaction. The order is load-bearing: compacting
+        before merging would write a summary that counted the same fact three
+        times, and the summary is what later rounds read.
+
+        Two transactions, not one. The merge is pure SQL and commits
+        immediately; compaction needs a model call, and holding a transaction
+        across it would pin a connection for seconds with sixteen agents waiting.
+        Neither half depends on the other having committed — a merge that lands
+        without a summary is simply a smaller memory, and a summary without the
+        merge is one written from slightly more rows.
+        """
+        scope = MemoryScope(run_id=run_id, agent_id=agent_id)
+        result = ConsolidationResult()
+
+        async with self._db.session() as session:
+            repository = MemoryRepository(session, scope)
+            rows = await repository.candidates_for_consolidation(as_of_round=round_number)
+            candidates = [
+                Candidate(
+                    id=row.id,
+                    round=row.round,
+                    importance=row.importance,
+                    kind=row.kind,
+                    text=row.text,
+                    source_events=tuple(row.source_event_ids),
+                )
+                for row in rows
+            ]
+            pairs = await repository.duplicate_pairs(threshold=threshold)
+            for plan in plan_merges(pairs, candidates, threshold=threshold):
+                absorbed = await repository.absorb(
+                    plan.survivor,
+                    plan.duplicates,
+                    at_round=round_number,
+                    source_events=plan.source_events,
+                    reason=plan.reason,
+                )
+                if absorbed:
+                    result.merged += 1
+                    result.duplicates_closed += absorbed
+            await session.commit()
+
+        # Re-read: the merge closed rows, and compacting a row that was just
+        # superseded would write a summary covering a memory retrieval no longer
+        # returns.
+        async with self._db.session() as session:
+            rows = await MemoryRepository(session, scope).candidates_for_consolidation(
+                as_of_round=round_number
+            )
+        candidates = [
+            Candidate(
+                id=row.id,
+                round=row.round,
+                importance=row.importance,
+                kind=row.kind,
+                text=row.text,
+                source_events=tuple(row.source_event_ids),
+            )
+            for row in rows
+        ]
+        compaction = plan_compaction(candidates, as_of_round=round_number, window=window)
+        if compaction is None:
+            result.notes.append("nothing old enough or numerous enough to compact")
+            _log.info(
+                "memory.consolidated",
+                run_id=str(run_id),
+                agent_id=agent_id,
+                round=round_number,
+                merged=result.merged,
+                duplicates_closed=result.duplicates_closed,
+                summaries=0,
+            )
+            return result
+
+        by_id = {candidate.id: candidate for candidate in candidates}
+        summary = await compact_span(
+            self._pipeline,
+            archetype=archetype,
+            first_round=compaction.first_round,
+            last_round=compaction.last_round,
+            lines=[
+                f"(round {by_id[memory_id].round}) {by_id[memory_id].text}"
+                for memory_id in compaction.memory_ids
+            ],
+        )
+        if summary is None:
+            result.notes.append("the span could not be summarised faithfully; left as it was")
+            return result
+
+        async with self._db.session() as session:
+            repository = MemoryRepository(session, scope)
+            memory = Memory(
+                id=uuid4(),
+                run_id=run_id,
+                agent_id=agent_id,
+                kind="summary",
+                text=summary.summary,
+                # The highest importance in the span: a summary standing in for
+                # something critical has to be retrievable as readily as the
+                # thing it replaced.
+                importance=max(
+                    (by_id[memory_id].importance for memory_id in compaction.memory_ids), default=5
+                ),
+                round=round_number,
+                source_event_ids=compaction.source_events,
+                provenance={
+                    "compacted_rounds": [compaction.first_round, compaction.last_round],
+                    "compacted_count": compaction.size,
+                    "kept": summary.kept,
+                },
+                valid_from=compaction.first_round,
+                dedupe_key=dedupe_key(
+                    agent_id,
+                    tuple(str(memory_id) for memory_id in compaction.memory_ids),
+                    summary.summary,
+                ),
+            )
+            written = await repository.add([memory])
+            if not written:
+                # The dedupe key covers the memories the summary spans, so a
+                # replayed consolidation collides with its own earlier summary.
+                result.notes.append("this span was already compacted")
+                return result
+            stored = written[0]
+            if self._embedder is not None:
+                [vector] = await self._embedder.embed([stored.text])
+                await repository.set_embeddings({stored.id: vector}, model=self._embedder.model)
+            for memory_id in compaction.memory_ids:
+                # `derived_from`, not `merged_into`: the summary is *drawn
+                # from* the originals rather than having absorbed them, and
+                # they stay on disk and reachable through this link.
+                await repository.link(stored.id, memory_id, "derived_from", reason="compaction")
+                # And offloaded: closed as of this round, so retrieval reads
+                # the summary instead of the span while an as-of query about
+                # an earlier round still returns the detail.
+                #
+                # Leaving them open was the first implementation and it
+                # cannot work: the summary is an extra row, so compaction
+                # *raised* the retrievable count by one and measured a 19%
+                # reduction against a 25% criterion. "Offloading, not
+                # deletion" means out of the retrieval set, not merely still
+                # on disk.
+                await repository.close(memory_id, at_round=round_number, superseded_by=stored.id)
+            await session.commit()
+            result.summaries_written = 1
+            result.compacted = compaction.size
+
+        _log.info(
+            "memory.consolidated",
+            run_id=str(run_id),
+            agent_id=agent_id,
+            round=round_number,
+            merged=result.merged,
+            duplicates_closed=result.duplicates_closed,
+            summaries=result.summaries_written,
+            compacted=result.compacted,
+        )
+        return result
