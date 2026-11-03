@@ -31,92 +31,116 @@ same as an identifier probe with one.
 
 ## Results
 
-All 16 probes:
+Everything between the markers is generated. Regenerate with:
 
-| configuration | P@5 | Recall@10 | nDCG@10 | leaks |
-|---|---|---|---|---|
-| `cosine-only` (`retrieve_v0`) | 0.719 | 0.771 | 0.685 | 0 |
-| `hybrid(RRF)` | 0.731 | **0.781** | **0.734** | 0 |
-| `hybrid + PRD §7.3 weights` | 0.610 | 0.760 | 0.647 | 0 |
-| `hybrid + composite (tuned on dev)` | 0.710 | 0.740 | 0.688 | 0 |
-| `cosine + rerank` | 0.729 | 0.854 | 0.777 | 0 |
-| `hybrid + rerank` | 0.729 | **0.854** | **0.777** | 0 |
-| `hybrid + rerank + MMR` | **0.765** | 0.792 | 0.728 | 0 |
+```bash
+make up && make migrate && make ablate ARGS=--write
+```
 
-Held out — chosen on dev, reported on test (10 probes):
+<!-- ablation:start -->
 
-| configuration | P@5 | Recall@10 | nDCG@10 |
-|---|---|---|---|
-| `cosine-only` | 0.687 | 0.767 | 0.654 |
-| `hybrid(RRF)` | 0.687 | **0.767** | **0.705** |
-| `hybrid + PRD §7.3 weights` | 0.620 | 0.733 | 0.613 |
-| `hybrid + composite (tuned)` | 0.707 | 0.733 | 0.687 |
-| `hybrid + rerank` | 0.633 | **0.767** | **0.712** |
-| `hybrid + rerank + MMR` | **0.707** | 0.750 | 0.646 |
+**All 16 probes, candidate window 30 (the default)**
 
-Embedder `bge-small-en-v1.5`, 384-d `halfvec`, exact scan within one agent's
-namespace (5.3), 36 memories across 4 agents and 12 rounds, 16 probes, RRF k=60,
-30 candidates per half.
+| configuration | P@5 | Recall@10 | nDCG@10 | tokens | p95 ms | leaks |
+|---|---|---|---|---|---|---|
+| `cosine-only` | 0.719 | 0.771 | 0.685 | 197 | 5 | 0 |
+| `+recency` | 0.698 | 0.771 | 0.689 | 198 | 15 | 0 |
+| `+importance` | 0.698 | 0.750 | 0.680 | 200 | 13 | 0 |
+| `+social` | 0.631 | 0.740 | 0.665 | 200 | 13 | 0 |
+| `hybrid(RRF)` | 0.731 | 0.781 | 0.734 | 199 | 4 | 0 |
+| `hybrid, built query` | 0.698 | 0.750 | 0.750 | 198 | 3 | 0 |
+| `hybrid+rerank` | 0.729 | 0.854 | **0.777** | 202 | 31 | 0 |
+| `hybrid+rerank, built query` | 0.729 | 0.854 | **0.777** | 202 | 30 | 0 |
+| `hybrid+rerank+MMR` | 0.765 | 0.792 | 0.728 | 214 | 20 | 0 |
+| `raw-feed query (worst case)` | 0.300 | 0.333 | 0.206 | 201 | 3 | 0 |
 
-Hybrid fusion is worth **+0.049 nDCG@10** over the baseline, concentrated rather
-than broad: six probes improve, three get worse, seven do not move.
+**Candidate window 12, so the shortlist is a real choice**
 
-**Composite scoring does not improve on it**, on either split, and the PRD's
-published weights are the worst configuration measured.
+| configuration | P@5 | Recall@10 | nDCG@10 | tokens | p95 ms | leaks |
+|---|---|---|---|---|---|---|
+| `cosine+rerank, question as-is` | 0.762 | 0.781 | 0.749 | 202 | 18 | 0 |
+| `hybrid+rerank, question as-is` | 0.771 | 0.812 | **0.761** | 202 | 16 | 0 |
+| `cosine+rerank, built query` | 0.762 | 0.781 | 0.749 | 202 | 3 | 0 |
+| `hybrid+rerank, built query` | 0.762 | 0.781 | 0.748 | 202 | 15 | 0 |
 
-**Reranking is the largest gain in the phase**: +0.092 nDCG@10 and +0.083
-Recall@10 over the baseline. The recommended configuration after 6.4 is
-`hybrid + rerank`. Two caveats qualify that, both measured and both below.
+Embedder `BAAI/bge-small-en-v1.5`, reranker `Xenova/ms-marco-MiniLM-L-6-v2`, 36 memories across 4 agents and 12 rounds, RRF k=60, top-8 returned, packed with a core block.
 
-## Per-probe, nDCG@10
+<!-- ablation:end -->
 
-| probe | split | what it needs | cosine | hybrid | Δ |
-|---|---|---|---|---|---|
-| p03 what buyer_2 said about Gamma HR | dev | similarity | 1.000 | 1.000 | — |
-| p05 `PR-4410` | dev | exact identifier | 1.000 | 1.000 | — |
-| p09 `GST-88213` | test | exact identifier | 1.000 | 1.000 | — |
-| p07 where vendors keep data | test | similarity | 0.951 | 0.951 | — |
-| p04 when the contract ends | dev | exact fact | 0.826 | 0.826 | — |
-| p14 data residency, asked at round 4 | test | **abstention** | 0.000 | 0.000 | — |
-| p15 `GST-88214` | test | **near-miss identifier** | 0.631 | **1.000** | +0.369 |
-| p16 `invoice PR-4411` | test | **near-miss identifier** | 0.797 | **1.000** | +0.203 |
-| p06 Gamma HR's pricing | dev | similarity | 0.709 | 0.906 | +0.197 |
-| p01 Beta's price now | dev | **recency** | 0.649 | 0.830 | +0.181 |
-| p11 which vendors firms like mine use | test | **social affinity** | 0.413 | 0.526 | +0.113 |
-| p12 switch vendors or stay | test | **diversity** | 0.125 | 0.198 | +0.073 |
-| p13 Beta's price, asked at round 6 | test | as-of correctness | 0.776 | 0.815 | +0.039 |
-| p08 data residency rules | test | similarity | 0.879 | 0.821 | −0.058 |
-| p02 what price I may agree to | dev | **importance over age** | 0.242 | 0.121 | −0.121 |
-| p10 which vendors peers use | test | similarity | 0.966 | 0.742 | −0.224 |
+## How to read the rows
 
-## What hybrid fusion bought, and what it cost
+- `cosine-only` is `retrieve_v0`: embed the query, take the nearest eight.
+- `+recency`, `+importance`, `+social` add PRD §7.3's terms cumulatively over
+  cosine candidates. `+social` is the full PRD weight set.
+- `hybrid(RRF)` fuses dense and keyword search by reciprocal rank in one SQL
+  statement.
+- `built query` sends the question to the dense half and only *salient* terms —
+  identifiers and canonical entity names — to the keyword half.
+- `hybrid+rerank` reorders a 30-candidate shortlist with a cross-encoder.
+- `+MMR` applies the composite score with a redundancy penalty after reranking.
+- `raw-feed query` retrieves on the round's public feed, which is what passing
+  prompt context into a search function amounts to.
 
-**The near-miss identifier probes are where it is unambiguously right.** `p15`
-asks for `GST-88214` with `GST-88213` sitting in the corpus, and `p16` names the
-invoice that is *not* the live renewal. Dense retrieval ranks the wrong one first
-on both; exact matching does not, and fusion promotes it. `p15` goes from 0.631
-to a perfect 1.000.
+## What the table says
 
-This sharpens 6.1's finding rather than contradicting it. Dense retrieval handles
-an identifier fine **when the memory holding it is also the most semantically
-typical of the candidates** — which is exactly the case `p05` and `p09` ask for,
-and why they scored 1.00 before any keyword search existed. Ask for the near
-miss and it fails. Both probes were added after this measurement, because the
-original probe set could not tell the two configurations apart on the very thing
-the keyword half is for.
+**Reranking is the single largest gain**: +0.092 nDCG@10 and +0.083 Recall@10
+over the baseline. It is the only stage that reads the query *together with* each
+candidate; everything before it compares representations computed before the
+query was known. It costs about 30 ms p95 cold, against a 300 ms budget.
 
-**The cost is OR semantics.** ``websearch_to_tsquery`` ANDs its terms, so a
-question passed through verbatim matches nothing at all; `keyword_query` joins
-terms with `OR` instead. The price is that a query made of common words pulls in
-everything containing any of them, and `ts_rank` cannot tell which of those
-answers the question. That loses 0.224 nDCG on `p10` ("which payroll vendors do
-firms like mine use" matches every memory containing *payroll* or *vendors*) and
-0.121 on `p02`. Both are recorded as tests, so if 6.5's query construction fixes
-the dilution the tests fail and have to be retired deliberately.
+**Hybrid fusion is the second**: +0.049 nDCG. It is decisive on exact lookups of
+near-identical strings — a query for `GST-88214` with `GST-88213` in the corpus —
+and that is the only place it is decisive.
 
-The honest summary of 6.2: fusion is worth about five points of nDCG here, it is
-decisive on exact lookups of near-identical strings, and it actively hurts broad
-queries until the query sent to the keyword half stops containing common words.
+**Query construction matters most by being got wrong.** Retrieving on the raw
+feed scores 0.206 against 0.750. The built query's own gain is small (+0.016) and
+concentrated entirely in repairing the regression fusion introduced.
+
+**Composite scoring does not pay on this corpus.** Each term helps the probe it
+was designed for — importance rescues the board's price ceiling, the redundancy
+penalty fixes the broad "switch or stay" probe, and `+MMR` has the best P@5 of
+any row — but every term also perturbs the probes fusion already ranked
+correctly, and the totals come out level or below. The PRD's published weights
+are the worst scoring configuration measured.
+
+**Nothing leaks, in any configuration.** The as-of predicate lives in the SQL
+that builds the candidate set, so no stage can see a future round.
+
+**Token cost is flat.** Every configuration packs to about 200 tokens of a
+900-token budget, because the write path compresses observations to one sentence.
+Ranking quality is therefore free in context terms here, which will not stay true
+once Phase 7 adds reflections.
+
+## Exit criteria
+
+| criterion | status |
+|---|---|
+| `hybrid+rerank` beats `cosine-only` by ≥10 points P@5 | **not met** — +1 point. The gain is +9.2 nDCG and +8.3 recall; P@5 is normalised by `min(5, labels)` and most probes have one to three labels that cosine already placed in the top five. Meeting it as written needs probes with more labels each, which is a change to the instrument. |
+| Ablation table committed, every row reproducible with one command | **met** — `make ablate`, and the table is generated between markers rather than transcribed |
+| Packed context ≤900 tokens median, ≤1100 p95 | **met** — median 202, p95 213 |
+| Retrieval p95 (including rerank) < 300 ms locally | **met** — 34 ms cold, worst row |
+
+## The caveat that limits two rows
+
+`buyer_1` holds 27 retrievable memories and the default candidate window is 30.
+The shortlist is therefore the whole namespace, the cheap stage is bypassed, and
+`cosine+rerank` and `hybrid+rerank` come out **bit-identical** — which is how
+this was noticed rather than merely suspected. The reranked rows measure a
+cross-encoder ranking a small corpus, not a two-stage pipeline.
+
+The second table narrows the window to 12 so the shortlist is a real choice, and
+there fusion does feed the cross-encoder a better twelve (0.761 against 0.749).
+But notice the other pair: with the *built* query the two converge again
+(0.748 against 0.749), because salient-term filtering often sends nothing to the
+keyword half — so hybrid degenerates to dense-only. Two improvements that partly
+cancel, visible only because both rows are present.
+
+**The fix is a larger golden run**, not a reinterpretation of this one. A corpus
+of a few hundred memories per agent would make the candidate window a genuine
+shortlist, give P@5 room to move, and let the keyword half matter on more than
+two probes. That is the single most valuable thing that could be done to this
+measurement, and it is deliberately not being done in the same change that
+reports results against the current fixture.
 
 ## Packing: the budget is met with more headroom than it tests
 
