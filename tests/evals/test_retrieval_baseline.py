@@ -56,6 +56,7 @@ from tests.evals.retrieval import (
     drop_golden_run,
     load_golden_run,
     load_probes,
+    load_world,
     run_probes,
 )
 
@@ -913,3 +914,87 @@ async def test_a_hypothetical_query_must_not_reach_the_cross_encoder(
         "the reranker gives the same answer whether shown the question or an "
         "invented one, so this guard is no longer load-bearing"
     )
+
+
+# ------------------------------------------------------ 6.6: context packing
+
+
+async def test_packed_context_fits_the_phase_budget(
+    harness: tuple[Database, Any, GoldenRun], reranker: Any, scorecard: dict[str, Any]
+) -> None:
+    """Phase 6 asks for packed context at or under 900 tokens median and 1,100
+    p95. Measured over every probe, through the configuration the phase
+    recommends — `hybrid + rerank` with a built query — and with the core memory
+    block prepended, since that is what a turn actually sends.
+    """
+    import statistics
+
+    from app.domain.memory import CoreMemory
+    from app.memory.packing import DEFAULT_BUDGET_TOKENS, pack
+
+    db, embedder, golden = harness
+    core = CoreMemory(
+        run_id=golden.run_id,
+        agent_id="buyer_1",
+        block=(
+            "I run a 40-person logistics firm and I buy payroll software. "
+            "My board set a hard ceiling of 1,000 INR per seat."
+        ),
+        updated_round=12,
+    )
+
+    sizes = []
+    dropped = 0
+    for probe in load_probes():
+        scope = MemoryScope(run_id=golden.run_id, agent_id=probe.agent)
+        built = await BUILT.build(load_world().inputs_for(probe))
+        retriever = rerank_for(db, embedder, reranker)(scope)
+        results = await retriever.retrieve(
+            RetrievalRequest(
+                query=built.dense,
+                as_of_round=probe.round,
+                keywords=built.keywords,
+                question=built.question,
+            )
+        )
+        packed = pack([result.memory for result in results], core=core)
+        assert packed.tokens <= DEFAULT_BUDGET_TOKENS, (
+            f"{probe.id} packed to {packed.tokens} tokens"
+        )
+        sizes.append(packed.tokens)
+        dropped += len(packed.dropped)
+
+    sizes.sort()
+    median = statistics.median(sizes)
+    p95 = sizes[int(len(sizes) * 0.95)]
+    scorecard["packing median tokens (budget 900)"] = median
+    scorecard["packing p95 tokens (budget 1100)"] = p95
+    scorecard["packing max tokens"] = sizes[-1]
+    scorecard["packing items dropped across all probes"] = dropped
+
+    assert median <= 900
+    assert p95 <= 1_100
+
+
+async def test_every_packed_memory_can_be_cited_back(
+    harness: tuple[Database, Any, GoldenRun], reranker: Any
+) -> None:
+    """The round trip the decision inspector depends on: a tag in the prompt
+    resolves to the memory it came from, for every item of every probe."""
+    from app.memory.packing import pack, parse_citations
+
+    db, embedder, golden = harness
+
+    for probe in load_probes():
+        scope = MemoryScope(run_id=golden.run_id, agent_id=probe.agent)
+        retriever = rerank_for(db, embedder, reranker)(scope)
+        results = await retriever.retrieve(
+            RetrievalRequest(query=probe.query, as_of_round=probe.round)
+        )
+        packed = pack([result.memory for result in results])
+        if not packed.items:
+            continue
+        quoted = " ".join(f"[m:{item.tag}]" for item in packed.items)
+        assert parse_citations(quoted, packed) == [item.memory.id for item in packed.items], (
+            f"{probe.id}: a packed memory could not be cited back"
+        )

@@ -5,8 +5,8 @@ One corpus, one set of labels, one command. Every row below is produced by
 `tests/evals/cases/golden_run.yaml` and the probes in
 `tests/evals/cases/retrieval_probes.yaml`.
 
-**Status: baseline, hybrid fusion, composite scoring, reranking and query
-construction.** The table is completed in 6.7.
+**Status: baseline, hybrid fusion, composite scoring, reranking, query
+construction and packing.** The table is completed in 6.7.
 
 Weights are chosen on the **dev** split (6 probes) and reported on the **test**
 split (10 probes), which is the roadmap's own pitfall avoided: a configuration
@@ -117,6 +117,47 @@ the dilution the tests fail and have to be retired deliberately.
 The honest summary of 6.2: fusion is worth about five points of nDCG here, it is
 decisive on exact lookups of near-identical strings, and it actively hurts broad
 queries until the query sent to the keyword half stops containing common words.
+
+## Packing: the budget is met with more headroom than it tests
+
+Phase 6 caps retrieved context at 900 tokens median and 1,100 p95. Measured over
+all 16 probes through the recommended configuration — built query, hybrid
+fusion, reranking, with a core memory block prepended:
+
+| | tokens |
+|---|---:|
+| median | **202** |
+| p95 | **213** |
+| max | 213 |
+| items dropped to fit | **0** |
+
+Comfortably inside, and that says more about the corpus than about the packer.
+5.4's write path compresses each observation to one sentence, so eight of them
+plus a core block is about 200 tokens — a quarter of the budget. The overflow
+path, the drop ordering and the never-truncate rule are therefore exercised by
+unit tests with deliberately oversized memories rather than by the probe set.
+
+What the budget would take to actually bind: the schema caps a single memory at
+2,000 characters, which is 500 of the 900 tokens, so **two** verbose memories
+would fill a context. That cap is what makes the budget bounded at all, and
+compression is what keeps real memories far below it. If reflections (Phase 7)
+turn out to be paragraphs rather than sentences, this is the number that moves.
+
+Two details worth recording because they are decisions rather than mechanics:
+
+**Citations are eight hex characters, not UUIDs.** `[m:3f8a21c4]` costs about
+three tokens; a full UUID costs nine, which is seventy of nine hundred across
+eight memories. Collisions lengthen the prefix rather than appending a suffix, so
+a tag is always a prefix of its memory's id and resolves without a lookup table —
+which also means a model that copies too few or too many characters still points
+at the right memory. An invented citation resolves to nothing and is recorded as
+such rather than raising, because a model citing something that does not exist is
+a finding for the decision inspector, not a reason to lose the turn.
+
+**The rendered line shows the round and not the importance.** The round is what
+an agent reasoning about a sequence of events needs. Importance is a retrieval
+signal, and putting it in the prompt invites the model to argue with the scorer
+instead of using the memory.
 
 ## Query construction: the second-largest effect, and it is a loss avoided
 
