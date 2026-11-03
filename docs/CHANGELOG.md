@@ -5,6 +5,41 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 6 — Memory II: retrieval
+- 6.5 Query construction (`app/memory/query.py`, `app/agents/query.py`, `memory.hyde` prompt,
+  `MultiQueryRetriever`, `RetrievalRequest.keywords`/`question`). The query is built; the dense
+  and keyword halves get different text.
+  - **Retrieving on the raw feed scores 0.206 nDCG against 0.750**, which is the result that
+    justifies the subphase. Passing the prompt's context into a search function is the obvious
+    wiring and loses two thirds of the quality: "what do I remember that resembles the last few
+    things that happened" is not the question an agent needs answered.
+  - **The gain is in the keyword half, and it repairs 6.2's one regression.** The dense query is
+    identical whether the question is sent as-is or built — the difference is that the built
+    version sends *salient terms* rather than every word. On the two probes OR-dilution hurt,
+    0.431 → 0.604; overall 0.734 → 0.750. A question of entirely common words now sends **nothing**
+    to the keyword half. Salient means identifiers, canonical entity names matched as phrases, and
+    capitalised words after the first — a sentence-initial capital is deliberately not a proper
+    noun, since "Vendors raised prices" would otherwise send `Vendors`.
+  - **Agent goals in the query cost 0.164 nDCG**, against the PRD's formulation: the goal text is
+    long enough to dominate the embedding, so the query stops being about the question. Kept
+    configurable and switched off, with a test that fails if it stops hurting.
+  - **HyDE must not reach the cross-encoder, and that is the sharpest finding here.** HyDE replaces
+    the dense query with an invented answer whose specifics are expected to be wrong — that is the
+    mechanism. Hand it to a cross-encoder and it scores candidates against a fabrication: nDCG
+    0.591 against 0.777, worse than not reranking. `RetrievalRequest` now carries `question`
+    alongside `query` and every stage that *reads* the query uses it; HyDE then recovers to 0.777.
+    The two had been the same string for four subphases, which is how this kind of bug survives.
+  - **HyDE and multi-query are implemented, recorded and not adopted.** HyDE is within noise
+    overall (0.748) and best on the held-out split (0.743 vs 0.719), for one model call per
+    retrieval — 320 per 20-round run, more than the simulation's own reasoning in some
+    configurations. Multi-query gains 0.007 for twice the work. The winner kept is the built query:
+    deterministic, no model call.
+  - **Once reranking is applied every sensible strategy converges on 0.777**, because the candidate
+    window still exceeds one agent's whole memory (6.4's caveat). Only the raw feed stays broken,
+    because it gathers the wrong candidates to begin with.
+  - Two flaws found while testing the extractor itself: `ISO-27001:2022` also emitted a fragment
+    `ISO-`, now excluded by span; and `"Beta Payroll" OR Beta OR Payroll` reintroduced the very
+    dilution the phrase avoids, so words inside a matched entity are no longer added separately.
+  - 20 unit tests, 5 new eval rows, 15 recorded HyDE fixtures.
 - 6.4 Reranking (`app/memory/rerank.py`, `RerankingRetriever`, `rerank_enabled`/`rerank_model`
   settings, startup warm-up). **The largest gain in the phase: nDCG@10 0.685 → 0.777,
   Recall@10 0.771 → 0.854.**

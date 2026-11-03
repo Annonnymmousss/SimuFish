@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +28,7 @@ import yaml
 from app.domain.memory import Memory, MemoryScope, dedupe_key
 from app.infra.db import Database
 from app.infra.repositories.memories import MemoryRepository
+from app.memory.query import QueryInputs, QueryStrategy
 from app.memory.retrieval import RetrievalRequest, Retriever
 from sqlalchemy import text
 
@@ -47,6 +48,35 @@ class Probe:
     query: str
     relevant: dict[str, int]
     forbidden: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class World:
+    """The run's standing context: what a query can be built out of."""
+
+    entities: tuple[str, ...]
+    goals: dict[str, tuple[str, ...]]
+    feed: dict[int, str]
+
+    def inputs_for(self, probe: Probe) -> QueryInputs:
+        return QueryInputs(
+            question=probe.query,
+            situation=self.feed.get(probe.round, ""),
+            goals=self.goals.get(probe.agent, ()),
+            entities=self.entities,
+        )
+
+
+def load_world() -> World:
+    raw = yaml.safe_load((CASES / "golden_run.yaml").read_text())["run"]
+    return World(
+        entities=tuple(raw.get("entities") or ()),
+        goals={agent: tuple(goals) for agent, goals in (raw.get("goals") or {}).items()},
+        feed={
+            int(round_number): " ".join(text.split())
+            for round_number, text in (raw.get("feed") or {}).items()
+        },
+    )
 
 
 @dataclass(frozen=True)
@@ -154,6 +184,9 @@ async def run_probes(
     retriever_for: Any,
     golden: GoldenRun,
     probes: Sequence[Probe],
+    *,
+    strategy: QueryStrategy | None = None,
+    candidates: int | None = None,
 ) -> tuple[list[ProbeScore], Summary]:
     """Score a retriever over every probe.
 
@@ -161,14 +194,31 @@ async def run_probes(
     `Retriever`, because a retriever is bound to one agent's namespace exactly as
     a repository is — the alternative would be an agent id threaded through
     `retrieve()`, which is the design 5.1 rejected.
+
+    `strategy` builds the query from the probe's question, the round's feed and
+    the agent's goals. Without one the probe's question is sent as-is, which is
+    how every row before 6.5 was measured — so adding query construction does not
+    silently restate the earlier numbers.
     """
+    world = load_world() if strategy is not None else None
     scores = []
     for probe in probes:
         scope = MemoryScope(run_id=golden.run_id, agent_id=probe.agent)
         retriever: Retriever = retriever_for(scope)
-        results = await retriever.retrieve(
-            RetrievalRequest(query=probe.query, as_of_round=probe.round)
-        )
+        if strategy is not None and world is not None:
+            built = await strategy.build(world.inputs_for(probe))
+            request = RetrievalRequest(
+                query=built.dense,
+                as_of_round=probe.round,
+                keywords=built.keywords,
+                extra_queries=built.extra,
+                question=built.question or probe.query,
+            )
+        else:
+            request = RetrievalRequest(query=probe.query, as_of_round=probe.round)
+        if candidates is not None:
+            request = replace(request, candidates=candidates)
+        results = await retriever.retrieve(request)
         ranked = [golden.labels[result.memory.id] for result in results]
         scores.append(score_probe(probe.id, ranked, probe.relevant, forbidden=probe.forbidden))
     return scores, summarise(scores)

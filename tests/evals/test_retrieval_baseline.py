@@ -35,11 +35,17 @@ from app.infra.db import Database
 from app.infra.repositories.embedding_cache import PostgresEmbeddingCache
 from app.infra.repositories.memories import MemoryRepository
 from app.memory.embeddings import build_embedder
+from app.memory.query import (
+    MultiQueryStrategy,
+    RawFeedStrategy,
+    SituationSummaryStrategy,
+)
 from app.memory.rerank import CrossEncoderReranker
 from app.memory.retrieval import (
     CompositeRetriever,
     CosineRetriever,
     HybridRetriever,
+    MultiQueryRetriever,
     RerankingRetriever,
     RetrievalRequest,
 )
@@ -771,3 +777,139 @@ async def test_reranking_stays_inside_its_latency_budget(
     # model calls. (`warm()` is itself a miss, which is why counting misses
     # against the probe count is off by one.)
     assert fresh.hits == 0, "a cached rerank would be measuring a dictionary"
+
+
+# ------------------------------------------------- 6.5: query construction
+
+
+BUILT = SituationSummaryStrategy(include_goals=False)
+
+
+async def test_retrieving_on_the_raw_feed_is_catastrophic(
+    harness: tuple[Database, Any, GoldenRun], scorecard: dict[str, Any]
+) -> None:
+    """The result that justifies the whole subphase.
+
+    Passing the situation into the retriever is the obvious wiring — it is what
+    you get by handing the prompt's context to a search function — and it scores
+    **0.206 nDCG against 0.750**. "What do I remember that resembles the last few
+    things that happened" is not the question an agent needs answered.
+    """
+    db, embedder, golden = harness
+    probes = load_probes()
+
+    _, raw = await run_probes(hybrid_for(db, embedder), golden, probes, strategy=RawFeedStrategy())
+    _, built = await run_probes(hybrid_for(db, embedder), golden, probes, strategy=BUILT)
+
+    scorecard["retrieval raw-feed query nDCG@10"] = raw.ndcg_at_10
+    scorecard["retrieval built query nDCG@10"] = built.ndcg_at_10
+    assert raw.leaks == 0 and built.leaks == 0
+    assert built.ndcg_at_10 > raw.ndcg_at_10 + 0.4, (
+        "the gap between a built query and the raw feed has closed, which would "
+        "mean the feed has become a usable query and this result needs redoing"
+    )
+
+
+async def test_salient_keywords_repair_the_dilution_6_2_introduced(
+    harness: tuple[Database, Any, GoldenRun], scorecard: dict[str, Any]
+) -> None:
+    """The fix for the one regression hybrid fusion caused.
+
+    6.2 measured that OR-ing every word of a question into the keyword half cost
+    0.224 nDCG on `p10` and 0.121 on `p02`, because common words match
+    everything. Sending salient terms — or, for these two probes, *nothing* —
+    takes the pair from 0.431 to 0.604. The dense query is identical in both
+    runs, so this isolates the keyword half exactly.
+    """
+    db, embedder, golden = harness
+    diluted = [probe for probe in load_probes() if probe.id in ("p02", "p10")]
+
+    _, every_word = await run_probes(hybrid_for(db, embedder), golden, diluted)
+    _, salient = await run_probes(hybrid_for(db, embedder), golden, diluted, strategy=BUILT)
+
+    scorecard["retrieval dilution probes, every word nDCG@10"] = every_word.ndcg_at_10
+    scorecard["retrieval dilution probes, salient only nDCG@10"] = salient.ndcg_at_10
+    assert salient.ndcg_at_10 > every_word.ndcg_at_10 + 0.1
+
+
+async def test_adding_goals_to_the_query_measurably_hurts(
+    harness: tuple[Database, Any, GoldenRun], scorecard: dict[str, Any]
+) -> None:
+    """The PRD asks for agent goals in the retrieval query. On this corpus they
+    cost 0.164 nDCG: the goal text is long and dominates the embedding, so the
+    query stops being about the question. Kept configurable and measured off.
+    """
+    db, embedder, golden = harness
+    probes = load_probes()
+
+    _, with_goals = await run_probes(
+        hybrid_for(db, embedder), golden, probes, strategy=SituationSummaryStrategy()
+    )
+    _, without = await run_probes(hybrid_for(db, embedder), golden, probes, strategy=BUILT)
+
+    scorecard["retrieval query with goals nDCG@10"] = with_goals.ndcg_at_10
+    scorecard["retrieval query without goals nDCG@10"] = without.ndcg_at_10
+    assert without.ndcg_at_10 > with_goals.ndcg_at_10, (
+        "goals in the query have stopped hurting; the PRD's formulation may be "
+        "right after all and this should be re-measured rather than left asserted"
+    )
+
+
+async def test_multi_query_is_not_worth_a_second_retrieval(
+    harness: tuple[Database, Any, GoldenRun], scorecard: dict[str, Any]
+) -> None:
+    """Two dense queries fused by rank beat one by 0.007 nDCG, for twice the
+    embedding work and twice the SQL. Recorded as measured and not adopted."""
+    db, embedder, golden = harness
+    probes = load_probes()
+
+    def multi(scope: MemoryScope) -> MultiQueryRetriever:
+        return MultiQueryRetriever(HybridRetriever(_SessionScopedStore(db, scope), embedder))
+
+    _, single = await run_probes(hybrid_for(db, embedder), golden, probes, strategy=BUILT)
+    _, fused = await run_probes(multi, golden, probes, strategy=MultiQueryStrategy())
+
+    scorecard["retrieval single-query nDCG@10"] = single.ndcg_at_10
+    scorecard["retrieval multi-query nDCG@10"] = fused.ndcg_at_10
+    assert abs(fused.ndcg_at_10 - single.ndcg_at_10) < 0.05, (
+        "multi-query now differs materially from a single built query, so the "
+        "decision not to adopt it needs revisiting"
+    )
+
+
+async def test_a_hypothetical_query_must_not_reach_the_cross_encoder(
+    harness: tuple[Database, Any, GoldenRun], reranker: Any, scorecard: dict[str, Any]
+) -> None:
+    """The trap 6.5 found, and why `RetrievalRequest` carries the question.
+
+    HyDE replaces the dense query with a model-invented answer, which is the
+    point: it sits near real memories in embedding space. A cross-encoder given
+    that text scores candidates against a fabrication — measured at **0.591
+    against 0.777**, worse than not reranking at all. Reranking now reads
+    `request.asked`, so the two cannot be confused.
+
+    Simulated here rather than with a live HyDE call: the property is about which
+    *text* the reranker is shown, so a hand-written stand-in for a hypothetical
+    tests it exactly and needs no model.
+    """
+    db, embedder, golden = harness
+    scope = MemoryScope(run_id=golden.run_id, agent_id="buyer_1")
+    retriever = RerankingRetriever(
+        HybridRetriever(_SessionScopedStore(db, scope), embedder), reranker
+    )
+    invented = "Beta Payroll updated its tier for buyer_2 to 1450 INR per seat in August."
+    question = "What is Beta Payroll charging per seat now?"
+
+    honest = await retriever.retrieve(
+        RetrievalRequest(query=invented, as_of_round=13, question=question)
+    )
+    confused = await retriever.retrieve(RetrievalRequest(query=invented, as_of_round=13))
+
+    honest_ids = [golden.labels[result.memory.id] for result in honest]
+    confused_ids = [golden.labels[result.memory.id] for result in confused]
+    scorecard["retrieval rerank reads the question, top result"] = honest_ids[0]
+    scorecard["retrieval rerank reads the hypothetical, top result"] = confused_ids[0]
+    assert honest_ids != confused_ids, (
+        "the reranker gives the same answer whether shown the question or an "
+        "invented one, so this guard is no longer load-bearing"
+    )

@@ -448,9 +448,18 @@ fusion and reranking, measured by ablation rather than vibes.
 - [x] Toggleable, because Phase 6.7's ablation must measure its contribution
 
 ### 6.5 Query construction
-- [ ] The retrieval query is *built*, not the raw prompt: current situation summary + agent goals + salient entity names
-- [ ] Experiment: raw-feed query vs situation-summary query vs HyDE-style hypothetical; keep the winner, record all three
-- [ ] Multi-query option (2 queries, fused) measured against single-query
+- [x] Built from the question plus salient entity names and identifiers. **Retrieving on the
+      raw feed scores 0.206 nDCG against 0.750** — the obvious wiring loses two thirds of the
+      quality. Agent goals are measured and switched *off*: they cost 0.164 nDCG by dominating
+      the embedding. The dense and keyword halves now get different text, which repairs 6.2's
+      OR-dilution regression (0.431 → 0.604 on the two probes it hurt).
+- [x] All three recorded in `docs/results/retrieval-ablation.md`: raw feed 0.206, built 0.750,
+      HyDE 0.748 (best on the held-out split at 0.743, for one model call per retrieval).
+      **Winner kept: the built query.** HyDE also surfaced a trap — a cross-encoder shown the
+      invented hypothetical scores against a fabrication, 0.591 against 0.777, so
+      `RetrievalRequest` now carries the question separately from the dense query.
+- [x] Measured: 0.757 against 0.750 for a single built query — 0.007 nDCG for twice the
+      embedding work and twice the SQL. Implemented, recorded, not adopted.
 
 ### 6.6 Context packing
 - [ ] Pack to a strict token budget (≤900): dedup, order by score, include `[m:id]` tags so the agent can cite

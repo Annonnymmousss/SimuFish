@@ -38,6 +38,51 @@
 
 run:
   scenario: A small payroll-software market in India.
+
+  # The canonical entity names, as Phase 4's resolution would have produced them.
+  # Query construction uses these to pick salient keyword terms: an entity name
+  # discriminates, "vendors" and "pricing" do not.
+  entities:
+    - Beta Payroll
+    - Gamma HR
+    - buyer_2
+    - logistics association
+
+  # Standing objectives per agent. These are what make a question answerable —
+  # "should I switch vendors" and "should I switch vendors given a hard ceiling of
+  # 1,000 INR" want different memories — and they are the part of a built query
+  # that the raw feed can never supply.
+  goals:
+    buyer_1:
+      - stay under the board ceiling of 1,000 INR per seat
+      - avoid a payroll outage while switching vendors
+      - meet the April data residency rule
+    buyer_2:
+      - keep payroll costs down after switching to Gamma HR
+    seller_1:
+      - hold the line above 820 INR per seat
+    regulator_1:
+      - enforce data residency from April
+
+  # The public feed as it stands at the rounds the probes are asked in. This is
+  # the *raw material* a query is built from, and the `raw-feed` strategy
+  # retrieves on it directly — which is what passing prompt context into a
+  # retriever amounts to, and is the thing 6.5 measures against.
+  feed:
+    4: >
+      Round 4. Beta Payroll lowered its quote. A vendor newsletter circulated
+      with productivity tips. Two firms in the logistics association renewed
+      existing contracts. The association's quarterly meeting was scheduled.
+    6: >
+      Round 6. Gamma HR published onboarding timelines. Beta Payroll's sales team
+      asked for another call. An earlier invoice was settled. Office maintenance
+      was completed and the vendor call moved to Thursday.
+    13: >
+      Round 13. Beta Payroll restated its position on per-seat pricing. Gamma HR
+      announced a price change following its funding round. A regulatory filing
+      against a payroll vendor became public. The logistics association compared
+      notes on vendors, and the team had lunch near the depot.
+
   agents:
     buyer_1: smb_buyer      # a 40-person logistics firm, the agent most probes ask as
     buyer_2: smb_buyer

@@ -1,0 +1,32 @@
+{
+  "key": "d040052d5fc8ed4201084893b9e588d2f203724d606af37244b22acde8543c2d",
+  "response": {
+    "estimated_usage": false,
+    "finish_reason": "stop",
+    "input_tokens": 538,
+    "latency_ms": 721.37,
+    "model": "gemini-3.5-flash-lite",
+    "output_tokens": 40,
+    "provider": "google",
+    "request": {
+      "messages": [
+        [
+          "system",
+          "Reply with a single JSON object and nothing else: no prose, no explanation, no code fences.\n\nFill in this shape with real values. Do not reply with the shape itself, and do not\nadd keys such as \"properties\" or \"required\".\n\n{\n  \"hypothetical\": string (10..300 chars)\n}"
+        ],
+        [
+          "user",
+          "## Role\n\nYou help a simulated actor search its own memory. You write the memory it is\nhoping to find, so that the search can look for something shaped like an answer\ninstead of something shaped like a question.\n\n## Task\n\nWrite one or two sentences that would be a *plausible answer* to the question\nbelow, in the voice of a memory this actor might hold. Do not answer correctly \u2014\nyou have no way to know the answer. Write what an answer would look like.\n\n## Inputs\n\n- question: what the actor is trying to remember.\n- entities: the names in this actor's world. Use them where they fit, because a\n  memory that names the same things is easier to match than one that paraphrases\n  around them.\n\n## Output\n\nA JSON object:\n\n- hypothetical: one or two sentences, under 300 characters, phrased as a stored\n  observation rather than as a reply. \"Beta Payroll charges 950 INR per seat\" and\n  not \"Beta Payroll's price is the thing you want to know\".\n\n## Constraints\n\n- Write it as a memory, in the past or present tense, stating a fact.\n- Use the given entity names where they are relevant; invent no new actors.\n- Invent concrete-looking specifics \u2014 a number, a date, a name \u2014 because they are\n  what makes the text sit near real memories in embedding space. They will be\n  wrong, and that is expected: this text is a search probe, never shown to anyone\n  and never stored.\n- Do not hedge, and do not mention the question, searching, or memory.\n- One claim. A hypothetical that covers four possibilities matches none of them.\n\n## When you do not know\n\nYou never know \u2014 that is the premise. If the question is too vague to invent a\nspecific answer for, restate its subject as a flat declarative sentence using the\nentity names you were given, and stop. A plain sentence about the right subject\nis a usable probe; a paragraph of alternatives is not.\n\n---\n\nquestion: PR-4410\n\nentities: Beta Payroll, Gamma HR, buyer_2, logistics association"
+        ]
+      ],
+      "prompt_version": "memory.hyde@c621211d7830",
+      "sampling": {
+        "max_output_tokens": 400,
+        "seed": null,
+        "temperature": 0.2
+      }
+    },
+    "text": "{\n  \"hypothetical\": \"Beta Payroll processed the invoice for PR-4410 on March 14, routing the payment through logistics association for buyer_2.\"\n}",
+    "truncated": false
+  }
+}
