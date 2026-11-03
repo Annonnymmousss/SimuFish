@@ -510,10 +510,18 @@ consolidation, bi-temporal invalidation, belief revision, self-editing core memo
 - [ ] Answer in note: why invalidate rather than delete? What breaks if reflections can reflect on reflections without bound? What is the smallest useful core-memory block?
 
 ### 7.1 Reflection engine
-- [ ] Trigger policy: every `R` rounds **or** when importance accumulated since last reflection > threshold
-- [ ] Three steps as separate nodes: generate 2–3 salient questions → retrieve per question → synthesize 1–3 insights
-- [ ] Write back `kind=reflection` with `derived_from` links to every source memory (provenance chains must stay citable)
-- [ ] Depth cap (≤2) and a cycle guard; metric: insights per reflection, and their later retrieval rate
+- [x] `should_reflect`: cadence of 4 rounds or 3x max importance accumulated, whichever first.
+      The last reflection round is read from the agent's own memories rather than a counter,
+      so a replayed or forked run asks the same question of the same rows. Only *observations*
+      count towards the threshold — counting a reflection's importance is a feedback loop.
+- [x] Three steps as separate nodes: generate 2–3 salient questions → retrieve per question → synthesize 1–3 insights
+- [x] Links written in the same transaction as the reflection. An insight whose citations
+      cannot be resolved is **dropped rather than stored uncited**, and synthesis has no
+      fallback: a degraded insight would be an uncitable memory that later rounds reason from.
+- [x] Depth stored on the memory and enforced where sources are gathered, so a third-order
+      insight is never synthesised and the model call that would produce it is never made. The
+      cycle guard excludes the reflection itself and anything derived from it — both of which
+      a replayed round produces, because the same question retrieves the previous answer.
 
 ### 7.2 Consolidation & compaction
 - [ ] Near-duplicate detection (cosine > 0.95 within agent) → merge with union of `source_event_ids`

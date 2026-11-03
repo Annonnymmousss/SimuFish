@@ -4,6 +4,49 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
+### Phase 7 — Memory III: lifecycle intelligence
+- 7.1 Reflection engine (`app/memory/reflection.py`, `app/agents/graph/reflection.py`, two
+  prompts, `MemoryService.reflect`/`reflection_due`). Question → retrieve → synthesise → write
+  back, as four graph nodes.
+  - **Provenance is the invariant, not the prose.** A reflection that loses its sources is an
+    assertion, and Phase 12's report cites findings that cite reflections that have to cite
+    events. So `derived_from` links are written in the same transaction as the reflection; an
+    insight citing a tag that was never shown is repaired; and one whose citations cannot be
+    resolved at all is **dropped rather than stored uncited**. Synthesis has no fallback for the
+    same reason — a degraded insight would be an uncitable memory that later rounds retrieve and
+    reason from. An integration test follows the chain end to end: reflection → links → source
+    memories → their event ids.
+  - **The trigger reads the agent's own memories rather than a counter.** Cadence of 4 rounds or
+    3x max importance, whichever fires first — a schedule alone misses the round where everything
+    changed, a threshold alone never fires in a calm market. Reading the last reflection round
+    from the rows means a replayed or forked run asks the same question of the same data, where a
+    counter in graph state would have to be forked correctly too.
+  - **Only observations count towards the next reflection.** Counting a reflection's own
+    importance is a feedback loop: a high-scoring insight would trigger the reflection that
+    produces the next one, and an agent would spend a run reflecting on itself.
+  - **Depth is enforced where sources are gathered, not where they are written**, so a
+    third-order insight is never synthesised and the model call that would have produced it is
+    never made. Sources at the cap are filtered individually rather than failing the whole
+    reflection — otherwise reflection stops working in the late rounds it is most useful.
+  - **The cycle guard covers the reflection itself and everything derived from it.** Both are
+    things a replayed round produces, because the same question retrieves the previous answer, and
+    a memory citing itself makes a chain no reader can unwind. The guard terminates on a cyclic
+    link graph rather than looping.
+  - **Four nodes rather than one**, because the steps fail differently — unanswerable questions,
+    empty retrieval, invented specifics — so a checkpoint between each resumes a crashed
+    reflection at the step it failed on. Retrieval is a loop inside one node, not a `Send`
+    fan-out: two or three questions with no model call each is not worth reducer machinery.
+  - **One transaction for the write, not for the loop.** The loop makes two to four model calls,
+    and holding a transaction open across them would pin a connection for seconds — sixteen agents
+    would exhaust the pool. The reflections and their links still land atomically.
+  - Tags are assigned once and reused across the question and synthesis steps, because generating
+    them twice is how a citation silently points at the wrong memory.
+  - Found while testing: the `notes` channel was replace-on-write, so `ask` and `write` clobbered
+    each other's explanation of an empty reflection; it now appends. And two of my own test
+    fixtures used insight text below the model's 10-character minimum, so they raised for the
+    wrong reason and were not testing citations at all.
+  - 40 tests (22 policy, 12 graph, 6 integration).
+
 ### Phase 6 — Memory II: retrieval
 **Phase complete**, with one exit criterion unmet and recorded as such. Note:
 `docs/notes/06-hybrid-retrieval-and-reranking.md`. Table: `docs/results/retrieval-ablation.md`.
