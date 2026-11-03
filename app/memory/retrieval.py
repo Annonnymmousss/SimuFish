@@ -62,13 +62,35 @@ RRF_K = 60
 class RetrievalRequest:
     """What a retriever is asked. Deliberately explicit about time."""
 
-    #: The text to retrieve against. In 6.5 this becomes a *built* query rather
-    #: than the raw situation; for now it is whatever the caller has.
+    #: The text the dense half retrieves against.
     query: str
     #: The round the agent is acting in. Nothing recorded after it may be seen.
     as_of_round: int
     limit: int = DEFAULT_LIMIT
     candidates: int = DEFAULT_CANDIDATES
+    #: What the keyword half searches for, as a `websearch_to_tsquery`
+    #: expression. `None` means "derive it from the query", which is 6.2's
+    #: behaviour and dilutes on common words; 6.5's query construction passes a
+    #: handful of salient terms instead, and an empty string means "dense only".
+    #: Separate from `query` because the two halves want different things: an
+    #: embedding wants prose, a tsquery wants discriminating tokens.
+    keywords: str | None = None
+    #: Additional dense queries, retrieved separately and fused by rank. Used by
+    #: the multi-query strategy; concatenating two questions instead would give
+    #: one embedding sitting between them that matches neither.
+    extra_queries: tuple[str, ...] = ()
+    #: What the agent actually wants to know, if `query` is not that.
+    #:
+    #: These come apart under HyDE, where `query` is a model-invented answer that
+    #: exists only to sit near real memories in embedding space. A cross-encoder
+    #: given that text scores candidates against a fabrication: measured, it took
+    #: nDCG from 0.777 to 0.591. Any stage that *reads* the query rather than
+    #: embedding it should use this.
+    question: str | None = None
+
+    @property
+    def asked(self) -> str:
+        return self.question or self.query
 
 
 @dataclass(frozen=True)
@@ -219,7 +241,7 @@ class HybridRetriever:
         [vector] = await self._embedder.embed([request.query])
         hits = await self._store.hybrid(
             vector,
-            keyword_query(request.query),
+            request.keywords if request.keywords is not None else keyword_query(request.query),
             as_of_round=request.as_of_round,
             limit=request.limit,
             candidates=request.candidates,
@@ -300,6 +322,9 @@ class CompositeRetriever:
                 as_of_round=request.as_of_round,
                 limit=request.candidates,
                 candidates=request.candidates,
+                keywords=request.keywords,
+                extra_queries=request.extra_queries,
+                question=request.asked,
             )
         )
         if not wide:
@@ -419,13 +444,19 @@ class RerankingRetriever:
                 as_of_round=request.as_of_round,
                 limit=request.candidates,
                 candidates=request.candidates,
+                keywords=request.keywords,
+                extra_queries=request.extra_queries,
+                question=request.asked,
             )
         )
         if not shortlist:
             return []
         try:
             logits = await self._reranker.scores(
-                request.query, [result.memory.text for result in shortlist]
+                # The question, not the dense query: under HyDE those differ and
+                # scoring against an invented answer is worse than not reranking.
+                request.asked,
+                [result.memory.text for result in shortlist],
             )
         except Exception as exc:
             _log.warning(
@@ -452,4 +483,68 @@ class RerankingRetriever:
                 },
             )
             for position, index in enumerate(order[: request.limit])
+        ]
+
+
+class MultiQueryRetriever:
+    """Retrieve for several dense queries and fuse the rankings.
+
+    Fusion by reciprocal rank again, and for the same reason as 6.2: two
+    retrievals over the same corpus produce two orderings whose score scales are
+    identical but whose *meanings* differ, and rank is the part that can be
+    combined without inventing a normalisation.
+
+    Why not one query containing both questions: an embedding of "what are they
+    charging, and what am I allowed to pay" lands between the two and matches
+    neither as well as either does alone. Two embeddings keep both.
+
+    The keyword half runs once, on the salient terms, because the terms are a
+    property of what is being asked rather than of how it was phrased.
+    """
+
+    name = "multi-query"
+
+    def __init__(self, inner: Retriever, *, rrf_k: int = RRF_K) -> None:
+        self._inner = inner
+        self._rrf_k = rrf_k
+
+    async def retrieve(self, request: RetrievalRequest) -> list[Retrieved]:
+        queries = [request.query, *request.extra_queries]
+        if len(queries) == 1:
+            return await self._inner.retrieve(request)
+
+        runs = [
+            await self._inner.retrieve(
+                RetrievalRequest(
+                    query=query,
+                    as_of_round=request.as_of_round,
+                    limit=request.candidates,
+                    candidates=request.candidates,
+                    keywords=request.keywords,
+                    question=request.asked,
+                )
+            )
+            for query in queries
+        ]
+        fused: dict[str, float] = {}
+        best: dict[str, Retrieved] = {}
+        for run in runs:
+            for rank, result in enumerate(run, start=1):
+                key = str(result.memory.id)
+                fused[key] = fused.get(key, 0.0) + 1.0 / (self._rrf_k + rank)
+                if key not in best:
+                    best[key] = result
+        ordered = sorted(
+            fused,
+            # Stable, for the same reason 6.2's tie-break is: RRF scores collide,
+            # and ranking on a random id makes the suite irreproducible.
+            key=lambda key: (-fused[key], -best[key].memory.round, best[key].memory.dedupe_key),
+        )
+        return [
+            Retrieved(
+                memory=best[key].memory,
+                score=fused[key],
+                components={**best[key].components, "rrf_multi": fused[key]},
+            )
+            for key in ordered[: request.limit]
         ]

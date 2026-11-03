@@ -5,8 +5,8 @@ One corpus, one set of labels, one command. Every row below is produced by
 `tests/evals/cases/golden_run.yaml` and the probes in
 `tests/evals/cases/retrieval_probes.yaml`.
 
-**Status: baseline, hybrid fusion, composite scoring and reranking.** The table
-is completed in 6.7.
+**Status: baseline, hybrid fusion, composite scoring, reranking and query
+construction.** The table is completed in 6.7.
 
 Weights are chosen on the **dev** split (6 probes) and reported on the **test**
 split (10 probes), which is the roadmap's own pitfall avoided: a configuration
@@ -117,6 +117,84 @@ the dilution the tests fail and have to be retired deliberately.
 The honest summary of 6.2: fusion is worth about five points of nDCG here, it is
 decisive on exact lookups of near-identical strings, and it actively hurts broad
 queries until the query sent to the keyword half stops containing common words.
+
+## Query construction: the second-largest effect, and it is a loss avoided
+
+Every row above was measured with the probe's question sent as the query. In a
+running simulation nothing hands the retriever a well-formed question — an agent
+has a feed and some goals, and the query has to be built. 6.5 measures what that
+construction is worth, over all 16 probes:
+
+| query sent to the retriever | P@5 | Recall@10 | nDCG@10 |
+|---|---|---|---|
+| raw feed | 0.300 | 0.333 | **0.206** |
+| built: question + goals | 0.658 | 0.719 | 0.586 |
+| the question as-is (how rows above were measured) | 0.731 | 0.781 | 0.734 |
+| **built: question + salient keyword terms** | 0.698 | 0.750 | **0.750** |
+| multi-query (two dense queries, fused) | 0.698 | 0.750 | 0.757 |
+| HyDE (hypothetical, fused with the question) | 0.731 | 0.771 | 0.748 |
+| HyDE alone | 0.627 | 0.750 | 0.723 |
+
+**Retrieving on the raw feed is catastrophic: 0.206 against 0.750.** This is the
+finding that justifies the subphase, and it is worth stating bluntly because the
+raw feed is what you get by wiring the prompt's context into a search function —
+the obvious implementation. "What do I remember that resembles the last few
+things that happened" is not the question an agent needs answered.
+
+**Adding goals to the query costs 0.164 nDCG.** The PRD asks for them, and on
+this corpus the goal text is long enough to dominate the embedding, so the query
+stops being about the question. Kept configurable, measured, and switched off.
+
+**The win is in the keyword half, and it repairs 6.2's one regression.** The
+dense query is identical whether the question is sent as-is or "built" — the only
+difference is that the built version sends *salient terms* to the keyword half
+rather than every word. On the two probes OR-dilution regressed, that takes nDCG
+from 0.431 to 0.604; overall, 0.734 to 0.750. A question made entirely of common
+words now sends **nothing** to the keyword half and lets the dense half answer
+alone, which it was already doing well.
+
+What counts as salient: identifiers (anything with a digit), canonical entity
+names matched as phrases, and capitalised words after the first. A sentence-
+initial capital is deliberately *not* treated as a proper noun — "Vendors raised
+prices" would otherwise send `Vendors` — and the cost is a proper noun in first
+position, which is what the entity list exists for.
+
+**Multi-query and HyDE are measured and not adopted.** Multi-query gains 0.007
+nDCG for twice the embedding work and twice the SQL. HyDE is within noise overall
+(0.748) though it is the best non-rerank configuration on the held-out split
+(0.743 against 0.719) — at the cost of one model call per retrieval, which is 320
+calls for a 20-round run with 16 agents, more than the simulation's own
+reasoning in some configurations. Neither is worth it here; both are recorded.
+
+### HyDE must not reach the cross-encoder
+
+The sharpest finding in 6.5, and a trap rather than a tuning question. HyDE
+replaces the dense query with an invented answer — "Beta Payroll updated the
+pricing tier for buyer_2 to 1450 INR per seat" — which is the point: it sits near
+real memories in embedding space, and its specifics are expected to be wrong.
+Hand that text to a cross-encoder and it scores candidates against a fabrication.
+Measured: **nDCG 0.591 against 0.777, worse than not reranking at all.**
+
+`RetrievalRequest` now carries `question` alongside `query`, and every stage that
+*reads* the query rather than embedding it uses the former. With that fix HyDE
+recovers to 0.777, identical to the other reranked rows. The two had been the
+same string for four subphases, which is exactly how this kind of bug survives.
+
+### Once reranking is applied, query construction stops mattering
+
+| with `hybrid + rerank` | nDCG@10 |
+|---|---|
+| question as-is | 0.777 |
+| built query | 0.777 |
+| HyDE, fused, question given to the reranker | 0.777 |
+| raw feed | 0.175 |
+
+Every sensible strategy converges, for the reason 6.4 already recorded: the
+candidate window is wider than one agent's whole memory, so the reranker sees the
+same 27 candidates however they were gathered. Only the raw feed stays broken,
+because it gathers the wrong candidates in the first place. This is a limitation
+of the corpus, not a finding about reranking — and another reason the golden run
+needs to grow before 6.7's table is quoted as architecture guidance.
 
 ## Reranking: the largest gain, and two caveats
 
