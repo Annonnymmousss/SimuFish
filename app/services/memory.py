@@ -24,7 +24,7 @@ where the pieces come from. Three things are decided here and nowhere else:
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from uuid import UUID, uuid4
 
 from app.agents.consolidate import compact_span
@@ -39,6 +39,7 @@ from app.domain.events import Event
 from app.domain.memory import Memory, MemoryScope, dedupe_key
 from app.infra.db import Database
 from app.infra.repositories.memories import MemoryRepository
+from app.memory.beliefs import BeliefChange, apply_evidence
 from app.memory.consolidation import (
     DEFAULT_COMPACTION_WINDOW,
     DUPLICATE_DISTANCE,
@@ -52,6 +53,7 @@ from app.memory.contradiction import (
     Classifier,
     Invalidation,
     candidates_for_contradiction,
+    shares_subject,
 )
 from app.memory.reflection import (
     DEFAULT_CADENCE_ROUNDS,
@@ -491,3 +493,95 @@ class MemoryService:
                 # subject.
                 break
         return invalidations
+
+    # ------------------------------------------------------ belief revision
+
+    async def revise_beliefs(
+        self,
+        *,
+        run_id: UUID,
+        agent_id: str,
+        round_number: int,
+        evidence: Sequence[Memory],
+        entities: Sequence[str] = (),
+        skepticism: float = 0.5,
+        trust: Mapping[str, float] | None = None,
+        classifier: Classifier | None = None,
+    ) -> list[BeliefChange]:
+        """Move this agent's convictions in light of what it just learned.
+
+        Only beliefs about the **same subject** are considered, by the same
+        scoping 7.3 uses: a memory about Beta's price has no bearing on a belief
+        about Gamma's support quality, and asking a model otherwise is a call per
+        pair for an answer the names already gave.
+
+        `trust` maps a source actor to how much weight its word carries. 6.3
+        measured that weighting *retrieval* this way made ranking worse; here the
+        same signal is right, because how much a claim should move a conviction
+        genuinely does depend on who said it. Relevance and credibility are not
+        the same property, which is why the two subphases reach opposite
+        conclusions about the same table.
+
+        Returns one `BeliefChange` per revision for the timeline. A belief whose
+        confidence moves less than `MIN_STEP` is not written and not reported —
+        evidence that shifts a conviction by under two points is not worth a row
+        or a marker.
+        """
+        if not evidence:
+            return []
+        judge = classifier or LLMClassifier(self._pipeline)
+        affinity = dict(trust or {})
+        scope = MemoryScope(run_id=run_id, agent_id=agent_id)
+        changes: list[BeliefChange] = []
+
+        async with self._db.session() as session:
+            held_beliefs = await MemoryRepository(session, scope).beliefs()
+        if not held_beliefs:
+            return []
+
+        for memory in evidence:
+            for belief in held_beliefs:
+                claim = f"{belief.subject} {belief.predicate} {belief.object}"
+                if not shares_subject(memory.text, claim, entities):
+                    continue
+                verdict = await judge.classify(claim, memory.text)
+                if verdict.classification == "unrelated":
+                    continue
+                source = str(memory.provenance.get("actor_id") or "")
+                updated, change = apply_evidence(
+                    belief,
+                    memory,
+                    direction=verdict.classification,
+                    # An unknown source is given middling weight rather than
+                    # none: 6.3's lesson is that an absent signal must not be
+                    # read as a negative one.
+                    trust=affinity.get(source, 0.5),
+                    skepticism=skepticism,
+                    reason=verdict.reason,
+                )
+                if updated is belief:
+                    continue
+                async with self._db.session() as session:
+                    await MemoryRepository(session, scope).upsert_belief(updated)
+                    await session.commit()
+                # The evidence list grew even if the confidence could not move —
+                # a saturated belief still accumulates what bears on it, which
+                # is what the calibration check reads.
+                held_beliefs = [
+                    updated if other.id == belief.id else other for other in held_beliefs
+                ]
+                if change is None:
+                    continue
+                changes.append(change)
+                _log.info(
+                    "memory.belief_changed",
+                    run_id=str(run_id),
+                    agent_id=agent_id,
+                    round=round_number,
+                    subject=belief.subject,
+                    predicate=belief.predicate,
+                    before=round(change.before, 3),
+                    after=round(change.after, 3),
+                    stance_flipped=change.stance_flipped,
+                )
+        return changes

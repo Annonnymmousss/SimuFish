@@ -558,10 +558,21 @@ consolidation, bi-temporal invalidation, belief revision, self-editing core memo
       three rows are still on disk.
 
 ### 7.4 Belief store & revision
-- [ ] Typed beliefs (subject, predicate, object, confidence, evidence[])
-- [ ] Revision rule: `confidence ± α · trust(source) · evidence_strength`, α from the agent's skepticism trait; clamped; hysteresis to avoid flapping
-- [ ] Emit `belief_changed` events (these drive the UI timeline markers)
-- [ ] Calibration check: do high-confidence beliefs correspond to well-evidenced ones? (plot confidence vs evidence count)
+- [x] Schema and repository from 5.1; keyed on `(run, agent, subject, predicate)` so revision
+      is an update to a held belief rather than a second opinion filed beside the first.
+- [x] alpha falls linearly with skepticism (0.30 credulous to 0.08 skeptical); strength is the
+      importance the write path already scored; clamped to [0.05, 0.95] because an agent at
+      1.0 can never be moved, which is indistinguishable from a bug.
+      **Hysteresis: movement within a side is free, crossing must clear a 0.08 band.** A flip
+      costs two pieces of evidence and flipping back costs two more, so alternating evidence
+      never flaps. The first version applied the band to *every* result and froze beliefs
+      solid — one at 0.55 was pushed back to 0.55 forever — which only a sequence revealed.
+- [x] `BeliefChange` records returned, carrying `stance_flipped` separately: the timeline marks
+      a conviction strengthening as a footnote and a change of mind as the story.
+- [x] Rank correlation between confidence and evidence count, measured over beliefs the service
+      actually revised: **coefficient 1.0 over 3 beliefs** fed 1, 2 and 4 supporting memories.
+      Tied confidences share averaged ranks, so a corpus of identical convictions reads as 0
+      rather than as a perfect fit. The measurement found a real flaw — see the changelog.
 
 ### 7.5 Core memory block (agent-editable)
 - [ ] Small block (≤400 tokens): self-summary, active goals, 3 key relationships — always in context
