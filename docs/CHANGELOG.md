@@ -5,6 +5,34 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 7 — Memory III: lifecycle intelligence
+- 7.7 Cross-run semantic memory (`SemanticMemoryService`, migration `0015`,
+  `memory.distill` prompt, round-graph lifecycle hooks). A completed run publishes
+  at most five cited learnings per agent into `world_semantic_memory`; the next
+  run imports at most four nonempty batches **only with `carry_memory=True`**.
+  - **World-scoped does not mean public.** The immutable world version and the
+    original agent are both part of the namespace. A buyer's private learning
+    remains the buyer's; revising a world does not inherit its predecessor's store.
+  - **Import once, including when there is nothing to import.** A transactionally
+    written manifest freezes the exact batch ids and the carry setting. Otherwise
+    replaying a run after another finishes could introduce knowledge it did not
+    start with. Transaction-scoped advisory locks serialise duplicate starts and
+    completions; failed embedding rolls back both imported memories and manifest.
+  - **Previous-run evidence is not this run's event history.** Imported memories
+    are labelled as prior simulation learnings, with source run, final round,
+    memory ids and event ids in provenance. Their current-run event list is empty.
+    Imported semantic memories are excluded from distillation, preventing direct
+    circular reinforcement. Unknown citations repair or produce no learning;
+    provider/budget failure yields no learning, while a replay cache miss still fails.
+  - The graph prepares memory before its first turn and distils at completion,
+    before reconciling final token spend. A carry-enabled graph without a lifecycle
+    service is refused rather than quietly running without the requested memory.
+  - 27 new tests: 12 unit and 15 real-Postgres integration, including two runs
+    through the round graph. **`make check`: 1,088 passed, no skips**, with lint,
+    mypy and all three import contracts green. A live provider smoke produced one
+    learning with all memory and event citations resolved. The UI flag remains `[~]`
+    for Phase 10/13's run screens;
+    this change adds no run-management API or viewer. Phase 7's other outstanding
+    criteria remain open rather than treating the last numbered subphase as proof.
 - 7.6 Decay & forgetting (`app/memory/decay.py`, `MemoryService.settle_round`, batched access SQL).
   Forgetting as a weight, never as a delete — **and the experiment produced a negative result**.
   - **Decay scales the importance term and nothing else.** Importance is the claim "this mattered

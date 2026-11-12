@@ -618,9 +618,20 @@ consolidation, bi-temporal invalidation, belief revision, self-editing core memo
       limitation 6.4 and 6.7 recorded, reaching a different subsystem.
 
 ### 7.7 Cross-run semantic memory
-- [ ] `world_semantic_memory` namespace (per world, not per run), populated from end-of-run distillation
-- [ ] Toggle `carry_memory: bool` on a run; clearly flagged in the UI because it breaks clean A/B
-- [ ] Isolation tests: with the toggle off, zero cross-run rows are visible
+- [x] `world_semantic_memory` namespace, partitioned by immutable world version and agent.
+      The round graph distils up to five cited learnings per agent at completion;
+      prior-run evidence stays in provenance rather than posing as current-run events.
+- [x] `carry_memory: bool` on the immutable run config, default off (including older
+      checkpoints). Start imports at most four nonempty batches per agent into round zero.
+      An atomic manifest freezes even an empty/off snapshot; concurrent starts and
+      replayed completions cannot duplicate or silently refresh it.
+- [~] **UI flag deferred to the run controls (10.7/13.2)**: the current UI has worlds
+      and builds but no run creation/viewer. When those screens land, expose the toggle
+      and prominently label carry-over runs as unsuitable for clean A/B comparison.
+      The backend setting is implemented and tested; no inert UI switch is shipped.
+- [x] Real-Postgres isolation tests: off imports zero rows; another world or another
+      agent cannot supply memories. Tests also cover replay, concurrent starts/completions,
+      rollback, bounded imports, and a two-run round-graph smoke with token accounting.
 
 **Exit criteria**
 - [ ] As-of queries correct at 3 different rounds for a twice-changed fact

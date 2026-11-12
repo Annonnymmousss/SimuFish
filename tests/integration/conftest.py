@@ -17,6 +17,8 @@ from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLES = (
+    "run_memory_seeds",
+    "world_semantic_memory",
     "scenarios",
     "worlds",
     "memory_links",

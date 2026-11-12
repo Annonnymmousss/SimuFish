@@ -28,6 +28,7 @@ from app.llm.pool import ProviderPool
 from app.llm.router import ModelRouter
 from app.memory.embeddings import build_embedder
 from app.memory.rerank import build_reranker
+from app.services.semantic import SemanticMemoryService
 from app.services.world_build import WorldBuildService
 
 _log = get_logger("app.main")
@@ -84,6 +85,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.checkpointer,
             settings=settings,
             embedder=app.state.embedder,
+        )
+        app.state.semantic_memory = SemanticMemoryService(
+            app.state.db, app.state.llm, embedder=app.state.embedder
         )
         _log.info(
             "app.startup",
