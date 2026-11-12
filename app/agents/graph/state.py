@@ -61,6 +61,9 @@ class RunConfig(TypedDict):
     #: The one thing being varied, e.g. {"price": 999}. Empty for a baseline.
     intervention: dict[str, Any]
     retrieval_weights: dict[str, float]
+    #: Opt-in continual memory. Omitted on older checkpoints means a clean reset.
+    #: Part of the immutable config: changing it mid-run invalidates comparisons.
+    carry_memory: NotRequired[bool]
 
 
 class EventRef(TypedDict):

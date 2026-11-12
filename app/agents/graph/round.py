@@ -57,6 +57,7 @@ from app.agents.structured import run_structured
 from app.core.logging import get_logger
 from app.domain.cost import CostRollup
 from app.llm.budget import call_context
+from app.memory.semantic import SemanticMemoryLifecycle
 
 _log = get_logger("app.agents.graph.round")
 
@@ -154,7 +155,9 @@ def default_turn(pipeline: LLMPipeline, prompts: PromptRegistry | None = None) -
 # --------------------------------------------------------------------- the nodes
 
 
-def build_nodes(pipeline: LLMPipeline, turn: TurnFn) -> dict[str, Any]:
+def build_nodes(
+    pipeline: LLMPipeline, turn: TurnFn, semantic_memory: SemanticMemoryLifecycle | None = None
+) -> dict[str, Any]:
     async def plan_round(state: SimState) -> StateUpdate:
         """Open a round: which agents act, and which round it is.
 
@@ -163,6 +166,16 @@ def build_nodes(pipeline: LLMPipeline, turn: TurnFn) -> dict[str, Any]:
         """
         config = state["config"]
         assert config is not None, "a run must be configured before it starts"
+        carry = config.get("carry_memory", False)
+        if carry and semantic_memory is None:
+            raise ValueError("carry_memory requires a semantic memory lifecycle")
+        if state["round"] == 0 and semantic_memory is not None:
+            await semantic_memory.prepare_run(
+                run_id=UUID(config["run_id"]),
+                world_id=UUID(config["world_id"]),
+                agents=config["agents"],
+                carry_memory=carry,
+            )
         active = list(config["agents"])
         round_number = state["round"] + 1
         _log.info(
@@ -190,8 +203,16 @@ def build_nodes(pipeline: LLMPipeline, turn: TurnFn) -> dict[str, Any]:
         this_round = [
             action for action in state["pending_actions"] if action["round"] == round_number
         ]
-        spent = await _billable(pipeline, config["run_id"])
         halted = round_number >= config["max_rounds"]
+        if halted and semantic_memory is not None:
+            await semantic_memory.finish_run(
+                run_id=UUID(config["run_id"]),
+                world_id=UUID(config["world_id"]),
+                agents=config["agents"],
+                final_round=round_number,
+            )
+        # Distillation is part of this run's spend too.
+        spent = await _billable(pipeline, config["run_id"])
         _log.info(
             "sim.round_resolved",
             run_id=config["run_id"],
@@ -273,13 +294,14 @@ def build_round_graph(
     turn: TurnFn | None = None,
     prompts: PromptRegistry | None = None,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
+    semantic_memory: SemanticMemoryLifecycle | None = None,
 ) -> Any:
     """Compile the round loop.
 
     No `max_concurrency`: see the module docstring. The rate limiter is the one
     queue, and it is the only one that knows what it is queueing for.
     """
-    nodes = build_nodes(pipeline, turn or default_turn(pipeline, prompts))
+    nodes = build_nodes(pipeline, turn or default_turn(pipeline, prompts), semantic_memory)
     graph: StateGraph[SimState, None, SimState, SimState] = StateGraph(SimState)
 
     graph.add_node("plan_round", nodes["plan_round"])

@@ -212,6 +212,43 @@ class MemoryRow(Base):
     dedupe_key: Mapped[str] = mapped_column(String(64), nullable=False)
 
 
+class WorldSemanticMemoryRow(Base):
+    """Immutable per-agent batches, including empty completed distillations."""
+
+    __tablename__ = "world_semantic_memory"
+    __table_args__ = (
+        UniqueConstraint("world_id", "source_run_id", "agent_id", name="uq_semantic_batch"),
+        CheckConstraint("final_round >= 1", name="final_round_positive"),
+        CheckConstraint("jsonb_array_length(facts) <= 5", name="facts_bounded"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    world_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("worlds.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    source_run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    agent_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    final_round: Mapped[int] = mapped_column(Integer, nullable=False)
+    facts: Mapped[list[dict[str, object]]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class RunMemorySeedRow(Base):
+    """A startup manifest freezes even an empty import against later world learning."""
+
+    __tablename__ = "run_memory_seeds"
+
+    run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    world_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("worlds.id", ondelete="CASCADE"), nullable=False
+    )
+    carry_memory: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    agents: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    batch_ids: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+
+
 class MemoryLinkRow(Base):
     """An edge between two memories: how one came from, or contradicts, another."""
 
