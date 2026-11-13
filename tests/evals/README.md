@@ -161,9 +161,44 @@ make eval-memory ARGS="--answers live --output /tmp/memory-live.json"
 make eval-memory ARGS="--answers cache_first --output /tmp/memory-resume.json"
 ```
 
-Do not refresh all existing eval fixtures to record this suite. A replay miss
-fails closed. Replay has zero billable answer tokens; the response usage reflects
+Do not refresh all existing eval fixtures to record this suite. Missing or corrupt
+baseline recordings abort; fresh-context drift is explicitly unscored. Replay has zero billable answer tokens; the response usage reflects
 what the recorded call originally consumed. JSON separates cache hits, answer
 usage, and list-price cost estimates from retrieval context size. The report's
 p95 retrieval latency excludes provider time; answer wall times and provider
 latencies remain separate. Hosted quota retries can dominate live answer time.
+
+### Portable replay and context drift
+
+Stable tags remove random database UUIDs from prompts, but fresh numerical
+retrieval can still produce different rankings/packed context across CPU or
+runtime environments. Exact LLM request keys include that context. A recording
+from a different prompt must never be reused to hide a cache miss.
+
+`fixtures/memory_answers/manifest.yaml` freezes all 126 original answer inputs:
+variant/question, packed evidence, model, prompt/data versions, full cache key
+and response-file checksum. Before portable replay starts, the runner validates
+complete baseline coverage and every recording. Missing/corrupt files or a
+changed prompt, dataset, model or split abort. The separate frozen-input test
+replays all 126 exact requests without embeddings, reranking or credentials.
+
+The real-model benchmark still retrieves fresh context through Postgres. If its
+exact request is recorded it replays normally. Otherwise the item gets
+`not_scored_reason: retrieval_context_not_recorded`, increases
+`replay_context_drift_count`, and earns neither correctness nor failure credit.
+The report shows scored/total coverage; a dimension accuracy or rate with missing
+cases is null (`n/a`), never an average over a favorable subset. Retrieval metrics
+and evidence coverage still describe the current run. Strict `PipelineAnswerer`
+replay itself continues to raise on a miss; no provider calls are enabled in CI.
+
+After explicitly recording a complete new baseline, freeze its inputs locally:
+
+```bash
+uv run python -m tests.evals.memory_replay \
+  --freeze-report /tmp/memory-live.json
+```
+
+This command validates requests and response files before replacing the previous
+manifest. It makes no provider calls and does not change the responses or gold
+labels. It refuses incomplete/mixed-model reports. Review manifest changes with
+the recordings; never use `cache_first` as a CI workaround.

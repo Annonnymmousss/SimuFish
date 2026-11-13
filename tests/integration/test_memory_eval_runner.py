@@ -124,7 +124,7 @@ async def test_failed_measurement_preserves_previous_report_and_unrelated_run(
     await assert_only_sentinel(database, sentinel)
 
 
-async def test_real_models_replay_all_answer_recordings_without_provider_credentials(
+async def test_real_models_replay_matching_answers_and_report_context_drift(
     database: Settings,
     tmp_path,
 ):
@@ -144,13 +144,29 @@ async def test_real_models_replay_all_answer_recordings_without_provider_credent
         output=tmp_path / "replayed.json",
         recordings=Path("tests/evals/fixtures/memory_answers"),
     )
+    # Fresh model rankings may differ by CPU/runtime. Matching prompts replay;
+    # changed prompts stay unscored rather than getting an unrelated answer.
+    assert report["frozen_answer_baseline_validated"]
     assert len(report["answer_ledger"]) == 126
-    assert all(e["cache_hit"] for e in report["answer_ledger"])
+    assert (
+        sum(e["cache_hit"] for e in report["answer_ledger"])
+        + sum(r["replay_context_drift_count"] for r in report["variants"].values())
+        == 126
+    )
+    assert all(e["cache_hit"] or e["outcome"] == "cache_miss" for e in report["answer_ledger"])
+    assert all(e["attempts"] == 0 for e in report["answer_ledger"])
     assert report["answer_cost_usd"] == 0
     for row in report["variants"].values():
         assert row["unique_retrievals"] == 42
-        assert sum(d["scored"] for d in row["dimensions"].values()) == 42
-        assert row["correct_abstention_rate"] is not None
+        assert row["ranking"]["count"] == 32
+        assert (
+            sum(d["scored"] for d in row["dimensions"].values()) + row["replay_context_drift_count"]
+            == 42
+        )
+        for dimension in row["dimensions"].values():
+            if dimension["scored"] != dimension["count"]:
+                assert dimension["exact_accuracy"] is None
+
         assert row["visibility_violations"] == 0
     db = Database(database.database_url)
     try:
@@ -158,3 +174,47 @@ async def test_real_models_replay_all_answer_recordings_without_provider_credent
             assert (await session.execute(text("SELECT count(*) FROM memories"))).scalar_one() == 0
     finally:
         await db.dispose()
+
+
+async def test_numerical_ranking_drift_keeps_real_replay_offline_and_scores_unavailable(
+    database: Settings,
+    controlled_models,
+    tmp_path,
+):
+    # Deliberately different numeric models reproduce changed-request keys.
+    # All original frozen requests are validated before fresh evaluation.
+    settings = database.model_copy(
+        update={
+            "llm_provider_override": "google",
+            "google_api_key": None,
+            "groq_api_key": None,
+        }
+    )
+    report = await eval_memory.run(
+        settings,
+        split="test",
+        answer_mode="replay_only",
+        output=tmp_path / "drift.json",
+        recordings=Path("tests/evals/fixtures/memory_answers"),
+    )
+    drift = sum(row["replay_context_drift_count"] for row in report["variants"].values())
+    assert drift > 0
+    assert report["frozen_answer_baseline_validated"]
+    assert sum(e["cache_hit"] for e in report["answer_ledger"]) + drift == 126
+    assert all(e["attempts"] == 0 for e in report["answer_ledger"])
+    assert report["answer_cost_usd"] == 0
+    assert (
+        sum(
+            e["input_tokens"] + e["output_tokens"]
+            for e in report["answer_ledger"]
+            if not e["cache_hit"]
+        )
+        == 0
+    )
+    assert "unrecorded contexts" in (tmp_path / "drift.md").read_text()
+    for row in report["variants"].values():
+        assert row["ranking"]["count"] == 32
+        assert row["visibility_violations"] == 0
+        for dimension in row["dimensions"].values():
+            if dimension["scored"] < dimension["count"]:
+                assert dimension["exact_accuracy"] is None

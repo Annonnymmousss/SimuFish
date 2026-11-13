@@ -703,6 +703,13 @@ unavailable until 8.3. Sparse labels cap held-out standard P@5 at 0.2625; the
 Phase 8 ≥0.8 exit target remains open and needs reconciliation before sign-off.
 See `docs/results/memory-eval-2026-11-13.md` and the companion live-run snapshot.
 
+**8.2 CI portability follow-up:** frozen input validation checks all 126 recorded
+requests independently of numerical retrieval. Fresh rankings are still measured;
+matching prompts replay, while new contexts are explicitly unscored. Incomplete
+answer aggregates remain unavailable. Missing/corrupt baseline files still fail.
+The full gate now passes 1,181 tests, including 15 additional replay/portability
+regressions. Phase 8.3 remains unstarted.
+
 ### 8.3 Judge discipline
 - [ ] Rubric per dimension; CoT before score; rotate answer positions; judge from a different model family
 - [ ] Calibrate κ on 30 hand-labelled samples; refuse to report scores if κ < 0.6

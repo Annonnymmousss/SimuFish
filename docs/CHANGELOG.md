@@ -5,6 +5,27 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 8 — Memory evaluation & benchmarks
+- 8.2 CI replay fix: stable citation IDs did not make fresh numerical retrieval
+  portable across CPU/runtime environments. A changed context correctly missed
+  the exact LLM cache; CI incorrectly required all freshly retrieved prompts to
+  match one machine's recordings.
+  - A frozen input manifest now binds all 126 original requests to dataset/prompt
+    versions, model, packed evidence, exact cache keys and response-file hashes.
+    A separate test replays every original request without models or credentials.
+  - Fresh retrieval still measures the real models and Postgres. Matching requests
+    replay normally; an unrecorded context is explicitly unscored, with a drift
+    count and per-item reason. An incomplete dimension/rate stays unavailable;
+    there is no partial-denominator accuracy or answer reuse across contexts.
+    Missing/corrupt baseline files, changed prompts/data or model mismatch fail.
+  - Exact cache matching is unchanged. No provider calls or re-recording were
+    needed. `python -m tests.evals.memory_replay --freeze-report <live-report>`
+    validates a complete replacement manifest after an explicit recording run.
+  - 15 additional tests cover every frozen response, changed-context misses,
+    incomplete denominators, baseline corruption and the full Postgres runner
+    under deliberately different numeric rankings. **`make check`: 1,181 passed,
+    no skips**; the unit/integration coverage command also passes locally (96%).
+    Remote GitHub Actions must be rerun to verify its host; no CI credentials or
+    replay-only restrictions were changed.
 - 8.2 adds `make eval-memory`: a fresh, scoped Postgres run with real embeddings
   and reranking, full/cosine-only/no-rerank comparisons, dated JSON and Markdown,
   packed context token estimates, per-item evidence, nearest-rank p95 timing and

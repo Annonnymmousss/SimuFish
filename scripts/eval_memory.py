@@ -45,7 +45,8 @@ from app.memory.retrieval import (
 from app.memory.scoring import RetrievalWeights
 from sqlalchemy import text
 from tests.evals.memory_cases import CASES, Split, load_suite
-from tests.evals.memory_runner import PipelineAnswerer, evaluate_variant
+from tests.evals.memory_replay import load_replay_inputs
+from tests.evals.memory_runner import PipelineAnswerer, PortableReplayAnswerer, evaluate_variant
 
 from scripts.retrieval_ablation import Store
 
@@ -156,13 +157,15 @@ def render_report(report: dict[str, Any]) -> str:
             )
     lines += [
         "",
-        "| variant | correct abstention | wrong refusal | answer abstention | "
+        "| variant | scored / total | unrecorded contexts | correct abstention | "
+        "wrong refusal | answer abstention | "
         "empty retrieval on no-gold |",
-        "|---|---|---|---|---|",
+        "|---|---|---|---|---|---|---|",
     ]
     for name, row in report["variants"].items():
         lines.append(
-            f"| {name} | {value(row['correct_abstention_rate'])} | "
+            f"| {name} | {row['answer_scored_count']}/{row['answer_count']} | "
+            f"{row['replay_context_drift_count']} | {value(row['correct_abstention_rate'])} | "
             f"{value(row['wrong_refusal_rate'])} | {value(row['answer_abstention_rate'])} | "
             f"{value(row['retrieval_empty_rate_on_no_gold'])} |"
         )
@@ -182,7 +185,8 @@ def render_report(report: dict[str, Any]) -> str:
         "is authored and paired suites are correlated. "
         "No thresholds were tuned on this test split.",
         "- JSON includes item rankings, packed evidence, costs, optional raw answers and "
-        "response usage. Model failures count as wrong answers; replay misses abort. "
+        "response usage. Model failures count as wrong answers. Missing/corrupt baseline "
+        "recordings abort; new contexts remain unscored in replay mode. "
         "No semantic judge was called and no Phase 8 exit target is claimed.",
         "",
     ]
@@ -218,7 +222,7 @@ async def run(
             )
         )
         await cached.embed(queries)
-        answerer = None
+        answerer: PipelineAnswerer | None = None
         ledger = InMemoryLedger()
         if answer_mode != "off":
             answer_settings = settings.model_copy(
@@ -228,16 +232,24 @@ async def run(
                     "llm_provider_override": settings.llm_provider_override or "google",
                 }
             )
+            pool = ProviderPool(answer_settings)
             router = ModelRouter(
                 answer_settings,
-                ProviderPool(answer_settings),
+                pool,
                 cache_store=FileCacheStore(recordings),
                 ledger=ledger,
             )
             pipeline = LLMPipeline(router)
-            answerer = PipelineAnswerer(pipeline)
+            if answer_mode == "replay_only":
+                spec = pool.registry.resolve(
+                    "persona_turn", override=answer_settings.llm_provider_override
+                )
+                load_replay_inputs(recordings, suite, rows, model=spec.name, split=split)
+                answerer = PortableReplayAnswerer(pipeline)
+            else:
+                answerer = PipelineAnswerer(pipeline)
         report: dict[str, Any] = {
-            "schema_version": 1,
+            "schema_version": 2,
             "measurement": {
                 "query_strategy": "question_only",
                 "query_embedding_cache": "prewarmed_in_process",
@@ -256,6 +268,8 @@ async def run(
             "split": split,
             "answer_mode": answer_mode,
             "semantic_judge": {"status": "not_calibrated", "accuracy": None},
+            "answer_replay_policy": "exact_request_only_with_explicit_context_drift",
+            "frozen_answer_baseline_validated": answer_mode == "replay_only",
             "embedding_model": cached.model,
             "embedding_dimensions": cached.dimensions,
             "reranker_model": checked.model,

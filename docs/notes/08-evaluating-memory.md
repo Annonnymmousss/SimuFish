@@ -42,7 +42,8 @@ memories = suite.materialize(uuid4())  # ready for normal insertion + embedding
 8.2 compares hybrid → rerank → composite/MMR with cosine-only and no-rerank,
 using ten returned ranks and 30 candidates. Dated JSON/Markdown report ranking,
 context, latency and answers. Models/queries warm before timing; paired cases
-share a measurement. Fresh run IDs isolate rows; stable prompt tags permit replay.
+share a measurement. Fresh run IDs isolate rows; stable prompt tags remove UUID drift. Frozen input
+validation and explicit context-drift reporting handle numerical retrieval differences.
 
 Standard P@5 is hits divided by five. Sparse labels cap it at 0.2625 here; Phase
 6's normalised P@5 is a different metric. Empty-gold cases are excluded from
@@ -63,12 +64,14 @@ namespace/history, run isolation and complete report generation. A real hosted r
 0.886 cosine-only and 0.930 no-rerank, using a median 225 estimated context tokens
 and zero visibility violations. Correct abstention was 9/10; wrong refusals and
 numeric schema violations remain visible. Strict multi-round matching was zero,
-which is not a calibrated reasoning score. The full gate passes 1,166 tests
-without skips, including 35 new tests.
+which is not a calibrated reasoning score. The original gate passed 1,166 tests. The CI portability fix adds independent
+frozen replay and deliberately changed-context coverage: 1,181 tests now pass.
 No Phase 8 exit target is claimed; judge calibration and regression thresholds
 remain 8.3–8.4.
 
-What I got wrong: comparing a stored memory to the entire authored domain object
+What I got wrong: stable tags did not guarantee identical retrieval contexts on
+another platform. Fresh requests now keep exact cache matching and report missing
+contexts as unscored; all 126 frozen inputs are checked separately. Comparing a stored memory to the entire authored domain object
 flagged database-assigned ingestion timestamps as evidence changes. The evaluator
 now compares authored evidence fields and tests allowed storage metadata changes.
 The corpus remains synthetic, the paired suites correlated, and the labels not

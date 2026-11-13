@@ -121,31 +121,36 @@ def observe(
     )
 
 
+def answer_request(case: AbilityCase, observation: Observation) -> ChatRequest:
+    """Exact recorded request; shared by live answering and frozen replay validation."""
+    prompt = PromptRegistry().render(
+        "memory.eval_answer",
+        question=case.question,
+        agent=case.agent,
+        round_number=case.round,
+        context=observation.context,
+    )
+    return ChatRequest(
+        messages=(ChatMessage("user", prompt.text),),
+        prompt_version=prompt.version,
+        temperature=0.0,
+        seed=7,
+        max_output_tokens=1200,
+        timeout_s=60,
+    )
+
+
 class PipelineAnswerer:
     def __init__(self, pipeline: StructuredCaller) -> None:
         self.pipeline = pipeline
-        self.prompts = PromptRegistry()
 
     async def answer(self, case: AbilityCase, observation: Observation) -> dict[str, Any]:
-        prompt = self.prompts.render(
-            "memory.eval_answer",
-            question=case.question,
-            agent=case.agent,
-            round_number=case.round,
-            context=observation.context,
-        )
+        request = answer_request(case, observation)
         started = time.perf_counter()
         try:
             response = await self.pipeline.complete(
                 "persona_turn",
-                ChatRequest(
-                    messages=(ChatMessage("user", prompt.text),),
-                    prompt_version=prompt.version,
-                    temperature=0.0,
-                    seed=7,
-                    max_output_tokens=1200,
-                    timeout_s=60,
-                ),
+                request,
             )
         except CacheMissError:
             raise  # replay-only must fail, not convert an incomplete recording into a score
@@ -164,7 +169,7 @@ class PipelineAnswerer:
             "provider": response.provider,
             "usage": asdict(response.usage),
             "cache_hit": bool(response.metadata.get("cache_hit", False)),
-            "prompt_version": prompt.version,
+            "prompt_version": request.prompt_version,
             "raw": response.text,
         }
         try:
@@ -176,6 +181,20 @@ class PipelineAnswerer:
         except (ValueError, KeyError):
             result["error"] = "invalid_answer_or_citations"
         return result
+
+
+class PortableReplayAnswerer(PipelineAnswerer):
+    """For a validated baseline only: a fresh context may have no recorded answer.
+
+    A cache miss here is not a wrong answer or permission to call a provider.
+    The CLI validates every original recording before enabling this behavior.
+    """
+
+    async def answer(self, case: AbilityCase, observation: Observation) -> dict[str, Any]:
+        try:
+            return await super().answer(case, observation)
+        except CacheMissError:
+            return {"not_scored_reason": "retrieval_context_not_recorded"}
 
 
 async def evaluate_variant(
@@ -253,7 +272,7 @@ async def evaluate_variant(
                 error=result.get("error"),
             )
             and not obs.violations
-            if result is not None
+            if result is not None and not result.get("not_scored_reason")
             else None
         )
         abilities.append(
@@ -277,11 +296,13 @@ async def evaluate_variant(
             "count": len(items),
             "scored": len(answered),
             "exact_accuracy": statistics.mean(item["exact_correct"] for item in answered)
-            if answered
+            if answered and len(answered) == len(items)
             else None,
             "evidence_complete_rate": statistics.mean(coverage) if coverage else None,
         }
-    answered = [item for item in abilities if item["answer"] is not None]
+    answered = [item for item in abilities if item["exact_correct"] is not None]
+    unscored = len(abilities) - len(answered)
+    complete_answers = bool(answered) and not unscored
     abstain = [item for item in answered if item["dimension"] == "abstention"]
     answerable = [item for item in answered if item["dimension"] != "abstention"]
     costs = [obs.tokens for obs in observations.values()]
@@ -294,20 +315,27 @@ async def evaluate_variant(
         if no_gold_empty
         else None,
         "dimensions": by_dimension,
+        "answer_count": len(abilities),
+        "answer_scored_count": len(answered),
+        "replay_context_drift_count": sum(
+            item["answer"] is not None
+            and item["answer"].get("not_scored_reason") == "retrieval_context_not_recorded"
+            for item in abilities
+        ),
         "answer_abstention_rate": statistics.mean(
             item["answer"].get("answer") is None and item["answer"].get("error") is None
             for item in answered
         )
-        if answered
+        if complete_answers
         else None,
         "correct_abstention_rate": statistics.mean(item["exact_correct"] for item in abstain)
-        if abstain
+        if abstain and len(abstain) == sum(i["dimension"] == "abstention" for i in abilities)
         else None,
         "wrong_refusal_rate": statistics.mean(
             item["answer"].get("answer") is None and item["answer"].get("error") is None
             for item in answerable
         )
-        if answerable
+        if answerable and len(answerable) == sum(i["dimension"] != "abstention" for i in abilities)
         else None,
         "unique_retrievals": len(observations),
         "mean_context_tokens_estimate": statistics.mean(costs),
