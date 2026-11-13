@@ -690,9 +690,18 @@ Frozen hashes, fact-family split checks, audience/validity checks and real-Postg
 round-trip validation. See `tests/evals/README.md` for dataset limits.
 
 ### 8.2 Metrics & runner
-- [ ] `make eval-memory` → P@5, Recall@10, nDCG@10, MRR, per-dimension accuracy, abstention rate, tokens/retrieval, p95 latency
-- [ ] Results written to `docs/results/memory-eval-<date>.json` + a markdown table
-- [ ] Baseline comparison built in (vs `cosine-only` and vs no-rerank)
+- [x] `make eval-memory` → P@5, Recall@10, nDCG@10, MRR, per-dimension accuracy, abstention rate, tokens/retrieval, p95 latency
+- [x] Results written to `docs/results/memory-eval-<date>.json` + a markdown table
+- [x] Baseline comparison built in (vs `cosine-only` and vs no-rerank)
+
+**8.2 verification:** `make check` — 1,166 passed, no skips; 35 new tests.
+`make eval-memory` replays 126 actual hosted answers with no provider calls and
+compares real Postgres/local-model retrieval across three configurations. Dated
+JSON/Markdown include standard ranking metrics, strict reference-answer accuracy,
+abstention, context estimates, latency and costs. Semantic judge accuracy remains
+unavailable until 8.3. Sparse labels cap held-out standard P@5 at 0.2625; the
+Phase 8 ≥0.8 exit target remains open and needs reconciliation before sign-off.
+See `docs/results/memory-eval-2026-11-13.md` and the companion live-run snapshot.
 
 ### 8.3 Judge discipline
 - [ ] Rubric per dimension; CoT before score; rotate answer positions; judge from a different model family

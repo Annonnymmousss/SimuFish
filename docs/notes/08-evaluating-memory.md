@@ -1,14 +1,12 @@
 # Evaluating what an agent can actually know
 
-**Phase:** 8 · **Date:** 2026-11-13 · **In progress: 8.0–8.1 complete**
+**Phase:** 8 · **Date:** 2026-11-13 · **In progress: 8.0–8.2 complete**
 
 ## Learning answers
 
-Abstention is a first-class ability because a fluent answer can cite a private,
-future or nonexistent fact and still sound plausible. We must measure correct
-refusals alongside answer accuracy on available evidence; otherwise always
-refusing appears successful. Retrieval privacy and answer grounding are separate
-checks. This follows the five abilities in
+Abstention matters because fluent answers can rely on private, future or
+nonexistent facts. Measure correct refusals alongside answerable-case accuracy;
+otherwise always refusing appears successful. Privacy and grounding are separate. This follows the five abilities in
 [LongMemEval](https://github.com/xiaowu0162/LongMemEval); the multi-hop and temporal
 cases also reflect [LoCoMo](https://snap-research.github.io/locomo/).
 
@@ -20,18 +18,15 @@ found; MRR asks how soon the first relevant item appeared. See the
 [Stanford IR evaluation chapter](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html)
 and Ragas [context precision](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_precision/)
 and [recall](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_recall/).
-Quality must be reported alongside context tokens, latency and judge cost: adding
-unbounded context cannot count as a free improvement.
+Report quality with context tokens, latency and judge cost.
 
 ## Frozen substrate
 
-8.1 freezes an authored 20-round reference scenario: 97 public/private/DM events,
-359 scoped observations across four agents, 50 retrieval probes and 50 ability
-questions (ten per dimension). Each suite has 8 development / 42 test items, with
-fact families isolated across both suites. Versioned prices, confidence, budget,
-region, support and deadlines test history and stale knowledge. Multi-round
-questions combine evidence, including an explicit warning → review → churn chain.
-Unavailable, private, future and near-identifier facts exercise abstention.
+8.1 freezes 20 authored reference rounds: 97 public/private/DM events, 359
+observations, 50 retrieval probes and 50 ability questions (ten per dimension).
+Each suite has 8 dev / 42 test items, with fact families isolated across suites.
+Revisions test history; a warning → review → churn chain tests multi-round evidence.
+Private, future and near-identifier facts exercise abstention.
 
 ```python
 from uuid import uuid4
@@ -42,16 +37,39 @@ suite = load_suite()  # hashes, scopes, history, sources and labels validated
 memories = suite.materialize(uuid4())  # ready for normal insertion + embedding
 ```
 
+## Runner and measurements
+
+8.2 compares hybrid → rerank → composite/MMR with cosine-only and no-rerank,
+using ten returned ranks and 30 candidates. Dated JSON/Markdown report ranking,
+context, latency and answers. Models/queries warm before timing; paired cases
+share a measurement. Fresh run IDs isolate rows; stable prompt tags permit replay.
+
+Standard P@5 is hits divided by five. Sparse labels cap it at 0.2625 here; Phase
+6's normalised P@5 is a different metric. Empty-gold cases are excluded from
+ranking means and measured as abstention cases. This requires revisiting the
+Phase 8 P@5 exit target before claiming success, not silently redefining precision.
+
+LLMPipeline answers use dedicated recordings, replayed by default. Strict
+accuracy requires a reference match and available gold citations; errors cannot
+earn abstention credit. Valid paraphrases can fail. Semantic accuracy remains
+null until 8.3, whose judge must differ from the recorded Google answer family.
+
 ## Verification and limits
 
-23 new tests check corruption rejection and domain materialisation; a real
-Postgres test inserts every observation, checks idempotency and compares scoped
-historical reads for every question with expected visibility. This proves fixture
-integrity/storage compatibility, not retrieval or answer quality. The full project
-gate passes with 1,131 tests and no skips. 8.2 will add metrics, baselines and costs;
-8.3 will calibrate judges. No Phase 8 quality score or exit threshold is claimed.
+Fixture integrity, hand-worked metric scores, unavailable evidence, stable replay,
+wrong-refusal controls and failed-run cleanup are tested. Real Postgres checks
+namespace/history, run isolation and complete report generation. A real hosted run recorded 126 answers (95,592 tokens); a fresh-run replay had
+126 cache hits and zero provider calls. Full nDCG@10 was 0.968, compared with
+0.886 cosine-only and 0.930 no-rerank, using a median 225 estimated context tokens
+and zero visibility violations. Correct abstention was 9/10; wrong refusals and
+numeric schema violations remain visible. Strict multi-round matching was zero,
+which is not a calibrated reasoning score. The full gate passes 1,166 tests
+without skips, including 35 new tests.
+No Phase 8 exit target is claimed; judge calibration and regression thresholds
+remain 8.3–8.4.
 
-What would have been wrong: enlarging Phase 6's corpus would silently change its
-published ablations. Its 36-memory fixtures remain unchanged. The new corpus is
-synthetic and its paired suites share evidence, so their samples are correlated;
-neither a real simulation capture nor independent human adjudication is claimed.
+What I got wrong: comparing a stored memory to the entire authored domain object
+flagged database-assigned ingestion timestamps as evidence changes. The evaluator
+now compares authored evidence fields and tests allowed storage metadata changes.
+The corpus remains synthetic, the paired suites correlated, and the labels not
+independently human-adjudicated. Phase 6's original fixtures remain unchanged.
