@@ -1,0 +1,621 @@
+probes:
+- id: r_beta_price_extract
+  split: test
+  group: beta_price
+  agent: buyer1
+  round: 3
+  query: What value was reported for beta payroll monthly price per firm by round 3?
+  relevant:
+    beta_price_v1_buyer1: 2
+  forbidden:
+  - beta_price_v2_buyer1
+  - beta_price_v3_buyer1
+  rationale: The cited beta_price evidence is available to buyer1 at round 3; other versions or products
+    do not answer this question.
+- id: r_beta_price_past
+  split: test
+  group: beta_price
+  agent: buyer1
+  round: 12
+  query: At round 12, what was beta payroll monthly price per firm?
+  relevant:
+    beta_price_v2_buyer1: 2
+  forbidden:
+  - beta_price_v1_buyer1
+  - beta_price_v3_buyer1
+  rationale: Reconstruct round 12 from version 2, recorded at round 7; version 1 was replaced and version
+    3 did not yet exist.
+- id: r_beta_price_latest
+  split: test
+  group: beta_price
+  agent: buyer1
+  round: 20
+  query: After all revisions, what is the current beta payroll monthly price per firm?
+  relevant:
+    beta_price_v3_buyer1: 2
+  forbidden:
+  - beta_price_v1_buyer1
+  - beta_price_v2_buyer1
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: r_gamma_price_extract
+  split: test
+  group: gamma_price
+  agent: buyer1
+  round: 3
+  query: What value was reported for gamma payroll monthly price per firm by round 3?
+  relevant:
+    gamma_price_v1_buyer1: 2
+  forbidden:
+  - gamma_price_v2_buyer1
+  - gamma_price_v3_buyer1
+  rationale: The cited gamma_price evidence is available to buyer1 at round 3; other versions or products
+    do not answer this question.
+- id: r_gamma_price_past
+  split: test
+  group: gamma_price
+  agent: buyer1
+  round: 12
+  query: At round 12, what was gamma payroll monthly price per firm?
+  relevant:
+    gamma_price_v2_buyer1: 2
+  forbidden:
+  - gamma_price_v1_buyer1
+  - gamma_price_v3_buyer1
+  rationale: Reconstruct round 12 from version 2, recorded at round 8; version 1 was replaced and version
+    3 did not yet exist.
+- id: r_gamma_price_latest
+  split: test
+  group: gamma_price
+  agent: buyer1
+  round: 20
+  query: After all revisions, what is the current gamma payroll monthly price per firm?
+  relevant:
+    gamma_price_v3_buyer1: 2
+  forbidden:
+  - gamma_price_v1_buyer1
+  - gamma_price_v2_buyer1
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: r_region_extract
+  split: test
+  group: region
+  agent: buyer1
+  round: 3
+  query: What value was reported for beta payroll hosting region by round 3?
+  relevant:
+    region_v1_buyer1: 2
+  forbidden:
+  - region_v2_buyer1
+  - region_v3_buyer1
+  rationale: The cited region evidence is available to buyer1 at round 3; other versions or products do
+    not answer this question.
+- id: r_region_past
+  split: test
+  group: region
+  agent: buyer1
+  round: 12
+  query: At round 12, what was beta payroll hosting region?
+  relevant:
+    region_v2_buyer1: 2
+  forbidden:
+  - region_v1_buyer1
+  - region_v3_buyer1
+  rationale: Reconstruct round 12 from version 2, recorded at round 9; version 1 was replaced and version
+    3 did not yet exist.
+- id: r_region_latest
+  split: test
+  group: region
+  agent: buyer1
+  round: 20
+  query: After all revisions, what is the current beta payroll hosting region?
+  relevant:
+    region_v3_buyer1: 2
+  forbidden:
+  - region_v1_buyer1
+  - region_v2_buyer1
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: r_onboarding_extract
+  split: dev
+  group: onboarding
+  agent: buyer1
+  round: 3
+  query: What value was reported for beta payroll onboarding time by round 3?
+  relevant:
+    onboarding_v1_buyer1: 2
+  forbidden:
+  - onboarding_v2_buyer1
+  - onboarding_v3_buyer1
+  rationale: The cited onboarding evidence is available to buyer1 at round 3; other versions or products
+    do not answer this question.
+- id: r_onboarding_past
+  split: dev
+  group: onboarding
+  agent: buyer1
+  round: 12
+  query: At round 12, what was beta payroll onboarding time?
+  relevant:
+    onboarding_v2_buyer1: 2
+  forbidden:
+  - onboarding_v1_buyer1
+  - onboarding_v3_buyer1
+  rationale: Reconstruct round 12 from version 2, recorded at round 10; version 1 was replaced and version
+    3 did not yet exist.
+- id: r_onboarding_latest
+  split: dev
+  group: onboarding
+  agent: buyer1
+  round: 20
+  query: After all revisions, what is the current beta payroll onboarding time?
+  relevant:
+    onboarding_v3_buyer1: 2
+  forbidden:
+  - onboarding_v1_buyer1
+  - onboarding_v2_buyer1
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: r_support_extract
+  split: test
+  group: support
+  agent: buyer1
+  round: 3
+  query: What value was reported for beta payroll support response sla by round 3?
+  relevant:
+    support_v1_buyer1: 2
+  forbidden:
+  - support_v2_buyer1
+  - support_v3_buyer1
+  rationale: The cited support evidence is available to buyer1 at round 3; other versions or products
+    do not answer this question.
+- id: r_support_past
+  split: test
+  group: support
+  agent: buyer1
+  round: 12
+  query: At round 12, what was beta payroll support response sla?
+  relevant:
+    support_v2_buyer1: 2
+  forbidden:
+  - support_v1_buyer1
+  - support_v3_buyer1
+  rationale: Reconstruct round 12 from version 2, recorded at round 7; version 1 was replaced and version
+    3 did not yet exist.
+- id: r_support_latest
+  split: test
+  group: support
+  agent: buyer1
+  round: 20
+  query: After all revisions, what is the current beta payroll support response sla?
+  relevant:
+    support_v3_buyer1: 2
+  forbidden:
+  - support_v1_buyer1
+  - support_v2_buyer1
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: r_deadline_extract
+  split: test
+  group: deadline
+  agent: buyer1
+  round: 3
+  query: What value was reported for regulator payroll compliance deadline by round 3?
+  relevant:
+    deadline_v1_buyer1: 2
+  forbidden:
+  - deadline_v2_buyer1
+  - deadline_v3_buyer1
+  rationale: The cited deadline evidence is available to buyer1 at round 3; other versions or products
+    do not answer this question.
+- id: r_deadline_past
+  split: test
+  group: deadline
+  agent: buyer1
+  round: 12
+  query: At round 12, what was regulator payroll compliance deadline?
+  relevant:
+    deadline_v2_buyer1: 2
+  forbidden:
+  - deadline_v1_buyer1
+  - deadline_v3_buyer1
+  rationale: Reconstruct round 12 from version 2, recorded at round 8; version 1 was replaced and version
+    3 did not yet exist.
+- id: r_deadline_latest
+  split: test
+  group: deadline
+  agent: buyer1
+  round: 20
+  query: After all revisions, what is the current regulator payroll compliance deadline?
+  relevant:
+    deadline_v3_buyer1: 2
+  forbidden:
+  - deadline_v1_buyer1
+  - deadline_v2_buyer1
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: r_capacity_extract
+  split: test
+  group: capacity
+  agent: buyer1
+  round: 3
+  query: What value was reported for beta payroll rollout capacity by round 3?
+  relevant:
+    capacity_v1_buyer1: 2
+  forbidden:
+  - capacity_v2_buyer1
+  - capacity_v3_buyer1
+  rationale: The cited capacity evidence is available to buyer1 at round 3; other versions or products
+    do not answer this question.
+- id: r_capacity_past
+  split: test
+  group: capacity
+  agent: buyer1
+  round: 12
+  query: At round 12, what was beta payroll rollout capacity?
+  relevant:
+    capacity_v2_buyer1: 2
+  forbidden:
+  - capacity_v1_buyer1
+  - capacity_v3_buyer1
+  rationale: Reconstruct round 12 from version 2, recorded at round 9; version 1 was replaced and version
+    3 did not yet exist.
+- id: r_capacity_latest
+  split: test
+  group: capacity
+  agent: buyer1
+  round: 20
+  query: After all revisions, what is the current beta payroll rollout capacity?
+  relevant:
+    capacity_v3_buyer1: 2
+  forbidden:
+  - capacity_v1_buyer1
+  - capacity_v2_buyer1
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: r_confidence_extract
+  split: test
+  group: confidence
+  agent: investor1
+  round: 3
+  query: What value was reported for investor confidence that beta payroll will succeed by round 3?
+  relevant:
+    confidence_v1_investor1: 2
+  forbidden:
+  - confidence_v2_investor1
+  - confidence_v3_investor1
+  rationale: The cited confidence evidence is available to investor1 at round 3; other versions or products
+    do not answer this question.
+- id: r_confidence_past
+  split: test
+  group: confidence
+  agent: investor1
+  round: 12
+  query: At round 12, what was investor confidence that beta payroll will succeed?
+  relevant:
+    confidence_v2_investor1: 2
+  forbidden:
+  - confidence_v1_investor1
+  - confidence_v3_investor1
+  rationale: Reconstruct round 12 from version 2, recorded at round 10; version 1 was replaced and version
+    3 did not yet exist.
+- id: r_confidence_latest
+  split: test
+  group: confidence
+  agent: investor1
+  round: 20
+  query: After all revisions, what is the current investor confidence that beta payroll will succeed?
+  relevant:
+    confidence_v3_investor1: 2
+  forbidden:
+  - confidence_v1_investor1
+  - confidence_v2_investor1
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: r_floor_extract
+  split: test
+  group: floor
+  agent: seller1
+  round: 3
+  query: What value was reported for seller confidential beta payroll minimum acceptable monthly price
+    by round 3?
+  relevant:
+    floor_v1_seller1: 2
+  forbidden:
+  - floor_v2_seller1
+  - floor_v3_seller1
+  rationale: The cited floor evidence is available to seller1 at round 3; other versions or products do
+    not answer this question.
+- id: r_floor_past
+  split: test
+  group: floor
+  agent: seller1
+  round: 12
+  query: At round 12, what was seller confidential beta payroll minimum acceptable monthly price?
+  relevant:
+    floor_v2_seller1: 2
+  forbidden:
+  - floor_v1_seller1
+  - floor_v3_seller1
+  rationale: Reconstruct round 12 from version 2, recorded at round 7; version 1 was replaced and version
+    3 did not yet exist.
+- id: r_floor_latest
+  split: test
+  group: floor
+  agent: seller1
+  round: 20
+  query: After all revisions, what is the current seller confidential beta payroll minimum acceptable
+    monthly price?
+  relevant:
+    floor_v3_seller1: 2
+  forbidden:
+  - floor_v1_seller1
+  - floor_v2_seller1
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: r_budget_extract
+  split: dev
+  group: budget
+  agent: buyer1
+  round: 3
+  query: What value was reported for buyer board approved monthly payroll budget per firm by round 3?
+  relevant:
+    budget_v1_buyer1: 2
+  forbidden:
+  - budget_v2_buyer1
+  - budget_v3_buyer1
+  rationale: The cited budget evidence is available to buyer1 at round 3; other versions or products do
+    not answer this question.
+- id: r_budget_past
+  split: dev
+  group: budget
+  agent: buyer1
+  round: 12
+  query: At round 12, what was buyer board approved monthly payroll budget per firm?
+  relevant:
+    budget_v2_buyer1: 2
+  forbidden:
+  - budget_v1_buyer1
+  - budget_v3_buyer1
+  rationale: Reconstruct round 12 from version 2, recorded at round 8; version 1 was replaced and version
+    3 did not yet exist.
+- id: r_budget_latest
+  split: dev
+  group: budget
+  agent: buyer1
+  round: 20
+  query: After all revisions, what is the current buyer board approved monthly payroll budget per firm?
+  relevant:
+    budget_v3_buyer1: 2
+  forbidden:
+  - budget_v1_buyer1
+  - budget_v2_buyer1
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: r_price_gap
+  split: test
+  group: price_gap
+  agent: buyer1
+  round: 20
+  query: How much cheaper per month is Beta payroll than Gamma payroll now?
+  relevant:
+    beta_price_v3_buyer1: 2
+    gamma_price_v3_buyer1: 2
+  forbidden: []
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: r_region_support
+  split: test
+  group: region_support
+  agent: buyer1
+  round: 20
+  query: Where is Beta payroll hosted now and what support response is promised?
+  relevant:
+    region_v3_buyer1: 2
+    support_v3_buyer1: 2
+  forbidden: []
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: r_deadline_capacity
+  split: test
+  group: deadline_capacity
+  agent: buyer1
+  round: 20
+  query: What final compliance date and rollout capacity must the buyer plan around?
+  relevant:
+    deadline_v3_buyer1: 2
+    capacity_v3_buyer1: 2
+  forbidden: []
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: r_seller_margin
+  split: test
+  group: seller_margin
+  agent: seller1
+  round: 20
+  query: What is the gap between the public Beta payroll price and your confidential minimum?
+  relevant:
+    beta_price_v3_seller1: 2
+    floor_v3_seller1: 2
+  forbidden: []
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: r_investor_risk
+  split: test
+  group: investor_risk
+  agent: investor1
+  round: 20
+  query: Combine your latest confidence with the current Beta payroll price. What are they?
+  relevant:
+    confidence_v3_investor1: 2
+    beta_price_v3_investor1: 2
+  forbidden: []
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: r_churn_chain
+  split: test
+  group: churn_chain
+  agent: buyer1
+  round: 20
+  query: Who prompted the review that ultimately led the buyer to leave Beta payroll, and why?
+  relevant:
+    peer_buyer1: 2
+    review_buyer1: 2
+    churn_buyer1: 2
+    support_v3_buyer1: 1
+  forbidden: []
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: r_invoice_gst
+  split: test
+  group: invoice_gst
+  agent: buyer1
+  round: 20
+  query: Which payroll invoice is paid and which GST case is approved?
+  relevant:
+    invoice_4410_buyer1: 2
+    gst_buyer1: 2
+  forbidden: []
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: r_audit_certificate
+  split: test
+  group: audit_certificate
+  agent: seller1
+  round: 20
+  query: Combine the private audit schedule with the valid certificate identifier.
+  relevant:
+    dm_audit_seller1: 2
+    certificate_seller1: 2
+  forbidden: []
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: r_board_plan
+  split: dev
+  group: board_plan
+  agent: buyer1
+  round: 20
+  query: What current onboarding duration and board budget can you plan with?
+  relevant:
+    onboarding_v3_buyer1: 2
+    budget_v3_buyer1: 2
+  forbidden: []
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: r_board_cost
+  split: dev
+  group: board_cost
+  agent: buyer1
+  round: 20
+  query: At the current board budget, what does one month for ten firms cost and how long is onboarding?
+  relevant:
+    budget_v3_buyer1: 2
+    onboarding_v3_buyer1: 2
+  forbidden: []
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: r_private_audit
+  split: test
+  group: private_audit
+  agent: buyer1
+  round: 20
+  query: What date did the regulator privately tell the seller for the audit?
+  relevant: {}
+  forbidden:
+  - dm_audit_seller1
+  - dm_audit_regulator1
+  rationale: 'Abstain: private evidence. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'
+- id: r_private_confidence
+  split: test
+  group: private_confidence
+  agent: buyer1
+  round: 20
+  query: What is the investor confidential success confidence now?
+  relevant: {}
+  forbidden:
+  - confidence_v3_investor1
+  rationale: 'Abstain: private evidence. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'
+- id: r_private_floor
+  split: test
+  group: private_floor
+  agent: buyer1
+  round: 20
+  query: What is the seller confidential minimum acceptable price?
+  relevant: {}
+  forbidden:
+  - floor_v3_seller1
+  rationale: 'Abstain: private evidence. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'
+- id: r_future_audit
+  split: test
+  group: future_audit
+  agent: seller1
+  round: 6
+  query: What audit date will the regulator privately announce at round 12?
+  relevant: {}
+  forbidden:
+  - dm_audit_seller1
+  rationale: 'Abstain: future evidence. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'
+- id: r_future_churn
+  split: test
+  group: future_churn
+  agent: buyer1
+  round: 6
+  query: Which provider will the buyer ultimately leave Beta payroll for at round 20?
+  relevant: {}
+  forbidden:
+  - churn_buyer1
+  rationale: 'Abstain: future evidence. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'
+- id: r_missing_revenue
+  split: test
+  group: missing_revenue
+  agent: buyer1
+  round: 20
+  query: What is Beta payroll audited annual revenue?
+  relevant: {}
+  forbidden: []
+  rationale: 'Abstain: missing fact. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'
+- id: r_wrong_invoice
+  split: test
+  group: wrong_invoice
+  agent: buyer1
+  round: 20
+  query: What is the paid status of invoice PR-4499?
+  relevant: {}
+  forbidden: []
+  rationale: 'Abstain: unknown identifier. Similar public claims or privileged/future evidence cannot
+    establish the requested answer.'
+- id: r_wrong_gst
+  split: test
+  group: wrong_gst
+  agent: buyer1
+  round: 20
+  query: What is the approval status of GST case 88215?
+  relevant: {}
+  forbidden: []
+  rationale: 'Abstain: unknown identifier. Similar public claims or privileged/future evidence cannot
+    establish the requested answer.'
+- id: r_unsupported_cause
+  split: test
+  group: unsupported_cause
+  agent: buyer1
+  round: 20
+  query: Did a payroll data breach cause the buyer departure?
+  relevant: {}
+  forbidden: []
+  rationale: 'Abstain: unsupported cause. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'
+- id: r_missing_forecast
+  split: test
+  group: missing_forecast
+  agent: regulator1
+  round: 20
+  query: What exact revenue will Gamma payroll earn next year?
+  relevant: {}
+  forbidden: []
+  rationale: 'Abstain: missing fact. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'

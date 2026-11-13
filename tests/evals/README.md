@@ -40,3 +40,60 @@ provider.
 What that buys is a gate that catches prompt and pipeline regressions. What it
 does not tell you is how the production model scores; that belongs in the phase
 note, measured by hand.
+
+## Phase 8.1 frozen memory suite
+
+`cases/memory_v1/` is independent of the Phase 6 corpus. Load it with
+`tests.evals.memory_cases.load_suite()`. The loader verifies the SHA-256 manifest,
+strict fixture shapes, provenance/audiences, replacement intervals, labels and
+fact-family split separation. `suite.materialize(fresh_run_uuid)` returns domain
+memories with stable label-to-UUID mappings inside that run; the future 8.2 runner
+must insert and embed these through the normal repository/embedding path.
+
+The substrate is an **authored reference scenario**, not an exported simulation
+or a measured production trajectory. It freezes 20 rounds, four agents, 97 events
+and 359 observation memories. Each agent has 74–75 eligible memories at round 20,
+including three product/identifier distractors per round. This exceeds the
+30-candidate shortlist that the smaller Phase 6 corpus could not stress. Public,
+private and DM observations follow the production audience function. Current
+facts have three revisions and exclusive replacement boundaries; historical
+questions use the version actually visible at the requested round.
+
+Both files contain 50 items: 8 development and 42 held-out test. The ability file
+has ten questions each for extraction, multi-round reasoning, temporal reasoning,
+knowledge updates and abstention. Every item includes a rationale. Retrieval gold
+uses readable memory IDs and grades 2 (direct evidence) / 1 (supporting context);
+`forbidden` names especially dangerous stale, future or foreign-agent matches.
+It is not an exhaustive list of irrelevant memories. Empty relevance means no
+available evidence establishes an answer, not that any vaguely related result
+should earn a correct answer. Ability answers are reference semantics with cited
+evidence, not exact-string matching rules.
+
+**Tuning discipline:** only use `dev` items for prompt/retriever tuning. A fact
+family cannot be development in one file and test in the other, including when a
+reasoning question combines families. Corpus distractors are shared search data,
+not tuning labels. Retrieval and ability questions intentionally share evidence
+and wording: they measure stages of the same cases and are **not independent
+samples**. Do not report 100 independent observations or tune on one suite's test
+labels while evaluating the other. Labels are authored, not independently
+adjudicated; judge calibration belongs to 8.3. The small development split and
+synthetic distractors limit generalisation claims.
+
+Do not refresh this dataset during tuning. A deliberate correction requires
+reviewing labels and rationale, an explicit new dataset version/manifest, and a
+new baseline. A checksum is an accidental-drift guard, not independent ground-truth
+verification. The manifest hashes the three YAML files exactly, including whitespace.
+
+Verification (no provider calls):
+
+```bash
+uv run pytest tests/unit/test_memory_cases.py
+make up
+uv run pytest tests/integration/test_memory_cases.py
+make down
+```
+
+8.1 supplies data and integrity checks only. Scoring, baselines, cost/latency
+measurement and `make eval-memory` belong to 8.2. Phase 6's historical precision
+helper uses a normalised denominator; the new runner must explicitly distinguish
+standard P@k from that legacy metric before comparing results.

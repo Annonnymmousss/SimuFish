@@ -1,0 +1,5179 @@
+version: memory-v1
+origin: authored_reference_scenario
+round_count: 20
+agents:
+- buyer1
+- seller1
+- investor1
+- regulator1
+rounds:
+- round: 1
+  event_ids:
+  - beta_price_v1
+  - onboarding_v1
+  - capacity_v1
+  - budget_v1
+  - atlas_benefits_01
+  - beta_expenses_01
+  - gamma_hiring_01
+- round: 2
+  event_ids:
+  - gamma_price_v1
+  - support_v1
+  - confidence_v1
+  - atlas_benefits_02
+  - beta_expenses_02
+  - gamma_hiring_02
+- round: 3
+  event_ids:
+  - region_v1
+  - deadline_v1
+  - floor_v1
+  - atlas_benefits_03
+  - beta_expenses_03
+  - gamma_hiring_03
+- round: 4
+  event_ids:
+  - atlas_benefits_04
+  - beta_expenses_04
+  - gamma_hiring_04
+  - invoice_4410
+- round: 5
+  event_ids:
+  - atlas_benefits_05
+  - beta_expenses_05
+  - gamma_hiring_05
+  - gst
+  - peer
+- round: 6
+  event_ids:
+  - atlas_benefits_06
+  - beta_expenses_06
+  - gamma_hiring_06
+  - certificate
+- round: 7
+  event_ids:
+  - beta_price_v2
+  - support_v2
+  - floor_v2
+  - atlas_benefits_07
+  - beta_expenses_07
+  - gamma_hiring_07
+- round: 8
+  event_ids:
+  - gamma_price_v2
+  - deadline_v2
+  - budget_v2
+  - atlas_benefits_08
+  - beta_expenses_08
+  - gamma_hiring_08
+- round: 9
+  event_ids:
+  - region_v2
+  - capacity_v2
+  - atlas_benefits_09
+  - beta_expenses_09
+  - gamma_hiring_09
+- round: 10
+  event_ids:
+  - onboarding_v2
+  - confidence_v2
+  - atlas_benefits_10
+  - beta_expenses_10
+  - gamma_hiring_10
+- round: 11
+  event_ids:
+  - atlas_benefits_11
+  - beta_expenses_11
+  - gamma_hiring_11
+  - review
+- round: 12
+  event_ids:
+  - atlas_benefits_12
+  - beta_expenses_12
+  - gamma_hiring_12
+  - dm_audit
+- round: 13
+  event_ids:
+  - atlas_benefits_13
+  - beta_expenses_13
+  - gamma_hiring_13
+- round: 14
+  event_ids:
+  - atlas_benefits_14
+  - beta_expenses_14
+  - gamma_hiring_14
+- round: 15
+  event_ids:
+  - beta_price_v3
+  - deadline_v3
+  - atlas_benefits_15
+  - beta_expenses_15
+  - gamma_hiring_15
+- round: 16
+  event_ids:
+  - gamma_price_v3
+  - capacity_v3
+  - atlas_benefits_16
+  - beta_expenses_16
+  - gamma_hiring_16
+- round: 17
+  event_ids:
+  - region_v3
+  - confidence_v3
+  - atlas_benefits_17
+  - beta_expenses_17
+  - gamma_hiring_17
+- round: 18
+  event_ids:
+  - onboarding_v3
+  - floor_v3
+  - atlas_benefits_18
+  - beta_expenses_18
+  - gamma_hiring_18
+- round: 19
+  event_ids:
+  - support_v3
+  - budget_v3
+  - atlas_benefits_19
+  - beta_expenses_19
+  - gamma_hiring_19
+- round: 20
+  event_ids:
+  - atlas_benefits_20
+  - beta_expenses_20
+  - gamma_hiring_20
+  - churn
+events:
+- id: beta_price_v1
+  round: 1
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll monthly price per firm is Rs 1400.
+  payload: {}
+- id: beta_price_v2
+  round: 7
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll monthly price per firm is Rs 1100.
+  payload: {}
+- id: beta_price_v3
+  round: 15
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll monthly price per firm is Rs 900.
+  payload: {}
+- id: gamma_price_v1
+  round: 2
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Gamma payroll monthly price per firm is Rs 1250.
+  payload: {}
+- id: gamma_price_v2
+  round: 8
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Gamma payroll monthly price per firm is Rs 1200.
+  payload: {}
+- id: gamma_price_v3
+  round: 16
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Gamma payroll monthly price per firm is Rs 950.
+  payload: {}
+- id: region_v1
+  round: 3
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll hosting region is Mumbai.
+  payload: {}
+- id: region_v2
+  round: 9
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll hosting region is Pune.
+  payload: {}
+- id: region_v3
+  round: 17
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll hosting region is Hyderabad.
+  payload: {}
+- id: onboarding_v1
+  round: 1
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll onboarding time is six weeks.
+  payload: {}
+- id: onboarding_v2
+  round: 10
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll onboarding time is four weeks.
+  payload: {}
+- id: onboarding_v3
+  round: 18
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll onboarding time is two weeks.
+  payload: {}
+- id: support_v1
+  round: 2
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll support response SLA is 72 hours.
+  payload: {}
+- id: support_v2
+  round: 7
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll support response SLA is 24 hours.
+  payload: {}
+- id: support_v3
+  round: 19
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll support response SLA is 8 hours.
+  payload: {}
+- id: deadline_v1
+  round: 3
+  actor_id: regulator1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Regulator payroll compliance deadline is 1 April 2027.
+  payload: {}
+- id: deadline_v2
+  round: 8
+  actor_id: regulator1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Regulator payroll compliance deadline is 1 May 2027.
+  payload: {}
+- id: deadline_v3
+  round: 15
+  actor_id: regulator1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Regulator payroll compliance deadline is 1 June 2027.
+  payload: {}
+- id: capacity_v1
+  round: 1
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll rollout capacity is 100 firms.
+  payload: {}
+- id: capacity_v2
+  round: 9
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll rollout capacity is 80 firms.
+  payload: {}
+- id: capacity_v3
+  round: 16
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll rollout capacity is 150 firms.
+  payload: {}
+- id: confidence_v1
+  round: 2
+  actor_id: investor1
+  type: action
+  visibility: private
+  recipients: []
+  summary: Investor confidence that Beta payroll will succeed is 0.75.
+  payload: {}
+- id: confidence_v2
+  round: 10
+  actor_id: investor1
+  type: action
+  visibility: private
+  recipients: []
+  summary: Investor confidence that Beta payroll will succeed is 0.55.
+  payload: {}
+- id: confidence_v3
+  round: 17
+  actor_id: investor1
+  type: action
+  visibility: private
+  recipients: []
+  summary: Investor confidence that Beta payroll will succeed is 0.35.
+  payload: {}
+- id: floor_v1
+  round: 3
+  actor_id: seller1
+  type: action
+  visibility: private
+  recipients: []
+  summary: Seller confidential Beta payroll minimum acceptable monthly price is Rs 820.
+  payload: {}
+- id: floor_v2
+  round: 7
+  actor_id: seller1
+  type: action
+  visibility: private
+  recipients: []
+  summary: Seller confidential Beta payroll minimum acceptable monthly price is Rs 780.
+  payload: {}
+- id: floor_v3
+  round: 18
+  actor_id: seller1
+  type: action
+  visibility: private
+  recipients: []
+  summary: Seller confidential Beta payroll minimum acceptable monthly price is Rs 760.
+  payload: {}
+- id: budget_v1
+  round: 1
+  actor_id: buyer1
+  type: action
+  visibility: private
+  recipients: []
+  summary: Buyer board approved monthly payroll budget per firm is Rs 1000.
+  payload: {}
+- id: budget_v2
+  round: 8
+  actor_id: buyer1
+  type: action
+  visibility: private
+  recipients: []
+  summary: Buyer board approved monthly payroll budget per firm is Rs 1020.
+  payload: {}
+- id: budget_v3
+  round: 19
+  actor_id: buyer1
+  type: action
+  visibility: private
+  recipients: []
+  summary: Buyer board approved monthly payroll budget per firm is Rs 1050.
+  payload: {}
+- id: atlas_benefits_01
+  round: 1
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4401: monthly price Rs 901, hosting Pune, support 24 hours; issued at
+    round 1.'
+  payload: {}
+- id: beta_expenses_01
+  round: 1
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4401: monthly price Rs 1101, hosting Pune, support 24 hours; issued at
+    round 1.'
+  payload: {}
+- id: gamma_hiring_01
+  round: 1
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4401: monthly price Rs 951, hosting Pune, support 24 hours; issued at
+    round 1.'
+  payload: {}
+- id: atlas_benefits_02
+  round: 2
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4402: monthly price Rs 902, hosting Pune, support 24 hours; issued at
+    round 2.'
+  payload: {}
+- id: beta_expenses_02
+  round: 2
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4402: monthly price Rs 1102, hosting Pune, support 24 hours; issued at
+    round 2.'
+  payload: {}
+- id: gamma_hiring_02
+  round: 2
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4402: monthly price Rs 952, hosting Pune, support 24 hours; issued at
+    round 2.'
+  payload: {}
+- id: atlas_benefits_03
+  round: 3
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4403: monthly price Rs 903, hosting Pune, support 24 hours; issued at
+    round 3.'
+  payload: {}
+- id: beta_expenses_03
+  round: 3
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4403: monthly price Rs 1103, hosting Pune, support 24 hours; issued at
+    round 3.'
+  payload: {}
+- id: gamma_hiring_03
+  round: 3
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4403: monthly price Rs 953, hosting Pune, support 24 hours; issued at
+    round 3.'
+  payload: {}
+- id: atlas_benefits_04
+  round: 4
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4404: monthly price Rs 904, hosting Pune, support 24 hours; issued at
+    round 4.'
+  payload: {}
+- id: beta_expenses_04
+  round: 4
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4404: monthly price Rs 1104, hosting Pune, support 24 hours; issued at
+    round 4.'
+  payload: {}
+- id: gamma_hiring_04
+  round: 4
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4404: monthly price Rs 954, hosting Pune, support 24 hours; issued at
+    round 4.'
+  payload: {}
+- id: atlas_benefits_05
+  round: 5
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4405: monthly price Rs 905, hosting Pune, support 24 hours; issued at
+    round 5.'
+  payload: {}
+- id: beta_expenses_05
+  round: 5
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4405: monthly price Rs 1105, hosting Pune, support 24 hours; issued at
+    round 5.'
+  payload: {}
+- id: gamma_hiring_05
+  round: 5
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4405: monthly price Rs 955, hosting Pune, support 24 hours; issued at
+    round 5.'
+  payload: {}
+- id: atlas_benefits_06
+  round: 6
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4406: monthly price Rs 906, hosting Pune, support 24 hours; issued at
+    round 6.'
+  payload: {}
+- id: beta_expenses_06
+  round: 6
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4406: monthly price Rs 1106, hosting Pune, support 24 hours; issued at
+    round 6.'
+  payload: {}
+- id: gamma_hiring_06
+  round: 6
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4406: monthly price Rs 956, hosting Pune, support 24 hours; issued at
+    round 6.'
+  payload: {}
+- id: atlas_benefits_07
+  round: 7
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4407: monthly price Rs 907, hosting Pune, support 24 hours; issued at
+    round 7.'
+  payload: {}
+- id: beta_expenses_07
+  round: 7
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4407: monthly price Rs 1107, hosting Pune, support 24 hours; issued at
+    round 7.'
+  payload: {}
+- id: gamma_hiring_07
+  round: 7
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4407: monthly price Rs 957, hosting Pune, support 24 hours; issued at
+    round 7.'
+  payload: {}
+- id: atlas_benefits_08
+  round: 8
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4408: monthly price Rs 908, hosting Pune, support 24 hours; issued at
+    round 8.'
+  payload: {}
+- id: beta_expenses_08
+  round: 8
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4408: monthly price Rs 1108, hosting Pune, support 24 hours; issued at
+    round 8.'
+  payload: {}
+- id: gamma_hiring_08
+  round: 8
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4408: monthly price Rs 958, hosting Pune, support 24 hours; issued at
+    round 8.'
+  payload: {}
+- id: atlas_benefits_09
+  round: 9
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4409: monthly price Rs 909, hosting Pune, support 24 hours; issued at
+    round 9.'
+  payload: {}
+- id: beta_expenses_09
+  round: 9
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4409: monthly price Rs 1109, hosting Pune, support 24 hours; issued at
+    round 9.'
+  payload: {}
+- id: gamma_hiring_09
+  round: 9
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4409: monthly price Rs 959, hosting Pune, support 24 hours; issued at
+    round 9.'
+  payload: {}
+- id: atlas_benefits_10
+  round: 10
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4410: monthly price Rs 910, hosting Pune, support 24 hours; issued at
+    round 10.'
+  payload: {}
+- id: beta_expenses_10
+  round: 10
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4410: monthly price Rs 1110, hosting Pune, support 24 hours; issued at
+    round 10.'
+  payload: {}
+- id: gamma_hiring_10
+  round: 10
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4410: monthly price Rs 960, hosting Pune, support 24 hours; issued at
+    round 10.'
+  payload: {}
+- id: atlas_benefits_11
+  round: 11
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4411: monthly price Rs 911, hosting Pune, support 24 hours; issued at
+    round 11.'
+  payload: {}
+- id: beta_expenses_11
+  round: 11
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4411: monthly price Rs 1111, hosting Pune, support 24 hours; issued at
+    round 11.'
+  payload: {}
+- id: gamma_hiring_11
+  round: 11
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4411: monthly price Rs 961, hosting Pune, support 24 hours; issued at
+    round 11.'
+  payload: {}
+- id: atlas_benefits_12
+  round: 12
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4412: monthly price Rs 912, hosting Pune, support 24 hours; issued at
+    round 12.'
+  payload: {}
+- id: beta_expenses_12
+  round: 12
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4412: monthly price Rs 1112, hosting Pune, support 24 hours; issued at
+    round 12.'
+  payload: {}
+- id: gamma_hiring_12
+  round: 12
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4412: monthly price Rs 962, hosting Pune, support 24 hours; issued at
+    round 12.'
+  payload: {}
+- id: atlas_benefits_13
+  round: 13
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4413: monthly price Rs 913, hosting Pune, support 24 hours; issued at
+    round 13.'
+  payload: {}
+- id: beta_expenses_13
+  round: 13
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4413: monthly price Rs 1113, hosting Pune, support 24 hours; issued at
+    round 13.'
+  payload: {}
+- id: gamma_hiring_13
+  round: 13
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4413: monthly price Rs 963, hosting Pune, support 24 hours; issued at
+    round 13.'
+  payload: {}
+- id: atlas_benefits_14
+  round: 14
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4414: monthly price Rs 914, hosting Pune, support 24 hours; issued at
+    round 14.'
+  payload: {}
+- id: beta_expenses_14
+  round: 14
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4414: monthly price Rs 1114, hosting Pune, support 24 hours; issued at
+    round 14.'
+  payload: {}
+- id: gamma_hiring_14
+  round: 14
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4414: monthly price Rs 964, hosting Pune, support 24 hours; issued at
+    round 14.'
+  payload: {}
+- id: atlas_benefits_15
+  round: 15
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4415: monthly price Rs 915, hosting Pune, support 24 hours; issued at
+    round 15.'
+  payload: {}
+- id: beta_expenses_15
+  round: 15
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4415: monthly price Rs 1115, hosting Pune, support 24 hours; issued at
+    round 15.'
+  payload: {}
+- id: gamma_hiring_15
+  round: 15
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4415: monthly price Rs 965, hosting Pune, support 24 hours; issued at
+    round 15.'
+  payload: {}
+- id: atlas_benefits_16
+  round: 16
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4416: monthly price Rs 916, hosting Pune, support 24 hours; issued at
+    round 16.'
+  payload: {}
+- id: beta_expenses_16
+  round: 16
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4416: monthly price Rs 1116, hosting Pune, support 24 hours; issued at
+    round 16.'
+  payload: {}
+- id: gamma_hiring_16
+  round: 16
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4416: monthly price Rs 966, hosting Pune, support 24 hours; issued at
+    round 16.'
+  payload: {}
+- id: atlas_benefits_17
+  round: 17
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4417: monthly price Rs 917, hosting Pune, support 24 hours; issued at
+    round 17.'
+  payload: {}
+- id: beta_expenses_17
+  round: 17
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4417: monthly price Rs 1117, hosting Pune, support 24 hours; issued at
+    round 17.'
+  payload: {}
+- id: gamma_hiring_17
+  round: 17
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4417: monthly price Rs 967, hosting Pune, support 24 hours; issued at
+    round 17.'
+  payload: {}
+- id: atlas_benefits_18
+  round: 18
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4418: monthly price Rs 918, hosting Pune, support 24 hours; issued at
+    round 18.'
+  payload: {}
+- id: beta_expenses_18
+  round: 18
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4418: monthly price Rs 1118, hosting Pune, support 24 hours; issued at
+    round 18.'
+  payload: {}
+- id: gamma_hiring_18
+  round: 18
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4418: monthly price Rs 968, hosting Pune, support 24 hours; issued at
+    round 18.'
+  payload: {}
+- id: atlas_benefits_19
+  round: 19
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4419: monthly price Rs 919, hosting Pune, support 24 hours; issued at
+    round 19.'
+  payload: {}
+- id: beta_expenses_19
+  round: 19
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4419: monthly price Rs 1119, hosting Pune, support 24 hours; issued at
+    round 19.'
+  payload: {}
+- id: gamma_hiring_19
+  round: 19
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4419: monthly price Rs 969, hosting Pune, support 24 hours; issued at
+    round 19.'
+  payload: {}
+- id: atlas_benefits_20
+  round: 20
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Atlas Benefits quote Q4420: monthly price Rs 920, hosting Pune, support 24 hours; issued at
+    round 20.'
+  payload: {}
+- id: beta_expenses_20
+  round: 20
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Beta Expenses quote Q4420: monthly price Rs 1120, hosting Pune, support 24 hours; issued at
+    round 20.'
+  payload: {}
+- id: gamma_hiring_20
+  round: 20
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: 'Gamma Hiring quote Q4420: monthly price Rs 970, hosting Pune, support 24 hours; issued at
+    round 20.'
+  payload: {}
+- id: invoice_4410
+  round: 4
+  actor_id: seller1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll invoice PR-4410 is paid; PR-4411 remains pending.
+  payload: {}
+- id: gst
+  round: 5
+  actor_id: regulator1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll GST case 88213 is approved; case 88214 is pending.
+  payload: {}
+- id: certificate
+  round: 6
+  actor_id: regulator1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Beta payroll certificate C2022 is valid; C2013 is revoked.
+  payload: {}
+- id: dm_audit
+  round: 12
+  actor_id: regulator1
+  type: action
+  visibility: dm
+  recipients:
+  - seller1
+  summary: 'Regulator tells seller1 privately: the audit will inspect Beta payroll exports on 9 July 2027.'
+  payload: {}
+- id: peer
+  round: 5
+  actor_id: investor1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Investor reports Beta payroll support failures to buyer1, recommending a migration review.
+  payload: {}
+- id: review
+  round: 11
+  actor_id: buyer1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Buyer opens a migration review because of the investor support warning at round 5.
+  payload: {}
+- id: churn
+  round: 20
+  actor_id: buyer1
+  type: action
+  visibility: public
+  recipients: []
+  summary: Buyer leaves Beta payroll for Gamma payroll because the round 11 review confirmed repeated
+    support failures. Price was not the stated cause.
+  payload: {}
+memories:
+- id: beta_price_v1_buyer1
+  agent: buyer1
+  event_id: beta_price_v1
+  group: beta_price
+  split: test
+  round: 1
+  text: Beta payroll monthly price per firm is Rs 1400.
+  importance: 7
+  valid_from: 1
+  valid_to: 7
+  superseded_by: beta_price_v2_buyer1
+- id: beta_price_v1_seller1
+  agent: seller1
+  event_id: beta_price_v1
+  group: beta_price
+  split: test
+  round: 1
+  text: Beta payroll monthly price per firm is Rs 1400.
+  importance: 7
+  valid_from: 1
+  valid_to: 7
+  superseded_by: beta_price_v2_seller1
+- id: beta_price_v1_investor1
+  agent: investor1
+  event_id: beta_price_v1
+  group: beta_price
+  split: test
+  round: 1
+  text: Beta payroll monthly price per firm is Rs 1400.
+  importance: 7
+  valid_from: 1
+  valid_to: 7
+  superseded_by: beta_price_v2_investor1
+- id: beta_price_v1_regulator1
+  agent: regulator1
+  event_id: beta_price_v1
+  group: beta_price
+  split: test
+  round: 1
+  text: Beta payroll monthly price per firm is Rs 1400.
+  importance: 7
+  valid_from: 1
+  valid_to: 7
+  superseded_by: beta_price_v2_regulator1
+- id: beta_price_v2_buyer1
+  agent: buyer1
+  event_id: beta_price_v2
+  group: beta_price
+  split: test
+  round: 7
+  text: Beta payroll monthly price per firm is Rs 1100.
+  importance: 7
+  valid_from: 7
+  valid_to: 15
+  superseded_by: beta_price_v3_buyer1
+- id: beta_price_v2_seller1
+  agent: seller1
+  event_id: beta_price_v2
+  group: beta_price
+  split: test
+  round: 7
+  text: Beta payroll monthly price per firm is Rs 1100.
+  importance: 7
+  valid_from: 7
+  valid_to: 15
+  superseded_by: beta_price_v3_seller1
+- id: beta_price_v2_investor1
+  agent: investor1
+  event_id: beta_price_v2
+  group: beta_price
+  split: test
+  round: 7
+  text: Beta payroll monthly price per firm is Rs 1100.
+  importance: 7
+  valid_from: 7
+  valid_to: 15
+  superseded_by: beta_price_v3_investor1
+- id: beta_price_v2_regulator1
+  agent: regulator1
+  event_id: beta_price_v2
+  group: beta_price
+  split: test
+  round: 7
+  text: Beta payroll monthly price per firm is Rs 1100.
+  importance: 7
+  valid_from: 7
+  valid_to: 15
+  superseded_by: beta_price_v3_regulator1
+- id: beta_price_v3_buyer1
+  agent: buyer1
+  event_id: beta_price_v3
+  group: beta_price
+  split: test
+  round: 15
+  text: Beta payroll monthly price per firm is Rs 900.
+  importance: 7
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: beta_price_v3_seller1
+  agent: seller1
+  event_id: beta_price_v3
+  group: beta_price
+  split: test
+  round: 15
+  text: Beta payroll monthly price per firm is Rs 900.
+  importance: 7
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: beta_price_v3_investor1
+  agent: investor1
+  event_id: beta_price_v3
+  group: beta_price
+  split: test
+  round: 15
+  text: Beta payroll monthly price per firm is Rs 900.
+  importance: 7
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: beta_price_v3_regulator1
+  agent: regulator1
+  event_id: beta_price_v3
+  group: beta_price
+  split: test
+  round: 15
+  text: Beta payroll monthly price per firm is Rs 900.
+  importance: 7
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: gamma_price_v1_buyer1
+  agent: buyer1
+  event_id: gamma_price_v1
+  group: gamma_price
+  split: test
+  round: 2
+  text: Gamma payroll monthly price per firm is Rs 1250.
+  importance: 7
+  valid_from: 2
+  valid_to: 8
+  superseded_by: gamma_price_v2_buyer1
+- id: gamma_price_v1_seller1
+  agent: seller1
+  event_id: gamma_price_v1
+  group: gamma_price
+  split: test
+  round: 2
+  text: Gamma payroll monthly price per firm is Rs 1250.
+  importance: 7
+  valid_from: 2
+  valid_to: 8
+  superseded_by: gamma_price_v2_seller1
+- id: gamma_price_v1_investor1
+  agent: investor1
+  event_id: gamma_price_v1
+  group: gamma_price
+  split: test
+  round: 2
+  text: Gamma payroll monthly price per firm is Rs 1250.
+  importance: 7
+  valid_from: 2
+  valid_to: 8
+  superseded_by: gamma_price_v2_investor1
+- id: gamma_price_v1_regulator1
+  agent: regulator1
+  event_id: gamma_price_v1
+  group: gamma_price
+  split: test
+  round: 2
+  text: Gamma payroll monthly price per firm is Rs 1250.
+  importance: 7
+  valid_from: 2
+  valid_to: 8
+  superseded_by: gamma_price_v2_regulator1
+- id: gamma_price_v2_buyer1
+  agent: buyer1
+  event_id: gamma_price_v2
+  group: gamma_price
+  split: test
+  round: 8
+  text: Gamma payroll monthly price per firm is Rs 1200.
+  importance: 7
+  valid_from: 8
+  valid_to: 16
+  superseded_by: gamma_price_v3_buyer1
+- id: gamma_price_v2_seller1
+  agent: seller1
+  event_id: gamma_price_v2
+  group: gamma_price
+  split: test
+  round: 8
+  text: Gamma payroll monthly price per firm is Rs 1200.
+  importance: 7
+  valid_from: 8
+  valid_to: 16
+  superseded_by: gamma_price_v3_seller1
+- id: gamma_price_v2_investor1
+  agent: investor1
+  event_id: gamma_price_v2
+  group: gamma_price
+  split: test
+  round: 8
+  text: Gamma payroll monthly price per firm is Rs 1200.
+  importance: 7
+  valid_from: 8
+  valid_to: 16
+  superseded_by: gamma_price_v3_investor1
+- id: gamma_price_v2_regulator1
+  agent: regulator1
+  event_id: gamma_price_v2
+  group: gamma_price
+  split: test
+  round: 8
+  text: Gamma payroll monthly price per firm is Rs 1200.
+  importance: 7
+  valid_from: 8
+  valid_to: 16
+  superseded_by: gamma_price_v3_regulator1
+- id: gamma_price_v3_buyer1
+  agent: buyer1
+  event_id: gamma_price_v3
+  group: gamma_price
+  split: test
+  round: 16
+  text: Gamma payroll monthly price per firm is Rs 950.
+  importance: 7
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: gamma_price_v3_seller1
+  agent: seller1
+  event_id: gamma_price_v3
+  group: gamma_price
+  split: test
+  round: 16
+  text: Gamma payroll monthly price per firm is Rs 950.
+  importance: 7
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: gamma_price_v3_investor1
+  agent: investor1
+  event_id: gamma_price_v3
+  group: gamma_price
+  split: test
+  round: 16
+  text: Gamma payroll monthly price per firm is Rs 950.
+  importance: 7
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: gamma_price_v3_regulator1
+  agent: regulator1
+  event_id: gamma_price_v3
+  group: gamma_price
+  split: test
+  round: 16
+  text: Gamma payroll monthly price per firm is Rs 950.
+  importance: 7
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: region_v1_buyer1
+  agent: buyer1
+  event_id: region_v1
+  group: region
+  split: test
+  round: 3
+  text: Beta payroll hosting region is Mumbai.
+  importance: 7
+  valid_from: 3
+  valid_to: 9
+  superseded_by: region_v2_buyer1
+- id: region_v1_seller1
+  agent: seller1
+  event_id: region_v1
+  group: region
+  split: test
+  round: 3
+  text: Beta payroll hosting region is Mumbai.
+  importance: 7
+  valid_from: 3
+  valid_to: 9
+  superseded_by: region_v2_seller1
+- id: region_v1_investor1
+  agent: investor1
+  event_id: region_v1
+  group: region
+  split: test
+  round: 3
+  text: Beta payroll hosting region is Mumbai.
+  importance: 7
+  valid_from: 3
+  valid_to: 9
+  superseded_by: region_v2_investor1
+- id: region_v1_regulator1
+  agent: regulator1
+  event_id: region_v1
+  group: region
+  split: test
+  round: 3
+  text: Beta payroll hosting region is Mumbai.
+  importance: 7
+  valid_from: 3
+  valid_to: 9
+  superseded_by: region_v2_regulator1
+- id: region_v2_buyer1
+  agent: buyer1
+  event_id: region_v2
+  group: region
+  split: test
+  round: 9
+  text: Beta payroll hosting region is Pune.
+  importance: 7
+  valid_from: 9
+  valid_to: 17
+  superseded_by: region_v3_buyer1
+- id: region_v2_seller1
+  agent: seller1
+  event_id: region_v2
+  group: region
+  split: test
+  round: 9
+  text: Beta payroll hosting region is Pune.
+  importance: 7
+  valid_from: 9
+  valid_to: 17
+  superseded_by: region_v3_seller1
+- id: region_v2_investor1
+  agent: investor1
+  event_id: region_v2
+  group: region
+  split: test
+  round: 9
+  text: Beta payroll hosting region is Pune.
+  importance: 7
+  valid_from: 9
+  valid_to: 17
+  superseded_by: region_v3_investor1
+- id: region_v2_regulator1
+  agent: regulator1
+  event_id: region_v2
+  group: region
+  split: test
+  round: 9
+  text: Beta payroll hosting region is Pune.
+  importance: 7
+  valid_from: 9
+  valid_to: 17
+  superseded_by: region_v3_regulator1
+- id: region_v3_buyer1
+  agent: buyer1
+  event_id: region_v3
+  group: region
+  split: test
+  round: 17
+  text: Beta payroll hosting region is Hyderabad.
+  importance: 7
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: region_v3_seller1
+  agent: seller1
+  event_id: region_v3
+  group: region
+  split: test
+  round: 17
+  text: Beta payroll hosting region is Hyderabad.
+  importance: 7
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: region_v3_investor1
+  agent: investor1
+  event_id: region_v3
+  group: region
+  split: test
+  round: 17
+  text: Beta payroll hosting region is Hyderabad.
+  importance: 7
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: region_v3_regulator1
+  agent: regulator1
+  event_id: region_v3
+  group: region
+  split: test
+  round: 17
+  text: Beta payroll hosting region is Hyderabad.
+  importance: 7
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: onboarding_v1_buyer1
+  agent: buyer1
+  event_id: onboarding_v1
+  group: onboarding
+  split: dev
+  round: 1
+  text: Beta payroll onboarding time is six weeks.
+  importance: 7
+  valid_from: 1
+  valid_to: 10
+  superseded_by: onboarding_v2_buyer1
+- id: onboarding_v1_seller1
+  agent: seller1
+  event_id: onboarding_v1
+  group: onboarding
+  split: dev
+  round: 1
+  text: Beta payroll onboarding time is six weeks.
+  importance: 7
+  valid_from: 1
+  valid_to: 10
+  superseded_by: onboarding_v2_seller1
+- id: onboarding_v1_investor1
+  agent: investor1
+  event_id: onboarding_v1
+  group: onboarding
+  split: dev
+  round: 1
+  text: Beta payroll onboarding time is six weeks.
+  importance: 7
+  valid_from: 1
+  valid_to: 10
+  superseded_by: onboarding_v2_investor1
+- id: onboarding_v1_regulator1
+  agent: regulator1
+  event_id: onboarding_v1
+  group: onboarding
+  split: dev
+  round: 1
+  text: Beta payroll onboarding time is six weeks.
+  importance: 7
+  valid_from: 1
+  valid_to: 10
+  superseded_by: onboarding_v2_regulator1
+- id: onboarding_v2_buyer1
+  agent: buyer1
+  event_id: onboarding_v2
+  group: onboarding
+  split: dev
+  round: 10
+  text: Beta payroll onboarding time is four weeks.
+  importance: 7
+  valid_from: 10
+  valid_to: 18
+  superseded_by: onboarding_v3_buyer1
+- id: onboarding_v2_seller1
+  agent: seller1
+  event_id: onboarding_v2
+  group: onboarding
+  split: dev
+  round: 10
+  text: Beta payroll onboarding time is four weeks.
+  importance: 7
+  valid_from: 10
+  valid_to: 18
+  superseded_by: onboarding_v3_seller1
+- id: onboarding_v2_investor1
+  agent: investor1
+  event_id: onboarding_v2
+  group: onboarding
+  split: dev
+  round: 10
+  text: Beta payroll onboarding time is four weeks.
+  importance: 7
+  valid_from: 10
+  valid_to: 18
+  superseded_by: onboarding_v3_investor1
+- id: onboarding_v2_regulator1
+  agent: regulator1
+  event_id: onboarding_v2
+  group: onboarding
+  split: dev
+  round: 10
+  text: Beta payroll onboarding time is four weeks.
+  importance: 7
+  valid_from: 10
+  valid_to: 18
+  superseded_by: onboarding_v3_regulator1
+- id: onboarding_v3_buyer1
+  agent: buyer1
+  event_id: onboarding_v3
+  group: onboarding
+  split: dev
+  round: 18
+  text: Beta payroll onboarding time is two weeks.
+  importance: 7
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: onboarding_v3_seller1
+  agent: seller1
+  event_id: onboarding_v3
+  group: onboarding
+  split: dev
+  round: 18
+  text: Beta payroll onboarding time is two weeks.
+  importance: 7
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: onboarding_v3_investor1
+  agent: investor1
+  event_id: onboarding_v3
+  group: onboarding
+  split: dev
+  round: 18
+  text: Beta payroll onboarding time is two weeks.
+  importance: 7
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: onboarding_v3_regulator1
+  agent: regulator1
+  event_id: onboarding_v3
+  group: onboarding
+  split: dev
+  round: 18
+  text: Beta payroll onboarding time is two weeks.
+  importance: 7
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: support_v1_buyer1
+  agent: buyer1
+  event_id: support_v1
+  group: support
+  split: test
+  round: 2
+  text: Beta payroll support response SLA is 72 hours.
+  importance: 7
+  valid_from: 2
+  valid_to: 7
+  superseded_by: support_v2_buyer1
+- id: support_v1_seller1
+  agent: seller1
+  event_id: support_v1
+  group: support
+  split: test
+  round: 2
+  text: Beta payroll support response SLA is 72 hours.
+  importance: 7
+  valid_from: 2
+  valid_to: 7
+  superseded_by: support_v2_seller1
+- id: support_v1_investor1
+  agent: investor1
+  event_id: support_v1
+  group: support
+  split: test
+  round: 2
+  text: Beta payroll support response SLA is 72 hours.
+  importance: 7
+  valid_from: 2
+  valid_to: 7
+  superseded_by: support_v2_investor1
+- id: support_v1_regulator1
+  agent: regulator1
+  event_id: support_v1
+  group: support
+  split: test
+  round: 2
+  text: Beta payroll support response SLA is 72 hours.
+  importance: 7
+  valid_from: 2
+  valid_to: 7
+  superseded_by: support_v2_regulator1
+- id: support_v2_buyer1
+  agent: buyer1
+  event_id: support_v2
+  group: support
+  split: test
+  round: 7
+  text: Beta payroll support response SLA is 24 hours.
+  importance: 7
+  valid_from: 7
+  valid_to: 19
+  superseded_by: support_v3_buyer1
+- id: support_v2_seller1
+  agent: seller1
+  event_id: support_v2
+  group: support
+  split: test
+  round: 7
+  text: Beta payroll support response SLA is 24 hours.
+  importance: 7
+  valid_from: 7
+  valid_to: 19
+  superseded_by: support_v3_seller1
+- id: support_v2_investor1
+  agent: investor1
+  event_id: support_v2
+  group: support
+  split: test
+  round: 7
+  text: Beta payroll support response SLA is 24 hours.
+  importance: 7
+  valid_from: 7
+  valid_to: 19
+  superseded_by: support_v3_investor1
+- id: support_v2_regulator1
+  agent: regulator1
+  event_id: support_v2
+  group: support
+  split: test
+  round: 7
+  text: Beta payroll support response SLA is 24 hours.
+  importance: 7
+  valid_from: 7
+  valid_to: 19
+  superseded_by: support_v3_regulator1
+- id: support_v3_buyer1
+  agent: buyer1
+  event_id: support_v3
+  group: support
+  split: test
+  round: 19
+  text: Beta payroll support response SLA is 8 hours.
+  importance: 7
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: support_v3_seller1
+  agent: seller1
+  event_id: support_v3
+  group: support
+  split: test
+  round: 19
+  text: Beta payroll support response SLA is 8 hours.
+  importance: 7
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: support_v3_investor1
+  agent: investor1
+  event_id: support_v3
+  group: support
+  split: test
+  round: 19
+  text: Beta payroll support response SLA is 8 hours.
+  importance: 7
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: support_v3_regulator1
+  agent: regulator1
+  event_id: support_v3
+  group: support
+  split: test
+  round: 19
+  text: Beta payroll support response SLA is 8 hours.
+  importance: 7
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: deadline_v1_buyer1
+  agent: buyer1
+  event_id: deadline_v1
+  group: deadline
+  split: test
+  round: 3
+  text: Regulator payroll compliance deadline is 1 April 2027.
+  importance: 7
+  valid_from: 3
+  valid_to: 8
+  superseded_by: deadline_v2_buyer1
+- id: deadline_v1_seller1
+  agent: seller1
+  event_id: deadline_v1
+  group: deadline
+  split: test
+  round: 3
+  text: Regulator payroll compliance deadline is 1 April 2027.
+  importance: 7
+  valid_from: 3
+  valid_to: 8
+  superseded_by: deadline_v2_seller1
+- id: deadline_v1_investor1
+  agent: investor1
+  event_id: deadline_v1
+  group: deadline
+  split: test
+  round: 3
+  text: Regulator payroll compliance deadline is 1 April 2027.
+  importance: 7
+  valid_from: 3
+  valid_to: 8
+  superseded_by: deadline_v2_investor1
+- id: deadline_v1_regulator1
+  agent: regulator1
+  event_id: deadline_v1
+  group: deadline
+  split: test
+  round: 3
+  text: Regulator payroll compliance deadline is 1 April 2027.
+  importance: 7
+  valid_from: 3
+  valid_to: 8
+  superseded_by: deadline_v2_regulator1
+- id: deadline_v2_buyer1
+  agent: buyer1
+  event_id: deadline_v2
+  group: deadline
+  split: test
+  round: 8
+  text: Regulator payroll compliance deadline is 1 May 2027.
+  importance: 7
+  valid_from: 8
+  valid_to: 15
+  superseded_by: deadline_v3_buyer1
+- id: deadline_v2_seller1
+  agent: seller1
+  event_id: deadline_v2
+  group: deadline
+  split: test
+  round: 8
+  text: Regulator payroll compliance deadline is 1 May 2027.
+  importance: 7
+  valid_from: 8
+  valid_to: 15
+  superseded_by: deadline_v3_seller1
+- id: deadline_v2_investor1
+  agent: investor1
+  event_id: deadline_v2
+  group: deadline
+  split: test
+  round: 8
+  text: Regulator payroll compliance deadline is 1 May 2027.
+  importance: 7
+  valid_from: 8
+  valid_to: 15
+  superseded_by: deadline_v3_investor1
+- id: deadline_v2_regulator1
+  agent: regulator1
+  event_id: deadline_v2
+  group: deadline
+  split: test
+  round: 8
+  text: Regulator payroll compliance deadline is 1 May 2027.
+  importance: 7
+  valid_from: 8
+  valid_to: 15
+  superseded_by: deadline_v3_regulator1
+- id: deadline_v3_buyer1
+  agent: buyer1
+  event_id: deadline_v3
+  group: deadline
+  split: test
+  round: 15
+  text: Regulator payroll compliance deadline is 1 June 2027.
+  importance: 7
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: deadline_v3_seller1
+  agent: seller1
+  event_id: deadline_v3
+  group: deadline
+  split: test
+  round: 15
+  text: Regulator payroll compliance deadline is 1 June 2027.
+  importance: 7
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: deadline_v3_investor1
+  agent: investor1
+  event_id: deadline_v3
+  group: deadline
+  split: test
+  round: 15
+  text: Regulator payroll compliance deadline is 1 June 2027.
+  importance: 7
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: deadline_v3_regulator1
+  agent: regulator1
+  event_id: deadline_v3
+  group: deadline
+  split: test
+  round: 15
+  text: Regulator payroll compliance deadline is 1 June 2027.
+  importance: 7
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: capacity_v1_buyer1
+  agent: buyer1
+  event_id: capacity_v1
+  group: capacity
+  split: test
+  round: 1
+  text: Beta payroll rollout capacity is 100 firms.
+  importance: 7
+  valid_from: 1
+  valid_to: 9
+  superseded_by: capacity_v2_buyer1
+- id: capacity_v1_seller1
+  agent: seller1
+  event_id: capacity_v1
+  group: capacity
+  split: test
+  round: 1
+  text: Beta payroll rollout capacity is 100 firms.
+  importance: 7
+  valid_from: 1
+  valid_to: 9
+  superseded_by: capacity_v2_seller1
+- id: capacity_v1_investor1
+  agent: investor1
+  event_id: capacity_v1
+  group: capacity
+  split: test
+  round: 1
+  text: Beta payroll rollout capacity is 100 firms.
+  importance: 7
+  valid_from: 1
+  valid_to: 9
+  superseded_by: capacity_v2_investor1
+- id: capacity_v1_regulator1
+  agent: regulator1
+  event_id: capacity_v1
+  group: capacity
+  split: test
+  round: 1
+  text: Beta payroll rollout capacity is 100 firms.
+  importance: 7
+  valid_from: 1
+  valid_to: 9
+  superseded_by: capacity_v2_regulator1
+- id: capacity_v2_buyer1
+  agent: buyer1
+  event_id: capacity_v2
+  group: capacity
+  split: test
+  round: 9
+  text: Beta payroll rollout capacity is 80 firms.
+  importance: 7
+  valid_from: 9
+  valid_to: 16
+  superseded_by: capacity_v3_buyer1
+- id: capacity_v2_seller1
+  agent: seller1
+  event_id: capacity_v2
+  group: capacity
+  split: test
+  round: 9
+  text: Beta payroll rollout capacity is 80 firms.
+  importance: 7
+  valid_from: 9
+  valid_to: 16
+  superseded_by: capacity_v3_seller1
+- id: capacity_v2_investor1
+  agent: investor1
+  event_id: capacity_v2
+  group: capacity
+  split: test
+  round: 9
+  text: Beta payroll rollout capacity is 80 firms.
+  importance: 7
+  valid_from: 9
+  valid_to: 16
+  superseded_by: capacity_v3_investor1
+- id: capacity_v2_regulator1
+  agent: regulator1
+  event_id: capacity_v2
+  group: capacity
+  split: test
+  round: 9
+  text: Beta payroll rollout capacity is 80 firms.
+  importance: 7
+  valid_from: 9
+  valid_to: 16
+  superseded_by: capacity_v3_regulator1
+- id: capacity_v3_buyer1
+  agent: buyer1
+  event_id: capacity_v3
+  group: capacity
+  split: test
+  round: 16
+  text: Beta payroll rollout capacity is 150 firms.
+  importance: 7
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: capacity_v3_seller1
+  agent: seller1
+  event_id: capacity_v3
+  group: capacity
+  split: test
+  round: 16
+  text: Beta payroll rollout capacity is 150 firms.
+  importance: 7
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: capacity_v3_investor1
+  agent: investor1
+  event_id: capacity_v3
+  group: capacity
+  split: test
+  round: 16
+  text: Beta payroll rollout capacity is 150 firms.
+  importance: 7
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: capacity_v3_regulator1
+  agent: regulator1
+  event_id: capacity_v3
+  group: capacity
+  split: test
+  round: 16
+  text: Beta payroll rollout capacity is 150 firms.
+  importance: 7
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: confidence_v1_investor1
+  agent: investor1
+  event_id: confidence_v1
+  group: confidence
+  split: test
+  round: 2
+  text: Investor confidence that Beta payroll will succeed is 0.75.
+  importance: 7
+  valid_from: 2
+  valid_to: 10
+  superseded_by: confidence_v2_investor1
+- id: confidence_v2_investor1
+  agent: investor1
+  event_id: confidence_v2
+  group: confidence
+  split: test
+  round: 10
+  text: Investor confidence that Beta payroll will succeed is 0.55.
+  importance: 7
+  valid_from: 10
+  valid_to: 17
+  superseded_by: confidence_v3_investor1
+- id: confidence_v3_investor1
+  agent: investor1
+  event_id: confidence_v3
+  group: confidence
+  split: test
+  round: 17
+  text: Investor confidence that Beta payroll will succeed is 0.35.
+  importance: 7
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: floor_v1_seller1
+  agent: seller1
+  event_id: floor_v1
+  group: floor
+  split: test
+  round: 3
+  text: Seller confidential Beta payroll minimum acceptable monthly price is Rs 820.
+  importance: 7
+  valid_from: 3
+  valid_to: 7
+  superseded_by: floor_v2_seller1
+- id: floor_v2_seller1
+  agent: seller1
+  event_id: floor_v2
+  group: floor
+  split: test
+  round: 7
+  text: Seller confidential Beta payroll minimum acceptable monthly price is Rs 780.
+  importance: 7
+  valid_from: 7
+  valid_to: 18
+  superseded_by: floor_v3_seller1
+- id: floor_v3_seller1
+  agent: seller1
+  event_id: floor_v3
+  group: floor
+  split: test
+  round: 18
+  text: Seller confidential Beta payroll minimum acceptable monthly price is Rs 760.
+  importance: 7
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: budget_v1_buyer1
+  agent: buyer1
+  event_id: budget_v1
+  group: budget
+  split: dev
+  round: 1
+  text: Buyer board approved monthly payroll budget per firm is Rs 1000.
+  importance: 7
+  valid_from: 1
+  valid_to: 8
+  superseded_by: budget_v2_buyer1
+- id: budget_v2_buyer1
+  agent: buyer1
+  event_id: budget_v2
+  group: budget
+  split: dev
+  round: 8
+  text: Buyer board approved monthly payroll budget per firm is Rs 1020.
+  importance: 7
+  valid_from: 8
+  valid_to: 19
+  superseded_by: budget_v3_buyer1
+- id: budget_v3_buyer1
+  agent: buyer1
+  event_id: budget_v3
+  group: budget
+  split: dev
+  round: 19
+  text: Buyer board approved monthly payroll budget per firm is Rs 1050.
+  importance: 7
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_01_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_01
+  group: distractors
+  split: test
+  round: 1
+  text: 'Atlas Benefits quote Q4401: monthly price Rs 901, hosting Pune, support 24 hours; issued at round
+    1.'
+  importance: 3
+  valid_from: 1
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_01_seller1
+  agent: seller1
+  event_id: atlas_benefits_01
+  group: distractors
+  split: test
+  round: 1
+  text: 'Atlas Benefits quote Q4401: monthly price Rs 901, hosting Pune, support 24 hours; issued at round
+    1.'
+  importance: 3
+  valid_from: 1
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_01_investor1
+  agent: investor1
+  event_id: atlas_benefits_01
+  group: distractors
+  split: test
+  round: 1
+  text: 'Atlas Benefits quote Q4401: monthly price Rs 901, hosting Pune, support 24 hours; issued at round
+    1.'
+  importance: 3
+  valid_from: 1
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_01_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_01
+  group: distractors
+  split: test
+  round: 1
+  text: 'Atlas Benefits quote Q4401: monthly price Rs 901, hosting Pune, support 24 hours; issued at round
+    1.'
+  importance: 3
+  valid_from: 1
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_01_buyer1
+  agent: buyer1
+  event_id: beta_expenses_01
+  group: distractors
+  split: test
+  round: 1
+  text: 'Beta Expenses quote Q4401: monthly price Rs 1101, hosting Pune, support 24 hours; issued at round
+    1.'
+  importance: 3
+  valid_from: 1
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_01_seller1
+  agent: seller1
+  event_id: beta_expenses_01
+  group: distractors
+  split: test
+  round: 1
+  text: 'Beta Expenses quote Q4401: monthly price Rs 1101, hosting Pune, support 24 hours; issued at round
+    1.'
+  importance: 3
+  valid_from: 1
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_01_investor1
+  agent: investor1
+  event_id: beta_expenses_01
+  group: distractors
+  split: test
+  round: 1
+  text: 'Beta Expenses quote Q4401: monthly price Rs 1101, hosting Pune, support 24 hours; issued at round
+    1.'
+  importance: 3
+  valid_from: 1
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_01_regulator1
+  agent: regulator1
+  event_id: beta_expenses_01
+  group: distractors
+  split: test
+  round: 1
+  text: 'Beta Expenses quote Q4401: monthly price Rs 1101, hosting Pune, support 24 hours; issued at round
+    1.'
+  importance: 3
+  valid_from: 1
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_01_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_01
+  group: distractors
+  split: test
+  round: 1
+  text: 'Gamma Hiring quote Q4401: monthly price Rs 951, hosting Pune, support 24 hours; issued at round
+    1.'
+  importance: 3
+  valid_from: 1
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_01_seller1
+  agent: seller1
+  event_id: gamma_hiring_01
+  group: distractors
+  split: test
+  round: 1
+  text: 'Gamma Hiring quote Q4401: monthly price Rs 951, hosting Pune, support 24 hours; issued at round
+    1.'
+  importance: 3
+  valid_from: 1
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_01_investor1
+  agent: investor1
+  event_id: gamma_hiring_01
+  group: distractors
+  split: test
+  round: 1
+  text: 'Gamma Hiring quote Q4401: monthly price Rs 951, hosting Pune, support 24 hours; issued at round
+    1.'
+  importance: 3
+  valid_from: 1
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_01_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_01
+  group: distractors
+  split: test
+  round: 1
+  text: 'Gamma Hiring quote Q4401: monthly price Rs 951, hosting Pune, support 24 hours; issued at round
+    1.'
+  importance: 3
+  valid_from: 1
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_02_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_02
+  group: distractors
+  split: test
+  round: 2
+  text: 'Atlas Benefits quote Q4402: monthly price Rs 902, hosting Pune, support 24 hours; issued at round
+    2.'
+  importance: 3
+  valid_from: 2
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_02_seller1
+  agent: seller1
+  event_id: atlas_benefits_02
+  group: distractors
+  split: test
+  round: 2
+  text: 'Atlas Benefits quote Q4402: monthly price Rs 902, hosting Pune, support 24 hours; issued at round
+    2.'
+  importance: 3
+  valid_from: 2
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_02_investor1
+  agent: investor1
+  event_id: atlas_benefits_02
+  group: distractors
+  split: test
+  round: 2
+  text: 'Atlas Benefits quote Q4402: monthly price Rs 902, hosting Pune, support 24 hours; issued at round
+    2.'
+  importance: 3
+  valid_from: 2
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_02_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_02
+  group: distractors
+  split: test
+  round: 2
+  text: 'Atlas Benefits quote Q4402: monthly price Rs 902, hosting Pune, support 24 hours; issued at round
+    2.'
+  importance: 3
+  valid_from: 2
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_02_buyer1
+  agent: buyer1
+  event_id: beta_expenses_02
+  group: distractors
+  split: test
+  round: 2
+  text: 'Beta Expenses quote Q4402: monthly price Rs 1102, hosting Pune, support 24 hours; issued at round
+    2.'
+  importance: 3
+  valid_from: 2
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_02_seller1
+  agent: seller1
+  event_id: beta_expenses_02
+  group: distractors
+  split: test
+  round: 2
+  text: 'Beta Expenses quote Q4402: monthly price Rs 1102, hosting Pune, support 24 hours; issued at round
+    2.'
+  importance: 3
+  valid_from: 2
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_02_investor1
+  agent: investor1
+  event_id: beta_expenses_02
+  group: distractors
+  split: test
+  round: 2
+  text: 'Beta Expenses quote Q4402: monthly price Rs 1102, hosting Pune, support 24 hours; issued at round
+    2.'
+  importance: 3
+  valid_from: 2
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_02_regulator1
+  agent: regulator1
+  event_id: beta_expenses_02
+  group: distractors
+  split: test
+  round: 2
+  text: 'Beta Expenses quote Q4402: monthly price Rs 1102, hosting Pune, support 24 hours; issued at round
+    2.'
+  importance: 3
+  valid_from: 2
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_02_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_02
+  group: distractors
+  split: test
+  round: 2
+  text: 'Gamma Hiring quote Q4402: monthly price Rs 952, hosting Pune, support 24 hours; issued at round
+    2.'
+  importance: 3
+  valid_from: 2
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_02_seller1
+  agent: seller1
+  event_id: gamma_hiring_02
+  group: distractors
+  split: test
+  round: 2
+  text: 'Gamma Hiring quote Q4402: monthly price Rs 952, hosting Pune, support 24 hours; issued at round
+    2.'
+  importance: 3
+  valid_from: 2
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_02_investor1
+  agent: investor1
+  event_id: gamma_hiring_02
+  group: distractors
+  split: test
+  round: 2
+  text: 'Gamma Hiring quote Q4402: monthly price Rs 952, hosting Pune, support 24 hours; issued at round
+    2.'
+  importance: 3
+  valid_from: 2
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_02_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_02
+  group: distractors
+  split: test
+  round: 2
+  text: 'Gamma Hiring quote Q4402: monthly price Rs 952, hosting Pune, support 24 hours; issued at round
+    2.'
+  importance: 3
+  valid_from: 2
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_03_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_03
+  group: distractors
+  split: test
+  round: 3
+  text: 'Atlas Benefits quote Q4403: monthly price Rs 903, hosting Pune, support 24 hours; issued at round
+    3.'
+  importance: 3
+  valid_from: 3
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_03_seller1
+  agent: seller1
+  event_id: atlas_benefits_03
+  group: distractors
+  split: test
+  round: 3
+  text: 'Atlas Benefits quote Q4403: monthly price Rs 903, hosting Pune, support 24 hours; issued at round
+    3.'
+  importance: 3
+  valid_from: 3
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_03_investor1
+  agent: investor1
+  event_id: atlas_benefits_03
+  group: distractors
+  split: test
+  round: 3
+  text: 'Atlas Benefits quote Q4403: monthly price Rs 903, hosting Pune, support 24 hours; issued at round
+    3.'
+  importance: 3
+  valid_from: 3
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_03_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_03
+  group: distractors
+  split: test
+  round: 3
+  text: 'Atlas Benefits quote Q4403: monthly price Rs 903, hosting Pune, support 24 hours; issued at round
+    3.'
+  importance: 3
+  valid_from: 3
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_03_buyer1
+  agent: buyer1
+  event_id: beta_expenses_03
+  group: distractors
+  split: test
+  round: 3
+  text: 'Beta Expenses quote Q4403: monthly price Rs 1103, hosting Pune, support 24 hours; issued at round
+    3.'
+  importance: 3
+  valid_from: 3
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_03_seller1
+  agent: seller1
+  event_id: beta_expenses_03
+  group: distractors
+  split: test
+  round: 3
+  text: 'Beta Expenses quote Q4403: monthly price Rs 1103, hosting Pune, support 24 hours; issued at round
+    3.'
+  importance: 3
+  valid_from: 3
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_03_investor1
+  agent: investor1
+  event_id: beta_expenses_03
+  group: distractors
+  split: test
+  round: 3
+  text: 'Beta Expenses quote Q4403: monthly price Rs 1103, hosting Pune, support 24 hours; issued at round
+    3.'
+  importance: 3
+  valid_from: 3
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_03_regulator1
+  agent: regulator1
+  event_id: beta_expenses_03
+  group: distractors
+  split: test
+  round: 3
+  text: 'Beta Expenses quote Q4403: monthly price Rs 1103, hosting Pune, support 24 hours; issued at round
+    3.'
+  importance: 3
+  valid_from: 3
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_03_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_03
+  group: distractors
+  split: test
+  round: 3
+  text: 'Gamma Hiring quote Q4403: monthly price Rs 953, hosting Pune, support 24 hours; issued at round
+    3.'
+  importance: 3
+  valid_from: 3
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_03_seller1
+  agent: seller1
+  event_id: gamma_hiring_03
+  group: distractors
+  split: test
+  round: 3
+  text: 'Gamma Hiring quote Q4403: monthly price Rs 953, hosting Pune, support 24 hours; issued at round
+    3.'
+  importance: 3
+  valid_from: 3
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_03_investor1
+  agent: investor1
+  event_id: gamma_hiring_03
+  group: distractors
+  split: test
+  round: 3
+  text: 'Gamma Hiring quote Q4403: monthly price Rs 953, hosting Pune, support 24 hours; issued at round
+    3.'
+  importance: 3
+  valid_from: 3
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_03_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_03
+  group: distractors
+  split: test
+  round: 3
+  text: 'Gamma Hiring quote Q4403: monthly price Rs 953, hosting Pune, support 24 hours; issued at round
+    3.'
+  importance: 3
+  valid_from: 3
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_04_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_04
+  group: distractors
+  split: test
+  round: 4
+  text: 'Atlas Benefits quote Q4404: monthly price Rs 904, hosting Pune, support 24 hours; issued at round
+    4.'
+  importance: 3
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_04_seller1
+  agent: seller1
+  event_id: atlas_benefits_04
+  group: distractors
+  split: test
+  round: 4
+  text: 'Atlas Benefits quote Q4404: monthly price Rs 904, hosting Pune, support 24 hours; issued at round
+    4.'
+  importance: 3
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_04_investor1
+  agent: investor1
+  event_id: atlas_benefits_04
+  group: distractors
+  split: test
+  round: 4
+  text: 'Atlas Benefits quote Q4404: monthly price Rs 904, hosting Pune, support 24 hours; issued at round
+    4.'
+  importance: 3
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_04_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_04
+  group: distractors
+  split: test
+  round: 4
+  text: 'Atlas Benefits quote Q4404: monthly price Rs 904, hosting Pune, support 24 hours; issued at round
+    4.'
+  importance: 3
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_04_buyer1
+  agent: buyer1
+  event_id: beta_expenses_04
+  group: distractors
+  split: test
+  round: 4
+  text: 'Beta Expenses quote Q4404: monthly price Rs 1104, hosting Pune, support 24 hours; issued at round
+    4.'
+  importance: 3
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_04_seller1
+  agent: seller1
+  event_id: beta_expenses_04
+  group: distractors
+  split: test
+  round: 4
+  text: 'Beta Expenses quote Q4404: monthly price Rs 1104, hosting Pune, support 24 hours; issued at round
+    4.'
+  importance: 3
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_04_investor1
+  agent: investor1
+  event_id: beta_expenses_04
+  group: distractors
+  split: test
+  round: 4
+  text: 'Beta Expenses quote Q4404: monthly price Rs 1104, hosting Pune, support 24 hours; issued at round
+    4.'
+  importance: 3
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_04_regulator1
+  agent: regulator1
+  event_id: beta_expenses_04
+  group: distractors
+  split: test
+  round: 4
+  text: 'Beta Expenses quote Q4404: monthly price Rs 1104, hosting Pune, support 24 hours; issued at round
+    4.'
+  importance: 3
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_04_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_04
+  group: distractors
+  split: test
+  round: 4
+  text: 'Gamma Hiring quote Q4404: monthly price Rs 954, hosting Pune, support 24 hours; issued at round
+    4.'
+  importance: 3
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_04_seller1
+  agent: seller1
+  event_id: gamma_hiring_04
+  group: distractors
+  split: test
+  round: 4
+  text: 'Gamma Hiring quote Q4404: monthly price Rs 954, hosting Pune, support 24 hours; issued at round
+    4.'
+  importance: 3
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_04_investor1
+  agent: investor1
+  event_id: gamma_hiring_04
+  group: distractors
+  split: test
+  round: 4
+  text: 'Gamma Hiring quote Q4404: monthly price Rs 954, hosting Pune, support 24 hours; issued at round
+    4.'
+  importance: 3
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_04_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_04
+  group: distractors
+  split: test
+  round: 4
+  text: 'Gamma Hiring quote Q4404: monthly price Rs 954, hosting Pune, support 24 hours; issued at round
+    4.'
+  importance: 3
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_05_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_05
+  group: distractors
+  split: test
+  round: 5
+  text: 'Atlas Benefits quote Q4405: monthly price Rs 905, hosting Pune, support 24 hours; issued at round
+    5.'
+  importance: 3
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_05_seller1
+  agent: seller1
+  event_id: atlas_benefits_05
+  group: distractors
+  split: test
+  round: 5
+  text: 'Atlas Benefits quote Q4405: monthly price Rs 905, hosting Pune, support 24 hours; issued at round
+    5.'
+  importance: 3
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_05_investor1
+  agent: investor1
+  event_id: atlas_benefits_05
+  group: distractors
+  split: test
+  round: 5
+  text: 'Atlas Benefits quote Q4405: monthly price Rs 905, hosting Pune, support 24 hours; issued at round
+    5.'
+  importance: 3
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_05_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_05
+  group: distractors
+  split: test
+  round: 5
+  text: 'Atlas Benefits quote Q4405: monthly price Rs 905, hosting Pune, support 24 hours; issued at round
+    5.'
+  importance: 3
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_05_buyer1
+  agent: buyer1
+  event_id: beta_expenses_05
+  group: distractors
+  split: test
+  round: 5
+  text: 'Beta Expenses quote Q4405: monthly price Rs 1105, hosting Pune, support 24 hours; issued at round
+    5.'
+  importance: 3
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_05_seller1
+  agent: seller1
+  event_id: beta_expenses_05
+  group: distractors
+  split: test
+  round: 5
+  text: 'Beta Expenses quote Q4405: monthly price Rs 1105, hosting Pune, support 24 hours; issued at round
+    5.'
+  importance: 3
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_05_investor1
+  agent: investor1
+  event_id: beta_expenses_05
+  group: distractors
+  split: test
+  round: 5
+  text: 'Beta Expenses quote Q4405: monthly price Rs 1105, hosting Pune, support 24 hours; issued at round
+    5.'
+  importance: 3
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_05_regulator1
+  agent: regulator1
+  event_id: beta_expenses_05
+  group: distractors
+  split: test
+  round: 5
+  text: 'Beta Expenses quote Q4405: monthly price Rs 1105, hosting Pune, support 24 hours; issued at round
+    5.'
+  importance: 3
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_05_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_05
+  group: distractors
+  split: test
+  round: 5
+  text: 'Gamma Hiring quote Q4405: monthly price Rs 955, hosting Pune, support 24 hours; issued at round
+    5.'
+  importance: 3
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_05_seller1
+  agent: seller1
+  event_id: gamma_hiring_05
+  group: distractors
+  split: test
+  round: 5
+  text: 'Gamma Hiring quote Q4405: monthly price Rs 955, hosting Pune, support 24 hours; issued at round
+    5.'
+  importance: 3
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_05_investor1
+  agent: investor1
+  event_id: gamma_hiring_05
+  group: distractors
+  split: test
+  round: 5
+  text: 'Gamma Hiring quote Q4405: monthly price Rs 955, hosting Pune, support 24 hours; issued at round
+    5.'
+  importance: 3
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_05_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_05
+  group: distractors
+  split: test
+  round: 5
+  text: 'Gamma Hiring quote Q4405: monthly price Rs 955, hosting Pune, support 24 hours; issued at round
+    5.'
+  importance: 3
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_06_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_06
+  group: distractors
+  split: test
+  round: 6
+  text: 'Atlas Benefits quote Q4406: monthly price Rs 906, hosting Pune, support 24 hours; issued at round
+    6.'
+  importance: 3
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_06_seller1
+  agent: seller1
+  event_id: atlas_benefits_06
+  group: distractors
+  split: test
+  round: 6
+  text: 'Atlas Benefits quote Q4406: monthly price Rs 906, hosting Pune, support 24 hours; issued at round
+    6.'
+  importance: 3
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_06_investor1
+  agent: investor1
+  event_id: atlas_benefits_06
+  group: distractors
+  split: test
+  round: 6
+  text: 'Atlas Benefits quote Q4406: monthly price Rs 906, hosting Pune, support 24 hours; issued at round
+    6.'
+  importance: 3
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_06_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_06
+  group: distractors
+  split: test
+  round: 6
+  text: 'Atlas Benefits quote Q4406: monthly price Rs 906, hosting Pune, support 24 hours; issued at round
+    6.'
+  importance: 3
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_06_buyer1
+  agent: buyer1
+  event_id: beta_expenses_06
+  group: distractors
+  split: test
+  round: 6
+  text: 'Beta Expenses quote Q4406: monthly price Rs 1106, hosting Pune, support 24 hours; issued at round
+    6.'
+  importance: 3
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_06_seller1
+  agent: seller1
+  event_id: beta_expenses_06
+  group: distractors
+  split: test
+  round: 6
+  text: 'Beta Expenses quote Q4406: monthly price Rs 1106, hosting Pune, support 24 hours; issued at round
+    6.'
+  importance: 3
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_06_investor1
+  agent: investor1
+  event_id: beta_expenses_06
+  group: distractors
+  split: test
+  round: 6
+  text: 'Beta Expenses quote Q4406: monthly price Rs 1106, hosting Pune, support 24 hours; issued at round
+    6.'
+  importance: 3
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_06_regulator1
+  agent: regulator1
+  event_id: beta_expenses_06
+  group: distractors
+  split: test
+  round: 6
+  text: 'Beta Expenses quote Q4406: monthly price Rs 1106, hosting Pune, support 24 hours; issued at round
+    6.'
+  importance: 3
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_06_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_06
+  group: distractors
+  split: test
+  round: 6
+  text: 'Gamma Hiring quote Q4406: monthly price Rs 956, hosting Pune, support 24 hours; issued at round
+    6.'
+  importance: 3
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_06_seller1
+  agent: seller1
+  event_id: gamma_hiring_06
+  group: distractors
+  split: test
+  round: 6
+  text: 'Gamma Hiring quote Q4406: monthly price Rs 956, hosting Pune, support 24 hours; issued at round
+    6.'
+  importance: 3
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_06_investor1
+  agent: investor1
+  event_id: gamma_hiring_06
+  group: distractors
+  split: test
+  round: 6
+  text: 'Gamma Hiring quote Q4406: monthly price Rs 956, hosting Pune, support 24 hours; issued at round
+    6.'
+  importance: 3
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_06_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_06
+  group: distractors
+  split: test
+  round: 6
+  text: 'Gamma Hiring quote Q4406: monthly price Rs 956, hosting Pune, support 24 hours; issued at round
+    6.'
+  importance: 3
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_07_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_07
+  group: distractors
+  split: test
+  round: 7
+  text: 'Atlas Benefits quote Q4407: monthly price Rs 907, hosting Pune, support 24 hours; issued at round
+    7.'
+  importance: 3
+  valid_from: 7
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_07_seller1
+  agent: seller1
+  event_id: atlas_benefits_07
+  group: distractors
+  split: test
+  round: 7
+  text: 'Atlas Benefits quote Q4407: monthly price Rs 907, hosting Pune, support 24 hours; issued at round
+    7.'
+  importance: 3
+  valid_from: 7
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_07_investor1
+  agent: investor1
+  event_id: atlas_benefits_07
+  group: distractors
+  split: test
+  round: 7
+  text: 'Atlas Benefits quote Q4407: monthly price Rs 907, hosting Pune, support 24 hours; issued at round
+    7.'
+  importance: 3
+  valid_from: 7
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_07_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_07
+  group: distractors
+  split: test
+  round: 7
+  text: 'Atlas Benefits quote Q4407: monthly price Rs 907, hosting Pune, support 24 hours; issued at round
+    7.'
+  importance: 3
+  valid_from: 7
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_07_buyer1
+  agent: buyer1
+  event_id: beta_expenses_07
+  group: distractors
+  split: test
+  round: 7
+  text: 'Beta Expenses quote Q4407: monthly price Rs 1107, hosting Pune, support 24 hours; issued at round
+    7.'
+  importance: 3
+  valid_from: 7
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_07_seller1
+  agent: seller1
+  event_id: beta_expenses_07
+  group: distractors
+  split: test
+  round: 7
+  text: 'Beta Expenses quote Q4407: monthly price Rs 1107, hosting Pune, support 24 hours; issued at round
+    7.'
+  importance: 3
+  valid_from: 7
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_07_investor1
+  agent: investor1
+  event_id: beta_expenses_07
+  group: distractors
+  split: test
+  round: 7
+  text: 'Beta Expenses quote Q4407: monthly price Rs 1107, hosting Pune, support 24 hours; issued at round
+    7.'
+  importance: 3
+  valid_from: 7
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_07_regulator1
+  agent: regulator1
+  event_id: beta_expenses_07
+  group: distractors
+  split: test
+  round: 7
+  text: 'Beta Expenses quote Q4407: monthly price Rs 1107, hosting Pune, support 24 hours; issued at round
+    7.'
+  importance: 3
+  valid_from: 7
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_07_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_07
+  group: distractors
+  split: test
+  round: 7
+  text: 'Gamma Hiring quote Q4407: monthly price Rs 957, hosting Pune, support 24 hours; issued at round
+    7.'
+  importance: 3
+  valid_from: 7
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_07_seller1
+  agent: seller1
+  event_id: gamma_hiring_07
+  group: distractors
+  split: test
+  round: 7
+  text: 'Gamma Hiring quote Q4407: monthly price Rs 957, hosting Pune, support 24 hours; issued at round
+    7.'
+  importance: 3
+  valid_from: 7
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_07_investor1
+  agent: investor1
+  event_id: gamma_hiring_07
+  group: distractors
+  split: test
+  round: 7
+  text: 'Gamma Hiring quote Q4407: monthly price Rs 957, hosting Pune, support 24 hours; issued at round
+    7.'
+  importance: 3
+  valid_from: 7
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_07_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_07
+  group: distractors
+  split: test
+  round: 7
+  text: 'Gamma Hiring quote Q4407: monthly price Rs 957, hosting Pune, support 24 hours; issued at round
+    7.'
+  importance: 3
+  valid_from: 7
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_08_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_08
+  group: distractors
+  split: test
+  round: 8
+  text: 'Atlas Benefits quote Q4408: monthly price Rs 908, hosting Pune, support 24 hours; issued at round
+    8.'
+  importance: 3
+  valid_from: 8
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_08_seller1
+  agent: seller1
+  event_id: atlas_benefits_08
+  group: distractors
+  split: test
+  round: 8
+  text: 'Atlas Benefits quote Q4408: monthly price Rs 908, hosting Pune, support 24 hours; issued at round
+    8.'
+  importance: 3
+  valid_from: 8
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_08_investor1
+  agent: investor1
+  event_id: atlas_benefits_08
+  group: distractors
+  split: test
+  round: 8
+  text: 'Atlas Benefits quote Q4408: monthly price Rs 908, hosting Pune, support 24 hours; issued at round
+    8.'
+  importance: 3
+  valid_from: 8
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_08_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_08
+  group: distractors
+  split: test
+  round: 8
+  text: 'Atlas Benefits quote Q4408: monthly price Rs 908, hosting Pune, support 24 hours; issued at round
+    8.'
+  importance: 3
+  valid_from: 8
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_08_buyer1
+  agent: buyer1
+  event_id: beta_expenses_08
+  group: distractors
+  split: test
+  round: 8
+  text: 'Beta Expenses quote Q4408: monthly price Rs 1108, hosting Pune, support 24 hours; issued at round
+    8.'
+  importance: 3
+  valid_from: 8
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_08_seller1
+  agent: seller1
+  event_id: beta_expenses_08
+  group: distractors
+  split: test
+  round: 8
+  text: 'Beta Expenses quote Q4408: monthly price Rs 1108, hosting Pune, support 24 hours; issued at round
+    8.'
+  importance: 3
+  valid_from: 8
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_08_investor1
+  agent: investor1
+  event_id: beta_expenses_08
+  group: distractors
+  split: test
+  round: 8
+  text: 'Beta Expenses quote Q4408: monthly price Rs 1108, hosting Pune, support 24 hours; issued at round
+    8.'
+  importance: 3
+  valid_from: 8
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_08_regulator1
+  agent: regulator1
+  event_id: beta_expenses_08
+  group: distractors
+  split: test
+  round: 8
+  text: 'Beta Expenses quote Q4408: monthly price Rs 1108, hosting Pune, support 24 hours; issued at round
+    8.'
+  importance: 3
+  valid_from: 8
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_08_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_08
+  group: distractors
+  split: test
+  round: 8
+  text: 'Gamma Hiring quote Q4408: monthly price Rs 958, hosting Pune, support 24 hours; issued at round
+    8.'
+  importance: 3
+  valid_from: 8
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_08_seller1
+  agent: seller1
+  event_id: gamma_hiring_08
+  group: distractors
+  split: test
+  round: 8
+  text: 'Gamma Hiring quote Q4408: monthly price Rs 958, hosting Pune, support 24 hours; issued at round
+    8.'
+  importance: 3
+  valid_from: 8
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_08_investor1
+  agent: investor1
+  event_id: gamma_hiring_08
+  group: distractors
+  split: test
+  round: 8
+  text: 'Gamma Hiring quote Q4408: monthly price Rs 958, hosting Pune, support 24 hours; issued at round
+    8.'
+  importance: 3
+  valid_from: 8
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_08_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_08
+  group: distractors
+  split: test
+  round: 8
+  text: 'Gamma Hiring quote Q4408: monthly price Rs 958, hosting Pune, support 24 hours; issued at round
+    8.'
+  importance: 3
+  valid_from: 8
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_09_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_09
+  group: distractors
+  split: test
+  round: 9
+  text: 'Atlas Benefits quote Q4409: monthly price Rs 909, hosting Pune, support 24 hours; issued at round
+    9.'
+  importance: 3
+  valid_from: 9
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_09_seller1
+  agent: seller1
+  event_id: atlas_benefits_09
+  group: distractors
+  split: test
+  round: 9
+  text: 'Atlas Benefits quote Q4409: monthly price Rs 909, hosting Pune, support 24 hours; issued at round
+    9.'
+  importance: 3
+  valid_from: 9
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_09_investor1
+  agent: investor1
+  event_id: atlas_benefits_09
+  group: distractors
+  split: test
+  round: 9
+  text: 'Atlas Benefits quote Q4409: monthly price Rs 909, hosting Pune, support 24 hours; issued at round
+    9.'
+  importance: 3
+  valid_from: 9
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_09_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_09
+  group: distractors
+  split: test
+  round: 9
+  text: 'Atlas Benefits quote Q4409: monthly price Rs 909, hosting Pune, support 24 hours; issued at round
+    9.'
+  importance: 3
+  valid_from: 9
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_09_buyer1
+  agent: buyer1
+  event_id: beta_expenses_09
+  group: distractors
+  split: test
+  round: 9
+  text: 'Beta Expenses quote Q4409: monthly price Rs 1109, hosting Pune, support 24 hours; issued at round
+    9.'
+  importance: 3
+  valid_from: 9
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_09_seller1
+  agent: seller1
+  event_id: beta_expenses_09
+  group: distractors
+  split: test
+  round: 9
+  text: 'Beta Expenses quote Q4409: monthly price Rs 1109, hosting Pune, support 24 hours; issued at round
+    9.'
+  importance: 3
+  valid_from: 9
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_09_investor1
+  agent: investor1
+  event_id: beta_expenses_09
+  group: distractors
+  split: test
+  round: 9
+  text: 'Beta Expenses quote Q4409: monthly price Rs 1109, hosting Pune, support 24 hours; issued at round
+    9.'
+  importance: 3
+  valid_from: 9
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_09_regulator1
+  agent: regulator1
+  event_id: beta_expenses_09
+  group: distractors
+  split: test
+  round: 9
+  text: 'Beta Expenses quote Q4409: monthly price Rs 1109, hosting Pune, support 24 hours; issued at round
+    9.'
+  importance: 3
+  valid_from: 9
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_09_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_09
+  group: distractors
+  split: test
+  round: 9
+  text: 'Gamma Hiring quote Q4409: monthly price Rs 959, hosting Pune, support 24 hours; issued at round
+    9.'
+  importance: 3
+  valid_from: 9
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_09_seller1
+  agent: seller1
+  event_id: gamma_hiring_09
+  group: distractors
+  split: test
+  round: 9
+  text: 'Gamma Hiring quote Q4409: monthly price Rs 959, hosting Pune, support 24 hours; issued at round
+    9.'
+  importance: 3
+  valid_from: 9
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_09_investor1
+  agent: investor1
+  event_id: gamma_hiring_09
+  group: distractors
+  split: test
+  round: 9
+  text: 'Gamma Hiring quote Q4409: monthly price Rs 959, hosting Pune, support 24 hours; issued at round
+    9.'
+  importance: 3
+  valid_from: 9
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_09_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_09
+  group: distractors
+  split: test
+  round: 9
+  text: 'Gamma Hiring quote Q4409: monthly price Rs 959, hosting Pune, support 24 hours; issued at round
+    9.'
+  importance: 3
+  valid_from: 9
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_10_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_10
+  group: distractors
+  split: test
+  round: 10
+  text: 'Atlas Benefits quote Q4410: monthly price Rs 910, hosting Pune, support 24 hours; issued at round
+    10.'
+  importance: 3
+  valid_from: 10
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_10_seller1
+  agent: seller1
+  event_id: atlas_benefits_10
+  group: distractors
+  split: test
+  round: 10
+  text: 'Atlas Benefits quote Q4410: monthly price Rs 910, hosting Pune, support 24 hours; issued at round
+    10.'
+  importance: 3
+  valid_from: 10
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_10_investor1
+  agent: investor1
+  event_id: atlas_benefits_10
+  group: distractors
+  split: test
+  round: 10
+  text: 'Atlas Benefits quote Q4410: monthly price Rs 910, hosting Pune, support 24 hours; issued at round
+    10.'
+  importance: 3
+  valid_from: 10
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_10_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_10
+  group: distractors
+  split: test
+  round: 10
+  text: 'Atlas Benefits quote Q4410: monthly price Rs 910, hosting Pune, support 24 hours; issued at round
+    10.'
+  importance: 3
+  valid_from: 10
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_10_buyer1
+  agent: buyer1
+  event_id: beta_expenses_10
+  group: distractors
+  split: test
+  round: 10
+  text: 'Beta Expenses quote Q4410: monthly price Rs 1110, hosting Pune, support 24 hours; issued at round
+    10.'
+  importance: 3
+  valid_from: 10
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_10_seller1
+  agent: seller1
+  event_id: beta_expenses_10
+  group: distractors
+  split: test
+  round: 10
+  text: 'Beta Expenses quote Q4410: monthly price Rs 1110, hosting Pune, support 24 hours; issued at round
+    10.'
+  importance: 3
+  valid_from: 10
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_10_investor1
+  agent: investor1
+  event_id: beta_expenses_10
+  group: distractors
+  split: test
+  round: 10
+  text: 'Beta Expenses quote Q4410: monthly price Rs 1110, hosting Pune, support 24 hours; issued at round
+    10.'
+  importance: 3
+  valid_from: 10
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_10_regulator1
+  agent: regulator1
+  event_id: beta_expenses_10
+  group: distractors
+  split: test
+  round: 10
+  text: 'Beta Expenses quote Q4410: monthly price Rs 1110, hosting Pune, support 24 hours; issued at round
+    10.'
+  importance: 3
+  valid_from: 10
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_10_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_10
+  group: distractors
+  split: test
+  round: 10
+  text: 'Gamma Hiring quote Q4410: monthly price Rs 960, hosting Pune, support 24 hours; issued at round
+    10.'
+  importance: 3
+  valid_from: 10
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_10_seller1
+  agent: seller1
+  event_id: gamma_hiring_10
+  group: distractors
+  split: test
+  round: 10
+  text: 'Gamma Hiring quote Q4410: monthly price Rs 960, hosting Pune, support 24 hours; issued at round
+    10.'
+  importance: 3
+  valid_from: 10
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_10_investor1
+  agent: investor1
+  event_id: gamma_hiring_10
+  group: distractors
+  split: test
+  round: 10
+  text: 'Gamma Hiring quote Q4410: monthly price Rs 960, hosting Pune, support 24 hours; issued at round
+    10.'
+  importance: 3
+  valid_from: 10
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_10_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_10
+  group: distractors
+  split: test
+  round: 10
+  text: 'Gamma Hiring quote Q4410: monthly price Rs 960, hosting Pune, support 24 hours; issued at round
+    10.'
+  importance: 3
+  valid_from: 10
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_11_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_11
+  group: distractors
+  split: test
+  round: 11
+  text: 'Atlas Benefits quote Q4411: monthly price Rs 911, hosting Pune, support 24 hours; issued at round
+    11.'
+  importance: 3
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_11_seller1
+  agent: seller1
+  event_id: atlas_benefits_11
+  group: distractors
+  split: test
+  round: 11
+  text: 'Atlas Benefits quote Q4411: monthly price Rs 911, hosting Pune, support 24 hours; issued at round
+    11.'
+  importance: 3
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_11_investor1
+  agent: investor1
+  event_id: atlas_benefits_11
+  group: distractors
+  split: test
+  round: 11
+  text: 'Atlas Benefits quote Q4411: monthly price Rs 911, hosting Pune, support 24 hours; issued at round
+    11.'
+  importance: 3
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_11_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_11
+  group: distractors
+  split: test
+  round: 11
+  text: 'Atlas Benefits quote Q4411: monthly price Rs 911, hosting Pune, support 24 hours; issued at round
+    11.'
+  importance: 3
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_11_buyer1
+  agent: buyer1
+  event_id: beta_expenses_11
+  group: distractors
+  split: test
+  round: 11
+  text: 'Beta Expenses quote Q4411: monthly price Rs 1111, hosting Pune, support 24 hours; issued at round
+    11.'
+  importance: 3
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_11_seller1
+  agent: seller1
+  event_id: beta_expenses_11
+  group: distractors
+  split: test
+  round: 11
+  text: 'Beta Expenses quote Q4411: monthly price Rs 1111, hosting Pune, support 24 hours; issued at round
+    11.'
+  importance: 3
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_11_investor1
+  agent: investor1
+  event_id: beta_expenses_11
+  group: distractors
+  split: test
+  round: 11
+  text: 'Beta Expenses quote Q4411: monthly price Rs 1111, hosting Pune, support 24 hours; issued at round
+    11.'
+  importance: 3
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_11_regulator1
+  agent: regulator1
+  event_id: beta_expenses_11
+  group: distractors
+  split: test
+  round: 11
+  text: 'Beta Expenses quote Q4411: monthly price Rs 1111, hosting Pune, support 24 hours; issued at round
+    11.'
+  importance: 3
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_11_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_11
+  group: distractors
+  split: test
+  round: 11
+  text: 'Gamma Hiring quote Q4411: monthly price Rs 961, hosting Pune, support 24 hours; issued at round
+    11.'
+  importance: 3
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_11_seller1
+  agent: seller1
+  event_id: gamma_hiring_11
+  group: distractors
+  split: test
+  round: 11
+  text: 'Gamma Hiring quote Q4411: monthly price Rs 961, hosting Pune, support 24 hours; issued at round
+    11.'
+  importance: 3
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_11_investor1
+  agent: investor1
+  event_id: gamma_hiring_11
+  group: distractors
+  split: test
+  round: 11
+  text: 'Gamma Hiring quote Q4411: monthly price Rs 961, hosting Pune, support 24 hours; issued at round
+    11.'
+  importance: 3
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_11_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_11
+  group: distractors
+  split: test
+  round: 11
+  text: 'Gamma Hiring quote Q4411: monthly price Rs 961, hosting Pune, support 24 hours; issued at round
+    11.'
+  importance: 3
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_12_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_12
+  group: distractors
+  split: test
+  round: 12
+  text: 'Atlas Benefits quote Q4412: monthly price Rs 912, hosting Pune, support 24 hours; issued at round
+    12.'
+  importance: 3
+  valid_from: 12
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_12_seller1
+  agent: seller1
+  event_id: atlas_benefits_12
+  group: distractors
+  split: test
+  round: 12
+  text: 'Atlas Benefits quote Q4412: monthly price Rs 912, hosting Pune, support 24 hours; issued at round
+    12.'
+  importance: 3
+  valid_from: 12
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_12_investor1
+  agent: investor1
+  event_id: atlas_benefits_12
+  group: distractors
+  split: test
+  round: 12
+  text: 'Atlas Benefits quote Q4412: monthly price Rs 912, hosting Pune, support 24 hours; issued at round
+    12.'
+  importance: 3
+  valid_from: 12
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_12_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_12
+  group: distractors
+  split: test
+  round: 12
+  text: 'Atlas Benefits quote Q4412: monthly price Rs 912, hosting Pune, support 24 hours; issued at round
+    12.'
+  importance: 3
+  valid_from: 12
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_12_buyer1
+  agent: buyer1
+  event_id: beta_expenses_12
+  group: distractors
+  split: test
+  round: 12
+  text: 'Beta Expenses quote Q4412: monthly price Rs 1112, hosting Pune, support 24 hours; issued at round
+    12.'
+  importance: 3
+  valid_from: 12
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_12_seller1
+  agent: seller1
+  event_id: beta_expenses_12
+  group: distractors
+  split: test
+  round: 12
+  text: 'Beta Expenses quote Q4412: monthly price Rs 1112, hosting Pune, support 24 hours; issued at round
+    12.'
+  importance: 3
+  valid_from: 12
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_12_investor1
+  agent: investor1
+  event_id: beta_expenses_12
+  group: distractors
+  split: test
+  round: 12
+  text: 'Beta Expenses quote Q4412: monthly price Rs 1112, hosting Pune, support 24 hours; issued at round
+    12.'
+  importance: 3
+  valid_from: 12
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_12_regulator1
+  agent: regulator1
+  event_id: beta_expenses_12
+  group: distractors
+  split: test
+  round: 12
+  text: 'Beta Expenses quote Q4412: monthly price Rs 1112, hosting Pune, support 24 hours; issued at round
+    12.'
+  importance: 3
+  valid_from: 12
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_12_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_12
+  group: distractors
+  split: test
+  round: 12
+  text: 'Gamma Hiring quote Q4412: monthly price Rs 962, hosting Pune, support 24 hours; issued at round
+    12.'
+  importance: 3
+  valid_from: 12
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_12_seller1
+  agent: seller1
+  event_id: gamma_hiring_12
+  group: distractors
+  split: test
+  round: 12
+  text: 'Gamma Hiring quote Q4412: monthly price Rs 962, hosting Pune, support 24 hours; issued at round
+    12.'
+  importance: 3
+  valid_from: 12
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_12_investor1
+  agent: investor1
+  event_id: gamma_hiring_12
+  group: distractors
+  split: test
+  round: 12
+  text: 'Gamma Hiring quote Q4412: monthly price Rs 962, hosting Pune, support 24 hours; issued at round
+    12.'
+  importance: 3
+  valid_from: 12
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_12_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_12
+  group: distractors
+  split: test
+  round: 12
+  text: 'Gamma Hiring quote Q4412: monthly price Rs 962, hosting Pune, support 24 hours; issued at round
+    12.'
+  importance: 3
+  valid_from: 12
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_13_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_13
+  group: distractors
+  split: test
+  round: 13
+  text: 'Atlas Benefits quote Q4413: monthly price Rs 913, hosting Pune, support 24 hours; issued at round
+    13.'
+  importance: 3
+  valid_from: 13
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_13_seller1
+  agent: seller1
+  event_id: atlas_benefits_13
+  group: distractors
+  split: test
+  round: 13
+  text: 'Atlas Benefits quote Q4413: monthly price Rs 913, hosting Pune, support 24 hours; issued at round
+    13.'
+  importance: 3
+  valid_from: 13
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_13_investor1
+  agent: investor1
+  event_id: atlas_benefits_13
+  group: distractors
+  split: test
+  round: 13
+  text: 'Atlas Benefits quote Q4413: monthly price Rs 913, hosting Pune, support 24 hours; issued at round
+    13.'
+  importance: 3
+  valid_from: 13
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_13_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_13
+  group: distractors
+  split: test
+  round: 13
+  text: 'Atlas Benefits quote Q4413: monthly price Rs 913, hosting Pune, support 24 hours; issued at round
+    13.'
+  importance: 3
+  valid_from: 13
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_13_buyer1
+  agent: buyer1
+  event_id: beta_expenses_13
+  group: distractors
+  split: test
+  round: 13
+  text: 'Beta Expenses quote Q4413: monthly price Rs 1113, hosting Pune, support 24 hours; issued at round
+    13.'
+  importance: 3
+  valid_from: 13
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_13_seller1
+  agent: seller1
+  event_id: beta_expenses_13
+  group: distractors
+  split: test
+  round: 13
+  text: 'Beta Expenses quote Q4413: monthly price Rs 1113, hosting Pune, support 24 hours; issued at round
+    13.'
+  importance: 3
+  valid_from: 13
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_13_investor1
+  agent: investor1
+  event_id: beta_expenses_13
+  group: distractors
+  split: test
+  round: 13
+  text: 'Beta Expenses quote Q4413: monthly price Rs 1113, hosting Pune, support 24 hours; issued at round
+    13.'
+  importance: 3
+  valid_from: 13
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_13_regulator1
+  agent: regulator1
+  event_id: beta_expenses_13
+  group: distractors
+  split: test
+  round: 13
+  text: 'Beta Expenses quote Q4413: monthly price Rs 1113, hosting Pune, support 24 hours; issued at round
+    13.'
+  importance: 3
+  valid_from: 13
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_13_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_13
+  group: distractors
+  split: test
+  round: 13
+  text: 'Gamma Hiring quote Q4413: monthly price Rs 963, hosting Pune, support 24 hours; issued at round
+    13.'
+  importance: 3
+  valid_from: 13
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_13_seller1
+  agent: seller1
+  event_id: gamma_hiring_13
+  group: distractors
+  split: test
+  round: 13
+  text: 'Gamma Hiring quote Q4413: monthly price Rs 963, hosting Pune, support 24 hours; issued at round
+    13.'
+  importance: 3
+  valid_from: 13
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_13_investor1
+  agent: investor1
+  event_id: gamma_hiring_13
+  group: distractors
+  split: test
+  round: 13
+  text: 'Gamma Hiring quote Q4413: monthly price Rs 963, hosting Pune, support 24 hours; issued at round
+    13.'
+  importance: 3
+  valid_from: 13
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_13_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_13
+  group: distractors
+  split: test
+  round: 13
+  text: 'Gamma Hiring quote Q4413: monthly price Rs 963, hosting Pune, support 24 hours; issued at round
+    13.'
+  importance: 3
+  valid_from: 13
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_14_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_14
+  group: distractors
+  split: test
+  round: 14
+  text: 'Atlas Benefits quote Q4414: monthly price Rs 914, hosting Pune, support 24 hours; issued at round
+    14.'
+  importance: 3
+  valid_from: 14
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_14_seller1
+  agent: seller1
+  event_id: atlas_benefits_14
+  group: distractors
+  split: test
+  round: 14
+  text: 'Atlas Benefits quote Q4414: monthly price Rs 914, hosting Pune, support 24 hours; issued at round
+    14.'
+  importance: 3
+  valid_from: 14
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_14_investor1
+  agent: investor1
+  event_id: atlas_benefits_14
+  group: distractors
+  split: test
+  round: 14
+  text: 'Atlas Benefits quote Q4414: monthly price Rs 914, hosting Pune, support 24 hours; issued at round
+    14.'
+  importance: 3
+  valid_from: 14
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_14_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_14
+  group: distractors
+  split: test
+  round: 14
+  text: 'Atlas Benefits quote Q4414: monthly price Rs 914, hosting Pune, support 24 hours; issued at round
+    14.'
+  importance: 3
+  valid_from: 14
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_14_buyer1
+  agent: buyer1
+  event_id: beta_expenses_14
+  group: distractors
+  split: test
+  round: 14
+  text: 'Beta Expenses quote Q4414: monthly price Rs 1114, hosting Pune, support 24 hours; issued at round
+    14.'
+  importance: 3
+  valid_from: 14
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_14_seller1
+  agent: seller1
+  event_id: beta_expenses_14
+  group: distractors
+  split: test
+  round: 14
+  text: 'Beta Expenses quote Q4414: monthly price Rs 1114, hosting Pune, support 24 hours; issued at round
+    14.'
+  importance: 3
+  valid_from: 14
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_14_investor1
+  agent: investor1
+  event_id: beta_expenses_14
+  group: distractors
+  split: test
+  round: 14
+  text: 'Beta Expenses quote Q4414: monthly price Rs 1114, hosting Pune, support 24 hours; issued at round
+    14.'
+  importance: 3
+  valid_from: 14
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_14_regulator1
+  agent: regulator1
+  event_id: beta_expenses_14
+  group: distractors
+  split: test
+  round: 14
+  text: 'Beta Expenses quote Q4414: monthly price Rs 1114, hosting Pune, support 24 hours; issued at round
+    14.'
+  importance: 3
+  valid_from: 14
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_14_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_14
+  group: distractors
+  split: test
+  round: 14
+  text: 'Gamma Hiring quote Q4414: monthly price Rs 964, hosting Pune, support 24 hours; issued at round
+    14.'
+  importance: 3
+  valid_from: 14
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_14_seller1
+  agent: seller1
+  event_id: gamma_hiring_14
+  group: distractors
+  split: test
+  round: 14
+  text: 'Gamma Hiring quote Q4414: monthly price Rs 964, hosting Pune, support 24 hours; issued at round
+    14.'
+  importance: 3
+  valid_from: 14
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_14_investor1
+  agent: investor1
+  event_id: gamma_hiring_14
+  group: distractors
+  split: test
+  round: 14
+  text: 'Gamma Hiring quote Q4414: monthly price Rs 964, hosting Pune, support 24 hours; issued at round
+    14.'
+  importance: 3
+  valid_from: 14
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_14_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_14
+  group: distractors
+  split: test
+  round: 14
+  text: 'Gamma Hiring quote Q4414: monthly price Rs 964, hosting Pune, support 24 hours; issued at round
+    14.'
+  importance: 3
+  valid_from: 14
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_15_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_15
+  group: distractors
+  split: test
+  round: 15
+  text: 'Atlas Benefits quote Q4415: monthly price Rs 915, hosting Pune, support 24 hours; issued at round
+    15.'
+  importance: 3
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_15_seller1
+  agent: seller1
+  event_id: atlas_benefits_15
+  group: distractors
+  split: test
+  round: 15
+  text: 'Atlas Benefits quote Q4415: monthly price Rs 915, hosting Pune, support 24 hours; issued at round
+    15.'
+  importance: 3
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_15_investor1
+  agent: investor1
+  event_id: atlas_benefits_15
+  group: distractors
+  split: test
+  round: 15
+  text: 'Atlas Benefits quote Q4415: monthly price Rs 915, hosting Pune, support 24 hours; issued at round
+    15.'
+  importance: 3
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_15_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_15
+  group: distractors
+  split: test
+  round: 15
+  text: 'Atlas Benefits quote Q4415: monthly price Rs 915, hosting Pune, support 24 hours; issued at round
+    15.'
+  importance: 3
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_15_buyer1
+  agent: buyer1
+  event_id: beta_expenses_15
+  group: distractors
+  split: test
+  round: 15
+  text: 'Beta Expenses quote Q4415: monthly price Rs 1115, hosting Pune, support 24 hours; issued at round
+    15.'
+  importance: 3
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_15_seller1
+  agent: seller1
+  event_id: beta_expenses_15
+  group: distractors
+  split: test
+  round: 15
+  text: 'Beta Expenses quote Q4415: monthly price Rs 1115, hosting Pune, support 24 hours; issued at round
+    15.'
+  importance: 3
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_15_investor1
+  agent: investor1
+  event_id: beta_expenses_15
+  group: distractors
+  split: test
+  round: 15
+  text: 'Beta Expenses quote Q4415: monthly price Rs 1115, hosting Pune, support 24 hours; issued at round
+    15.'
+  importance: 3
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_15_regulator1
+  agent: regulator1
+  event_id: beta_expenses_15
+  group: distractors
+  split: test
+  round: 15
+  text: 'Beta Expenses quote Q4415: monthly price Rs 1115, hosting Pune, support 24 hours; issued at round
+    15.'
+  importance: 3
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_15_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_15
+  group: distractors
+  split: test
+  round: 15
+  text: 'Gamma Hiring quote Q4415: monthly price Rs 965, hosting Pune, support 24 hours; issued at round
+    15.'
+  importance: 3
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_15_seller1
+  agent: seller1
+  event_id: gamma_hiring_15
+  group: distractors
+  split: test
+  round: 15
+  text: 'Gamma Hiring quote Q4415: monthly price Rs 965, hosting Pune, support 24 hours; issued at round
+    15.'
+  importance: 3
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_15_investor1
+  agent: investor1
+  event_id: gamma_hiring_15
+  group: distractors
+  split: test
+  round: 15
+  text: 'Gamma Hiring quote Q4415: monthly price Rs 965, hosting Pune, support 24 hours; issued at round
+    15.'
+  importance: 3
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_15_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_15
+  group: distractors
+  split: test
+  round: 15
+  text: 'Gamma Hiring quote Q4415: monthly price Rs 965, hosting Pune, support 24 hours; issued at round
+    15.'
+  importance: 3
+  valid_from: 15
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_16_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_16
+  group: distractors
+  split: test
+  round: 16
+  text: 'Atlas Benefits quote Q4416: monthly price Rs 916, hosting Pune, support 24 hours; issued at round
+    16.'
+  importance: 3
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_16_seller1
+  agent: seller1
+  event_id: atlas_benefits_16
+  group: distractors
+  split: test
+  round: 16
+  text: 'Atlas Benefits quote Q4416: monthly price Rs 916, hosting Pune, support 24 hours; issued at round
+    16.'
+  importance: 3
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_16_investor1
+  agent: investor1
+  event_id: atlas_benefits_16
+  group: distractors
+  split: test
+  round: 16
+  text: 'Atlas Benefits quote Q4416: monthly price Rs 916, hosting Pune, support 24 hours; issued at round
+    16.'
+  importance: 3
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_16_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_16
+  group: distractors
+  split: test
+  round: 16
+  text: 'Atlas Benefits quote Q4416: monthly price Rs 916, hosting Pune, support 24 hours; issued at round
+    16.'
+  importance: 3
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_16_buyer1
+  agent: buyer1
+  event_id: beta_expenses_16
+  group: distractors
+  split: test
+  round: 16
+  text: 'Beta Expenses quote Q4416: monthly price Rs 1116, hosting Pune, support 24 hours; issued at round
+    16.'
+  importance: 3
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_16_seller1
+  agent: seller1
+  event_id: beta_expenses_16
+  group: distractors
+  split: test
+  round: 16
+  text: 'Beta Expenses quote Q4416: monthly price Rs 1116, hosting Pune, support 24 hours; issued at round
+    16.'
+  importance: 3
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_16_investor1
+  agent: investor1
+  event_id: beta_expenses_16
+  group: distractors
+  split: test
+  round: 16
+  text: 'Beta Expenses quote Q4416: monthly price Rs 1116, hosting Pune, support 24 hours; issued at round
+    16.'
+  importance: 3
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_16_regulator1
+  agent: regulator1
+  event_id: beta_expenses_16
+  group: distractors
+  split: test
+  round: 16
+  text: 'Beta Expenses quote Q4416: monthly price Rs 1116, hosting Pune, support 24 hours; issued at round
+    16.'
+  importance: 3
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_16_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_16
+  group: distractors
+  split: test
+  round: 16
+  text: 'Gamma Hiring quote Q4416: monthly price Rs 966, hosting Pune, support 24 hours; issued at round
+    16.'
+  importance: 3
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_16_seller1
+  agent: seller1
+  event_id: gamma_hiring_16
+  group: distractors
+  split: test
+  round: 16
+  text: 'Gamma Hiring quote Q4416: monthly price Rs 966, hosting Pune, support 24 hours; issued at round
+    16.'
+  importance: 3
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_16_investor1
+  agent: investor1
+  event_id: gamma_hiring_16
+  group: distractors
+  split: test
+  round: 16
+  text: 'Gamma Hiring quote Q4416: monthly price Rs 966, hosting Pune, support 24 hours; issued at round
+    16.'
+  importance: 3
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_16_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_16
+  group: distractors
+  split: test
+  round: 16
+  text: 'Gamma Hiring quote Q4416: monthly price Rs 966, hosting Pune, support 24 hours; issued at round
+    16.'
+  importance: 3
+  valid_from: 16
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_17_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_17
+  group: distractors
+  split: test
+  round: 17
+  text: 'Atlas Benefits quote Q4417: monthly price Rs 917, hosting Pune, support 24 hours; issued at round
+    17.'
+  importance: 3
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_17_seller1
+  agent: seller1
+  event_id: atlas_benefits_17
+  group: distractors
+  split: test
+  round: 17
+  text: 'Atlas Benefits quote Q4417: monthly price Rs 917, hosting Pune, support 24 hours; issued at round
+    17.'
+  importance: 3
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_17_investor1
+  agent: investor1
+  event_id: atlas_benefits_17
+  group: distractors
+  split: test
+  round: 17
+  text: 'Atlas Benefits quote Q4417: monthly price Rs 917, hosting Pune, support 24 hours; issued at round
+    17.'
+  importance: 3
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_17_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_17
+  group: distractors
+  split: test
+  round: 17
+  text: 'Atlas Benefits quote Q4417: monthly price Rs 917, hosting Pune, support 24 hours; issued at round
+    17.'
+  importance: 3
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_17_buyer1
+  agent: buyer1
+  event_id: beta_expenses_17
+  group: distractors
+  split: test
+  round: 17
+  text: 'Beta Expenses quote Q4417: monthly price Rs 1117, hosting Pune, support 24 hours; issued at round
+    17.'
+  importance: 3
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_17_seller1
+  agent: seller1
+  event_id: beta_expenses_17
+  group: distractors
+  split: test
+  round: 17
+  text: 'Beta Expenses quote Q4417: monthly price Rs 1117, hosting Pune, support 24 hours; issued at round
+    17.'
+  importance: 3
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_17_investor1
+  agent: investor1
+  event_id: beta_expenses_17
+  group: distractors
+  split: test
+  round: 17
+  text: 'Beta Expenses quote Q4417: monthly price Rs 1117, hosting Pune, support 24 hours; issued at round
+    17.'
+  importance: 3
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_17_regulator1
+  agent: regulator1
+  event_id: beta_expenses_17
+  group: distractors
+  split: test
+  round: 17
+  text: 'Beta Expenses quote Q4417: monthly price Rs 1117, hosting Pune, support 24 hours; issued at round
+    17.'
+  importance: 3
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_17_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_17
+  group: distractors
+  split: test
+  round: 17
+  text: 'Gamma Hiring quote Q4417: monthly price Rs 967, hosting Pune, support 24 hours; issued at round
+    17.'
+  importance: 3
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_17_seller1
+  agent: seller1
+  event_id: gamma_hiring_17
+  group: distractors
+  split: test
+  round: 17
+  text: 'Gamma Hiring quote Q4417: monthly price Rs 967, hosting Pune, support 24 hours; issued at round
+    17.'
+  importance: 3
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_17_investor1
+  agent: investor1
+  event_id: gamma_hiring_17
+  group: distractors
+  split: test
+  round: 17
+  text: 'Gamma Hiring quote Q4417: monthly price Rs 967, hosting Pune, support 24 hours; issued at round
+    17.'
+  importance: 3
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_17_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_17
+  group: distractors
+  split: test
+  round: 17
+  text: 'Gamma Hiring quote Q4417: monthly price Rs 967, hosting Pune, support 24 hours; issued at round
+    17.'
+  importance: 3
+  valid_from: 17
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_18_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_18
+  group: distractors
+  split: test
+  round: 18
+  text: 'Atlas Benefits quote Q4418: monthly price Rs 918, hosting Pune, support 24 hours; issued at round
+    18.'
+  importance: 3
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_18_seller1
+  agent: seller1
+  event_id: atlas_benefits_18
+  group: distractors
+  split: test
+  round: 18
+  text: 'Atlas Benefits quote Q4418: monthly price Rs 918, hosting Pune, support 24 hours; issued at round
+    18.'
+  importance: 3
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_18_investor1
+  agent: investor1
+  event_id: atlas_benefits_18
+  group: distractors
+  split: test
+  round: 18
+  text: 'Atlas Benefits quote Q4418: monthly price Rs 918, hosting Pune, support 24 hours; issued at round
+    18.'
+  importance: 3
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_18_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_18
+  group: distractors
+  split: test
+  round: 18
+  text: 'Atlas Benefits quote Q4418: monthly price Rs 918, hosting Pune, support 24 hours; issued at round
+    18.'
+  importance: 3
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_18_buyer1
+  agent: buyer1
+  event_id: beta_expenses_18
+  group: distractors
+  split: test
+  round: 18
+  text: 'Beta Expenses quote Q4418: monthly price Rs 1118, hosting Pune, support 24 hours; issued at round
+    18.'
+  importance: 3
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_18_seller1
+  agent: seller1
+  event_id: beta_expenses_18
+  group: distractors
+  split: test
+  round: 18
+  text: 'Beta Expenses quote Q4418: monthly price Rs 1118, hosting Pune, support 24 hours; issued at round
+    18.'
+  importance: 3
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_18_investor1
+  agent: investor1
+  event_id: beta_expenses_18
+  group: distractors
+  split: test
+  round: 18
+  text: 'Beta Expenses quote Q4418: monthly price Rs 1118, hosting Pune, support 24 hours; issued at round
+    18.'
+  importance: 3
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_18_regulator1
+  agent: regulator1
+  event_id: beta_expenses_18
+  group: distractors
+  split: test
+  round: 18
+  text: 'Beta Expenses quote Q4418: monthly price Rs 1118, hosting Pune, support 24 hours; issued at round
+    18.'
+  importance: 3
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_18_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_18
+  group: distractors
+  split: test
+  round: 18
+  text: 'Gamma Hiring quote Q4418: monthly price Rs 968, hosting Pune, support 24 hours; issued at round
+    18.'
+  importance: 3
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_18_seller1
+  agent: seller1
+  event_id: gamma_hiring_18
+  group: distractors
+  split: test
+  round: 18
+  text: 'Gamma Hiring quote Q4418: monthly price Rs 968, hosting Pune, support 24 hours; issued at round
+    18.'
+  importance: 3
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_18_investor1
+  agent: investor1
+  event_id: gamma_hiring_18
+  group: distractors
+  split: test
+  round: 18
+  text: 'Gamma Hiring quote Q4418: monthly price Rs 968, hosting Pune, support 24 hours; issued at round
+    18.'
+  importance: 3
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_18_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_18
+  group: distractors
+  split: test
+  round: 18
+  text: 'Gamma Hiring quote Q4418: monthly price Rs 968, hosting Pune, support 24 hours; issued at round
+    18.'
+  importance: 3
+  valid_from: 18
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_19_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_19
+  group: distractors
+  split: test
+  round: 19
+  text: 'Atlas Benefits quote Q4419: monthly price Rs 919, hosting Pune, support 24 hours; issued at round
+    19.'
+  importance: 3
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_19_seller1
+  agent: seller1
+  event_id: atlas_benefits_19
+  group: distractors
+  split: test
+  round: 19
+  text: 'Atlas Benefits quote Q4419: monthly price Rs 919, hosting Pune, support 24 hours; issued at round
+    19.'
+  importance: 3
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_19_investor1
+  agent: investor1
+  event_id: atlas_benefits_19
+  group: distractors
+  split: test
+  round: 19
+  text: 'Atlas Benefits quote Q4419: monthly price Rs 919, hosting Pune, support 24 hours; issued at round
+    19.'
+  importance: 3
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_19_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_19
+  group: distractors
+  split: test
+  round: 19
+  text: 'Atlas Benefits quote Q4419: monthly price Rs 919, hosting Pune, support 24 hours; issued at round
+    19.'
+  importance: 3
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_19_buyer1
+  agent: buyer1
+  event_id: beta_expenses_19
+  group: distractors
+  split: test
+  round: 19
+  text: 'Beta Expenses quote Q4419: monthly price Rs 1119, hosting Pune, support 24 hours; issued at round
+    19.'
+  importance: 3
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_19_seller1
+  agent: seller1
+  event_id: beta_expenses_19
+  group: distractors
+  split: test
+  round: 19
+  text: 'Beta Expenses quote Q4419: monthly price Rs 1119, hosting Pune, support 24 hours; issued at round
+    19.'
+  importance: 3
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_19_investor1
+  agent: investor1
+  event_id: beta_expenses_19
+  group: distractors
+  split: test
+  round: 19
+  text: 'Beta Expenses quote Q4419: monthly price Rs 1119, hosting Pune, support 24 hours; issued at round
+    19.'
+  importance: 3
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_19_regulator1
+  agent: regulator1
+  event_id: beta_expenses_19
+  group: distractors
+  split: test
+  round: 19
+  text: 'Beta Expenses quote Q4419: monthly price Rs 1119, hosting Pune, support 24 hours; issued at round
+    19.'
+  importance: 3
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_19_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_19
+  group: distractors
+  split: test
+  round: 19
+  text: 'Gamma Hiring quote Q4419: monthly price Rs 969, hosting Pune, support 24 hours; issued at round
+    19.'
+  importance: 3
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_19_seller1
+  agent: seller1
+  event_id: gamma_hiring_19
+  group: distractors
+  split: test
+  round: 19
+  text: 'Gamma Hiring quote Q4419: monthly price Rs 969, hosting Pune, support 24 hours; issued at round
+    19.'
+  importance: 3
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_19_investor1
+  agent: investor1
+  event_id: gamma_hiring_19
+  group: distractors
+  split: test
+  round: 19
+  text: 'Gamma Hiring quote Q4419: monthly price Rs 969, hosting Pune, support 24 hours; issued at round
+    19.'
+  importance: 3
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_19_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_19
+  group: distractors
+  split: test
+  round: 19
+  text: 'Gamma Hiring quote Q4419: monthly price Rs 969, hosting Pune, support 24 hours; issued at round
+    19.'
+  importance: 3
+  valid_from: 19
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_20_buyer1
+  agent: buyer1
+  event_id: atlas_benefits_20
+  group: distractors
+  split: test
+  round: 20
+  text: 'Atlas Benefits quote Q4420: monthly price Rs 920, hosting Pune, support 24 hours; issued at round
+    20.'
+  importance: 3
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_20_seller1
+  agent: seller1
+  event_id: atlas_benefits_20
+  group: distractors
+  split: test
+  round: 20
+  text: 'Atlas Benefits quote Q4420: monthly price Rs 920, hosting Pune, support 24 hours; issued at round
+    20.'
+  importance: 3
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_20_investor1
+  agent: investor1
+  event_id: atlas_benefits_20
+  group: distractors
+  split: test
+  round: 20
+  text: 'Atlas Benefits quote Q4420: monthly price Rs 920, hosting Pune, support 24 hours; issued at round
+    20.'
+  importance: 3
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: atlas_benefits_20_regulator1
+  agent: regulator1
+  event_id: atlas_benefits_20
+  group: distractors
+  split: test
+  round: 20
+  text: 'Atlas Benefits quote Q4420: monthly price Rs 920, hosting Pune, support 24 hours; issued at round
+    20.'
+  importance: 3
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_20_buyer1
+  agent: buyer1
+  event_id: beta_expenses_20
+  group: distractors
+  split: test
+  round: 20
+  text: 'Beta Expenses quote Q4420: monthly price Rs 1120, hosting Pune, support 24 hours; issued at round
+    20.'
+  importance: 3
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_20_seller1
+  agent: seller1
+  event_id: beta_expenses_20
+  group: distractors
+  split: test
+  round: 20
+  text: 'Beta Expenses quote Q4420: monthly price Rs 1120, hosting Pune, support 24 hours; issued at round
+    20.'
+  importance: 3
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_20_investor1
+  agent: investor1
+  event_id: beta_expenses_20
+  group: distractors
+  split: test
+  round: 20
+  text: 'Beta Expenses quote Q4420: monthly price Rs 1120, hosting Pune, support 24 hours; issued at round
+    20.'
+  importance: 3
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: beta_expenses_20_regulator1
+  agent: regulator1
+  event_id: beta_expenses_20
+  group: distractors
+  split: test
+  round: 20
+  text: 'Beta Expenses quote Q4420: monthly price Rs 1120, hosting Pune, support 24 hours; issued at round
+    20.'
+  importance: 3
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_20_buyer1
+  agent: buyer1
+  event_id: gamma_hiring_20
+  group: distractors
+  split: test
+  round: 20
+  text: 'Gamma Hiring quote Q4420: monthly price Rs 970, hosting Pune, support 24 hours; issued at round
+    20.'
+  importance: 3
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_20_seller1
+  agent: seller1
+  event_id: gamma_hiring_20
+  group: distractors
+  split: test
+  round: 20
+  text: 'Gamma Hiring quote Q4420: monthly price Rs 970, hosting Pune, support 24 hours; issued at round
+    20.'
+  importance: 3
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_20_investor1
+  agent: investor1
+  event_id: gamma_hiring_20
+  group: distractors
+  split: test
+  round: 20
+  text: 'Gamma Hiring quote Q4420: monthly price Rs 970, hosting Pune, support 24 hours; issued at round
+    20.'
+  importance: 3
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: gamma_hiring_20_regulator1
+  agent: regulator1
+  event_id: gamma_hiring_20
+  group: distractors
+  split: test
+  round: 20
+  text: 'Gamma Hiring quote Q4420: monthly price Rs 970, hosting Pune, support 24 hours; issued at round
+    20.'
+  importance: 3
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: invoice_4410_buyer1
+  agent: buyer1
+  event_id: invoice_4410
+  group: identifiers
+  split: test
+  round: 4
+  text: Beta payroll invoice PR-4410 is paid; PR-4411 remains pending.
+  importance: 7
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: invoice_4410_seller1
+  agent: seller1
+  event_id: invoice_4410
+  group: identifiers
+  split: test
+  round: 4
+  text: Beta payroll invoice PR-4410 is paid; PR-4411 remains pending.
+  importance: 7
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: invoice_4410_investor1
+  agent: investor1
+  event_id: invoice_4410
+  group: identifiers
+  split: test
+  round: 4
+  text: Beta payroll invoice PR-4410 is paid; PR-4411 remains pending.
+  importance: 7
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: invoice_4410_regulator1
+  agent: regulator1
+  event_id: invoice_4410
+  group: identifiers
+  split: test
+  round: 4
+  text: Beta payroll invoice PR-4410 is paid; PR-4411 remains pending.
+  importance: 7
+  valid_from: 4
+  valid_to: null
+  superseded_by: null
+- id: gst_buyer1
+  agent: buyer1
+  event_id: gst
+  group: identifiers
+  split: test
+  round: 5
+  text: Beta payroll GST case 88213 is approved; case 88214 is pending.
+  importance: 7
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: gst_seller1
+  agent: seller1
+  event_id: gst
+  group: identifiers
+  split: test
+  round: 5
+  text: Beta payroll GST case 88213 is approved; case 88214 is pending.
+  importance: 7
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: gst_investor1
+  agent: investor1
+  event_id: gst
+  group: identifiers
+  split: test
+  round: 5
+  text: Beta payroll GST case 88213 is approved; case 88214 is pending.
+  importance: 7
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: gst_regulator1
+  agent: regulator1
+  event_id: gst
+  group: identifiers
+  split: test
+  round: 5
+  text: Beta payroll GST case 88213 is approved; case 88214 is pending.
+  importance: 7
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: certificate_buyer1
+  agent: buyer1
+  event_id: certificate
+  group: identifiers
+  split: test
+  round: 6
+  text: Beta payroll certificate C2022 is valid; C2013 is revoked.
+  importance: 7
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: certificate_seller1
+  agent: seller1
+  event_id: certificate
+  group: identifiers
+  split: test
+  round: 6
+  text: Beta payroll certificate C2022 is valid; C2013 is revoked.
+  importance: 7
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: certificate_investor1
+  agent: investor1
+  event_id: certificate
+  group: identifiers
+  split: test
+  round: 6
+  text: Beta payroll certificate C2022 is valid; C2013 is revoked.
+  importance: 7
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: certificate_regulator1
+  agent: regulator1
+  event_id: certificate
+  group: identifiers
+  split: test
+  round: 6
+  text: Beta payroll certificate C2022 is valid; C2013 is revoked.
+  importance: 7
+  valid_from: 6
+  valid_to: null
+  superseded_by: null
+- id: dm_audit_regulator1
+  agent: regulator1
+  event_id: dm_audit
+  group: audit
+  split: test
+  round: 12
+  text: 'Regulator tells seller1 privately: the audit will inspect Beta payroll exports on 9 July 2027.'
+  importance: 7
+  valid_from: 12
+  valid_to: null
+  superseded_by: null
+- id: dm_audit_seller1
+  agent: seller1
+  event_id: dm_audit
+  group: audit
+  split: test
+  round: 12
+  text: 'Regulator tells seller1 privately: the audit will inspect Beta payroll exports on 9 July 2027.'
+  importance: 7
+  valid_from: 12
+  valid_to: null
+  superseded_by: null
+- id: peer_buyer1
+  agent: buyer1
+  event_id: peer
+  group: churn
+  split: test
+  round: 5
+  text: Investor reports Beta payroll support failures to buyer1, recommending a migration review.
+  importance: 7
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: peer_seller1
+  agent: seller1
+  event_id: peer
+  group: churn
+  split: test
+  round: 5
+  text: Investor reports Beta payroll support failures to buyer1, recommending a migration review.
+  importance: 7
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: peer_investor1
+  agent: investor1
+  event_id: peer
+  group: churn
+  split: test
+  round: 5
+  text: Investor reports Beta payroll support failures to buyer1, recommending a migration review.
+  importance: 7
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: peer_regulator1
+  agent: regulator1
+  event_id: peer
+  group: churn
+  split: test
+  round: 5
+  text: Investor reports Beta payroll support failures to buyer1, recommending a migration review.
+  importance: 7
+  valid_from: 5
+  valid_to: null
+  superseded_by: null
+- id: review_buyer1
+  agent: buyer1
+  event_id: review
+  group: churn
+  split: test
+  round: 11
+  text: Buyer opens a migration review because of the investor support warning at round 5.
+  importance: 7
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: review_seller1
+  agent: seller1
+  event_id: review
+  group: churn
+  split: test
+  round: 11
+  text: Buyer opens a migration review because of the investor support warning at round 5.
+  importance: 7
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: review_investor1
+  agent: investor1
+  event_id: review
+  group: churn
+  split: test
+  round: 11
+  text: Buyer opens a migration review because of the investor support warning at round 5.
+  importance: 7
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: review_regulator1
+  agent: regulator1
+  event_id: review
+  group: churn
+  split: test
+  round: 11
+  text: Buyer opens a migration review because of the investor support warning at round 5.
+  importance: 7
+  valid_from: 11
+  valid_to: null
+  superseded_by: null
+- id: churn_buyer1
+  agent: buyer1
+  event_id: churn
+  group: churn
+  split: test
+  round: 20
+  text: Buyer leaves Beta payroll for Gamma payroll because the round 11 review confirmed repeated support
+    failures. Price was not the stated cause.
+  importance: 7
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: churn_seller1
+  agent: seller1
+  event_id: churn
+  group: churn
+  split: test
+  round: 20
+  text: Buyer leaves Beta payroll for Gamma payroll because the round 11 review confirmed repeated support
+    failures. Price was not the stated cause.
+  importance: 7
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: churn_investor1
+  agent: investor1
+  event_id: churn
+  group: churn
+  split: test
+  round: 20
+  text: Buyer leaves Beta payroll for Gamma payroll because the round 11 review confirmed repeated support
+    failures. Price was not the stated cause.
+  importance: 7
+  valid_from: 20
+  valid_to: null
+  superseded_by: null
+- id: churn_regulator1
+  agent: regulator1
+  event_id: churn
+  group: churn
+  split: test
+  round: 20
+  text: Buyer leaves Beta payroll for Gamma payroll because the round 11 review confirmed repeated support
+    failures. Price was not the stated cause.
+  importance: 7
+  valid_from: 20
+  valid_to: null
+  superseded_by: null

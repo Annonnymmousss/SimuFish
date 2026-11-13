@@ -1,0 +1,8 @@
+{
+  "version": "memory-v1",
+  "sha256": {
+    "golden_run.yaml": "137ff7a1565d31d87f6741b246079d48c4155db510a1f0ec723c03374efb9d13",
+    "retrieval_probes.yaml": "5887cf8aca1c7b0b81ee017fe1bba82aec28e2d2eb932a377d1dce551930c302",
+    "ability_questions.yaml": "f49695a94a75ddc12b921bbfc61b96b9b6cb81b1796280c326198e2abe721c35"
+  }
+}
