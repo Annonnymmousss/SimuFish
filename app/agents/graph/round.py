@@ -42,7 +42,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Sequence
 from hashlib import sha256
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, NotRequired, TypedDict
 from uuid import UUID
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -57,6 +57,8 @@ from app.agents.structured import run_structured
 from app.core.logging import get_logger
 from app.domain.cost import CostRollup
 from app.llm.budget import call_context
+from app.memory.core import CoreMemoryReader
+from app.memory.packing import pack
 from app.memory.semantic import SemanticMemoryLifecycle
 
 _log = get_logger("app.agents.graph.round")
@@ -78,6 +80,7 @@ class TurnInput(TypedDict):
     agent_id: str
     #: What this agent knows going in. Phase 7 replaces this with retrieved memory.
     situation: str
+    core_memory: NotRequired[str]
 
 
 #: What a turn does with that. Returns state updates, which the reducers merge.
@@ -121,7 +124,10 @@ def default_turn(pipeline: LLMPipeline, prompts: PromptRegistry | None = None) -
                     "sim.agent_turn",
                     agent_id=state["agent_id"],
                     round=state["round"],
-                    situation=state["situation"] or "(nothing yet)",
+                    situation="\n".join(
+                        part for part in (state.get("core_memory", ""), state["situation"]) if part
+                    )
+                    or "(nothing yet)",
                 ),
                 output=AgentTurn,
                 # An agent that cannot answer must not stop the round: the whole
@@ -156,7 +162,10 @@ def default_turn(pipeline: LLMPipeline, prompts: PromptRegistry | None = None) -
 
 
 def build_nodes(
-    pipeline: LLMPipeline, turn: TurnFn, semantic_memory: SemanticMemoryLifecycle | None = None
+    pipeline: LLMPipeline,
+    turn: TurnFn,
+    semantic_memory: SemanticMemoryLifecycle | None = None,
+    core_memory_reader: CoreMemoryReader | None = None,
 ) -> dict[str, Any]:
     async def plan_round(state: SimState) -> StateUpdate:
         """Open a round: which agents act, and which round it is.
@@ -187,6 +196,16 @@ def build_nodes(
         return {"round": round_number, "active_agents": active, "status": "running"}
 
     async def agent_turn(state: TurnInput) -> StateUpdate:
+        if core_memory_reader is not None:
+            core = await core_memory_reader.read_core_memory(
+                run_id=UUID(state["run_id"]),
+                agent_id=state["agent_id"],
+            )
+            if str(core.run_id) != state["run_id"] or core.agent_id != state["agent_id"]:
+                raise ValueError("core memory belongs to another run or agent")
+            if core.updated_round > state["round"]:
+                raise ValueError("core memory cannot come from a future round")
+            state = {**state, "core_memory": pack([], core=core).text}
         return await turn(state)
 
     async def resolve_round(state: SimState) -> StateUpdate:
@@ -295,13 +314,16 @@ def build_round_graph(
     prompts: PromptRegistry | None = None,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
     semantic_memory: SemanticMemoryLifecycle | None = None,
+    core_memory_reader: CoreMemoryReader | None = None,
 ) -> Any:
     """Compile the round loop.
 
     No `max_concurrency`: see the module docstring. The rate limiter is the one
     queue, and it is the only one that knows what it is queueing for.
     """
-    nodes = build_nodes(pipeline, turn or default_turn(pipeline, prompts), semantic_memory)
+    nodes = build_nodes(
+        pipeline, turn or default_turn(pipeline, prompts), semantic_memory, core_memory_reader
+    )
     graph: StateGraph[SimState, None, SimState, SimState] = StateGraph(SimState)
 
     graph.add_node("plan_round", nodes["plan_round"])

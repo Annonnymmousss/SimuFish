@@ -161,15 +161,16 @@ class SemanticMemoryService:
                 )
                 memories = await repository.as_of(final_round, limit=10_000)
                 sources = sorted(
-                    (
-                        memory
-                        for memory in memories
-                        if memory.kind != "semantic" and memory.source_event_ids
-                    ),
+                    (memory for memory in memories if memory.kind != "semantic"),
                     key=lambda memory: (-memory.importance, -memory.round, memory.dedupe_key),
                 )[:MAX_DISTILL_SOURCES]
+                traced = []
+                for memory in sources:
+                    events = await repository.source_events(memory.id)
+                    if events:
+                        traced.append(memory.model_copy(update={"source_event_ids": events}))
                 with call_context(run_id=run_id, agent_id=agent_id, round=final_round):
-                    facts = await distill(self._pipeline, sources)
+                    facts = await distill(self._pipeline, traced)
                 batch = SemanticBatch(
                     id=uuid4(),
                     world_id=world_id,

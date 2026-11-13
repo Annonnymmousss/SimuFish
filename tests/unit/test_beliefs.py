@@ -209,6 +209,7 @@ def test_the_same_evidence_twice_is_counted_once() -> None:
     second, _ = apply_evidence(first, source, direction="supports", trust=1.0)
 
     assert second.evidence_memory_ids == (source.id,)
+    assert second is first, "replaying evidence must not move confidence twice"
 
 
 def test_a_weightless_claim_is_not_recorded_as_evidence() -> None:

@@ -18,8 +18,10 @@ project. Everything runs on free infrastructure.
 
 ## Status
 
-**Phase 0 complete** — foundations and skeleton. The simulation itself starts at Phase 4;
-everything before that is the platform it stands on.
+**Phase 7 complete** — memory storage, retrieval and lifecycle mechanisms are implemented,
+with durable orchestration and world building underneath. Next is Phase 8: memory evaluation
+and benchmarks. The full simulation runtime, personas and run screens remain ahead;
+see the roadmap for measured shortfalls and downstream integration tasks.
 
 ## Quickstart
 

@@ -218,6 +218,7 @@ def core_memory_tools(db: Any) -> list[Tool[Any]]:
             "characters": len(after.block),
             "remaining": MAX_CORE_MEMORY_CHARS - len(after.block),
             "replaced_characters": len(before.block),
+            "reason": args.reason,
         }
 
     async def append(args: CoreMemoryAppendArgs, session: AsyncSession) -> Mapping[str, Any]:
@@ -250,6 +251,7 @@ def core_memory_tools(db: Any) -> list[Tool[Any]]:
             "block": after.block,
             "characters": len(after.block),
             "remaining": MAX_CORE_MEMORY_CHARS - len(after.block),
+            "reason": args.reason,
         }
 
     return [

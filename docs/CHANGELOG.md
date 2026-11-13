@@ -5,6 +5,37 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 7 — Memory III: lifecycle intelligence
+- Phase 7 closeout: all five exit criteria now have database-backed proofs, and
+  the lifecycle backend is complete. Phase 8 has not been started.
+  - Final gate: **`make check` — 1,108 tests passed, no skips**; lint, strict inner
+    layer types and all three architecture contracts pass. Integration setup and
+    teardown also apply and reverse migration `0016` against real Postgres.
+  - **Belief changes are durable events, not just return values/log lines.**
+    Migration `0016` adds a private timeline; belief updates and their events
+    commit together. Each event links to the previous revision and the evidence
+    memory. An identity sequence preserves order when several changes share a
+    round. Source-event history remains reachable through memory links.
+  - The exit test exposed a replay bug: evidence ids were deduplicated but the
+    same evidence still moved confidence again. Replay now leaves confidence
+    untouched; row locking also prevents concurrent revisions losing evidence.
+    Foreign, future or forged evidence is rejected before classification.
+  - **Reflection maintains core memory.** A bounded, cited keep/append/replace
+    policy uses the existing guarded tools after new insights are stored. The
+    transactional audit retains its reason and reflection ids. The next round's
+    turn can consume the block through a scoped reader; future blocks are refused.
+    A live controlled smoke changed `ACCEPT_NOW` → `WAIT_FOR_APPROVAL`, with a
+    124-character block. This is one behavior example, not a population benchmark.
+  - **Real reflections were being excluded from cross-run learning.** They keep
+    evidence in `derived_from` links, while 7.7 originally required copied event
+    ids. Scoped, cycle-safe link traversal now supplies those original events to
+    distillation without rewriting reflection rows or accepting another agent's sources.
+  - Controlled exit measurements: 27 → 9 retrievable memories, five fact probes
+    at normalised P@5 1.0 before/after, and both insights retrieved at a later round.
+    Tests check actual retained summary text, not merely its provenance. Decay's
+    earlier null result remains documented. Twenty new tests cover closeout.
+  - The run-creation toggle/UI warning is now explicitly tracked in 10.7/13.2,
+    and persona-distribution effects in 9.5. Completing the backend does not claim
+    those later integrations are implemented. README and phase note now match.
 - 7.7 Cross-run semantic memory (`SemanticMemoryService`, migration `0015`,
   `memory.distill` prompt, round-graph lifecycle hooks). A completed run publishes
   at most five cited learnings per agent into `world_semantic_memory`; the next

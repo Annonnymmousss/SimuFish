@@ -25,20 +25,26 @@ where the pieces come from. Three things are decided here and nowhere else:
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 from uuid import UUID, uuid4
 
 from app.agents.consolidate import compact_span
 from app.agents.contradict import LLMClassifier
+from app.agents.core_memory import update_core
 from app.agents.graph.reflection import build_reflection_graph, initial_state
 from app.agents.importance import BatchImportanceScorer
 from app.agents.middleware import LLMPipeline
 from app.agents.prompts import PromptRegistry
 from app.agents.reconcile import LLMReconciler
+from app.agents.tools import ToolBelt
+from app.agents.tools.core_memory import core_memory_tools
 from app.core.logging import get_logger
 from app.domain.events import Event
-from app.domain.memory import Memory, MemoryScope, dedupe_key
+from app.domain.memory import CoreMemory, Memory, MemoryScope, dedupe_key
 from app.infra.db import Database
 from app.infra.repositories.memories import MemoryRepository
+from app.infra.repositories.tool_calls import PostgresToolCallLog
+from app.llm.budget import call_context
 from app.memory.beliefs import BeliefChange, apply_evidence
 from app.memory.consolidation import (
     DEFAULT_COMPACTION_WINDOW,
@@ -124,6 +130,12 @@ class MemoryService:
             await session.commit()
         return result
 
+    async def read_core_memory(self, *, run_id: UUID, agent_id: str) -> CoreMemory:
+        async with self._db.session() as session:
+            return await MemoryRepository(
+                session, MemoryScope(run_id=run_id, agent_id=agent_id)
+            ).core_memory()
+
     # ------------------------------------------------------------- reflection
 
     async def reflection_due(
@@ -163,6 +175,7 @@ class MemoryService:
         archetype: str,
         round_number: int,
         retriever_for: Callable[[MemoryScope], Retriever],
+        maintain_core: bool = True,
     ) -> list[Memory]:
         """Run the reflection loop for one agent and return what it wrote.
 
@@ -200,6 +213,15 @@ class MemoryService:
                             memory.id, source, "derived_from", reason="reflection"
                         )
                 await session.commit()
+            if stored and maintain_core:
+                core = await self.read_core_memory(run_id=run_id, agent_id=agent_id)
+                belt = ToolBelt(
+                    core_memory_tools(self._db),
+                    log=PostgresToolCallLog(self._db),
+                    db=self._db,
+                )
+                with call_context(run_id=run_id, agent_id=agent_id, round=round_number):
+                    await update_core(self._pipeline, core=core, reflections=stored, belt=belt)
             return stored
 
         graph = build_reflection_graph(self._pipeline, recall=recall, write=write)
@@ -546,7 +568,15 @@ class MemoryService:
             return []
 
         for memory in evidence:
+            if memory.scope != scope or memory.round > round_number:
+                raise ValueError("belief evidence must belong to this agent and not a future round")
+            async with self._db.session() as session:
+                original = await MemoryRepository(session, scope).get(memory.id)
+            if original != memory:
+                raise ValueError("belief evidence must match a stored memory")
             for belief in held_beliefs:
+                if memory.id in belief.evidence_memory_ids:
+                    continue
                 claim = f"{belief.subject} {belief.predicate} {belief.object}"
                 if not shares_subject(memory.text, claim, entities):
                     continue
@@ -554,21 +584,28 @@ class MemoryService:
                 if verdict.classification == "unrelated":
                     continue
                 source = str(memory.provenance.get("actor_id") or "")
-                updated, change = apply_evidence(
-                    belief,
-                    memory,
-                    direction=verdict.classification,
-                    # An unknown source is given middling weight rather than
-                    # none: 6.3's lesson is that an absent signal must not be
-                    # read as a negative one.
-                    trust=affinity.get(source, 0.5),
-                    skepticism=skepticism,
-                    reason=verdict.reason,
-                )
-                if updated is belief:
-                    continue
                 async with self._db.session() as session:
-                    await MemoryRepository(session, scope).upsert_belief(updated)
+                    repository = MemoryRepository(session, scope)
+                    current = await repository.belief_for_update(belief.id)
+                    if current is None:
+                        continue
+                    updated, change = apply_evidence(
+                        current,
+                        memory,
+                        direction=verdict.classification,
+                        trust=affinity.get(source, 0.5),
+                        skepticism=skepticism,
+                        reason=verdict.reason,
+                    )
+                    if updated is current:
+                        continue
+                    updated = updated.model_copy(update={"updated_round": round_number})
+                    await repository.upsert_belief(updated)
+                    if change is not None:
+                        change = replace(change, round=round_number)
+                        await repository.record_belief_event(
+                            change.as_event(run_id=run_id, belief_id=updated.id)
+                        )
                     await session.commit()
                 # The evidence list grew even if the confidence could not move —
                 # a saturated belief still accumulates what bears on it, which

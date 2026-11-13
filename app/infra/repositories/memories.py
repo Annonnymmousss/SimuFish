@@ -29,6 +29,7 @@ from sqlalchemy import CursorResult, Select, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.domain.events import Event
 from app.domain.memory import (
     Belief,
     CoreMemory,
@@ -41,6 +42,7 @@ from app.domain.memory import (
 from app.infra.models import (
     EMBEDDING_DIMENSIONS,
     AgentCoreMemoryRow,
+    BeliefEventRow,
     BeliefRow,
     MemoryLinkRow,
     MemoryRow,
@@ -304,6 +306,27 @@ class MemoryRepository(SQLAlchemyRepository):
     async def count(self) -> int:
         statement = self._scoped(select(MemoryRow)).with_only_columns(func.count())
         return int((await self._session.execute(statement)).scalar_one())
+
+    async def source_events(self, memory_id: UUID) -> tuple[str, ...]:
+        """Follow scoped evidence links; a reflection need not copy event ids."""
+        pending = [memory_id]
+        visited: set[UUID] = set()
+        events: set[str] = set()
+        while pending:
+            current = pending.pop()
+            if current in visited:
+                continue
+            visited.add(current)
+            memory = await self.get(current)
+            if memory is None:
+                continue
+            events.update(memory.source_event_ids)
+            pending.extend(
+                link.target_id
+                for link in await self.links_from(current)
+                if link.kind == "derived_from"
+            )
+        return tuple(sorted(events))
 
     async def links_from(self, memory_id: UUID) -> list[MemoryLink]:
         """Edges out of one of this agent's memories."""
@@ -874,6 +897,65 @@ class MemoryRepository(SQLAlchemyRepository):
             .order_by(BeliefRow.subject, BeliefRow.predicate)
         )
         return [_to_belief(row) for row in (await self._session.execute(statement)).scalars().all()]
+
+    async def belief_for_update(self, belief_id: UUID) -> Belief | None:
+        statement = (
+            select(BeliefRow)
+            .where(
+                BeliefRow.run_id == self._scope.run_id,
+                BeliefRow.agent_id == self._scope.agent_id,
+                BeliefRow.id == belief_id,
+            )
+            .with_for_update()
+        )
+        row = (await self._session.execute(statement)).scalar_one_or_none()
+        return _to_belief(row) if row else None
+
+    async def record_belief_event(self, event: Event) -> None:
+        if event.actor_id != self._scope.agent_id or event.visibility != "private":
+            raise ValueError("belief events must be private to this repository's agent")
+        previous = (
+            await self._session.execute(
+                select(BeliefEventRow.id)
+                .where(
+                    BeliefEventRow.run_id == self._scope.run_id,
+                    BeliefEventRow.agent_id == self._scope.agent_id,
+                    BeliefEventRow.event["payload"]["belief_id"].astext
+                    == event.payload["belief_id"],
+                )
+                .order_by(BeliefEventRow.sequence.desc())
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+        event = event.model_copy(
+            update={"payload": {**event.payload, "previous_event_id": previous}}
+        )
+        await self._session.execute(
+            insert(BeliefEventRow)
+            .values(
+                id=event.id,
+                run_id=self._scope.run_id,
+                agent_id=self._scope.agent_id,
+                round=event.round,
+                event=event.model_dump(mode="json"),
+            )
+            .on_conflict_do_nothing(index_elements=["id"])
+        )
+
+    async def belief_events(self, *, as_of_round: int) -> list[Event]:
+        statement = (
+            select(BeliefEventRow)
+            .where(
+                BeliefEventRow.run_id == self._scope.run_id,
+                BeliefEventRow.agent_id == self._scope.agent_id,
+                BeliefEventRow.round <= as_of_round,
+            )
+            .order_by(BeliefEventRow.round, BeliefEventRow.sequence)
+        )
+        return [
+            Event.model_validate(row.event)
+            for row in (await self._session.execute(statement)).scalars()
+        ]
 
     async def core_memory(self) -> CoreMemory:
         """This agent's always-in-context block, empty if it has never been set."""

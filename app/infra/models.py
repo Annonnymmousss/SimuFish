@@ -8,12 +8,14 @@ from datetime import datetime
 
 from pgvector.sqlalchemy import HALFVEC
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Date,
     DateTime,
     Float,
     ForeignKey,
+    Identity,
     Integer,
     String,
     Text,
@@ -273,6 +275,20 @@ class MemoryLinkRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class BeliefEventRow(Base):
+    """Private, durable belief-change timeline, committed with the belief."""
+
+    __tablename__ = "belief_events"
+    __table_args__ = (CheckConstraint("round >= 0", name="round_not_negative"),)
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    sequence: Mapped[int] = mapped_column(BigInteger, Identity(), nullable=False)
+    run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
+    agent_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    round: Mapped[int] = mapped_column(Integer, nullable=False)
+    event: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
 
 
 class BeliefRow(Base):

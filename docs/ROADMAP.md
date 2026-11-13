@@ -52,7 +52,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | 4 | World Builder & knowledge graph | Structured extraction, entity resolution, graph context | 4–5 | [~] |
 | 5 | **Memory I** — schema, write path, storage | Vector DB engineering, reconciliation | 5–6 | [x] |
 | 6 | **Memory II** — retrieval | Hybrid search, RRF, reranking, ablation | 6–7 | [~] |
-| 7 | **Memory III** — lifecycle | Reflection, bi-temporal invalidation, self-editing memory | 6–7 | [ ] |
+| 7 | **Memory III** — lifecycle | Reflection, bi-temporal invalidation, self-editing memory | 6–7 | [x] |
 | 8 | **Memory evaluation & benchmarks** | Evaluating non-deterministic systems | 4–5 | [ ] |
 | 9 | Persona agents & action system | Personas as mechanisms, rule engines | 4–5 | [ ] |
 | 10 | Simulation loop | Orchestration under hard rate limits, streaming | 5–6 | [ ] |
@@ -582,10 +582,12 @@ consolidation, bi-temporal invalidation, belief revision, self-editing core memo
       full and names `core_memory_replace` as the way out. Both mutate, so Phase 2's
       `ToolBelt` commits the edit and its audit row in one transaction and a replayed round
       returns the first result instead of appending twice — the edit history comes for free.
-- [~] The tools and the guard are in place and the identity comes from the turn's ambient
-      context rather than an argument. **Not wired to run after reflection, and not measured**:
-      "whether behaviour changes" needs an agent whose turn consumes the block, which is
-      Phase 9. Wiring it now would mean reporting an unmeasured policy as done.
+- [x] After new reflections are committed, a bounded policy chooses keep/append/replace
+      with citations to those reflections, then uses the ordinary guarded tools. The audit
+      stores the edit reason and reflection ids. A replay with no new insights makes no edit.
+      The round graph can read the maintained block into the next turn; it refuses foreign
+      or future blocks. A live controlled smoke changed `ACCEPT_NOW` to `WAIT_FOR_APPROVAL`
+      after an approval requirement entered core memory. Population-level effects remain 9.5.
 - [x] **Enforced, not documented.** The block bypasses every retrieval filter — prepended
       unconditionally, never through `nearest()` — so it is the one place a leak can be
       laundered by hand. An edit is checked against what other agents privately hold in this
@@ -607,7 +609,7 @@ consolidation, bi-temporal invalidation, belief revision, self-editing core memo
       stored value cannot disagree with the counts that produced it. A second pass recomputes
       *every* memory, because a memory decays by **not** being retrieved and nothing touches
       an unretrieved row.
-- [~] **The experiment ran and the predicted degradation did not appear.** Twenty rounds of
+- [x] **Experiment completed; the predicted degradation did not appear.** Twenty rounds of
       probe-driven retrieval produce a real spread (decay min 0.43), and scoring the probe set
       with decay on and off gives *identical* nDCG. The mechanism is wired — a memory at decay
       0.19 scores 0.018 lower, asserted separately — but its maximum influence on any score is
@@ -625,20 +627,35 @@ consolidation, bi-temporal invalidation, belief revision, self-editing core memo
       checkpoints). Start imports at most four nonempty batches per agent into round zero.
       An atomic manifest freezes even an empty/off snapshot; concurrent starts and
       replayed completions cannot duplicate or silently refresh it.
-- [~] **UI flag deferred to the run controls (10.7/13.2)**: the current UI has worlds
-      and builds but no run creation/viewer. When those screens land, expose the toggle
-      and prominently label carry-over runs as unsuitable for clean A/B comparison.
-      The backend setting is implemented and tested; no inert UI switch is shipped.
 - [x] Real-Postgres isolation tests: off imports zero rows; another world or another
       agent cannot supply memories. Tests also cover replay, concurrent starts/completions,
       rollback, bounded imports, and a two-run round-graph smoke with token accounting.
 
 **Exit criteria**
-- [ ] As-of queries correct at 3 different rounds for a twice-changed fact
-- [ ] A contradiction flips a belief, emits an event, and the full history is reconstructable from links
-- [ ] Reflections are retrieved in later rounds (measurable rate > 0) and are citable to original events
-- [ ] Consolidation cuts memory count ≥25% with no P@5 regression
-- [ ] Core-memory edits are audited and size-capped
+- [x] As-of queries at rounds 3/7/12 return the correct twice-changed price;
+      `tests/integration/test_invalidation.py` retains the entire chain.
+- [x] Contradiction flips a belief and atomically persists a private `belief_changed`
+      event. Events link to the previous revision and evidence memory, which links to
+      source events. Same-round ordering, rollback, replay and concurrency are tested in
+      `tests/integration/test_memory_phase7.py` (migration `0016`).
+- [x] Both reflected insights in the controlled fixture are returned by SQL vector
+      retrieval at round 12 (rate 1.0) and trace to their original event. The same link
+      traversal makes real reflections eligible for end-of-run distillation;
+      `tests/integration/test_reflection_core.py`.
+- [x] A 20-round corpus shrinks 27 → 9 retrievable memories (67%), retaining all rows.
+      Five labelled fact probes have normalised P@5 1.0 before and after, with no per-probe
+      regression. Summary relevance requires the fact to remain in its text, not just its
+      provenance. Controlled vectors test lifecycle correctness, not general retrieval quality.
+- [x] Core-memory edits share a transaction with their audit, enforce the 1,000-character
+      cap, and pass the privacy guard; existing core-memory tests plus the post-reflection
+      integration and live smoke cover the maintained block reaching a subsequent turn.
+
+**Closeout:** lifecycle mechanisms and all five exit checks are complete. Decay's null
+result remains a finding, not a claimed improvement. The carry-memory creation toggle and
+visible A/B warning are explicitly tracked in **10.7/13.2**, where run controls exist;
+persona-distribution effects are tracked in **9.5**. Those integrations are not claimed here.
+Reproduce: `make up && make migrate && SIMUFISH_LLM_MODE=replay_only make check`.
+Final gate: **1,108 passed, no skips**, plus lint, types and all import contracts.
 
 **Note:** `docs/notes/07-temporal-memory-reflection-beliefs.md`
 **Pitfalls:** reflections that lose provenance (then the report can't cite them) · contradiction detection run on everything (scope to the same subject/predicate) · deleting on contradiction · belief flapping each round (hysteresis) · decay so aggressive the agent develops amnesia at round 10.
@@ -734,6 +751,7 @@ retrieval weights, not just adjectives in a prompt. Plus a referee that enforces
 - [ ] Human edit + approval before a run (reuses the Phase-3 interrupt)
 
 ### 9.5 Persona evals & bias counter-measures
+- [ ] Measure action-distribution effects of post-reflection core-memory edits across personas (Phase 7 proved only a controlled before/after smoke)
 - [ ] Adherence: LLM judge scores actions against the profile (target mean ≥ 4.0/5)
 - [ ] Distinctiveness: cluster agents by action distributions — archetypes should separate
 - [ ] **Over-conservatism check**: distribution of ratings/decisions vs expected spread; counter-measures (forced-choice prompts, scarce resources, explicit stake framing) and a before/after table
@@ -792,6 +810,7 @@ streaming, pause/resume, and a graceful stop when the budget runs out.
 - [ ] Load check: one run streaming to 3 browser tabs without leaking tasks
 
 ### 10.7 Run control
+- [ ] Expose `carry_memory` at run creation, default off; compose semantic lifecycle and core-memory reader with the round graph (Phase 7 mechanisms)
 - [ ] `pause` (interrupt) / `resume` (`Command`) / `cancel` (cooperative, with cleanup)
 - [ ] Crash test: `kill -9` at round 7 → resume → run completes, no duplicate events or memories
 - [ ] Concurrency: two runs in parallel without bucket starvation (priority queue proves itself here)
@@ -920,6 +939,7 @@ hours. If a subphase is overrunning, cut scope rather than build custom.
 - [ ] React Flow graph of the world (dagre layout, read-only first)
 
 ### 13.2 Run viewer
+- [ ] Run creation: carry-memory toggle default off; prominently flag inherited-memory runs as unsuitable for clean A/B comparison (follow-through from 7.7)
 - [ ] `useRunStream` hook (single `EventSource`, reconnect with `Last-Event-ID`, backfill)
 - [ ] Feed via **react-virtuoso** (follow-output, sticky round headers)
 - [ ] Metrics via **shadcn charts**; round timeline = chart with reference markers for `belief_changed` / `rejected_action`

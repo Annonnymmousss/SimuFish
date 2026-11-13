@@ -39,9 +39,11 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from hashlib import sha256
 from typing import Literal
 from uuid import UUID
 
+from app.domain.events import Event
 from app.domain.memory import MAX_IMPORTANCE, Belief, Memory
 
 #: The midpoint. Above it a belief is held, below it is disbelieved.
@@ -104,6 +106,33 @@ class BeliefChange:
     @property
     def delta(self) -> float:
         return self.after - self.before
+
+    def as_event(self, *, run_id: UUID, belief_id: UUID) -> Event:
+        identity = f"{run_id}:{self.agent_id}:{belief_id}:{self.evidence_id}"
+        return Event(
+            id=sha256(identity.encode()).hexdigest(),
+            round=self.round,
+            actor_id=self.agent_id,
+            type="system",
+            visibility="private",
+            summary=(
+                f"Belief about {self.subject} {self.predicate} changed "
+                f"from {self.before:.2f} to {self.after:.2f}."
+            )[:400],
+            payload={
+                "event_type": self.event_type,
+                "belief_id": str(belief_id),
+                "subject": self.subject,
+                "predicate": self.predicate,
+                "object": self.object,
+                "before": self.before,
+                "after": self.after,
+                "direction": self.direction,
+                "evidence_memory_id": str(self.evidence_id),
+                "reason": self.reason,
+                "stance_flipped": self.stance_flipped,
+            },
+        )
 
 
 def alpha_for(skepticism: float) -> float:
@@ -215,6 +244,8 @@ def apply_evidence(
     marks changes of mind, and a conviction that was already at the ceiling
     becoming no more certain is not one.
     """
+    if evidence.id in belief.evidence_memory_ids:
+        return belief, None
     before = belief.confidence
     strength = evidence_strength(evidence)
     carried_weight = step_for(trust, strength, skepticism) >= MIN_STEP
