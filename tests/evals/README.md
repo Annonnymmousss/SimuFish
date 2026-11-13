@@ -97,3 +97,73 @@ make down
 measurement and `make eval-memory` belong to 8.2. Phase 6's historical precision
 helper uses a normalised denominator; the new runner must explicitly distinguish
 standard P@k from that legacy metric before comparing results.
+
+## Phase 8.2 runner
+
+`make eval-memory` runs the held-out split against real Postgres, local embedding
+and reranking models, and file-backed **replayed** answers. Start/migrate Postgres
+first; the runner creates a fresh isolated run and removes its rows even on
+failure. It never manages the database service itself. Published runs use real
+models; missing embeddings, degraded reranking or missing replay recordings abort
+instead of silently replacing a configuration or inventing answers.
+
+```bash
+make up
+make migrate
+make eval-memory
+make down
+```
+
+JSON and a Markdown table are written to
+`docs/results/memory-eval-<UTC-date>.{json,md}`. Development reports get a `-dev`
+suffix; use `--output` for a distinct experiment. Baselines are cosine-only and
+no-rerank. Full is hybrid → rerank → composite/MMR; no-rerank removes only the
+reranker. Weights are the previously selected Phase 6 weights, unchanged on these
+test labels. Requests return ten ranks from 30 candidates; packing uses the
+production 900-token budget and citation format. The token estimator and timing
+conditions are in the report. Paired retrieval/ability requests share a retrieval
+measurement; JSON exposes rankings, packed IDs, item times, reference-match
+verdicts, raw answers, usage and the response ledger. Context citation tags are
+stable across fresh database run IDs so recordings can replay.
+
+P@5 is **standard hits / 5**, not Phase 6's normalised score. Empty-gold cases are
+excluded from ranking averages and measured separately for retrieval emptiness
+and answer abstention. Duplicated ranks cannot earn repeated credit. Recall,
+graded nDCG and MRR use the ten returned ranks. This corpus's sparse labels cap
+held-out P@5 at **0.2625**, so the roadmap's eventual ≥0.8 P@5 target cannot be
+interpreted against these labels unchanged. The runner reports this ceiling;
+8.2 does not redefine or tick the Phase 8 quality exit criteria.
+
+Per-dimension answer accuracy is a **strict reference-match diagnostic**, requiring
+normalised answer equality and cited gold evidence present in packed context.
+Valid paraphrases can fail it. Correct abstention requires an explicit null
+answer and no citations; timeouts, malformed output and unknown citations fail.
+Wrong refusals on answerable cases are reported separately, so always refusing
+cannot appear to solve the suite. Evidence completion is reported separately and
+never presented as answer accuracy. No semantic judge is called, and semantic
+accuracy stays null until calibration in 8.3.
+
+The benchmark answers use `LLMPipeline`'s persona task with the Google provider
+by default (override via `SIMUFISH_LLM_PROVIDER_OVERRIDE`). The registry selects
+the model; the application policy is unchanged. Recordings are dedicated to
+`fixtures/memory_answers/`, use the versioned `memory.eval_answer` prompt, and
+contain actual provider responses. **8.3 must choose a judge from a different
+family than the recorded answer model**, using the actual response metadata.
+
+Optional runs (only `live` and `cache_first` may call providers):
+
+```bash
+# Retrieval development, without answer recordings or provider calls:
+make eval-memory ARGS="--split dev --answers off"
+# Explicitly record all held-out answers; live bypasses existing recordings:
+make eval-memory ARGS="--answers live --output /tmp/memory-live.json"
+# Resume incomplete recording using existing responses first:
+make eval-memory ARGS="--answers cache_first --output /tmp/memory-resume.json"
+```
+
+Do not refresh all existing eval fixtures to record this suite. A replay miss
+fails closed. Replay has zero billable answer tokens; the response usage reflects
+what the recorded call originally consumed. JSON separates cache hits, answer
+usage, and list-price cost estimates from retrieval context size. The report's
+p95 retrieval latency excludes provider time; answer wall times and provider
+latencies remain separate. Hosted quota retries can dominate live answer time.

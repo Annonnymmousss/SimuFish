@@ -86,7 +86,9 @@ def test_the_shipped_templates_all_render_with_their_declared_variables() -> Non
         template = shipped.get(name)
         rendered = template.render(**dict.fromkeys(template.variables, "x"))
         assert rendered.version == template.version
-        assert "{" not in rendered.text.replace("{{", "").replace("}}", "")
+        # Literal JSON examples are supported (see escaped-brace test above).
+        # The failure is an unexpanded variable, not the presence of any brace.
+        assert all(f"{{{variable}}}" not in rendered.text for variable in template.variables)
 
 
 # ------------------------------------------------------------------ the contract

@@ -5,6 +5,41 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 8 — Memory evaluation & benchmarks
+- 8.2 adds `make eval-memory`: a fresh, scoped Postgres run with real embeddings
+  and reranking, full/cosine-only/no-rerank comparisons, dated JSON and Markdown,
+  packed context token estimates, per-item evidence, nearest-rank p95 timing and
+  baseline deltas. Models and query embeddings warm before measurement; paired
+  retrieval/ability cases share one latency sample. Cleanup also runs on failure.
+  - Standard P@5, Recall@10, graded nDCG@10 and MRR@10 have hand-worked tests.
+    Empty-gold cases are measured separately; duplicates cannot inflate scores.
+    Sparse held-out labels cap standard P@5 at **0.2625**. The Phase 8 ≥0.8 P@5
+    exit target remains unchecked rather than being silently redefined.
+  - Grounded answers use the protected LLMPipeline and versioned prompt with no
+    gold answers in the request. Dedicated recordings replay by default without
+    provider calls; explicit live/cache-first modes record them. Stable prompt
+    tags survive fresh run IDs. Actual answer usage, list-price estimates, cache
+    hits and provider/wall latency are kept separate from retrieval costs.
+  - Per-dimension **strict reference accuracy** requires the reference answer and
+    available supporting citations. Correct abstention and wrong refusal are
+    separate metrics; malformed output, unavailable citations and model failures
+    cannot earn abstention credit. Evidence coverage is not answer accuracy.
+    Semantic judge scores remain null until 8.3; the recorded Google answer model
+    requires a judge from a different family there.
+  - A real hosted run recorded **126 answers** (95,592 provider tokens; $0.035678
+    at registry list prices). A fresh-run replay verified **126 cache hits**, zero
+    provider calls/cost. Held-out nDCG@10: full **0.968**, cosine-only **0.886**,
+    no-rerank **0.930**; full Recall@10 **1.0**, median packed context **225**
+    estimated tokens, and zero visibility violations. All three answer variants
+    correctly abstain on **9/10** unavailable cases. Wrong refusals and numeric
+    string-schema violations remain visible; strict multi-round reference matching is 0,
+    which must not be presented as calibrated reasoning accuracy.
+  - **35 new tests; `make check`: 1,166 passed, no skips**. The actual-model
+    integration test replays all 126 responses with provider credentials blanked.
+    Metrics/runner pass strict mypy; all architecture contracts remain green.
+  - Evaluation guards compare authored evidence fields, allowing database-created
+    ingestion/access/embedding metadata. The shipped-prompt test now checks for
+    unexpanded placeholders, allowing literal JSON examples already supported by
+    the registry. No application retrieval policy or Phase 6 fixture was changed.
 - 8.0 Learn marked complete at the user's direction; learning answers and sources
   are recorded in `docs/notes/08-evaluating-memory.md`.
 - 8.1 freezes a separate authored 20-round reference scenario: four agents,
