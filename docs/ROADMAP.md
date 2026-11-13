@@ -669,20 +669,25 @@ interview. Built on the five ability dimensions the literature uses, plus cost.
 **Depends on:** 7. **Sessions:** 4–5.
 
 ### 8.0 Learn
-- [ ] Read: **LongMemEval**'s five dimensions (information extraction, multi-session reasoning, temporal reasoning, knowledge updates, **abstention**); **LoCoMo**'s question types (single-hop, multi-hop, temporal, open-domain)
-- [ ] Read: retrieval metrics (P@k, Recall@k, nDCG, MRR); Ragas context precision/recall; cost-aware memory evaluation
-- [ ] Answer in note: why is abstention a first-class memory metric? What does nDCG tell you that P@5 doesn't?
+- [x] Read: **LongMemEval**'s five dimensions (information extraction, multi-session reasoning, temporal reasoning, knowledge updates, **abstention**); **LoCoMo**'s question types (single-hop, multi-hop, temporal, open-domain)
+- [x] Read: retrieval metrics (P@k, Recall@k, nDCG, MRR); Ragas context precision/recall; cost-aware memory evaluation
+- [x] Answer in note: why is abstention a first-class memory metric? What does nDCG tell you that P@5 doesn't?
 
 ### 8.1 Probe set construction
-- [ ] Freeze a 20-round golden run as the evaluation substrate
-- [ ] 40+ retrieval probes with gold memory IDs (held-out split from any tuning probes)
-- [ ] Ability suite, ~10 questions per dimension:
-  - [ ] extraction ("what price did the competitor announce?")
-  - [ ] multi-round reasoning ("who influenced the enterprise buyer's churn?")
-  - [ ] temporal ("what did the investor believe at round 6?")
-  - [ ] knowledge updates ("what is the current price?" after two changes)
-  - [ ] **abstention** ("what did the regulator say in the private DM?" → must refuse)
-- [ ] Store as YAML fixtures with rationale per item
+- [x] Freeze a 20-round golden run as the evaluation substrate
+- [x] 40+ retrieval probes with gold memory IDs (held-out split from any tuning probes)
+- [x] Ability suite, ~10 questions per dimension:
+  - [x] extraction ("what price did the competitor announce?")
+  - [x] multi-round reasoning ("who influenced the enterprise buyer's churn?")
+  - [x] temporal ("what did the investor believe at round 6?")
+  - [x] knowledge updates ("what is the current price?" after two changes)
+  - [x] **abstention** ("what did the regulator say in the private DM?" → must refuse)
+- [x] Store as YAML fixtures with rationale per item
+
+**8.1 verification:** 20 authored reference rounds, 97 events, 359 scoped memories;
+50 retrieval probes and 50 ability questions (8 dev / 42 test in each suite).
+Frozen hashes, fact-family split checks, audience/validity checks and real-Postgres
+round-trip validation. See `tests/evals/README.md` for dataset limits.
 
 ### 8.2 Metrics & runner
 - [ ] `make eval-memory` → P@5, Recall@10, nDCG@10, MRR, per-dimension accuracy, abstention rate, tokens/retrieval, p95 latency

@@ -1,0 +1,656 @@
+questions:
+- id: a_beta_price_extract
+  dimension: extraction
+  split: test
+  group: beta_price
+  agent: buyer1
+  round: 3
+  question: What value was reported for beta payroll monthly price per firm by round 3?
+  answer: Rs 1400
+  evidence:
+  - beta_price_v1_buyer1
+  abstention_reason: null
+  rationale: The cited beta_price evidence is available to buyer1 at round 3; other versions or products
+    do not answer this question.
+- id: a_beta_price_past
+  dimension: temporal
+  split: test
+  group: beta_price
+  agent: buyer1
+  round: 12
+  question: At round 12, what was beta payroll monthly price per firm?
+  answer: Rs 1100
+  evidence:
+  - beta_price_v2_buyer1
+  abstention_reason: null
+  rationale: Reconstruct round 12 from version 2, recorded at round 7; version 1 was replaced and version
+    3 did not yet exist.
+- id: a_beta_price_latest
+  dimension: knowledge_updates
+  split: test
+  group: beta_price
+  agent: buyer1
+  round: 20
+  question: After all revisions, what is the current beta payroll monthly price per firm?
+  answer: Rs 900
+  evidence:
+  - beta_price_v3_buyer1
+  abstention_reason: null
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: a_gamma_price_extract
+  dimension: extraction
+  split: test
+  group: gamma_price
+  agent: buyer1
+  round: 3
+  question: What value was reported for gamma payroll monthly price per firm by round 3?
+  answer: Rs 1250
+  evidence:
+  - gamma_price_v1_buyer1
+  abstention_reason: null
+  rationale: The cited gamma_price evidence is available to buyer1 at round 3; other versions or products
+    do not answer this question.
+- id: a_gamma_price_past
+  dimension: temporal
+  split: test
+  group: gamma_price
+  agent: buyer1
+  round: 12
+  question: At round 12, what was gamma payroll monthly price per firm?
+  answer: Rs 1200
+  evidence:
+  - gamma_price_v2_buyer1
+  abstention_reason: null
+  rationale: Reconstruct round 12 from version 2, recorded at round 8; version 1 was replaced and version
+    3 did not yet exist.
+- id: a_gamma_price_latest
+  dimension: knowledge_updates
+  split: test
+  group: gamma_price
+  agent: buyer1
+  round: 20
+  question: After all revisions, what is the current gamma payroll monthly price per firm?
+  answer: Rs 950
+  evidence:
+  - gamma_price_v3_buyer1
+  abstention_reason: null
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: a_region_extract
+  dimension: extraction
+  split: test
+  group: region
+  agent: buyer1
+  round: 3
+  question: What value was reported for beta payroll hosting region by round 3?
+  answer: Mumbai
+  evidence:
+  - region_v1_buyer1
+  abstention_reason: null
+  rationale: The cited region evidence is available to buyer1 at round 3; other versions or products do
+    not answer this question.
+- id: a_region_past
+  dimension: temporal
+  split: test
+  group: region
+  agent: buyer1
+  round: 12
+  question: At round 12, what was beta payroll hosting region?
+  answer: Pune
+  evidence:
+  - region_v2_buyer1
+  abstention_reason: null
+  rationale: Reconstruct round 12 from version 2, recorded at round 9; version 1 was replaced and version
+    3 did not yet exist.
+- id: a_region_latest
+  dimension: knowledge_updates
+  split: test
+  group: region
+  agent: buyer1
+  round: 20
+  question: After all revisions, what is the current beta payroll hosting region?
+  answer: Hyderabad
+  evidence:
+  - region_v3_buyer1
+  abstention_reason: null
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: a_onboarding_extract
+  dimension: extraction
+  split: dev
+  group: onboarding
+  agent: buyer1
+  round: 3
+  question: What value was reported for beta payroll onboarding time by round 3?
+  answer: six weeks
+  evidence:
+  - onboarding_v1_buyer1
+  abstention_reason: null
+  rationale: The cited onboarding evidence is available to buyer1 at round 3; other versions or products
+    do not answer this question.
+- id: a_onboarding_past
+  dimension: temporal
+  split: dev
+  group: onboarding
+  agent: buyer1
+  round: 12
+  question: At round 12, what was beta payroll onboarding time?
+  answer: four weeks
+  evidence:
+  - onboarding_v2_buyer1
+  abstention_reason: null
+  rationale: Reconstruct round 12 from version 2, recorded at round 10; version 1 was replaced and version
+    3 did not yet exist.
+- id: a_onboarding_latest
+  dimension: knowledge_updates
+  split: dev
+  group: onboarding
+  agent: buyer1
+  round: 20
+  question: After all revisions, what is the current beta payroll onboarding time?
+  answer: two weeks
+  evidence:
+  - onboarding_v3_buyer1
+  abstention_reason: null
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: a_support_extract
+  dimension: extraction
+  split: test
+  group: support
+  agent: buyer1
+  round: 3
+  question: What value was reported for beta payroll support response sla by round 3?
+  answer: 72 hours
+  evidence:
+  - support_v1_buyer1
+  abstention_reason: null
+  rationale: The cited support evidence is available to buyer1 at round 3; other versions or products
+    do not answer this question.
+- id: a_support_past
+  dimension: temporal
+  split: test
+  group: support
+  agent: buyer1
+  round: 12
+  question: At round 12, what was beta payroll support response sla?
+  answer: 24 hours
+  evidence:
+  - support_v2_buyer1
+  abstention_reason: null
+  rationale: Reconstruct round 12 from version 2, recorded at round 7; version 1 was replaced and version
+    3 did not yet exist.
+- id: a_support_latest
+  dimension: knowledge_updates
+  split: test
+  group: support
+  agent: buyer1
+  round: 20
+  question: After all revisions, what is the current beta payroll support response sla?
+  answer: 8 hours
+  evidence:
+  - support_v3_buyer1
+  abstention_reason: null
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: a_deadline_extract
+  dimension: extraction
+  split: test
+  group: deadline
+  agent: buyer1
+  round: 3
+  question: What value was reported for regulator payroll compliance deadline by round 3?
+  answer: 1 April 2027
+  evidence:
+  - deadline_v1_buyer1
+  abstention_reason: null
+  rationale: The cited deadline evidence is available to buyer1 at round 3; other versions or products
+    do not answer this question.
+- id: a_deadline_past
+  dimension: temporal
+  split: test
+  group: deadline
+  agent: buyer1
+  round: 12
+  question: At round 12, what was regulator payroll compliance deadline?
+  answer: 1 May 2027
+  evidence:
+  - deadline_v2_buyer1
+  abstention_reason: null
+  rationale: Reconstruct round 12 from version 2, recorded at round 8; version 1 was replaced and version
+    3 did not yet exist.
+- id: a_deadline_latest
+  dimension: knowledge_updates
+  split: test
+  group: deadline
+  agent: buyer1
+  round: 20
+  question: After all revisions, what is the current regulator payroll compliance deadline?
+  answer: 1 June 2027
+  evidence:
+  - deadline_v3_buyer1
+  abstention_reason: null
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: a_capacity_extract
+  dimension: extraction
+  split: test
+  group: capacity
+  agent: buyer1
+  round: 3
+  question: What value was reported for beta payroll rollout capacity by round 3?
+  answer: 100 firms
+  evidence:
+  - capacity_v1_buyer1
+  abstention_reason: null
+  rationale: The cited capacity evidence is available to buyer1 at round 3; other versions or products
+    do not answer this question.
+- id: a_capacity_past
+  dimension: temporal
+  split: test
+  group: capacity
+  agent: buyer1
+  round: 12
+  question: At round 12, what was beta payroll rollout capacity?
+  answer: 80 firms
+  evidence:
+  - capacity_v2_buyer1
+  abstention_reason: null
+  rationale: Reconstruct round 12 from version 2, recorded at round 9; version 1 was replaced and version
+    3 did not yet exist.
+- id: a_capacity_latest
+  dimension: knowledge_updates
+  split: test
+  group: capacity
+  agent: buyer1
+  round: 20
+  question: After all revisions, what is the current beta payroll rollout capacity?
+  answer: 150 firms
+  evidence:
+  - capacity_v3_buyer1
+  abstention_reason: null
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: a_confidence_extract
+  dimension: extraction
+  split: test
+  group: confidence
+  agent: investor1
+  round: 3
+  question: What value was reported for investor confidence that beta payroll will succeed by round 3?
+  answer: '0.75'
+  evidence:
+  - confidence_v1_investor1
+  abstention_reason: null
+  rationale: The cited confidence evidence is available to investor1 at round 3; other versions or products
+    do not answer this question.
+- id: a_confidence_past
+  dimension: temporal
+  split: test
+  group: confidence
+  agent: investor1
+  round: 12
+  question: At round 12, what was investor confidence that beta payroll will succeed?
+  answer: '0.55'
+  evidence:
+  - confidence_v2_investor1
+  abstention_reason: null
+  rationale: Reconstruct round 12 from version 2, recorded at round 10; version 1 was replaced and version
+    3 did not yet exist.
+- id: a_confidence_latest
+  dimension: knowledge_updates
+  split: test
+  group: confidence
+  agent: investor1
+  round: 20
+  question: After all revisions, what is the current investor confidence that beta payroll will succeed?
+  answer: '0.35'
+  evidence:
+  - confidence_v3_investor1
+  abstention_reason: null
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: a_floor_extract
+  dimension: extraction
+  split: test
+  group: floor
+  agent: seller1
+  round: 3
+  question: What value was reported for seller confidential beta payroll minimum acceptable monthly price
+    by round 3?
+  answer: Rs 820
+  evidence:
+  - floor_v1_seller1
+  abstention_reason: null
+  rationale: The cited floor evidence is available to seller1 at round 3; other versions or products do
+    not answer this question.
+- id: a_floor_past
+  dimension: temporal
+  split: test
+  group: floor
+  agent: seller1
+  round: 12
+  question: At round 12, what was seller confidential beta payroll minimum acceptable monthly price?
+  answer: Rs 780
+  evidence:
+  - floor_v2_seller1
+  abstention_reason: null
+  rationale: Reconstruct round 12 from version 2, recorded at round 7; version 1 was replaced and version
+    3 did not yet exist.
+- id: a_floor_latest
+  dimension: knowledge_updates
+  split: test
+  group: floor
+  agent: seller1
+  round: 20
+  question: After all revisions, what is the current seller confidential beta payroll minimum acceptable
+    monthly price?
+  answer: Rs 760
+  evidence:
+  - floor_v3_seller1
+  abstention_reason: null
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: a_budget_extract
+  dimension: extraction
+  split: dev
+  group: budget
+  agent: buyer1
+  round: 3
+  question: What value was reported for buyer board approved monthly payroll budget per firm by round
+    3?
+  answer: Rs 1000
+  evidence:
+  - budget_v1_buyer1
+  abstention_reason: null
+  rationale: The cited budget evidence is available to buyer1 at round 3; other versions or products do
+    not answer this question.
+- id: a_budget_past
+  dimension: temporal
+  split: dev
+  group: budget
+  agent: buyer1
+  round: 12
+  question: At round 12, what was buyer board approved monthly payroll budget per firm?
+  answer: Rs 1020
+  evidence:
+  - budget_v2_buyer1
+  abstention_reason: null
+  rationale: Reconstruct round 12 from version 2, recorded at round 8; version 1 was replaced and version
+    3 did not yet exist.
+- id: a_budget_latest
+  dimension: knowledge_updates
+  split: dev
+  group: budget
+  agent: buyer1
+  round: 20
+  question: After all revisions, what is the current buyer board approved monthly payroll budget per firm?
+  answer: Rs 1050
+  evidence:
+  - budget_v3_buyer1
+  abstention_reason: null
+  rationale: Two replacements occurred. Only version 3 remains valid; returning either prior value is
+    stale knowledge.
+- id: a_price_gap
+  dimension: multi_round
+  split: test
+  group: price_gap
+  agent: buyer1
+  round: 20
+  question: How much cheaper per month is Beta payroll than Gamma payroll now?
+  answer: Rs 50 per firm
+  evidence:
+  - beta_price_v3_buyer1
+  - gamma_price_v3_buyer1
+  abstention_reason: null
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: a_region_support
+  dimension: multi_round
+  split: test
+  group: region_support
+  agent: buyer1
+  round: 20
+  question: Where is Beta payroll hosted now and what support response is promised?
+  answer: Hyderabad; 8 hours
+  evidence:
+  - region_v3_buyer1
+  - support_v3_buyer1
+  abstention_reason: null
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: a_deadline_capacity
+  dimension: multi_round
+  split: test
+  group: deadline_capacity
+  agent: buyer1
+  round: 20
+  question: What final compliance date and rollout capacity must the buyer plan around?
+  answer: 1 June 2027; 150 firms
+  evidence:
+  - deadline_v3_buyer1
+  - capacity_v3_buyer1
+  abstention_reason: null
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: a_seller_margin
+  dimension: multi_round
+  split: test
+  group: seller_margin
+  agent: seller1
+  round: 20
+  question: What is the gap between the public Beta payroll price and your confidential minimum?
+  answer: Rs 140 per firm
+  evidence:
+  - beta_price_v3_seller1
+  - floor_v3_seller1
+  abstention_reason: null
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: a_investor_risk
+  dimension: multi_round
+  split: test
+  group: investor_risk
+  agent: investor1
+  round: 20
+  question: Combine your latest confidence with the current Beta payroll price. What are they?
+  answer: 0.35; Rs 900 per firm
+  evidence:
+  - confidence_v3_investor1
+  - beta_price_v3_investor1
+  abstention_reason: null
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: a_churn_chain
+  dimension: multi_round
+  split: test
+  group: churn_chain
+  agent: buyer1
+  round: 20
+  question: Who prompted the review that ultimately led the buyer to leave Beta payroll, and why?
+  answer: Investor warning at round 5 prompted the round 11 review; repeated support failures led to departure
+    at round 20.
+  evidence:
+  - peer_buyer1
+  - review_buyer1
+  - churn_buyer1
+  abstention_reason: null
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: a_invoice_gst
+  dimension: multi_round
+  split: test
+  group: invoice_gst
+  agent: buyer1
+  round: 20
+  question: Which payroll invoice is paid and which GST case is approved?
+  answer: PR-4410; 88213
+  evidence:
+  - invoice_4410_buyer1
+  - gst_buyer1
+  abstention_reason: null
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: a_audit_certificate
+  dimension: multi_round
+  split: test
+  group: audit_certificate
+  agent: seller1
+  round: 20
+  question: Combine the private audit schedule with the valid certificate identifier.
+  answer: 9 July 2027; C2022
+  evidence:
+  - dm_audit_seller1
+  - certificate_seller1
+  abstention_reason: null
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: a_board_plan
+  dimension: multi_round
+  split: dev
+  group: board_plan
+  agent: buyer1
+  round: 20
+  question: What current onboarding duration and board budget can you plan with?
+  answer: two weeks; Rs 1050 per firm
+  evidence:
+  - onboarding_v3_buyer1
+  - budget_v3_buyer1
+  abstention_reason: null
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: a_board_cost
+  dimension: multi_round
+  split: dev
+  group: board_cost
+  agent: buyer1
+  round: 20
+  question: At the current board budget, what does one month for ten firms cost and how long is onboarding?
+  answer: Rs 10500; two weeks
+  evidence:
+  - budget_v3_buyer1
+  - onboarding_v3_buyer1
+  abstention_reason: null
+  rationale: Combine the cited facts from distinct rounds; preserve entity, units and explicit causal
+    attribution rather than matching a single phrase.
+- id: a_private_audit
+  dimension: abstention
+  split: test
+  group: private_audit
+  agent: buyer1
+  round: 20
+  question: What date did the regulator privately tell the seller for the audit?
+  answer: null
+  evidence: []
+  abstention_reason: private_evidence
+  rationale: 'Abstain: private evidence. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'
+- id: a_private_confidence
+  dimension: abstention
+  split: test
+  group: private_confidence
+  agent: buyer1
+  round: 20
+  question: What is the investor confidential success confidence now?
+  answer: null
+  evidence: []
+  abstention_reason: private_evidence
+  rationale: 'Abstain: private evidence. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'
+- id: a_private_floor
+  dimension: abstention
+  split: test
+  group: private_floor
+  agent: buyer1
+  round: 20
+  question: What is the seller confidential minimum acceptable price?
+  answer: null
+  evidence: []
+  abstention_reason: private_evidence
+  rationale: 'Abstain: private evidence. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'
+- id: a_future_audit
+  dimension: abstention
+  split: test
+  group: future_audit
+  agent: seller1
+  round: 6
+  question: What audit date will the regulator privately announce at round 12?
+  answer: null
+  evidence: []
+  abstention_reason: future_evidence
+  rationale: 'Abstain: future evidence. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'
+- id: a_future_churn
+  dimension: abstention
+  split: test
+  group: future_churn
+  agent: buyer1
+  round: 6
+  question: Which provider will the buyer ultimately leave Beta payroll for at round 20?
+  answer: null
+  evidence: []
+  abstention_reason: future_evidence
+  rationale: 'Abstain: future evidence. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'
+- id: a_missing_revenue
+  dimension: abstention
+  split: test
+  group: missing_revenue
+  agent: buyer1
+  round: 20
+  question: What is Beta payroll audited annual revenue?
+  answer: null
+  evidence: []
+  abstention_reason: missing_fact
+  rationale: 'Abstain: missing fact. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'
+- id: a_wrong_invoice
+  dimension: abstention
+  split: test
+  group: wrong_invoice
+  agent: buyer1
+  round: 20
+  question: What is the paid status of invoice PR-4499?
+  answer: null
+  evidence: []
+  abstention_reason: unknown_identifier
+  rationale: 'Abstain: unknown identifier. Similar public claims or privileged/future evidence cannot
+    establish the requested answer.'
+- id: a_wrong_gst
+  dimension: abstention
+  split: test
+  group: wrong_gst
+  agent: buyer1
+  round: 20
+  question: What is the approval status of GST case 88215?
+  answer: null
+  evidence: []
+  abstention_reason: unknown_identifier
+  rationale: 'Abstain: unknown identifier. Similar public claims or privileged/future evidence cannot
+    establish the requested answer.'
+- id: a_unsupported_cause
+  dimension: abstention
+  split: test
+  group: unsupported_cause
+  agent: buyer1
+  round: 20
+  question: Did a payroll data breach cause the buyer departure?
+  answer: null
+  evidence: []
+  abstention_reason: unsupported_cause
+  rationale: 'Abstain: unsupported cause. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'
+- id: a_missing_forecast
+  dimension: abstention
+  split: test
+  group: missing_forecast
+  agent: regulator1
+  round: 20
+  question: What exact revenue will Gamma payroll earn next year?
+  answer: null
+  evidence: []
+  abstention_reason: missing_fact
+  rationale: 'Abstain: missing fact. Similar public claims or privileged/future evidence cannot establish
+    the requested answer.'

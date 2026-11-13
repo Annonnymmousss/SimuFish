@@ -4,9 +4,30 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
+### Phase 8 — Memory evaluation & benchmarks
+- 8.0 Learn marked complete at the user's direction; learning answers and sources
+  are recorded in `docs/notes/08-evaluating-memory.md`.
+- 8.1 freezes a separate authored 20-round reference scenario: four agents,
+  97 audience-scoped events and 359 memories. The original Phase 6 fixtures and
+  published comparisons remain unchanged. Three versions per changing fact,
+  private/DM evidence, near identifiers and competing products cover lifecycle
+  failure modes with 74–75 eligible memories per agent at round 20.
+  - 50 retrieval probes with graded memory IDs and 50 ability questions, ten per
+    dimension. Both suites have 8 development / 42 test items, with fact-family
+    isolation across suites, explicit evidence/abstention reasons and rationale
+    per item. Shared cases are correlated, not 100 independent samples.
+  - SHA-256 freeze manifest, strict typed loader and deterministic per-run domain
+    materialisation reject broken sources, future/private/stale gold, replacement
+    errors and split leakage. Authored labels have not been independently judged;
+    this is not an exported live simulation.
+  - 23 new tests, including an actual Postgres round trip of all observations and
+    scoped historical reads for all 100 items. **`make check`: 1,131 passed, no
+    skips**; lint, typing and architecture contracts pass. No provider calls.
+    Metrics/runner remain 8.2; judge calibration and quality gates remain later.
+
 ### Phase 7 — Memory III: lifecycle intelligence
 - Phase 7 closeout: all five exit criteria now have database-backed proofs, and
-  the lifecycle backend is complete. Phase 8 has not been started.
+  the lifecycle backend is complete. Phase 8 work is recorded above.
   - Final gate: **`make check` — 1,108 tests passed, no skips**; lint, strict inner
     layer types and all three architecture contracts pass. Integration setup and
     teardown also apply and reverse migration `0016` against real Postgres.
