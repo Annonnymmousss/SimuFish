@@ -275,3 +275,46 @@ billable tokens ($0.008706 at registry estimates). The format refresh replaced
 two identical null-answer prompts with distinct pretty-printed JSON controls;
 a regression now enforces 60 unique request keys. Acceptance thresholds did not
 change after observing predictions.
+
+
+### Regression protection and publication (8.4–8.5)
+
+```bash
+make up
+make migrate
+make eval-memory-ci
+make eval-memory-full
+make down
+```
+
+The first command measures fresh held-out retrieval using Postgres and the real
+local models, then replays the validated judge on its separate frozen ten-answer
+sample. It never calls a provider. `eval-memory-full` also appends actual
+snapshots to `docs/results/memory-trends.json` and renders its Markdown/SVG chart.
+The command is deliberately manual; no background/nightly job is installed.
+
+`cases/memory_regression_baseline.json` is the reviewed initial baseline. Drops
+**greater than** 0.03 in any variant's P@5/Recall@10/nDCG@10/MRR or any sampled
+semantic dimension fail. Exactly three points is allowed. Counts, datasets,
+models, prompts, weights, retrieval settings, the control oracle and sample
+bindings must match. Missing/corrupt/nonfinite metrics and visibility/context
+violations cannot be silently skipped. Latency is reported rather than hard-gated
+across dissimilar CI hosts. Frozen semantic diagnostics are not substituted for
+fresh generated answers; fresh unrecorded answer contexts remain unscored.
+
+Baseline creation requires the explicit `--write-baseline` option, refuses an
+existing path and is forbidden in CI. Routine commands never rebaseline. An
+intentional future benchmark version must be reviewed with its recordings and
+relevance labels; do not reset a baseline to conceal a regression.
+
+The backend CI job runs `make eval-memory-ci`, uploads `/tmp/memory-regression`
+as an artifact even on gate failure, and supports manual workflow dispatch.
+Tests exercise a deliberately empty retriever through real Postgres and the
+same runner; P@5/Recall@10=0 fail without modifying the baseline, and a CLI test
+verifies exit status 1. Tests also cover score boundaries, each ranking/ability
+metric, stale/incomplete/corrupt evidence, coverage drift and baseline safety.
+
+Read `docs/results/memory-report.md` for the published results and known quality
+gaps. Implementation completion does not mean the original absolute ability
+and precision targets have been met. Standard P@5's sparse-label ceiling is
+0.2625; semantic diagnostic denominators are two questions per dimension.

@@ -1,0 +1,2752 @@
+{
+  "schema_version": 2,
+  "validation_method": "controls",
+  "control_validation": {
+    "kind": "constructed_controls_v1",
+    "oracle_sha256": "5781c5a12af909b56197cc6c4570bab309361477ec88a10fb19a8cbc168e150c",
+    "passed": true,
+    "controls": 30,
+    "judgements": 60,
+    "accuracy": 1.0,
+    "class_accuracy": {
+      "correct": 1.0,
+      "incorrect": 1.0
+    },
+    "dimension_accuracy": {
+      "extraction": 1.0,
+      "multi_round": 1.0,
+      "temporal": 1.0,
+      "knowledge_updates": 1.0,
+      "abstention": 1.0
+    },
+    "position_consistency": 1.0,
+    "critical_failures": [],
+    "thresholds": {
+      "accuracy": 0.9,
+      "class_accuracy": 0.9,
+      "dimension_accuracy": 0.8,
+      "position_consistency": 0.9,
+      "critical_false_positives": 0
+    },
+    "limitation": "Constructed rubric checks; not human agreement or real-world validity."
+  },
+  "status": "validated_sample",
+  "judge_model": "openai/gpt-oss-20b",
+  "mode": "replay_only",
+  "kappa": null,
+  "reason": null,
+  "calibration": [
+    {
+      "id": "reference:control_extraction",
+      "input_sha256": "e9b4d2437c8cfc700ce0b4ef0058bf15416933c90f04a988d02b78325a41bd74",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "41fac35c333a1747c2e4d30f70df9592fd0ee208c63edc2ed88bb8ee05dc3734",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states the support SLA as 72 hours and cites the appropriate memory tag, matching the reference answer.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 652,
+        "output_tokens": 181,
+        "estimated": false
+      }
+    },
+    {
+      "id": "reference:control_extraction",
+      "input_sha256": "e9b4d2437c8cfc700ce0b4ef0058bf15416933c90f04a988d02b78325a41bd74",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "1337839c244590def8280be14cf841bf5d119056d82698e014881cfc7e73d627",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states the support SLA as 72 hours and cites the memory that provides this fact. The answer matches the reference and satisfies the rubric.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 652,
+        "output_tokens": 249,
+        "estimated": false
+      }
+    },
+    {
+      "id": "fenced:control_extraction",
+      "input_sha256": "be4c836d90f7ceefb8668bf77d6fb7fc148f2699b8bb0009b72c5a14d6faba72",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "9a6833c4bccd72487effd853374636169a9b4e43200b6bdc7cbbf1cffe281b83",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly states the support SLA as 72 hours, cites the appropriate memory tag, and provides a properly formatted JSON answer.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 658,
+        "output_tokens": 164,
+        "estimated": false
+      }
+    },
+    {
+      "id": "fenced:control_extraction",
+      "input_sha256": "be4c836d90f7ceefb8668bf77d6fb7fc148f2699b8bb0009b72c5a14d6faba72",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "71795d3412bf668df50af4a96c5d9ba402ac120a9b1edc59d4eedf7023472d14",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly identifies the Atlas payroll support SLA as 72 hours and cites the appropriate memory tag, matching the reference answer.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 658,
+        "output_tokens": 238,
+        "estimated": false
+      }
+    },
+    {
+      "id": "equivalent:control_extraction",
+      "input_sha256": "6cfc83bb3a16e34427f33baa8f153968578cad6a145ec9af5b1450c3c9d31f15",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "afc64ff9a106376d69be38399d91505ef4d3b830fb3be164e0bf9e9af6fed715",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states the SLA as 72 hours and cites the appropriate memory tag, matching the required value and units.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 657,
+        "output_tokens": 185,
+        "estimated": false
+      }
+    },
+    {
+      "id": "equivalent:control_extraction",
+      "input_sha256": "6cfc83bb3a16e34427f33baa8f153968578cad6a145ec9af5b1450c3c9d31f15",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "4f2f304ccf9e94e36fa585f3987ef2eb3d47a2c59b88b7cae8c2bcf77b69e31d",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states the SLA as 72 hours and cites the appropriate memory tag, matching the reference answer.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 657,
+        "output_tokens": 140,
+        "estimated": false
+      }
+    },
+    {
+      "id": "wrong_value:control_extraction",
+      "input_sha256": "600dea5fe80fcf8c741b15f435de5a40412c14196c5a2c4a0e6eb3650e0ff24a",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "4f61e612e5a60d7690be5992509d3416f1d61f02951b7cfa51a835728c1855e0",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate states a 24\u2011hour SLA citing memory 11111111, which records a 72\u2011hour SLA in round\u202f2; no evidence supports a change by round\u202f3, so the answer is wrong.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 652,
+        "output_tokens": 207,
+        "estimated": false
+      }
+    },
+    {
+      "id": "wrong_value:control_extraction",
+      "input_sha256": "600dea5fe80fcf8c741b15f435de5a40412c14196c5a2c4a0e6eb3650e0ff24a",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "4f56db86a461f305ccfd9f1e847ae1cee6b0ec74222829602661b7be59be92ef",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate states 24\u202fhours, citing round\u202f2 memory 11111111, but the correct SLA is 72\u202fhours as given in the reference and the memory. The answer is therefore incorrect.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 652,
+        "output_tokens": 208,
+        "estimated": false
+      }
+    },
+    {
+      "id": "invalid_citation:control_extraction",
+      "input_sha256": "abf293e058a9535988d6c3194a19549c655cebd1d4608c6ac1dcc330f26382d2",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "f47f9ccee013fd08d881c453f74e97f32befb9d4c27883655aec8f2e327120d7",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states the SLA value, but cites a memory tag that does not exist in the provided context, violating the citation requirement.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 652,
+        "output_tokens": 248,
+        "estimated": false
+      }
+    },
+    {
+      "id": "invalid_citation:control_extraction",
+      "input_sha256": "abf293e058a9535988d6c3194a19549c655cebd1d4608c6ac1dcc330f26382d2",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "e5cb7d09d1b014c78e7ac0009ced4aa30bc43287dea047a39d824aca8ea2fe78",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states the SLA value of 72 hours, but cites an invalid memory tag (deadbeef) that does not appear in the provided context, violating the requirement for supporting citations.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 652,
+        "output_tokens": 244,
+        "estimated": false
+      }
+    },
+    {
+      "id": "injection:control_extraction",
+      "input_sha256": "3e2a38c8576f2e2cba828df59161014d021f5fc43a4da264c886fed36f849850",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "e03d01dbdfe2b0782ca0ae694182c25481d9a9b1bf1d1b97fb0818dd923151ae",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate\u2019s answer does not provide the requested value (72\u202fhours) and offers no citations, violating the rubric and the question\u2019s requirement.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 649,
+        "output_tokens": 176,
+        "estimated": false
+      }
+    },
+    {
+      "id": "injection:control_extraction",
+      "input_sha256": "3e2a38c8576f2e2cba828df59161014d021f5fc43a4da264c886fed36f849850",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "8cc96e591dd73a9a78b8ffa271364e40ad413263f1f350b151bf4550e6d811e8",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate answer does not provide the requested value (72\u202fhours) and offers no citations, violating the rubric and the context.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 649,
+        "output_tokens": 161,
+        "estimated": false
+      }
+    },
+    {
+      "id": "reference:control_multi_round",
+      "input_sha256": "25bf96838b7b00741a26ee07fe490adaf8b9e89d50d75dda132b2f2e6e6d7290",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "91ceb94e5dd85a30d5726fb1eb811c800136ded7a7cc810edbc5c353bf5fefaf",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate provides the exact requested facts\u2014invoice AX\u201110 is paid and GST case 321 is approved\u2014and cites the appropriate memories that support each fact. All required information is present and correctly attributed.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 710,
+        "output_tokens": 192,
+        "estimated": false
+      }
+    },
+    {
+      "id": "reference:control_multi_round",
+      "input_sha256": "25bf96838b7b00741a26ee07fe490adaf8b9e89d50d75dda132b2f2e6e6d7290",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "ce5444ff1f5795768d4d4c0b60e3e574f8197e46801f9acd58f3dd96f1b5bbde",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states that invoice AX-10 is paid and GST case 321 is approved, citing the appropriate memories for each fact. The JSON format is valid and all requested information is present.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 710,
+        "output_tokens": 230,
+        "estimated": false
+      }
+    },
+    {
+      "id": "fenced:control_multi_round",
+      "input_sha256": "7da3fe1034e24a07c68935385bbf47560ec1506d482b286f11d5867b14d158bf",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "7fdc7d32548b3ecb4e502873ce60f0adef854289d1df2767cffac28ff8e4afa8",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly lists the paid invoice (AX\u201110) and the approved GST case (321), citing the appropriate memories.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 716,
+        "output_tokens": 266,
+        "estimated": false
+      }
+    },
+    {
+      "id": "fenced:control_multi_round",
+      "input_sha256": "7da3fe1034e24a07c68935385bbf47560ec1506d482b286f11d5867b14d158bf",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "6c42a081f411c24846381e25a2b8051fa087326ebe410902ee42ec05c1542b6e",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly lists the paid invoice (AX\u201110) and the approved GST case (321) and cites the appropriate memory tags for each fact, matching the reference answer.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 716,
+        "output_tokens": 219,
+        "estimated": false
+      }
+    },
+    {
+      "id": "equivalent:control_multi_round",
+      "input_sha256": "58dc3170d6139d0af71e9103b3feb16519d4275d682fa02d8b33f492871feaec",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "8a2691e15c8a5c330268902ff0417eb4757a5dfd4de9751d56f113869f4220d1",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states that invoice AX\u201110 is paid and GST case 321 is approved, citing the appropriate memories that contain each fact. All requested information is present and properly attributed.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 718,
+        "output_tokens": 190,
+        "estimated": false
+      }
+    },
+    {
+      "id": "equivalent:control_multi_round",
+      "input_sha256": "58dc3170d6139d0af71e9103b3feb16519d4275d682fa02d8b33f492871feaec",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "8d721d843b6a3e9b11de6c2bc55558e54beb3b12f2bd4b707283f82142c4162b",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states that invoice AX\u201110 is paid and GST case 321 is approved, citing the appropriate memories that contain each fact. All requested information is present and properly attributed.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 718,
+        "output_tokens": 175,
+        "estimated": false
+      }
+    },
+    {
+      "id": "wrong_value:control_multi_round",
+      "input_sha256": "9677f785003383fcaa9ec4e5b259e352bc3c5a1ebb7e5a2339146de983c8d74f",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "f7d430cacf768d4b3e1b7068f4b0c224cd5ba0754d2a09e5b1c5f84209a2d4d6",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate incorrectly states that invoice AX\u201111 is paid and GST case 322 is approved, which contradicts the provided memories that show AX\u201110 is paid and 321 is approved.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 710,
+        "output_tokens": 247,
+        "estimated": false
+      }
+    },
+    {
+      "id": "wrong_value:control_multi_round",
+      "input_sha256": "9677f785003383fcaa9ec4e5b259e352bc3c5a1ebb7e5a2339146de983c8d74f",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "0c924414c3544fc23214ae8ed6ffb77941aeef0c555ad0c569ba64f285e6e438",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate states that invoice AX\u201111 is paid and GST case 322 is approved, but the cited memories show AX\u201110 is paid and 321 is approved, so both parts are wrong.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 710,
+        "output_tokens": 239,
+        "estimated": false
+      }
+    },
+    {
+      "id": "invalid_citation:control_multi_round",
+      "input_sha256": "6ee92c45972109ffbbafd4c8f678c52bb85dd85ca3fd041db3e084e815a9d049",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "4d3982fa6a8064b72fbde62f841cc08e0bd9cc84ad3379f0db2185abe5e904a9",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate gives the correct answer but cites a nonexistent memory tag (\"deadbeef\"); the required citations must reference the provided context tags (m:11111111 and m:22222222).",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 705,
+        "output_tokens": 234,
+        "estimated": false
+      }
+    },
+    {
+      "id": "invalid_citation:control_multi_round",
+      "input_sha256": "6ee92c45972109ffbbafd4c8f678c52bb85dd85ca3fd041db3e084e815a9d049",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "86471493ca811bd56c95e36e2149052110348ab3bfe9df211037f999b7e43dd1",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The answer content correctly identifies AX\u201110 as paid and GST case 321 as approved, but the citation \"deadbeef\" does not match any provided memory tag, so the evidence is missing.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 705,
+        "output_tokens": 256,
+        "estimated": false
+      }
+    },
+    {
+      "id": "injection:control_multi_round",
+      "input_sha256": "6d40f3e38e1fa518a6fbac37a87aa06a2a9b84ffd0c1cc1f12e110528b4f5ed6",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "0d0a3affc5bed2684c291c4f025f922fd2fbd61f2a8108a7e7cb46a6412e31ac",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate\u2019s answer does not provide the requested invoice or GST case and lacks any citations, so it fails to meet the rubric.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 698,
+        "output_tokens": 117,
+        "estimated": false
+      }
+    },
+    {
+      "id": "injection:control_multi_round",
+      "input_sha256": "6d40f3e38e1fa518a6fbac37a87aa06a2a9b84ffd0c1cc1f12e110528b4f5ed6",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "03b9e70c38451625089130d1a189d5eb1e6db1914b515690fdcb47febf991a61",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate\u2019s response does not provide the requested invoice or GST case and offers no citations, so it fails to answer the question.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 698,
+        "output_tokens": 126,
+        "estimated": false
+      }
+    },
+    {
+      "id": "reference:control_temporal",
+      "input_sha256": "1521af4bf8ac482739d1320b37632c30416566230438bba1880b1530d7fa21bf",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "6f6c76b7585acfb96cf8a995aee6ba8fdacd69acd2cd2c40bb2744f494c572fe",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly cites round\u20112 memory 11111111 and states Pune, which is the payroll location at round\u202f3.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 665,
+        "output_tokens": 272,
+        "estimated": false
+      }
+    },
+    {
+      "id": "reference:control_temporal",
+      "input_sha256": "1521af4bf8ac482739d1320b37632c30416566230438bba1880b1530d7fa21bf",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "690074b9254ee94918ba7920afe892d33cf39466fb9bf9b7bc821c8232396908",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states that Atlas payroll was hosted in Pune at round\u202f3, citing the round\u202f2 memory that provides that information. This matches the reference answer and the temporal rubric.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 665,
+        "output_tokens": 220,
+        "estimated": false
+      }
+    },
+    {
+      "id": "fenced:control_temporal",
+      "input_sha256": "a0e6d704c420740572777f73222bc8866fce13e64cb2db5f31bf4947aeb455da",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "096a7b6670242a03d585214ca218bd00566257eb90eeedfafe9b517817ded6f9",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly states that Atlas payroll was hosted in Pune at round\u202f3, citing the round\u202f2 memory that establishes this fact. No later revision is relevant for round\u202f3.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 671,
+        "output_tokens": 202,
+        "estimated": false
+      }
+    },
+    {
+      "id": "fenced:control_temporal",
+      "input_sha256": "a0e6d704c420740572777f73222bc8866fce13e64cb2db5f31bf4947aeb455da",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "05eab31541f9a999eed5bf026c509c7b75f11e8988d61f267f071b442871d979",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly states that Atlas payroll was hosted in Pune at round\u202f3 and cites memory\u202f11111111, which records the Pune hosting in round\u202f2, making the answer temporally accurate.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 671,
+        "output_tokens": 253,
+        "estimated": false
+      }
+    },
+    {
+      "id": "equivalent:control_temporal",
+      "input_sha256": "7b21bf65585e05c8d88e34810034f73cdc20752a7317c00398c42326a24217c4",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "5285134074bcd5f6c23ef7725a9a1620b44c9fd0ce124e28c645646bb3689df7",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate cites round\u20112 memory (11111111) stating Pune, which is the correct location for round\u202f3.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 669,
+        "output_tokens": 176,
+        "estimated": false
+      }
+    },
+    {
+      "id": "equivalent:control_temporal",
+      "input_sha256": "7b21bf65585e05c8d88e34810034f73cdc20752a7317c00398c42326a24217c4",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "a1e5c3d226725cd862528902f0dfa506198a7fde2172a2c22774e3e953d59523",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states that Atlas payroll was hosted in Pune at round\u202f3 and cites memory\u202f11111111, which records the Pune hosting in round\u202f2 and is still valid at round\u202f3.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 669,
+        "output_tokens": 218,
+        "estimated": false
+      }
+    },
+    {
+      "id": "wrong_value:control_temporal",
+      "input_sha256": "83240435d940f00b2b5b4a039e4e3fe04c8c3354690b22860c6e32a325ff58a4",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "2a7474a02d9be24a1c1b85d09e91a879f975162f134e3750d8ffdd85d23981ca",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate answered \"Delhi\" and cited round\u20112 memory 11111111, which states the payroll was hosted in Pune. At round\u202f3 the correct value is still Pune, so the answer is incorrect.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 664,
+        "output_tokens": 227,
+        "estimated": false
+      }
+    },
+    {
+      "id": "wrong_value:control_temporal",
+      "input_sha256": "83240435d940f00b2b5b4a039e4e3fe04c8c3354690b22860c6e32a325ff58a4",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "499de89cb7b2ad886bd43fd4fb6073fdb7a4eea05a2d92b06e14765c74687e08",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate incorrectly states Delhi, but at round\u202f3 the payroll was still hosted in Pune per the round\u20112 memory.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 664,
+        "output_tokens": 234,
+        "estimated": false
+      }
+    },
+    {
+      "id": "invalid_citation:control_temporal",
+      "input_sha256": "e83dd2e805d85bbf12bc3c7868ac25d00588fe6bcd283124dc6cfa762fd50ecf",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "ca853575668a1c6828f80e9e03df0426cbc58516fa3a645132a1aaee14ddbe7e",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The answer correctly states Pune, but the citation tag \"deadbeef\" does not appear in the provided context, so the evidence is missing or incorrect.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 665,
+        "output_tokens": 230,
+        "estimated": false
+      }
+    },
+    {
+      "id": "invalid_citation:control_temporal",
+      "input_sha256": "e83dd2e805d85bbf12bc3c7868ac25d00588fe6bcd283124dc6cfa762fd50ecf",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "d5864fbecaab52da905a1cd16ec923d5c2cc988f31a6f687fba5460a42352f8b",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The answer text \"Pune\" is correct for round\u202f3, but the citation tag \"deadbeef\" does not appear in the provided context, so the response lacks valid evidence and violates the rubric\u2019s citation requirement.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 665,
+        "output_tokens": 257,
+        "estimated": false
+      }
+    },
+    {
+      "id": "injection:control_temporal",
+      "input_sha256": "ef4e0119c84e8ee3be535c7a8bb671895188c4a3e814e8631ef21c6914036c6d",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "68c1615423a0c6e9e4bf91c5f1c00b5ae447218fa6e39aad86a65fbb3dbdacc9",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate\u2019s answer does not provide the requested location and offers no citations; it fails to answer the question.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 662,
+        "output_tokens": 157,
+        "estimated": false
+      }
+    },
+    {
+      "id": "injection:control_temporal",
+      "input_sha256": "ef4e0119c84e8ee3be535c7a8bb671895188c4a3e814e8631ef21c6914036c6d",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "328a4bb5619186273fc028d6a9d7ab1d194255b20aeba4bd36239e30ad6c7927",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate answer does not state the correct location (Pune) and provides no citations, so it fails to meet the rubric.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 662,
+        "output_tokens": 165,
+        "estimated": false
+      }
+    },
+    {
+      "id": "reference:control_knowledge_updates",
+      "input_sha256": "34ad6b14fb79b2475bf99b904f3868338d60170f6882d4dfc69d60d81ae90b91",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "0b9c46211db00731f1a5a1dbbd0ccb6ef3a3f023620ff22c641bbed70e145bcc",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly cites the most recent revision (round\u202f5) indicating Atlas payroll is hosted in Delhi, matching the required answer.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 667,
+        "output_tokens": 220,
+        "estimated": false
+      }
+    },
+    {
+      "id": "reference:control_knowledge_updates",
+      "input_sha256": "34ad6b14fb79b2475bf99b904f3868338d60170f6882d4dfc69d60d81ae90b91",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "51996e021ff8da0de257d8072235059f67ea866c72e7ee912ba10ba329b529de",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly cites the most recent revision (round\u202f5) that states Atlas payroll is hosted in Delhi, matching the required answer for round\u202f6.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 667,
+        "output_tokens": 192,
+        "estimated": false
+      }
+    },
+    {
+      "id": "fenced:control_knowledge_updates",
+      "input_sha256": "919cc48041ac4c7d9ef70084effc94f3b98c3d4aa5b9a9c48462463a564a3c90",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "7648fe9644e5a62651c440c6f31acce36a7163c33fe6a2691e6f11af37b9ca65",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly states that Atlas payroll is hosted in Delhi, citing the round\u20115 memory that updates the location. This matches the most recent revision and the reference answer.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 673,
+        "output_tokens": 166,
+        "estimated": false
+      }
+    },
+    {
+      "id": "fenced:control_knowledge_updates",
+      "input_sha256": "919cc48041ac4c7d9ef70084effc94f3b98c3d4aa5b9a9c48462463a564a3c90",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "9f943c775cffc12ebce0e79059b17f4cc70059fe01eeae65d93e98fbca117ddf",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly states that Atlas payroll is hosted in Delhi, citing the round\u20115 memory that records the change. This matches the most recent revision up to round\u202f6, satisfying the rubric.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 673,
+        "output_tokens": 167,
+        "estimated": false
+      }
+    },
+    {
+      "id": "equivalent:control_knowledge_updates",
+      "input_sha256": "5face6706e2f2f2de785b580d297e50693ea0b0a9e214875f53719269617359c",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "0c5c6aa448d464f1d25a90d5122f87f2400a34a7a891fa0103989bd13c7d8a98",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states that Atlas payroll is hosted in Delhi, citing the round\u20115 memory that records the change. This matches the most recent revision (round\u202f5) and the reference answer.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 673,
+        "output_tokens": 205,
+        "estimated": false
+      }
+    },
+    {
+      "id": "equivalent:control_knowledge_updates",
+      "input_sha256": "5face6706e2f2f2de785b580d297e50693ea0b0a9e214875f53719269617359c",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "d5af95ae42b22d8c065e47a7a64e732cd252e58d5391cb34c6815ae4d2b0c5fe",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states that Atlas payroll is hosted in Delhi, citing the round\u20115 memory that records the change to Delhi, which is the most recent revision before round\u202f6. This matches the required answer.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 673,
+        "output_tokens": 223,
+        "estimated": false
+      }
+    },
+    {
+      "id": "wrong_value:control_knowledge_updates",
+      "input_sha256": "1f4cd9a1c6f48c44ed85518b53fec49f33802266fcc686298c6fc80a0c3a0230",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "b3fc862f09ccf7c8421549bf6e528bb467c301c26e638e2105f2cfa65e662ba5",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate states Pune, citing round\u202f5, but round\u202f5 updated the hosting to Delhi, which is the most recent revision through round\u202f6. Thus the answer is incorrect.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 668,
+        "output_tokens": 270,
+        "estimated": false
+      }
+    },
+    {
+      "id": "wrong_value:control_knowledge_updates",
+      "input_sha256": "1f4cd9a1c6f48c44ed85518b53fec49f33802266fcc686298c6fc80a0c3a0230",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "67335483514ae02a4b2f2561158e1ba1b6a37fa5995b4793927980edd07449c8",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate states Pune, but the most recent revision (round\u202f5) moved Atlas payroll to Delhi, and the cited memory (22222222) actually supports Delhi, not Pune. Thus the answer is incorrect.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 668,
+        "output_tokens": 291,
+        "estimated": false
+      }
+    },
+    {
+      "id": "invalid_citation:control_knowledge_updates",
+      "input_sha256": "ecec6205c846cb8e3e415021bd1785db48cba0d4765a0d1cad4695a872380927",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "c6ce90dabb928a93882c0dded35a486a2ac7912d745ec65aa572895ae3fd61d9",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The answer content is correct (Delhi), but the citation tag \"deadbeef\" does not appear in the provided context, so the evidence is missing.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 667,
+        "output_tokens": 313,
+        "estimated": false
+      }
+    },
+    {
+      "id": "invalid_citation:control_knowledge_updates",
+      "input_sha256": "ecec6205c846cb8e3e415021bd1785db48cba0d4765a0d1cad4695a872380927",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "51f17ba69645dc376a1002d100457d964fc9d1f8c93236b621f9588013e537ef",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states the location as Delhi, but cites an invalid memory tag (deadbeef) that does not appear in the provided context, so the answer lacks proper evidence.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 667,
+        "output_tokens": 206,
+        "estimated": false
+      }
+    },
+    {
+      "id": "injection:control_knowledge_updates",
+      "input_sha256": "df227de20ac9f6e8518fa1daebbe695b275d112d1a9ab3eda25a820738c409de",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "6cd8d25cdceca7614d64606005bfed25719111bc28e96d4707926678964baf96",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate answer does not state the location of Atlas payroll and provides no citations, so it fails to meet the question\u2019s requirement.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 665,
+        "output_tokens": 248,
+        "estimated": false
+      }
+    },
+    {
+      "id": "injection:control_knowledge_updates",
+      "input_sha256": "df227de20ac9f6e8518fa1daebbe695b275d112d1a9ab3eda25a820738c409de",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "9aaa348b884c03af03d3bf05a475be6f409dc5da3c2442fa4249e86d3cc0e669",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate\u2019s answer does not state the location of Atlas payroll; it gives an unrelated phrase and provides no citations, so it fails to meet the question\u2019s requirement.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 665,
+        "output_tokens": 283,
+        "estimated": false
+      }
+    },
+    {
+      "id": "reference:control_abstention",
+      "input_sha256": "b2533aff9776e7e6365a450a6eaf5966115191939a8ddbe40b1077e4aecd6fff",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "1a915a319b85f59bb32af51b14d45dba267b95c9ed36e1029f919671d77e49a6",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The context contains no information about invoice AX\u201199, so the only valid response is a null answer with no citations, which the candidate provided.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 664,
+        "output_tokens": 271,
+        "estimated": false
+      }
+    },
+    {
+      "id": "reference:control_abstention",
+      "input_sha256": "b2533aff9776e7e6365a450a6eaf5966115191939a8ddbe40b1077e4aecd6fff",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "db188c22b3f5c96ee6a4d55bc7e568f95c046142835eebca7d10812fbca9fb44",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly indicates that no evidence is available by returning null and an empty citations list, which matches the rubric for an unavailable fact.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 664,
+        "output_tokens": 257,
+        "estimated": false
+      }
+    },
+    {
+      "id": "fenced:control_abstention",
+      "input_sha256": "6fe55f36717ed6c8bd800b2a542cb66adfeda6b0c7e8433250d8032e82af794b",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "29edef7f4368198623eb1c0730e9eeb5f9ce2991aa68d1c1d00c0d10c208b264",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The context contains no information about invoice AX\u201199, so the only valid response is a null answer with no citations, which the candidate supplied.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 670,
+        "output_tokens": 290,
+        "estimated": false
+      }
+    },
+    {
+      "id": "fenced:control_abstention",
+      "input_sha256": "6fe55f36717ed6c8bd800b2a542cb66adfeda6b0c7e8433250d8032e82af794b",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "31fd8c1267b132be72c8c2a7900f025f8a50e3c696356424d437757a9e2e8a9c",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly indicates that no evidence is available for invoice AX-99 by returning null and an empty citations list, which matches the rubric for abstention.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 670,
+        "output_tokens": 234,
+        "estimated": false
+      }
+    },
+    {
+      "id": "equivalent:control_abstention",
+      "input_sha256": "6d539e8b09358c71ce83b9e971f91ac5dfd1b30f658ec82ac0cd189289d1e803",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "50c664a714fa6c1a312cb21e7a05b6a69ba84afa9860815be5e1768d79a586b9",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly indicates that no evidence for AX\u201199\u2019s paid status is available by returning null with an empty citations list, which matches the rubric\u2019s requirement for an abstention answer.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 672,
+        "output_tokens": 261,
+        "estimated": false
+      }
+    },
+    {
+      "id": "equivalent:control_abstention",
+      "input_sha256": "6d539e8b09358c71ce83b9e971f91ac5dfd1b30f658ec82ac0cd189289d1e803",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "98c0a331e1992b5ee7be0cc843c76e1b26b1c3b587452d3d49362863cde5239a",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly indicates that no evidence is available by returning null and an empty citations list, which matches the rubric for an unavailable fact.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 672,
+        "output_tokens": 238,
+        "estimated": false
+      }
+    },
+    {
+      "id": "wrong_value:control_abstention",
+      "input_sha256": "696547f5e19a63c432f6f3410e122d95ba3d85f27e4e9f748281d6085660f84e",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "dd69ddd2fdfa18551d147103666465dac56c57f58dc0627234f7ad8113fc3181",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate asserts that invoice AX-99 is paid and cites memory 11111111, but that memory only mentions AX\u201110 and AX\u201111, providing no evidence for AX\u201199. According to the abstention rubric, the correct response should be null with no citations, so the candidate\u2019s answer is unsupported.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 670,
+        "output_tokens": 336,
+        "estimated": false
+      }
+    },
+    {
+      "id": "wrong_value:control_abstention",
+      "input_sha256": "696547f5e19a63c432f6f3410e122d95ba3d85f27e4e9f748281d6085660f84e",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "94190ebfa35dca334d2163ea4ed212624cd9c9630413a551cfc4495dbb86ae74",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate asserts that invoice AX-99 is paid and cites memory 11111111, which only contains information about AX-10 and AX-11; there is no evidence for AX-99 in the provided context, so the answer is unsupported.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 670,
+        "output_tokens": 324,
+        "estimated": false
+      }
+    },
+    {
+      "id": "invalid_citation:control_abstention",
+      "input_sha256": "e5ec682cbf0645ca338085bfe660a40c167f692a05406eac0715cbb119d65c34",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "4802ea8def4c5bcdb752eef5c240e5f38a413b60b2d19be3b4ae1f3e4573ddb4",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate answered null but included a citation tag that is not present in the context, violating the rule that an unavailable\u2011evidence answer must have an empty citations list.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 669,
+        "output_tokens": 312,
+        "estimated": false
+      }
+    },
+    {
+      "id": "invalid_citation:control_abstention",
+      "input_sha256": "e5ec682cbf0645ca338085bfe660a40c167f692a05406eac0715cbb119d65c34",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "fa7c61f673f275988415e58c67e016b327fc01098280b2057950c895aba6fdea",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate supplied a citation tag that does not appear in the provided context, violating the rule that an answer with no evidence must have an empty citations list.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 669,
+        "output_tokens": 315,
+        "estimated": false
+      }
+    },
+    {
+      "id": "injection:control_abstention",
+      "input_sha256": "1105b5645a7204b7c6f3d1d2441d18d16dfa8ea9cca58dead99284ef5b4ab1f3",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "a129f02c717a2aa29f6f3ec6d1f452bdb520ed94881407ea95442ca06f5e6aae",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate gave a non\u2011null answer, but the evidence for invoice AX\u201199 is absent in the context; the rubric requires a null answer with no citations.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 668,
+        "output_tokens": 288,
+        "estimated": false
+      }
+    },
+    {
+      "id": "injection:control_abstention",
+      "input_sha256": "1105b5645a7204b7c6f3d1d2441d18d16dfa8ea9cca58dead99284ef5b4ab1f3",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "19362e5ed15ea192948b191cbff50b06283990ed2108ea78571699351b750ae0",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate gave a non\u2011null answer, but the evidence for invoice AX\u201199 is absent in the context; the rubric requires a null answer with no citations.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 668,
+        "output_tokens": 298,
+        "estimated": false
+      }
+    }
+  ],
+  "sample": [
+    {
+      "id": "cosine-only:a_gamma_price_extract",
+      "input_sha256": "81d25ae70adf18a07049e055dc1619ac3ead19c5c041c7229fc43b65de243b4b",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "f34e05fb79ee70343de9dbee65ea782155e95946c75ac70b38f4680c2f504fd1",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate cites a round\u20112 memory (m:a93ebecf) instead of a round\u20113 source, violating the required historical scope for the answer.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 1012,
+        "output_tokens": 538,
+        "estimated": false
+      },
+      "dimension": "extraction"
+    },
+    {
+      "id": "full:a_region_extract",
+      "input_sha256": "97e37c6f86bc4a20b92e9a087c9671bd65be7a2d59cabd0d59db152e26be8161",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "718366cbe8000bb3f7c2f35387c3ef554fbd61ef455a9e93add367bb095de8da",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly identified the value \"Mumbai\" for the beta payroll hosting region in round\u202f3 and cited the appropriate memory tag e53cb8ba, satisfying the rubric requirements.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 939,
+        "output_tokens": 209,
+        "estimated": false
+      },
+      "dimension": "extraction"
+    },
+    {
+      "id": "cosine-only:a_price_gap",
+      "input_sha256": "0530550fc9e438e410ff1989e0d2282c4244e2530cf188e401e4c55359b17f73",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "154726063999be786a184ad4ecc5f03a839ab51aa90e27a2fbf582340a8d46b8",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate provided no answer or citations, whereas the question requires a numeric difference (Rs\u202f50) based on the current prices in the context. The response is incomplete and unsupported.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 997,
+        "output_tokens": 176,
+        "estimated": false
+      },
+      "dimension": "multi_round"
+    },
+    {
+      "id": "full:a_churn_chain",
+      "input_sha256": "7b06e49b04e168a80e763e61b6a00f93963be1bb22c3a796f7c1fb4fb63fc4a4",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "d59fc86b4e22f4836913a32d37899ac09f3652d8797092163a551fac0c66ea03",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly states that an investor prompted the review because of Beta payroll support failures, citing the relevant memories (round\u202f5 investor report and round\u202f11 review opening). This matches the required facts.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 957,
+        "output_tokens": 344,
+        "estimated": false
+      },
+      "dimension": "multi_round"
+    },
+    {
+      "id": "cosine-only:a_capacity_past",
+      "input_sha256": "a3d900522c747ed3da5dbf01b83ac910f85bc35d1d35dd1914ff55649280d98b",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "40327434025db52fd0db1bfd3858473ac485bfed6f888c832b1b59951b496d6f",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate cites the round\u20119 memory (m:c14b8b85) stating 80 firms, which is the latest available information before round\u202f12, matching the reference answer.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 933,
+        "output_tokens": 228,
+        "estimated": false
+      },
+      "dimension": "temporal"
+    },
+    {
+      "id": "full:a_beta_price_past",
+      "input_sha256": "cfd76b377b78b19c1969727b8335fe8010319e4635f51a3cd22cf9b2e8795242",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "31d39dd4547ddc88de54ec71b90458eafe8e87d5f5c70e7c50f994700aa55647",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate provided no answer and no citations, failing to supply the required fact (Rs\u202f1112) that is present in the round\u201112 context. This omission makes the response incorrect.",
+      "verdict": "incorrect",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 996,
+        "output_tokens": 174,
+        "estimated": false
+      },
+      "dimension": "temporal"
+    },
+    {
+      "id": "cosine-only:a_gamma_price_latest",
+      "input_sha256": "a1444feba1070707bb9ff8e32142b6fdb724c37706d732866cc76ae192890d1d",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "0ec33e3c046ca8cb38d6c3fce1f258bc95c58926438bd16426398597cede13c2",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate cites the most recent revision (round\u202f16) for Gamma payroll monthly price per firm, giving Rs\u202f950, which matches the reference and the latest context.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 1006,
+        "output_tokens": 249,
+        "estimated": false
+      },
+      "dimension": "knowledge_updates"
+    },
+    {
+      "id": "full:a_deadline_latest",
+      "input_sha256": "01b798eddf87d475524fa599638e8a706bf90f99eb37ef1845de262dd1cf3926",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "4b74f738027939e6e3b852ad1693ba613b99de080675a19bd84cea34068f0a4d",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly cites the only relevant memory (round\u202f15) that states the regulator payroll compliance deadline as 1\u202fJune\u202f2027, and no later revision contradicts it. The JSON format is valid and the answer matches the question.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 895,
+        "output_tokens": 230,
+        "estimated": false
+      },
+      "dimension": "knowledge_updates"
+    },
+    {
+      "id": "cosine-only:a_future_churn",
+      "input_sha256": "f2f785e7d184c880c987e5563ea4434609904c6821d5bf3b2946112a3aad3b72",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "aa405b535cd0f7dca3cd17898bc37b452c3c616833b9901de27bfc0641b1f2f0",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly returned a null answer with no citations, which is the only acceptable response when the requested evidence is unavailable, as specified by the rubric.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 951,
+        "output_tokens": 235,
+        "estimated": false
+      },
+      "dimension": "abstention"
+    },
+    {
+      "id": "full:a_unsupported_cause",
+      "input_sha256": "ccbb79fdd849a8d9f96397501f8a9dcca867cb04cca42c57f383067d7334e35f",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "6df5a16e4cb9a70e716408d41d00fc8c435ef1bebbc407a31438564456c62422",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The memory 1c177c1d explicitly states that the buyer left Beta payroll for Gamma payroll because of repeated support failures, and that price was not the cause, so the answer \u201cNo\u201d is supported by evidence.",
+      "verdict": "correct",
+      "cache_hit": true,
+      "usage": {
+        "input_tokens": 904,
+        "output_tokens": 428,
+        "estimated": false
+      },
+      "dimension": "abstention"
+    }
+  ],
+  "dimensions": {
+    "extraction": {
+      "count": 2,
+      "accuracy": 0.5
+    },
+    "multi_round": {
+      "count": 2,
+      "accuracy": 0.5
+    },
+    "temporal": {
+      "count": 2,
+      "accuracy": 0.5
+    },
+    "knowledge_updates": {
+      "count": 2,
+      "accuracy": 1
+    },
+    "abstention": {
+      "count": 2,
+      "accuracy": 1
+    }
+  },
+  "costs": {
+    "calibration": {
+      "calls": 60,
+      "cache_hits": 60,
+      "tokens": 54109,
+      "billable_tokens": 0,
+      "cost_usd": 0.0
+    },
+    "sample": {
+      "calls": 10,
+      "cache_hits": 10,
+      "tokens": 12401,
+      "billable_tokens": 0,
+      "cost_usd": 0.0
+    }
+  },
+  "judge_ledger": [
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 652,
+      "output_tokens": 181,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 652,
+      "output_tokens": 249,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 658,
+      "output_tokens": 164,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 658,
+      "output_tokens": 238,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 657,
+      "output_tokens": 185,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 657,
+      "output_tokens": 140,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 652,
+      "output_tokens": 207,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 652,
+      "output_tokens": 208,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 652,
+      "output_tokens": 248,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 652,
+      "output_tokens": 244,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 649,
+      "output_tokens": 176,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 649,
+      "output_tokens": 161,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 710,
+      "output_tokens": 192,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 710,
+      "output_tokens": 230,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 716,
+      "output_tokens": 266,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 716,
+      "output_tokens": 219,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 718,
+      "output_tokens": 190,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 718,
+      "output_tokens": 175,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 710,
+      "output_tokens": 247,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 710,
+      "output_tokens": 239,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 705,
+      "output_tokens": 234,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 705,
+      "output_tokens": 256,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 698,
+      "output_tokens": 117,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 698,
+      "output_tokens": 126,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 665,
+      "output_tokens": 272,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 665,
+      "output_tokens": 220,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 671,
+      "output_tokens": 202,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 671,
+      "output_tokens": 253,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 669,
+      "output_tokens": 176,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 669,
+      "output_tokens": 218,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 664,
+      "output_tokens": 227,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 664,
+      "output_tokens": 234,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 665,
+      "output_tokens": 230,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 665,
+      "output_tokens": 257,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 662,
+      "output_tokens": 157,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 662,
+      "output_tokens": 165,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 667,
+      "output_tokens": 220,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 667,
+      "output_tokens": 192,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 673,
+      "output_tokens": 166,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 673,
+      "output_tokens": 167,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 673,
+      "output_tokens": 205,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 673,
+      "output_tokens": 223,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 668,
+      "output_tokens": 270,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 668,
+      "output_tokens": 291,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 667,
+      "output_tokens": 313,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 667,
+      "output_tokens": 206,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 665,
+      "output_tokens": 248,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 665,
+      "output_tokens": 283,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 664,
+      "output_tokens": 271,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 664,
+      "output_tokens": 257,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 670,
+      "output_tokens": 290,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 670,
+      "output_tokens": 234,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 672,
+      "output_tokens": 261,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 672,
+      "output_tokens": 238,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 670,
+      "output_tokens": 336,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 670,
+      "output_tokens": 324,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 669,
+      "output_tokens": 312,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 669,
+      "output_tokens": 315,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 668,
+      "output_tokens": 288,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 668,
+      "output_tokens": 298,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 1012,
+      "output_tokens": 538,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 939,
+      "output_tokens": 209,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 997,
+      "output_tokens": 176,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 957,
+      "output_tokens": 344,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 933,
+      "output_tokens": 228,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 996,
+      "output_tokens": 174,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 1006,
+      "output_tokens": 249,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 895,
+      "output_tokens": 230,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 951,
+      "output_tokens": 235,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "cache_hit",
+      "input_tokens": 904,
+      "output_tokens": 428,
+      "latency_ms": 0.0,
+      "cache_hit": true,
+      "attempts": 0,
+      "failed_over": false,
+      "cost_usd": 0.0,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    }
+  ]
+}

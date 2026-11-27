@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -84,3 +85,14 @@ jobs:
       # spent, so a prompt or agent regression fails the build like any other bug.
       - name: Evals (replay only)
         run: uv run pytest tests/evals -q -s
+
+      - name: Memory regression gate (fresh retrieval, frozen semantic sample)
+        run: make eval-memory-ci ARGS="--output /tmp/memory-regression"
+
+      - name: Upload memory regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: memory-regression
+          path: /tmp/memory-regression
+          if-no-files-found: warn

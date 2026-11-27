@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "max_drop": 0.03,
+  "snapshot": {
+    "version": 1,
+    "created_at": "2026-11-27T11:31:05.886719+00:00",
+    "contract": {
+      "fixture_manifest_sha256": "2e152c5279530f22ebc5485043a57f9e26f6cfa0d1ca55d8e350e693a562ace2",
+      "split": "test",
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "embedding_dimensions": 384,
+      "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+      "weights": {
+        "relevance": 0.65,
+        "recency": 0.108,
+        "importance": 0.108,
+        "social": 0.0,
+        "redundancy": 0.054
+      },
+      "request": {
+        "limit": 10,
+        "candidates": 30,
+        "context_budget_tokens": 900
+      },
+      "measurement": {
+        "query_strategy": "question_only",
+        "query_embedding_cache": "prewarmed_in_process",
+        "retrieval_limit": 10,
+        "latency_sampling": "one_per_unique_request",
+        "latency_percentile": "nearest_rank",
+        "tokens": "project_character_estimate"
+      },
+      "answer_prompt_version": "memory.eval_answer@935e71657715",
+      "judge_model": "openai/gpt-oss-20b",
+      "judge_prompt_versions": [
+        "judge.memory_answer@202db12e6815"
+      ],
+      "oracle_sha256": "5781c5a12af909b56197cc6c4570bab309361477ec88a10fb19a8cbc168e150c",
+      "control_thresholds": {
+        "accuracy": 0.9,
+        "class_accuracy": 0.9,
+        "dimension_accuracy": 0.8,
+        "position_consistency": 0.9,
+        "critical_false_positives": 0
+      },
+      "sample": [
+        {
+          "id": "cosine-only:a_gamma_price_extract",
+          "input": "81d25ae70adf18a07049e055dc1619ac3ead19c5c041c7229fc43b65de243b4b",
+          "request": "f34e05fb79ee70343de9dbee65ea782155e95946c75ac70b38f4680c2f504fd1"
+        },
+        {
+          "id": "full:a_region_extract",
+          "input": "97e37c6f86bc4a20b92e9a087c9671bd65be7a2d59cabd0d59db152e26be8161",
+          "request": "718366cbe8000bb3f7c2f35387c3ef554fbd61ef455a9e93add367bb095de8da"
+        },
+        {
+          "id": "cosine-only:a_price_gap",
+          "input": "0530550fc9e438e410ff1989e0d2282c4244e2530cf188e401e4c55359b17f73",
+          "request": "154726063999be786a184ad4ecc5f03a839ab51aa90e27a2fbf582340a8d46b8"
+        },
+        {
+          "id": "full:a_churn_chain",
+          "input": "7b06e49b04e168a80e763e61b6a00f93963be1bb22c3a796f7c1fb4fb63fc4a4",
+          "request": "d59fc86b4e22f4836913a32d37899ac09f3652d8797092163a551fac0c66ea03"
+        },
+        {
+          "id": "cosine-only:a_capacity_past",
+          "input": "a3d900522c747ed3da5dbf01b83ac910f85bc35d1d35dd1914ff55649280d98b",
+          "request": "40327434025db52fd0db1bfd3858473ac485bfed6f888c832b1b59951b496d6f"
+        },
+        {
+          "id": "full:a_beta_price_past",
+          "input": "cfd76b377b78b19c1969727b8335fe8010319e4635f51a3cd22cf9b2e8795242",
+          "request": "31d39dd4547ddc88de54ec71b90458eafe8e87d5f5c70e7c50f994700aa55647"
+        },
+        {
+          "id": "cosine-only:a_gamma_price_latest",
+          "input": "a1444feba1070707bb9ff8e32142b6fdb724c37706d732866cc76ae192890d1d",
+          "request": "0ec33e3c046ca8cb38d6c3fce1f258bc95c58926438bd16426398597cede13c2"
+        },
+        {
+          "id": "full:a_deadline_latest",
+          "input": "01b798eddf87d475524fa599638e8a706bf90f99eb37ef1845de262dd1cf3926",
+          "request": "4b74f738027939e6e3b852ad1693ba613b99de080675a19bd84cea34068f0a4d"
+        },
+        {
+          "id": "cosine-only:a_future_churn",
+          "input": "f2f785e7d184c880c987e5563ea4434609904c6821d5bf3b2946112a3aad3b72",
+          "request": "aa405b535cd0f7dca3cd17898bc37b452c3c616833b9901de27bfc0641b1f2f0"
+        },
+        {
+          "id": "full:a_unsupported_cause",
+          "input": "ccbb79fdd849a8d9f96397501f8a9dcca867cb04cca42c57f383067d7334e35f",
+          "request": "6df5a16e4cb9a70e716408d41d00fc8c435ef1bebbc407a31438564456c62422"
+        }
+      ],
+      "precision_at_5_ceilings": {
+        "full": 0.2625,
+        "cosine-only": 0.2625,
+        "no-rerank": 0.2625
+      }
+    },
+    "ranking": {
+      "full": {
+        "precision_at_5": {
+          "value": 0.2625,
+          "count": 32
+        },
+        "recall_at_10": {
+          "value": 1.0,
+          "count": 32
+        },
+        "ndcg_at_10": {
+          "value": 0.9677511358951487,
+          "count": 32
+        },
+        "mrr": {
+          "value": 0.959375,
+          "count": 32
+        }
+      },
+      "cosine-only": {
+        "precision_at_5": {
+          "value": 0.23750000000000002,
+          "count": 32
+        },
+        "recall_at_10": {
+          "value": 0.984375,
+          "count": 32
+        },
+        "ndcg_at_10": {
+          "value": 0.8860253631849198,
+          "count": 32
+        },
+        "mrr": {
+          "value": 0.8795138888888889,
+          "count": 32
+        }
+      },
+      "no-rerank": {
+        "precision_at_5": {
+          "value": 0.25625000000000003,
+          "count": 32
+        },
+        "recall_at_10": {
+          "value": 1.0,
+          "count": 32
+        },
+        "ndcg_at_10": {
+          "value": 0.9304353940498051,
+          "count": 32
+        },
+        "mrr": {
+          "value": 0.9166666666666666,
+          "count": 32
+        }
+      }
+    },
+    "dimensions": {
+      "extraction": {
+        "value": 0.5,
+        "count": 2
+      },
+      "multi_round": {
+        "value": 0.5,
+        "count": 2
+      },
+      "temporal": {
+        "value": 0.5,
+        "count": 2
+      },
+      "knowledge_updates": {
+        "value": 1.0,
+        "count": 2
+      },
+      "abstention": {
+        "value": 1.0,
+        "count": 2
+      }
+    },
+    "context_medians": {
+      "full": 225.0,
+      "cosine-only": 250.5,
+      "no-rerank": 256.0
+    }
+  },
+  "sources": {
+    "retrieval_report_sha256": "2f1ce4591c57e076700be7d552363e8d3da5831df513f3a8823d060fee813f4e",
+    "judge_report_sha256": "051f0c9bbca3a6c4b7add56070cf23f00ad1a35675fbc4ccb4878dbe647a7c83"
+  }
+}
