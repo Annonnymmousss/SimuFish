@@ -270,3 +270,95 @@ and the styled Turbopack development layout was inspected. Webpack production
 compilation passes; the normal Turbopack production build is environment-blocked
 by worker port binding, so it is not claimed as verified. Generation adds no
 provider calls and needs no migration. No commit was created.
+
+## 9.5 progress — evaluation infrastructure and a packing defect
+
+9.5 remains **in progress**. The population experiment has processed 35/100 main cases (34 model/repair
+responses and one unusable completion);
+there is no completed population adherence score, reflection-effect measurement,
+clustering result or five-round trait smoke. Run `make eval-personas` for strict
+replay, or explicitly use `make eval-personas ARGS='--mode cache_first'` to resume
+recording after provider quota recovers. Individual stages accept `--stage`;
+`--stage calibration` evaluates only the judge's constructed controls.
+
+The fixed pilot uses ten seeded profiles across eight archetypes, five matched
+market cases, budget 120 and two synthetic trusted source actors per persona.
+The main comparison changes source-aware packing only; the persona prompt, facts,
+traits and seed stay fixed. A separate five-case influencer ablation compares the
+optional decision-framing prompt, with identical source-aware packing in both arms.
+The default persona prompt is unchanged. Framing makes the cost of deferring and
+the rating scale explicit, while retaining justified waits and negative decisions.
+It has not yet been evaluated; scarce resources and expiring opportunities are
+held fixed rather than presented as separately identified interventions.
+
+The pilot exposed a code defect before a prompt-level bias could be measured:
+packing deduplicated normalized text even when it came from two different trusted
+actors. Skeptical personas require two credible sources; their own packing step
+removed the corroboration they needed. Persona consumers now preserve equal text
+with different known actor provenance. Repeated copies from one/unknown actor and
+identical nonempty source-event sets still collapse. Source labels count toward
+the same hard context budget, and memories remain whole. Other consumers retain
+the original text-only default. Declared provenance is not proof that real-world
+sources are independent; the experiment supplies that provenance explicitly.
+
+One recorded, strictly replayed corroboration probe gives this before/after:
+
+| Same influencer and verified growth case | Text-only packing | Source-aware packing |
+|---|---|---|
+| Credible packed actors / required | 1 / 2 | 2 / 2 |
+| Action | wait | review, rating 5/5 |
+| Resolved citations on the review | — | 2 |
+
+This is a mechanism regression, **not** a population mitigation estimate.
+The artifact is `docs/results/persona-packing-probe.json`. Trust cutoffs and code
+admission still apply; retaining an untrusted second source does not satisfy the
+two-source requirement.
+
+The current Gemini judge prompt passes ten constructed positive/negative controls
+in both presentation orders: accuracy 20/20 and order consistency 10/10. Controls
+include a prompt-injection attempt and all carry the same admitted status, so the
+judge cannot obtain its labels from a validation flag. This is a constructed
+calibration, not independent human agreement or a population adherence result.
+The declared different-family policy remains Groq-hosted `openai/gpt-oss-20b` for
+persona turns and Google `gemini-3.5-flash-lite` for reflection/judging.
+
+The larger run stopped at Groq's **tokens-per-day** allowance. A one-attempt
+provider diagnosis reported limit 200,000, used 199,032 and requested 1,489 tokens.
+It was not a requests-per-minute problem. Explicit daily quota errors now map to
+`DailyQuotaExhaustedError`, avoiding pointless same-model retries. The benchmark
+stops on transport/quota/circuit failures and records their history separately;
+it never fills the remaining population with safe waits and calls that behavior.
+One first-attempt empty completion remains an immutable outcome-only record,
+distinct from a cacheable model response. Source-aware successful responses and
+previous valid baseline responses replay without keys or a provider client.
+
+The JSON manifest freezes profiles, cases, models, prompts and packing version.
+Reflection plans checkpoint before dependent persona calls, and core comparisons
+include an unchanged-core repeat at another seed. Those comparisons use controlled
+retrieval and bounded in-memory core blocks; they do not claim new SQL persistence
+or Phase 10 scheduler coverage. The existing scoped-tool/SQL tests still exercise
+actual persisted core edits.
+
+The analysis code reports model responses separately from fallbacks, counts actual
+packed source shortfalls, and excludes provider failures from action distributions.
+It reports native-action and shared-intent clustering because different roles
+have different permitted actions. Matched permutation tests hold scenario fixed,
+use exact small-design enumeration, and apply Holm correction to the 45 persona
+pairs. A significant omnibus result would not establish all 45 pairwise differences.
+**Five cases cannot meet that pairwise exit criterion:** even complete separation
+has minimum two-sided exact p = 2/32 = .0625 before correction. This pilot must be
+expanded into a sufficiently powered confirmatory design before that roadmap exit
+can be ticked. No statistical threshold has been relaxed to fit observed results.
+
+The saved discovery and outage JSON files are explicitly invalidated experimental
+attempts, retained for audit. Across all successful cached requests in this new
+fixture namespace, including discarded exploratory prompts and repairs, there are
+80 Groq responses / 172,903 tokens ($0.02578485 notional) and four Gemini responses /
+12,365 tokens ($0.00889490 notional). These totals exclude uncached failures and
+standalone diagnostics; they are registry-price estimates, not a billing invoice.
+Replaying the recordings adds zero billable usage.
+
+9.5 progress gate: `make check` **1,501 passed, no skips**. Strict mypy also
+passes on the changed runtime, provider adapter, runner and evaluation helpers.
+This verifies the implementation and available recordings; it does not complete
+the unfinished live population experiment.

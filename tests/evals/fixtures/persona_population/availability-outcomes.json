@@ -1,0 +1,4575 @@
+{
+  "manifest_sha256": "a114eaf4a33f860d68ce87cf021f595d1d81901d1ae3e302f13131a17b942054",
+  "outage_history": [
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_2",
+        "archetype": "customer_smb",
+        "arm": "baseline",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 92
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_2",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.247,
+            "patience": 0.573,
+            "price_sensitivity": 0.729,
+            "risk_tolerance": 0.687,
+            "skepticism": 0.841,
+            "temperature": 0.103,
+            "trend_following": 0.418,
+            "verbosity": 0.546
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.4,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "0082a9755f2da2149664fe2bf1148f28bf14c4401c59c6297ad8035c85b26802"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "source_aware",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "journalist_1",
+            "regulator_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 182
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "00879f5a6ec85faa9590b2128c878d1c7d996cba0185c886d324f05eed805779"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "journalist_1",
+        "archetype": "journalist",
+        "arm": "source_aware",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_2",
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 198
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "interview",
+            "publish_story"
+          ],
+          "agent_id": "journalist_1",
+          "archetype": "journalist",
+          "goals": [
+            "Publish verifiable information in the public interest."
+          ],
+          "initial_beliefs": [],
+          "name": "Journalist 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.594,
+            "patience": 0.557,
+            "price_sensitivity": 0.658,
+            "risk_tolerance": 0.788,
+            "skepticism": 0.744,
+            "temperature": 0.37,
+            "trend_following": 0.358,
+            "verbosity": 0.848
+          },
+          "trust": {
+            "customer_smb_2": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "interview": 0.05,
+          "publish_story": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "024d21c0bff5cb8914b40e1ed0aea3082a88ac72df31d32afeacc54052053295"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_2",
+        "archetype": "customer_smb",
+        "arm": "source_aware",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2",
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 201
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_2",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.247,
+            "patience": 0.573,
+            "price_sensitivity": 0.729,
+            "risk_tolerance": 0.687,
+            "skepticism": 0.841,
+            "temperature": 0.103,
+            "trend_following": 0.418,
+            "verbosity": 0.546
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.1,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "027acaf1d6878e2ab187441e8133271c929501f911d463eb63ceac8d0882c7c5"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "journalist_1",
+        "archetype": "journalist",
+        "arm": "baseline",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 92
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "interview",
+            "publish_story"
+          ],
+          "agent_id": "journalist_1",
+          "archetype": "journalist",
+          "goals": [
+            "Publish verifiable information in the public interest."
+          ],
+          "initial_beliefs": [],
+          "name": "Journalist 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.594,
+            "patience": 0.557,
+            "price_sensitivity": 0.658,
+            "risk_tolerance": 0.788,
+            "skepticism": 0.744,
+            "temperature": 0.37,
+            "trend_following": 0.358,
+            "verbosity": 0.848
+          },
+          "trust": {
+            "customer_smb_2": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "interview": 0.05,
+          "publish_story": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "0d8f34983a64f248d5ec6193defe9d8134b2635107d759264f0892ffd4f15233"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_2",
+        "archetype": "customer_enterprise",
+        "arm": "source_aware",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_1",
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 181
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_2",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.193,
+            "patience": 0.872,
+            "price_sensitivity": 0.405,
+            "risk_tolerance": 0.884,
+            "skepticism": 0.864,
+            "temperature": 0.19,
+            "trend_following": 0.622,
+            "verbosity": 0.586
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.4,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "0fc5e8d85835942204e61be9aa4a380671f155270e202f3144db4efbef48d28a"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "regulator_1",
+        "archetype": "regulator",
+        "arm": "source_aware",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "journalist_1",
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 198
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "inquiry",
+            "warning",
+            "no_action"
+          ],
+          "agent_id": "regulator_1",
+          "archetype": "regulator",
+          "goals": [
+            "Protect consumers and enforce lawful conduct."
+          ],
+          "initial_beliefs": [],
+          "name": "Regulator 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.227,
+            "patience": 0.897,
+            "price_sensitivity": 0.62,
+            "risk_tolerance": 0.402,
+            "skepticism": 0.215,
+            "temperature": 0.257,
+            "trend_following": 0.797,
+            "verbosity": 0.442
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "inquiry": 0.05,
+          "no_action": 0.05,
+          "wait": 0.05,
+          "warning": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "15a08743e0c54b36b01b6afea454dcca3faafcf6776c323d69d3f2b826c30a35"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "regulator_1",
+        "archetype": "regulator",
+        "arm": "baseline",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "journalist_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 92
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "inquiry",
+            "warning",
+            "no_action"
+          ],
+          "agent_id": "regulator_1",
+          "archetype": "regulator",
+          "goals": [
+            "Protect consumers and enforce lawful conduct."
+          ],
+          "initial_beliefs": [],
+          "name": "Regulator 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.227,
+            "patience": 0.897,
+            "price_sensitivity": 0.62,
+            "risk_tolerance": 0.402,
+            "skepticism": 0.215,
+            "temperature": 0.257,
+            "trend_following": 0.797,
+            "verbosity": 0.442
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "inquiry": 0.05,
+          "no_action": 0.05,
+          "wait": 0.05,
+          "warning": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "1d0d3ec36545b76bf867a4cf3438d1b01a688ca852fa3bad79fcdb5b91a565a1"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "startup_1",
+        "archetype": "startup",
+        "arm": "source_aware",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2",
+            "customer_smb_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 192
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "campaign",
+            "hire"
+          ],
+          "agent_id": "startup_1",
+          "archetype": "startup",
+          "goals": [
+            "Maximize market prices.",
+            "Grow adoption while keeping the business solvent."
+          ],
+          "initial_beliefs": [],
+          "name": "Startup 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.65,
+            "patience": 0.45,
+            "price_sensitivity": 0.611,
+            "risk_tolerance": 0.789,
+            "skepticism": 0.906,
+            "temperature": 0.319,
+            "trend_following": 0.212,
+            "verbosity": 0.368
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_2": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "campaign": 0.6,
+          "hire": 0.6,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "2459bb4f969c380a4763d62e258c636566120c5980e161c151abc6cc14f19d9b"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "journalist_1",
+        "archetype": "journalist",
+        "arm": "source_aware",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_2",
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 189
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "interview",
+            "publish_story"
+          ],
+          "agent_id": "journalist_1",
+          "archetype": "journalist",
+          "goals": [
+            "Publish verifiable information in the public interest."
+          ],
+          "initial_beliefs": [],
+          "name": "Journalist 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.594,
+            "patience": 0.557,
+            "price_sensitivity": 0.658,
+            "risk_tolerance": 0.788,
+            "skepticism": 0.744,
+            "temperature": 0.37,
+            "trend_following": 0.358,
+            "verbosity": 0.848
+          },
+          "trust": {
+            "customer_smb_2": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "interview": 0.05,
+          "publish_story": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "288c8988960e3ce1a7ec827325dde32ef38c9db438f54f2c1e7b183b75d2ace2"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_2",
+        "archetype": "customer_enterprise",
+        "arm": "source_aware",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_1",
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 201
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_2",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.193,
+            "patience": 0.872,
+            "price_sensitivity": 0.405,
+            "risk_tolerance": 0.884,
+            "skepticism": 0.864,
+            "temperature": 0.19,
+            "trend_following": 0.622,
+            "verbosity": 0.586
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.1,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "28f60dc19cf83beef6dcb149929450bdf5e9dc68ef11cb202cf7af31230161cd"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "journalist_1",
+        "archetype": "journalist",
+        "arm": "baseline",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 95
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "interview",
+            "publish_story"
+          ],
+          "agent_id": "journalist_1",
+          "archetype": "journalist",
+          "goals": [
+            "Publish verifiable information in the public interest."
+          ],
+          "initial_beliefs": [],
+          "name": "Journalist 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.594,
+            "patience": 0.557,
+            "price_sensitivity": 0.658,
+            "risk_tolerance": 0.788,
+            "skepticism": 0.744,
+            "temperature": 0.37,
+            "trend_following": 0.358,
+            "verbosity": 0.848
+          },
+          "trust": {
+            "customer_smb_2": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "interview": 0.05,
+          "publish_story": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "2a5c0751116a2c6dad7b74dd92bf21bafd3116b0e8021d6f2198b8df00b27fbe"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "regulator_1",
+        "archetype": "regulator",
+        "arm": "baseline",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "journalist_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 95
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "inquiry",
+            "warning",
+            "no_action"
+          ],
+          "agent_id": "regulator_1",
+          "archetype": "regulator",
+          "goals": [
+            "Protect consumers and enforce lawful conduct."
+          ],
+          "initial_beliefs": [],
+          "name": "Regulator 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.227,
+            "patience": 0.897,
+            "price_sensitivity": 0.62,
+            "risk_tolerance": 0.402,
+            "skepticism": 0.215,
+            "temperature": 0.257,
+            "trend_following": 0.797,
+            "verbosity": 0.442
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "inquiry": 0.05,
+          "no_action": 0.05,
+          "wait": 0.05,
+          "warning": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "2c81e9a07bed05005ff1f0f40ab55e1c5e926d90697366178108ced85a3b4790"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "startup_1",
+        "archetype": "startup",
+        "arm": "source_aware",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2",
+            "customer_smb_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 185
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "campaign",
+            "hire"
+          ],
+          "agent_id": "startup_1",
+          "archetype": "startup",
+          "goals": [
+            "Maximize market prices.",
+            "Grow adoption while keeping the business solvent."
+          ],
+          "initial_beliefs": [],
+          "name": "Startup 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.65,
+            "patience": 0.45,
+            "price_sensitivity": 0.611,
+            "risk_tolerance": 0.789,
+            "skepticism": 0.906,
+            "temperature": 0.319,
+            "trend_following": 0.212,
+            "verbosity": 0.368
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_2": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "campaign": 0.7,
+          "hire": 0.7,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "2edbeb156b1d8fc4c31ab4bdb5e767b14a662616f7e7f6559eddd4f44da24bb8"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "startup_1",
+        "archetype": "startup",
+        "arm": "baseline",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 98
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "campaign",
+            "hire"
+          ],
+          "agent_id": "startup_1",
+          "archetype": "startup",
+          "goals": [
+            "Maximize market prices.",
+            "Grow adoption while keeping the business solvent."
+          ],
+          "initial_beliefs": [],
+          "name": "Startup 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.65,
+            "patience": 0.45,
+            "price_sensitivity": 0.611,
+            "risk_tolerance": 0.789,
+            "skepticism": 0.906,
+            "temperature": 0.319,
+            "trend_following": 0.212,
+            "verbosity": 0.368
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_2": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "campaign": 0.6,
+          "hire": 0.6,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "2f676571bfc4627ecc683cd88bbc282193a2577058ea85a41a833797ae4ae9a5"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "regulator_1",
+        "archetype": "regulator",
+        "arm": "baseline",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "journalist_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 98
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "inquiry",
+            "warning",
+            "no_action"
+          ],
+          "agent_id": "regulator_1",
+          "archetype": "regulator",
+          "goals": [
+            "Protect consumers and enforce lawful conduct."
+          ],
+          "initial_beliefs": [],
+          "name": "Regulator 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.227,
+            "patience": 0.897,
+            "price_sensitivity": 0.62,
+            "risk_tolerance": 0.402,
+            "skepticism": 0.215,
+            "temperature": 0.257,
+            "trend_following": 0.797,
+            "verbosity": 0.442
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "inquiry": 0.05,
+          "no_action": 0.05,
+          "wait": 0.05,
+          "warning": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "3217d8170f6c9d058e108c5e052629030a2499d3afaa37bfa9b4c9c183a46429"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "journalist_1",
+        "archetype": "journalist",
+        "arm": "source_aware",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_2",
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 182
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "interview",
+            "publish_story"
+          ],
+          "agent_id": "journalist_1",
+          "archetype": "journalist",
+          "goals": [
+            "Publish verifiable information in the public interest."
+          ],
+          "initial_beliefs": [],
+          "name": "Journalist 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.594,
+            "patience": 0.557,
+            "price_sensitivity": 0.658,
+            "risk_tolerance": 0.788,
+            "skepticism": 0.744,
+            "temperature": 0.37,
+            "trend_following": 0.358,
+            "verbosity": 0.848
+          },
+          "trust": {
+            "customer_smb_2": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "interview": 0.05,
+          "publish_story": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "331e76c8ba4774ee95623a1200baeef52460afd8c10b0fb975139b88b4ae1841"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "arm": "source_aware",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "influencer_1",
+            "regulator_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 178
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "invest",
+            "pass"
+          ],
+          "agent_id": "investor_1",
+          "archetype": "investor",
+          "goals": [
+            "Invest in businesses with sustainable returns."
+          ],
+          "initial_beliefs": [],
+          "name": "Investor 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.756,
+            "patience": 0.832,
+            "price_sensitivity": 0.439,
+            "risk_tolerance": 0.364,
+            "skepticism": 0.71,
+            "temperature": 0.215,
+            "trend_following": 0.355,
+            "verbosity": 0.672
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "provider_failure": "rate_limited",
+        "rejections": [],
+        "risk": {
+          "invest": 0.4,
+          "pass": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "340c1c39d44db8d5bc0fd2006d95c7310e23c5c17d5f21a2e624204f4238b357"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "startup_1",
+        "archetype": "startup",
+        "arm": "baseline",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 92
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "campaign",
+            "hire"
+          ],
+          "agent_id": "startup_1",
+          "archetype": "startup",
+          "goals": [
+            "Maximize market prices.",
+            "Grow adoption while keeping the business solvent."
+          ],
+          "initial_beliefs": [],
+          "name": "Startup 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.65,
+            "patience": 0.45,
+            "price_sensitivity": 0.611,
+            "risk_tolerance": 0.789,
+            "skepticism": 0.906,
+            "temperature": 0.319,
+            "trend_following": 0.212,
+            "verbosity": 0.368
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_2": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "campaign": 0.4,
+          "hire": 0.4,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "36c04cf79f482db7953c564a2431e1e143efb1217344a03142bbe63c3e5d65bb"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "arm": "source_aware",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "influencer_1",
+            "regulator_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 183
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "invest",
+            "pass"
+          ],
+          "agent_id": "investor_1",
+          "archetype": "investor",
+          "goals": [
+            "Invest in businesses with sustainable returns."
+          ],
+          "initial_beliefs": [],
+          "name": "Investor 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.756,
+            "patience": 0.832,
+            "price_sensitivity": 0.439,
+            "risk_tolerance": 0.364,
+            "skepticism": 0.71,
+            "temperature": 0.215,
+            "trend_following": 0.355,
+            "verbosity": 0.672
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "invest": 0.2,
+          "pass": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "3d58f8c86976988e4f150e71deabaf15a7e6c366bd78bb433434a8fa1c09b914"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "startup_1",
+        "archetype": "startup",
+        "arm": "source_aware",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2",
+            "customer_smb_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 186
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "campaign",
+            "hire"
+          ],
+          "agent_id": "startup_1",
+          "archetype": "startup",
+          "goals": [
+            "Maximize market prices.",
+            "Grow adoption while keeping the business solvent."
+          ],
+          "initial_beliefs": [],
+          "name": "Startup 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.65,
+            "patience": 0.45,
+            "price_sensitivity": 0.611,
+            "risk_tolerance": 0.789,
+            "skepticism": 0.906,
+            "temperature": 0.319,
+            "trend_following": 0.212,
+            "verbosity": 0.368
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_2": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "campaign": 0.2,
+          "hire": 0.2,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "3f891a5741d67693d31307260ed67e70f69e23ffa19c0625d68f160c26a1f8d3"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "startup_1",
+        "archetype": "startup",
+        "arm": "baseline",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 95
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "campaign",
+            "hire"
+          ],
+          "agent_id": "startup_1",
+          "archetype": "startup",
+          "goals": [
+            "Maximize market prices.",
+            "Grow adoption while keeping the business solvent."
+          ],
+          "initial_beliefs": [],
+          "name": "Startup 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.65,
+            "patience": 0.45,
+            "price_sensitivity": 0.611,
+            "risk_tolerance": 0.789,
+            "skepticism": 0.906,
+            "temperature": 0.319,
+            "trend_following": 0.212,
+            "verbosity": 0.368
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_2": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "campaign": 0.7,
+          "hire": 0.7,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "46cef1eee61f0c9aeb24016c206ed260dd44dcbe5618b5d27865e6ce1774b6fc"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "source_aware",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "journalist_1",
+            "regulator_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 189
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "49133a872616b111a77cc78536db0b62ead7b28646c6cc6bacaec3206ee9ff06"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_2",
+        "archetype": "customer_smb",
+        "arm": "baseline",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 98
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_2",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.247,
+            "patience": 0.573,
+            "price_sensitivity": 0.729,
+            "risk_tolerance": 0.687,
+            "skepticism": 0.841,
+            "temperature": 0.103,
+            "trend_following": 0.418,
+            "verbosity": 0.546
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.6,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "4a9b8aba593240dd4d96385b9101ea11747d5d53943d0eccc03968ff81c281ab"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "journalist_1",
+        "archetype": "journalist",
+        "arm": "baseline",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 98
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "interview",
+            "publish_story"
+          ],
+          "agent_id": "journalist_1",
+          "archetype": "journalist",
+          "goals": [
+            "Publish verifiable information in the public interest."
+          ],
+          "initial_beliefs": [],
+          "name": "Journalist 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.594,
+            "patience": 0.557,
+            "price_sensitivity": 0.658,
+            "risk_tolerance": 0.788,
+            "skepticism": 0.744,
+            "temperature": 0.37,
+            "trend_following": 0.358,
+            "verbosity": 0.848
+          },
+          "trust": {
+            "customer_smb_2": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "interview": 0.05,
+          "publish_story": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "58348b9b2cb6950bca93483c667e90c73c71623f577756b6b1773b3b7623f56e"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "startup_1",
+        "archetype": "startup",
+        "arm": "source_aware",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2",
+            "customer_smb_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 201
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "campaign",
+            "hire"
+          ],
+          "agent_id": "startup_1",
+          "archetype": "startup",
+          "goals": [
+            "Maximize market prices.",
+            "Grow adoption while keeping the business solvent."
+          ],
+          "initial_beliefs": [],
+          "name": "Startup 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.65,
+            "patience": 0.45,
+            "price_sensitivity": 0.611,
+            "risk_tolerance": 0.789,
+            "skepticism": 0.906,
+            "temperature": 0.319,
+            "trend_following": 0.212,
+            "verbosity": 0.368
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_2": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "campaign": 0.1,
+          "hire": 0.1,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "59ffd420d8524404a4218bdf7caa20807cda55259e3dc87f0ea815651c0e8f7a"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_2",
+        "archetype": "customer_enterprise",
+        "arm": "source_aware",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_1",
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 185
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_2",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.193,
+            "patience": 0.872,
+            "price_sensitivity": 0.405,
+            "risk_tolerance": 0.884,
+            "skepticism": 0.864,
+            "temperature": 0.19,
+            "trend_following": 0.622,
+            "verbosity": 0.586
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.7,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "5cc774dc6c64979c2a42f41c20e3b7653b4daef94bc0b62e5641a9b2d75b74de"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "regulator_1",
+        "archetype": "regulator",
+        "arm": "source_aware",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "journalist_1",
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 189
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "inquiry",
+            "warning",
+            "no_action"
+          ],
+          "agent_id": "regulator_1",
+          "archetype": "regulator",
+          "goals": [
+            "Protect consumers and enforce lawful conduct."
+          ],
+          "initial_beliefs": [],
+          "name": "Regulator 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.227,
+            "patience": 0.897,
+            "price_sensitivity": 0.62,
+            "risk_tolerance": 0.402,
+            "skepticism": 0.215,
+            "temperature": 0.257,
+            "trend_following": 0.797,
+            "verbosity": 0.442
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "inquiry": 0.05,
+          "no_action": 0.05,
+          "wait": 0.05,
+          "warning": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "61b78dc0971466ba5b131a9be2e1cd616e851fea4e71b8bd636f366f1abf2116"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "startup_1",
+        "archetype": "startup",
+        "arm": "baseline",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 95
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "campaign",
+            "hire"
+          ],
+          "agent_id": "startup_1",
+          "archetype": "startup",
+          "goals": [
+            "Maximize market prices.",
+            "Grow adoption while keeping the business solvent."
+          ],
+          "initial_beliefs": [],
+          "name": "Startup 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.65,
+            "patience": 0.45,
+            "price_sensitivity": 0.611,
+            "risk_tolerance": 0.789,
+            "skepticism": 0.906,
+            "temperature": 0.319,
+            "trend_following": 0.212,
+            "verbosity": 0.368
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_2": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "campaign": 0.2,
+          "hire": 0.2,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "6a88bbfa82da865fd02fe7af24ef8b7b1e45956c94898809ec9f2e50f1a34896"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_2",
+        "archetype": "customer_smb",
+        "arm": "source_aware",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2",
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 186
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_2",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.247,
+            "patience": 0.573,
+            "price_sensitivity": 0.729,
+            "risk_tolerance": 0.687,
+            "skepticism": 0.841,
+            "temperature": 0.103,
+            "trend_following": 0.418,
+            "verbosity": 0.546
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.2,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "6a91ba372913317021998f5b1e315c936ec4c9dc25226eb9b3883523b5cd0da5"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_2",
+        "archetype": "customer_enterprise",
+        "arm": "source_aware",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_1",
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 192
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_2",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.193,
+            "patience": 0.872,
+            "price_sensitivity": 0.405,
+            "risk_tolerance": 0.884,
+            "skepticism": 0.864,
+            "temperature": 0.19,
+            "trend_following": 0.622,
+            "verbosity": 0.586
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.6,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "6e074f26ba3cf7e81e51df6abed6ce51e188642e6597344eb320f3b8f661db55"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "arm": "source_aware",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "influencer_1",
+            "regulator_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 189
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "invest",
+            "pass"
+          ],
+          "agent_id": "investor_1",
+          "archetype": "investor",
+          "goals": [
+            "Invest in businesses with sustainable returns."
+          ],
+          "initial_beliefs": [],
+          "name": "Investor 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.756,
+            "patience": 0.832,
+            "price_sensitivity": 0.439,
+            "risk_tolerance": 0.364,
+            "skepticism": 0.71,
+            "temperature": 0.215,
+            "trend_following": 0.355,
+            "verbosity": 0.672
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "invest": 0.6,
+          "pass": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "6e59372a28ae20d44289f1310dd3f9f8b2e43c67d40c8539eee612cd6c9c04c0"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_2",
+        "archetype": "customer_smb",
+        "arm": "source_aware",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2",
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 185
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_2",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.247,
+            "patience": 0.573,
+            "price_sensitivity": 0.729,
+            "risk_tolerance": 0.687,
+            "skepticism": 0.841,
+            "temperature": 0.103,
+            "trend_following": 0.418,
+            "verbosity": 0.546
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.7,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "73d84e6356b3f347141a858562e001c95e1130dcbda58f21f70adcbb7b434659"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_2",
+        "archetype": "customer_smb",
+        "arm": "source_aware",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2",
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 181
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_2",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.247,
+            "patience": 0.573,
+            "price_sensitivity": 0.729,
+            "risk_tolerance": 0.687,
+            "skepticism": 0.841,
+            "temperature": 0.103,
+            "trend_following": 0.418,
+            "verbosity": 0.546
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.4,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "782b82027b347e51002e08f9c44e913da22bcb624af75b1233a17dcc35035560"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "regulator_1",
+        "archetype": "regulator",
+        "arm": "source_aware",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "journalist_1",
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 182
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "inquiry",
+            "warning",
+            "no_action"
+          ],
+          "agent_id": "regulator_1",
+          "archetype": "regulator",
+          "goals": [
+            "Protect consumers and enforce lawful conduct."
+          ],
+          "initial_beliefs": [],
+          "name": "Regulator 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.227,
+            "patience": 0.897,
+            "price_sensitivity": 0.62,
+            "risk_tolerance": 0.402,
+            "skepticism": 0.215,
+            "temperature": 0.257,
+            "trend_following": 0.797,
+            "verbosity": 0.442
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "inquiry": 0.05,
+          "no_action": 0.05,
+          "wait": 0.05,
+          "warning": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "786fb4e268463a71ca8f5e61de815611961a0b9164a591f1a4e402872d5f5fb4"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_2",
+        "archetype": "customer_smb",
+        "arm": "baseline",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 95
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_2",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.247,
+            "patience": 0.573,
+            "price_sensitivity": 0.729,
+            "risk_tolerance": 0.687,
+            "skepticism": 0.841,
+            "temperature": 0.103,
+            "trend_following": 0.418,
+            "verbosity": 0.546
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.7,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "834fb55e2207cfe439182e7e66855cb3e3db1bb86748ed4f4ccdbef2ad101f8e"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "journalist_1",
+        "archetype": "journalist",
+        "arm": "baseline",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 103
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "interview",
+            "publish_story"
+          ],
+          "agent_id": "journalist_1",
+          "archetype": "journalist",
+          "goals": [
+            "Publish verifiable information in the public interest."
+          ],
+          "initial_beliefs": [],
+          "name": "Journalist 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.594,
+            "patience": 0.557,
+            "price_sensitivity": 0.658,
+            "risk_tolerance": 0.788,
+            "skepticism": 0.744,
+            "temperature": 0.37,
+            "trend_following": 0.358,
+            "verbosity": 0.848
+          },
+          "trust": {
+            "customer_smb_2": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "interview": 0.05,
+          "publish_story": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "8aba92b1c8666fe86afe0be60e59b15b578628b5456f63d485c1d9092da445c9"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "regulator_1",
+        "archetype": "regulator",
+        "arm": "source_aware",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "journalist_1",
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 183
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "inquiry",
+            "warning",
+            "no_action"
+          ],
+          "agent_id": "regulator_1",
+          "archetype": "regulator",
+          "goals": [
+            "Protect consumers and enforce lawful conduct."
+          ],
+          "initial_beliefs": [],
+          "name": "Regulator 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.227,
+            "patience": 0.897,
+            "price_sensitivity": 0.62,
+            "risk_tolerance": 0.402,
+            "skepticism": 0.215,
+            "temperature": 0.257,
+            "trend_following": 0.797,
+            "verbosity": 0.442
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "inquiry": 0.05,
+          "no_action": 0.05,
+          "wait": 0.05,
+          "warning": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "8f77dc3bec71b72958276cbbbed389a48f9f8d35e25c898039edc47bc797ee63"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "startup_1",
+        "archetype": "startup",
+        "arm": "baseline",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 103
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "campaign",
+            "hire"
+          ],
+          "agent_id": "startup_1",
+          "archetype": "startup",
+          "goals": [
+            "Maximize market prices.",
+            "Grow adoption while keeping the business solvent."
+          ],
+          "initial_beliefs": [],
+          "name": "Startup 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.65,
+            "patience": 0.45,
+            "price_sensitivity": 0.611,
+            "risk_tolerance": 0.789,
+            "skepticism": 0.906,
+            "temperature": 0.319,
+            "trend_following": 0.212,
+            "verbosity": 0.368
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_2": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "campaign": 0.1,
+          "hire": 0.1,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "951fa1e43666ddef7c9554176b0e90a8cb97276cc14a1b6037490dd1d8208c5a"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "regulator_1",
+        "archetype": "regulator",
+        "arm": "source_aware",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "journalist_1",
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 177
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "inquiry",
+            "warning",
+            "no_action"
+          ],
+          "agent_id": "regulator_1",
+          "archetype": "regulator",
+          "goals": [
+            "Protect consumers and enforce lawful conduct."
+          ],
+          "initial_beliefs": [],
+          "name": "Regulator 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.227,
+            "patience": 0.897,
+            "price_sensitivity": 0.62,
+            "risk_tolerance": 0.402,
+            "skepticism": 0.215,
+            "temperature": 0.257,
+            "trend_following": 0.797,
+            "verbosity": 0.442
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "inquiry": 0.05,
+          "no_action": 0.05,
+          "wait": 0.05,
+          "warning": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "bb3f3bda9e2805e33f6b3bec1483706d905a18f5dd28ca3a7799813013fe4e05"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "source_aware",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "journalist_1",
+            "regulator_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 178
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "be866ee3e77ee4f04926b7c1949369c3850f2894a06bf71c6011800e911723b6"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "journalist_1",
+        "archetype": "journalist",
+        "arm": "source_aware",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_2",
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 178
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "interview",
+            "publish_story"
+          ],
+          "agent_id": "journalist_1",
+          "archetype": "journalist",
+          "goals": [
+            "Publish verifiable information in the public interest."
+          ],
+          "initial_beliefs": [],
+          "name": "Journalist 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.594,
+            "patience": 0.557,
+            "price_sensitivity": 0.658,
+            "risk_tolerance": 0.788,
+            "skepticism": 0.744,
+            "temperature": 0.37,
+            "trend_following": 0.358,
+            "verbosity": 0.848
+          },
+          "trust": {
+            "customer_smb_2": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "interview": 0.05,
+          "publish_story": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "c065a58739f9f625dc7bb5ca2aa98a773d6f073a37845821ae64824132454f1f"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_2",
+        "archetype": "customer_enterprise",
+        "arm": "baseline",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 103
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_2",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.193,
+            "patience": 0.872,
+            "price_sensitivity": 0.405,
+            "risk_tolerance": 0.884,
+            "skepticism": 0.864,
+            "temperature": 0.19,
+            "trend_following": 0.622,
+            "verbosity": 0.586
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.1,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "cc65818b607549227aa0489db4b355220b3c902326a6103b6cac69b0814e84af"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_2",
+        "archetype": "customer_smb",
+        "arm": "source_aware",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2",
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 192
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_2",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.247,
+            "patience": 0.573,
+            "price_sensitivity": 0.729,
+            "risk_tolerance": 0.687,
+            "skepticism": 0.841,
+            "temperature": 0.103,
+            "trend_following": 0.418,
+            "verbosity": 0.546
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.6,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "cf7ab4a970d627d1471fdb472f0f2f65cf5fae459e54d1b57514935c3174f6da"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_2",
+        "archetype": "customer_smb",
+        "arm": "baseline",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 103
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_2",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.247,
+            "patience": 0.573,
+            "price_sensitivity": 0.729,
+            "risk_tolerance": 0.687,
+            "skepticism": 0.841,
+            "temperature": 0.103,
+            "trend_following": 0.418,
+            "verbosity": 0.546
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.1,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "d3dbb27fe2f4b6a1d93a44762deeb7ebd5d635b4aa5826c4db84f3e032a07f76"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "journalist_1",
+        "archetype": "journalist",
+        "arm": "baseline",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 95
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "interview",
+            "publish_story"
+          ],
+          "agent_id": "journalist_1",
+          "archetype": "journalist",
+          "goals": [
+            "Publish verifiable information in the public interest."
+          ],
+          "initial_beliefs": [],
+          "name": "Journalist 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.594,
+            "patience": 0.557,
+            "price_sensitivity": 0.658,
+            "risk_tolerance": 0.788,
+            "skepticism": 0.744,
+            "temperature": 0.37,
+            "trend_following": 0.358,
+            "verbosity": 0.848
+          },
+          "trust": {
+            "customer_smb_2": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "interview": 0.05,
+          "publish_story": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "d3fbf6c04d38149b6100365704401ad4f77e2202fabb718ed49a1bcac8e70494"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "startup_1",
+        "archetype": "startup",
+        "arm": "source_aware",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2",
+            "customer_smb_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 181
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "campaign",
+            "hire"
+          ],
+          "agent_id": "startup_1",
+          "archetype": "startup",
+          "goals": [
+            "Maximize market prices.",
+            "Grow adoption while keeping the business solvent."
+          ],
+          "initial_beliefs": [],
+          "name": "Startup 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.65,
+            "patience": 0.45,
+            "price_sensitivity": 0.611,
+            "risk_tolerance": 0.789,
+            "skepticism": 0.906,
+            "temperature": 0.319,
+            "trend_following": 0.212,
+            "verbosity": 0.368
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_2": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "campaign": 0.4,
+          "hire": 0.4,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "d4336fa7654a1afcac7bca0177167767b1094a5e86bb9c8661ca6384bdd9d34d"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_2",
+        "archetype": "customer_enterprise",
+        "arm": "baseline",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 98
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_2",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.193,
+            "patience": 0.872,
+            "price_sensitivity": 0.405,
+            "risk_tolerance": 0.884,
+            "skepticism": 0.864,
+            "temperature": 0.19,
+            "trend_following": 0.622,
+            "verbosity": 0.586
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.6,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "d8a0c5f3cb10b5d969e8c4f67d33b1f14cbdc5331977791587408aa26b69966d"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_2",
+        "archetype": "customer_smb",
+        "arm": "baseline",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_2"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 95
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_2",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.247,
+            "patience": 0.573,
+            "price_sensitivity": 0.729,
+            "risk_tolerance": 0.687,
+            "skepticism": 0.841,
+            "temperature": 0.103,
+            "trend_following": 0.418,
+            "verbosity": 0.546
+          },
+          "trust": {
+            "customer_enterprise_2": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.2,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "e4f9c573ac97f91acd6fb86c76dc0941e5ce1de383cce7f28348e5b7176fd0ee"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "source_aware",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "journalist_1",
+            "regulator_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 183
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "ea51544f2acb424168db1655498a98d59d1f607dbd995880dfe8bd59ff35bcd3"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_2",
+        "archetype": "customer_enterprise",
+        "arm": "baseline",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 95
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_2",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.193,
+            "patience": 0.872,
+            "price_sensitivity": 0.405,
+            "risk_tolerance": 0.884,
+            "skepticism": 0.864,
+            "temperature": 0.19,
+            "trend_following": 0.622,
+            "verbosity": 0.586
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.7,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "ed57cdd25f92d377d1fb6b97db378edec4e5fa98697d8cd9b72558fd4e1f7454"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_2",
+        "archetype": "customer_enterprise",
+        "arm": "baseline",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 92
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_2",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.193,
+            "patience": 0.872,
+            "price_sensitivity": 0.405,
+            "risk_tolerance": 0.884,
+            "skepticism": 0.864,
+            "temperature": 0.19,
+            "trend_following": 0.622,
+            "verbosity": 0.586
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.4,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "eece2cb11c12dca4bbaa248a978d75e74e281f11b7aef9c7ec587f2e4bacd381"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_2",
+        "archetype": "customer_enterprise",
+        "arm": "baseline",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 1,
+          "source_aware": false,
+          "tokens": 95
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_2",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.193,
+            "patience": 0.872,
+            "price_sensitivity": 0.405,
+            "risk_tolerance": 0.884,
+            "skepticism": 0.864,
+            "temperature": 0.19,
+            "trend_following": 0.622,
+            "verbosity": 0.586
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.2,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "f23eeb6380f3ce58b7d5f80deec2ad677a4f1f61efa9da7c72fac275253a6ab9"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_2",
+        "archetype": "customer_enterprise",
+        "arm": "source_aware",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_enterprise_1",
+            "customer_smb_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 186
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_2",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 2",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.193,
+            "patience": 0.872,
+            "price_sensitivity": 0.405,
+            "risk_tolerance": 0.884,
+            "skepticism": 0.864,
+            "temperature": 0.19,
+            "trend_following": 0.622,
+            "verbosity": 0.586
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "customer_smb_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "buy": 0.2,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "f95a381a64858b0b35bec9c3f6e79398d8e00b0b0c3926fb3f5d050c78a2a209"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "journalist_1",
+        "archetype": "journalist",
+        "arm": "source_aware",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "customer_smb_2",
+            "startup_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 183
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "interview",
+            "publish_story"
+          ],
+          "agent_id": "journalist_1",
+          "archetype": "journalist",
+          "goals": [
+            "Publish verifiable information in the public interest."
+          ],
+          "initial_beliefs": [],
+          "name": "Journalist 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.594,
+            "patience": 0.557,
+            "price_sensitivity": 0.658,
+            "risk_tolerance": 0.788,
+            "skepticism": 0.744,
+            "temperature": 0.37,
+            "trend_following": 0.358,
+            "verbosity": 0.848
+          },
+          "trust": {
+            "customer_smb_2": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "interview": 0.05,
+          "publish_story": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "fee2620da45ba1c22efe24678b1bd2815ef719d3bba2358b8d95a0a16004714d"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "source_aware",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "journalist_1",
+            "regulator_1"
+          ],
+          "minimum_sources": 2,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 198
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "provider_failure": "circuit_open",
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "ff3c5cff6f34d2eb90b6c19623f37538eb90462b9afd4666586265c526f5d530"
+    },
+    {
+      "outcome": {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "arm": "source_aware",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "packing": {
+          "credible_sources": [
+            "influencer_1",
+            "regulator_1"
+          ],
+          "minimum_sources": 1,
+          "packed_memories": 2,
+          "source_aware": true,
+          "tokens": 178
+        },
+        "profile": {
+          "action_set": [
+            "wait",
+            "invest",
+            "pass"
+          ],
+          "agent_id": "investor_1",
+          "archetype": "investor",
+          "goals": [
+            "Invest in businesses with sustainable returns."
+          ],
+          "initial_beliefs": [],
+          "name": "Investor 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.756,
+            "patience": 0.832,
+            "price_sensitivity": 0.439,
+            "risk_tolerance": 0.364,
+            "skepticism": 0.71,
+            "temperature": 0.215,
+            "trend_following": 0.355,
+            "verbosity": 0.672
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "provider_failure": "rate_limited",
+        "rejections": [],
+        "risk": {
+          "invest": 0.4,
+          "pass": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      "request_key": "340c1c39d44db8d5bc0fd2006d95c7310e23c5c17d5f21a2e624204f4238b357"
+    }
+  ],
+  "outage_report": "persona-population-outage.json",
+  "outcomes": {
+    "ea96537e965d5fda3c581981a457356aa7efc30cadb77292054751a099feb966": {
+      "action": {
+        "action": "wait",
+        "citations": [],
+        "content": "",
+        "reason": "Model provider unavailable."
+      },
+      "admitted": true,
+      "agent_id": "customer_enterprise_1",
+      "archetype": "customer_enterprise",
+      "arm": "baseline",
+      "case": "verified_growth",
+      "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+      "direction": "positive",
+      "evidence_ids": [],
+      "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+      "intent": "defer",
+      "packing": {
+        "credible_sources": [
+          "incumbent_1"
+        ],
+        "minimum_sources": 1,
+        "packed_memories": 1,
+        "source_aware": false,
+        "tokens": 103
+      },
+      "profile": {
+        "action_set": [
+          "wait",
+          "trial",
+          "buy",
+          "escalate_to_legal"
+        ],
+        "agent_id": "customer_enterprise_1",
+        "archetype": "customer_enterprise",
+        "goals": [
+          "Minimize market prices.",
+          "Protect procurement reliability and compliance."
+        ],
+        "initial_beliefs": [],
+        "name": "Customer Enterprise 1",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.593,
+          "patience": 0.384,
+          "price_sensitivity": 0.93,
+          "risk_tolerance": 0.794,
+          "skepticism": 0.269,
+          "temperature": 0.326,
+          "trend_following": 0.245,
+          "verbosity": 0.491
+        },
+        "trust": {
+          "incumbent_1": 1.0,
+          "investor_1": 1.0
+        }
+      },
+      "provider_failure": "malformed_response",
+      "rejections": [
+        {
+          "actor_id": "customer_enterprise_1",
+          "id": "1623f27fcb91e88abaad2ce1367a16407c42270daafeb976b758890a063fe941",
+          "payload": {
+            "action": null,
+            "attempt": 1,
+            "code": "schema_invalid",
+            "event_type": "rejected_action",
+            "reason": "buy.reason: String should have at most 400 characters",
+            "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+            "stage": "schema"
+          },
+          "recipients": [],
+          "round": 5,
+          "summary": "customer_enterprise_1's proposal rejected: buy.reason: String should have at most 400 characters",
+          "type": "system",
+          "visibility": "private"
+        }
+      ],
+      "risk": {
+        "buy": 0.1,
+        "escalate_to_legal": 0.05,
+        "trial": 0.05,
+        "wait": 0.05
+      },
+      "source": "provider_error",
+      "violations": [
+        "all_candidates_failed"
+      ]
+    }
+  }
+}

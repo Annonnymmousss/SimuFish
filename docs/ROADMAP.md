@@ -900,6 +900,15 @@ editing and returning to review; its production build remains environment-blocke
 by a worker port-binding restriction.
 
 ### 9.5 Persona evals & bias counter-measures
+**In progress (27 November):** the pilot has processed 35/100 main cases
+(34 model/repair responses, one unusable completion). Groq's
+200,000-token daily allowance interrupted recording; outages are excluded from
+behavioral measurements. Resume with `make eval-personas ARGS='--mode cache_first'`.
+The five-case pilot cannot establish all 45 pairwise differences; expand the
+confirmatory design before claiming the statistical exit criterion.
+- [x] Fixed experiment manifest, resumable recording, outage history and credential-free replay of available observations
+- [x] Fix source-collapsing packing; one matched live/replayed probe changes 1/2 sources + wait into 2/2 sources + a cited 5/5 review
+- [x] Different-family judge passes ten constructed controls in both orders (20/20; not human agreement)
 - [ ] Measure action-distribution effects of post-reflection core-memory edits across personas (Phase 7 proved only a controlled before/after smoke)
 - [ ] Adherence: LLM judge scores actions against the profile (target mean ≥ 4.0/5)
 - [ ] Distinctiveness: cluster agents by action distributions — archetypes should separate

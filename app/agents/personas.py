@@ -43,9 +43,11 @@ Unit = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
 
 
 class RouterPolicy(BaseModel):
-    """Sampling limits, with model/provider choice left to the central registry."""
+    """Evidence packing, framing and sampling limits; model choice stays in the registry."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+    preserve_sources: bool = True
+    decision_framing: bool = False
     seed: int = Field(default=0, ge=0)
     temperature_cap: float = Field(default=0.4, ge=0, le=0.4)
     output_tokens_cap: int = Field(default=2048, ge=1024, le=2048)
@@ -109,6 +111,7 @@ class PersonaTurn:
     belief_changes: tuple[BeliefChange, ...] = ()
     violations: tuple[str, ...] = ()
     rejections: tuple[Event, ...] = ()
+    provider_failure: str | None = None
 
 
 def _wait(reason: str) -> Wait:
@@ -222,7 +225,9 @@ class PersonaAgent:
         core = await self._memory.core()
         if core.scope != self._scope or core.updated_round > context.round_number:
             raise ValueError("core memory crossed the persona scope or time boundary")
-        packed = pack(memories, core=core, budget_tokens=900)
+        packed = pack(
+            memories, core=core, budget_tokens=900, preserve_sources=self._policy.preserve_sources
+        )
         affinity = ProvenanceAffinity(self._profile.trust)
         credible = {
             item.tag: item.memory
@@ -309,7 +314,7 @@ class PersonaAgent:
             pending_issue = None
 
         prompt = self._prompts.render(
-            "persona.turn",
+            "persona.decide" if self._policy.decision_framing else "persona.turn",
             profile=self._profile.model_dump_json(),
             question=context.question,
             memories=packed.text,
@@ -356,6 +361,23 @@ class PersonaAgent:
         except CacheMissError:
             raise  # Missing recordings must fail replay, never silently pass an eval.
         except LLMError as error:
+            cause = error.details.get("cause")
+            failure = cause if isinstance(cause, str) else error.code
+            route = error.details.get("route")
+            if isinstance(route, list) and any(
+                isinstance(step, dict) and step.get("outcome") == "skipped_circuit_open"
+                for step in route
+            ):
+                failure = "circuit_open"
+            elif (
+                isinstance(route, list)
+                and route
+                and all(
+                    isinstance(step, dict) and step.get("outcome") == "provider_not_configured"
+                    for step in route
+                )
+            ):
+                failure = "provider_not_configured"
             self._last_round = context.round_number
             return PersonaTurn(
                 _wait("Model provider unavailable."),
@@ -364,6 +386,7 @@ class PersonaAgent:
                 belief_changes=changes,
                 violations=(error.code,),
                 rejections=tuple(rejections),
+                provider_failure=failure,
             )
         self._last_round = context.round_number
         return PersonaTurn(

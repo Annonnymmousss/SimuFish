@@ -10,6 +10,7 @@ from app.core.config import Settings
 from app.llm.base import ChatMessage, ChatProvider, ChatRequest, Sampling
 from app.llm.errors import (
     ContentBlockedError,
+    DailyQuotaExhaustedError,
     MalformedResponseError,
     ProviderNotConfiguredError,
     ProviderTimeoutError,
@@ -138,6 +139,15 @@ async def test_provider_exception_is_classified() -> None:
     with pytest.raises(RateLimitedError) as caught:
         await provider.complete(REQUEST)
     assert caught.value.retry_after_s == 2.0
+
+
+@pytest.mark.parametrize("window", ["tokens per day (TPD)", "requests per day (RPD)"])
+async def test_daily_quota_does_not_retry_as_a_minute_limit(window: str) -> None:
+    provider, _ = provider_for(RuntimeError(f"429 rate limit reached on {window}"))
+    with pytest.raises(DailyQuotaExhaustedError) as caught:
+        await provider.complete(REQUEST)
+    assert not caught.value.retryable
+    assert "tokens per day" not in caught.value.message
 
 
 async def test_a_slow_provider_times_out_with_our_own_error() -> None:

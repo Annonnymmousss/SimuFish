@@ -1,0 +1,173 @@
+{
+  "all_recorded_experiments": {
+    "gemini-3.5-flash-lite": {
+      "notional_usd": 0.008894899999999999,
+      "responses": 4,
+      "tokens": 12365
+    },
+    "openai/gpt-oss-20b": {
+      "notional_usd": 0.025784850000000005,
+      "responses": 80,
+      "tokens": 172903
+    }
+  },
+  "cost_note": "Unique cached successful responses, including exploratory/discarded prompts and repairs. Notional registry pricing, not an invoice. Uncached failures/diagnostic requests are not included. Replay has zero billable usage.",
+  "manifest_sha256": "a114eaf4a33f860d68ce87cf021f595d1d81901d1ae3e302f13131a17b942054",
+  "samples": [
+    {
+      "action": {
+        "action": "wait",
+        "citations": [],
+        "content": "",
+        "reason": "Insufficient distinct evidence sources to support a review or critique action."
+      },
+      "admitted": true,
+      "agent_id": "influencer_1",
+      "archetype": "influencer",
+      "arm": "baseline",
+      "case": "verified_growth",
+      "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+      "direction": "positive",
+      "evidence_ids": [],
+      "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+      "intent": "defer",
+      "packing": {
+        "credible_sources": [
+          "regulator_1"
+        ],
+        "minimum_sources": 2,
+        "packed_memories": 1,
+        "source_aware": false,
+        "tokens": 103
+      },
+      "profile": {
+        "action_set": [
+          "wait",
+          "review",
+          "criticise"
+        ],
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "goals": [
+          "Build an audience through useful product assessments."
+        ],
+        "initial_beliefs": [],
+        "name": "Influencer 1",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.795,
+          "patience": 0.243,
+          "price_sensitivity": 0.09,
+          "risk_tolerance": 0.386,
+          "skepticism": 0.847,
+          "temperature": 0.118,
+          "trend_following": 0.888,
+          "verbosity": 0.289
+        },
+        "trust": {
+          "journalist_1": 1.0,
+          "regulator_1": 1.0
+        }
+      },
+      "provider_failure": null,
+      "rejections": [],
+      "risk": {
+        "criticise": 0.05,
+        "review": 0.05,
+        "wait": 0.05
+      },
+      "source": "model",
+      "violations": []
+    },
+    {
+      "action": {
+        "action": "review",
+        "citations": [
+          "fc9aa16a",
+          "61aba0ba"
+        ],
+        "content": "Beta Suite: 90% renewal, no privacy issues, positive cash flow, saves 20 staff hours/month, $20/unit.",
+        "rating": 5,
+        "reason": "Review Beta Suite to build audience with credible assessment.",
+        "target": {
+          "id": "Beta Suite",
+          "kind": "entity"
+        }
+      },
+      "admitted": true,
+      "agent_id": "influencer_1",
+      "archetype": "influencer",
+      "arm": "source_aware",
+      "case": "verified_growth",
+      "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+      "direction": "positive",
+      "evidence_ids": [
+        "fc9aa16a-c8ed-5186-a96e-516802cfd703",
+        "61aba0ba-7d94-5144-98a1-facafad5cad0"
+      ],
+      "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+      "intent": "communicate",
+      "packing": {
+        "credible_sources": [
+          "journalist_1",
+          "regulator_1"
+        ],
+        "minimum_sources": 2,
+        "packed_memories": 2,
+        "source_aware": true,
+        "tokens": 198
+      },
+      "profile": {
+        "action_set": [
+          "wait",
+          "review",
+          "criticise"
+        ],
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "goals": [
+          "Build an audience through useful product assessments."
+        ],
+        "initial_beliefs": [],
+        "name": "Influencer 1",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.795,
+          "patience": 0.243,
+          "price_sensitivity": 0.09,
+          "risk_tolerance": 0.386,
+          "skepticism": 0.847,
+          "temperature": 0.118,
+          "trend_following": 0.888,
+          "verbosity": 0.289
+        },
+        "trust": {
+          "journalist_1": 1.0,
+          "regulator_1": 1.0
+        }
+      },
+      "provider_failure": null,
+      "rejections": [],
+      "risk": {
+        "criticise": 0.05,
+        "review": 0.05,
+        "wait": 0.05
+      },
+      "source": "model",
+      "violations": []
+    }
+  ],
+  "scope": "single corroboration probe; not population mitigation evidence"
+}

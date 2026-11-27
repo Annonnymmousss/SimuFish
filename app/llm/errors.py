@@ -81,7 +81,7 @@ class RateLimitedError(LLMError):
 
 
 class DailyQuotaExhaustedError(LLMError):
-    """This model has spent its requests-per-day allowance.
+    """This model has spent its daily request or token allowance.
 
     Not retryable on this model — but the router can and should fail over, so it
     is distinct from a transient rate limit.

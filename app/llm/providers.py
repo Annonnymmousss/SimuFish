@@ -21,6 +21,7 @@ from app.core.config import Settings
 from app.llm.base import ChatRequest, ChatResponse, Sampling, Usage, approx_tokens
 from app.llm.errors import (
     ContentBlockedError,
+    DailyQuotaExhaustedError,
     LLMError,
     MalformedResponseError,
     ModelNotAvailableError,
@@ -162,6 +163,8 @@ def classify(exc: BaseException, *, provider: str, model: str) -> LLMError:
     if isinstance(exc, TimeoutError) or has("timeout", "timedout", "deadline"):
         return ProviderTimeoutError(f"{provider} timed out.", **kwargs)
     if status == 429 or has("rate limit", "ratelimit", "resourceexhausted", "quota", "too many"):
+        if has("tokens per day", "requests per day", "(tpd)", "(rpd)"):
+            return DailyQuotaExhaustedError(f"{provider} daily quota exhausted.", **kwargs)
         return RateLimitedError(
             f"{provider} rate limit hit.", retry_after_s=_retry_after_of(exc, text), **kwargs
         )
