@@ -172,3 +172,22 @@ async def test_instrumented_code_is_silent_when_tracing_is_off() -> None:
     """No provider installed means no-op spans — and no conditionals in the router."""
     router, _ = build_router({})
     await router.complete("persona_turn", REQUEST)  # must not raise
+
+
+async def test_persona_runtime_attributes_its_scoped_call(spans: Any) -> None:
+    from app.agents.middleware import LLMPipeline
+    from app.agents.personas import AgentFactory
+    from app.llm.registry import TASK_MODELS
+
+    from tests.unit.test_personas import SCOPE, WAIT, MemoryHandle, context, profile
+
+    router, _ = build_router({TASK_MODELS["persona_turn"]: [WAIT]}, llm_mode="live")
+    agent = AgentFactory(LLMPipeline(router)).create(profile(), MemoryHandle())
+    await agent.turn(context(3))
+    parent = _by_name(spans, "simufish.llm.persona_turn")
+    assert parent.attributes["simufish.run_id"] == str(SCOPE.run_id)
+    assert parent.attributes["simufish.agent_id"] == SCOPE.agent_id
+    assert parent.attributes["simufish.prompt_version"].startswith("persona.turn@")
+    [entry] = await router.ledger.entries_for_run(SCOPE.run_id)
+    assert entry.agent_id == SCOPE.agent_id
+    assert entry.prompt_version == parent.attributes["simufish.prompt_version"]

@@ -817,19 +817,28 @@ retrieval weights, not just adjectives in a prompt. Plus a referee that enforces
 **Depends on:** 7 (memory), 2 (agents). **Sessions:** 4–5.
 
 ### 9.0 Learn
-- [ ] Read: TinyTroupe's persona specification + its documented **over-conservatism** bias in preference ratings; population sampling and validators
-- [ ] Read: Pydantic discriminated unions for action schemas; the "constrained action space" idea
-- [ ] Answer in note: name three mechanisms (not prompt words) through which `skepticism` changes behaviour. Why cap the action set per archetype?
+- [x] Read: TinyTroupe's persona specification + its documented **over-conservatism** bias in preference ratings; population sampling and validators
+- [x] Read: Pydantic discriminated unions for action schemas; the "constrained action space" idea
+- [x] Answer in note: name three mechanisms (not prompt words) through which `skepticism` changes behaviour. Why cap the action set per archetype?
+
+Learning completion recorded on the user's instruction (27 November 2026). Answers in the phase note.
 
 ### 9.1 Profile → runtime agent
-- [ ] `AgentFactory`: profile + memory handle + action set + router policy → runnable agent
-- [ ] **Trait→mechanism map** implemented and documented:
-  - [ ] `skepticism → α` in belief revision + evidence threshold
-  - [ ] `risk_tolerance →` hard action thresholds (e.g. pass if `regulatory_risk > 1 − risk_tolerance`)
-  - [ ] `herd_bias → w_soc` in retrieval weights
-  - [ ] `patience →` scheduler cadence
-  - [ ] `verbosity/temperature →` sampling params (capped, per the robustness concerns in Phase 11)
-- [ ] Test: two profiles differing only in one trait produce measurably different action distributions
+- [x] `AgentFactory`: profile + memory handle + action set + router policy → runnable agent
+- [x] **Trait→mechanism map** implemented and documented:
+  - [x] `skepticism → α` in belief revision + evidence threshold
+  - [x] `risk_tolerance →` hard action thresholds (e.g. exclude an action if `assessed_risk > risk_tolerance`)
+  - [x] `herd_bias → w_soc` in retrieval weights
+  - [x] `patience →` scheduler cadence
+  - [x] `verbosity/temperature →` sampling params (capped, per the robustness concerns in Phase 11)
+- [x] Test: two profiles differing only in one trait produce measurably different action distributions
+
+**9.1 evidence:** controlled identical proposals over 20 risk levels: tolerance .2 → 4/20
+investments; .8 → 16/20. Real Postgres verifies persisted belief revision and social
+reranking; one live Groq proposal is recorded for offline replay. Bounds, caveats and
+API usage: [phase note](notes/09-personas-as-mechanisms.md). Cadence is enforced by the
+runtime; durable scheduling remains Phase 10. Proposals do not apply world changes.
+Validation: `make check` **1,296 passed, no skips**; strict mypy passes on the new runtime/adapter/protocol.
 
 ### 9.2 Action schemas
 - [ ] One Pydantic model per action, discriminated union per archetype; enums for targets
