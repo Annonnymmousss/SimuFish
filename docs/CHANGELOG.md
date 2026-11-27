@@ -4,6 +4,30 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
+### Phase 9 — Persona agents & the action system
+- 9.0 learning marked complete at the user's request; mechanism answers recorded
+  in `docs/notes/09-personas-as-mechanisms.md`.
+- 9.1 adds `AgentFactory`, a scoped SQL memory adapter and runnable personas using
+  LLMPipeline, bounded structured repairs and explicit safe waits. Traits control
+  belief-revision alpha/evidence/corroboration, risk eligibility, trust-weighted
+  retrieval, cadence, and capped sampling/content. New traits preserve old
+  profiles, including the `trend_following` fallback for absent `herd_bias`.
+  - Corrects the roadmap's inverted risk example: higher tolerance permits
+    higher caller-assessed risk. Missing assessments exclude non-wait actions.
+    Proposed actions still await 9.2 payload/legal/resource validation and 9.3
+    execution. Cadence is instance-local until the durable Phase 10 scheduler.
+  - Identical proposal scripts over 20 risk levels produce 4 versus 16 accepted
+    investments when only tolerance changes (.2 versus .8). Real Postgres tests
+    verify persisted skepticism effects, scoped/temporal retrieval, core context
+    and social reranking. This is mechanism evidence, not a population eval.
+  - One live Groq persona-turn call produces a valid cited investment on the
+    first attempt; 1,411 total tokens, 1,423 ms, $0.000266925 notional cost.
+    Its on-disk recording replays offline without credentials.
+  - Final `make check`: **1,296 passed, no skips** (28 added tests), with lint,
+    mypy and all import contracts green. Strict mypy also passes on the new
+    runtime, memory protocol and adapter. The local database was stopped after
+    verification. No commit was created; 9.2 is next.
+
 ### Phase 8 — Memory evaluation & benchmarks
 - 8.4 freezes a regression baseline and adds `make eval-memory-ci`: fresh real
   Postgres/local-model retrieval plus separate frozen-answer semantic replay.

@@ -1,0 +1,299 @@
+"""Profile-driven proposals. World legality and execution belong to the referee.
+
+All decisions exposed here are proposals: a risk gate is not a resource ledger,
+permission to act, or a claim that a cited memory entails the chosen action.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.agents.middleware import LLMPipeline
+from app.agents.prompts import PromptRegistry
+from app.agents.structured import run_structured
+from app.domain.world import ActionName, AgentProfile
+from app.llm.budget import call_context
+from app.llm.errors import CacheMissError, LLMError
+from app.memory.beliefs import BeliefChange, alpha_for
+from app.memory.packing import pack
+from app.memory.persona import PersonaMemory
+from app.memory.retrieval import RetrievalRequest
+from app.memory.scoring import ProvenanceAffinity, RetrievalWeights
+
+Unit = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
+
+
+class RouterPolicy(BaseModel):
+    """Sampling limits, with model/provider choice left to the central registry."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    seed: int = Field(default=0, ge=0)
+    temperature_cap: float = Field(default=0.4, ge=0, le=0.4)
+    output_tokens_cap: int = Field(default=2048, ge=1024, le=2048)
+    max_repairs: int = Field(default=2, ge=0, le=2)
+
+
+class TurnContext(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    round_number: int = Field(ge=0)
+    question: str = Field(min_length=1, max_length=2000)
+    # Assessed by the caller/world rules, never by the model proposing the action.
+    # Missing risks exclude an action. Wait always has zero risk.
+    action_risks: Mapping[ActionName, Unit] = Field(default_factory=dict)
+
+
+class ActionProposal(BaseModel):
+    """Small envelope until 9.2 supplies action-specific payloads."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid", str_strip_whitespace=True)
+    action: ActionName
+    reason: str = Field(min_length=1, max_length=400)
+    content: str = Field(default="", max_length=1000)
+    citations: tuple[str, ...] = Field(default=(), max_length=8)
+
+
+@dataclass(frozen=True)
+class Mechanisms:
+    skepticism: float
+    alpha: float
+    evidence_threshold: float
+    minimum_sources: int
+    risk_tolerance: float
+    weights: RetrievalWeights
+    cadence_rounds: int
+    temperature: float
+    output_tokens: int
+    content_chars: int
+
+    @classmethod
+    def from_profile(cls, profile: AgentProfile, policy: RouterPolicy) -> Mechanisms:
+        traits = profile.traits
+        skepticism = traits.get("skepticism", 0.5)
+        verbosity = traits.get("verbosity", 0.5)
+        return cls(
+            skepticism=skepticism,
+            alpha=alpha_for(skepticism),
+            evidence_threshold=0.2 + 0.6 * skepticism,
+            minimum_sources=2 if skepticism >= 0.75 else 1,
+            risk_tolerance=traits.get("risk_tolerance", 0.5),
+            weights=RetrievalWeights(
+                relevance=0.65,
+                recency=0.108,
+                importance=0.108,
+                redundancy=0.054,
+                social=0.3 * traits.get("herd_bias", traits.get("trend_following", 0.5)),
+            ),
+            cadence_rounds=1 + int(4 * traits.get("patience", 0.5)),
+            temperature=min(traits.get("temperature", 0.2), policy.temperature_cap),
+            output_tokens=min(policy.output_tokens_cap, 1024 + int(1024 * verbosity)),
+            content_chars=80 + int(400 * verbosity),
+        )
+
+
+@dataclass(frozen=True)
+class PersonaTurn:
+    proposal: ActionProposal
+    source: Literal["model", "repair", "fallback", "not_due", "provider_error"]
+    next_due_round: int
+    evidence_ids: tuple[str, ...] = ()
+    belief_changes: tuple[BeliefChange, ...] = ()
+    violations: tuple[str, ...] = ()
+
+
+def _wait(reason: str) -> ActionProposal:
+    return ActionProposal(action="wait", reason=reason)
+
+
+class AgentFactory:
+    def __init__(self, pipeline: LLMPipeline, *, prompts: PromptRegistry | None = None) -> None:
+        self._pipeline = pipeline
+        self._prompts = prompts or PromptRegistry()
+
+    def create(
+        self,
+        profile: AgentProfile,
+        memory: PersonaMemory,
+        *,
+        action_set: Sequence[ActionName] | None = None,
+        policy: RouterPolicy | None = None,
+    ) -> PersonaAgent:
+        # Frozen Pydantic models still contain mutable mappings: take our own copy.
+        snapshot = AgentProfile.model_validate_json(profile.model_dump_json())
+        actions = tuple(snapshot.action_set if action_set is None else action_set)
+        if memory.scope.agent_id != snapshot.agent_id:
+            raise ValueError("profile and memory scope must name the same agent")
+        if len(set(actions)) != len(actions) or not set(actions) <= set(snapshot.action_set):
+            raise ValueError("runtime actions must be a unique subset of the profile action set")
+        if "wait" not in actions:
+            raise ValueError("runtime action set must include wait for safe degradation")
+        return PersonaAgent(
+            snapshot, memory, actions, policy or RouterPolicy(), self._pipeline, self._prompts
+        )
+
+
+class PersonaAgent:
+    def __init__(
+        self,
+        profile: AgentProfile,
+        memory: PersonaMemory,
+        actions: tuple[ActionName, ...],
+        policy: RouterPolicy,
+        pipeline: LLMPipeline,
+        prompts: PromptRegistry,
+    ) -> None:
+        self._profile = profile
+        self._memory = memory
+        self._scope = memory.scope
+        self._actions = actions
+        self._policy = policy
+        self._pipeline = pipeline
+        self._prompts = prompts
+        self.mechanisms = Mechanisms.from_profile(profile, policy)
+        self._last_round: int | None = None
+        self._lock = asyncio.Lock()
+
+    @property
+    def next_due_round(self) -> int:
+        return 0 if self._last_round is None else self._last_round + self.mechanisms.cadence_rounds
+
+    def due(self, round_number: int) -> bool:
+        return round_number >= self.next_due_round
+
+    async def turn(self, context: TurnContext) -> PersonaTurn:
+        # Serialize calls on this instance; scheduler persistence comes in Phase 10.
+        context = TurnContext.model_validate_json(context.model_dump_json())
+        async with self._lock:
+            if not self.due(context.round_number):
+                return PersonaTurn(_wait("Not scheduled yet."), "not_due", self.next_due_round)
+            if self._memory.scope != self._scope:
+                raise ValueError("memory handle scope changed")
+            with call_context(
+                run_id=self._scope.run_id, agent_id=self._scope.agent_id, round=context.round_number
+            ):
+                return await self._turn(context)
+
+    async def _turn(self, context: TurnContext) -> PersonaTurn:
+        mechanism = self.mechanisms
+        recalled = await self._memory.recall(
+            RetrievalRequest(context.question, as_of_round=context.round_number),
+            weights=mechanism.weights,
+            trust=self._profile.trust,
+        )
+        memories = [item.memory for item in recalled]
+        for memory in memories:
+            if memory.scope != self._scope or memory.round > context.round_number:
+                raise ValueError("retrieval crossed the persona scope or time boundary")
+            if memory.valid_from > context.round_number or (
+                memory.valid_to is not None and memory.valid_to <= context.round_number
+            ):
+                raise ValueError("retrieval returned evidence invalid at this round")
+        core = await self._memory.core()
+        if core.scope != self._scope or core.updated_round > context.round_number:
+            raise ValueError("core memory crossed the persona scope or time boundary")
+        packed = pack(memories, core=core, budget_tokens=900)
+        affinity = ProvenanceAffinity(self._profile.trust)
+        credible = {
+            item.tag: item.memory
+            for item in packed.items
+            if item.memory.importance / 10 * affinity.affinity(self._scope.agent_id, item.memory)
+            >= mechanism.evidence_threshold
+        }
+        actions = tuple(
+            action
+            for action in self._actions
+            if action == "wait"
+            or (
+                action in context.action_risks
+                and context.action_risks[action] <= mechanism.risk_tolerance
+            )
+        )
+        changes = tuple(
+            await self._memory.revise(
+                list(credible.values()),
+                round_number=context.round_number,
+                skepticism=mechanism.skepticism,
+                trust=self._profile.trust,
+            )
+        )
+
+        def check(value: ActionProposal) -> list[str]:
+            problems = []
+            if value.action not in actions:
+                problems.append("Action is outside the permitted risk-filtered action set.")
+            if len(value.content) > mechanism.content_chars:
+                problems.append(f"content must be at most {mechanism.content_chars} characters.")
+            if value.action == "wait":
+                if value.content or value.citations:
+                    problems.append("wait must have empty content and citations.")
+            else:
+                if not value.citations or any(tag not in credible for tag in value.citations):
+                    problems.append(
+                        "Cite only supplied evidence tags meeting the evidence threshold."
+                    )
+                sources = {
+                    str(credible[tag].provenance.get("actor_id") or "unknown")
+                    for tag in value.citations
+                    if tag in credible
+                }
+                if len(sources) < mechanism.minimum_sources:
+                    problems.append(
+                        f"Need {mechanism.minimum_sources} independent evidence sources."
+                    )
+            return problems
+
+        prompt = self._prompts.render(
+            "persona.turn",
+            profile=self._profile.model_dump_json(),
+            question=context.question,
+            memories=packed.text,
+            actions=", ".join(actions),
+            evidence=", ".join(credible),
+            limits=f"content <= {mechanism.content_chars} characters; "
+            f"at least {mechanism.minimum_sources} distinct sources for non-wait actions",
+        )
+        identity = f"{self._policy.seed}:{self._scope}:{context.round_number}"
+        seed = int.from_bytes(hashlib.sha256(identity.encode()).digest()[:4], "big") % (2**31)
+        try:
+            result = await run_structured(
+                self._pipeline,
+                task="persona_turn",
+                prompt=prompt,
+                output=ActionProposal,
+                checks=(check,),
+                fallback=lambda: _wait("Proposal failed validation."),
+                max_repairs=self._policy.max_repairs,
+                temperature=mechanism.temperature,
+                seed=seed,
+                max_output_tokens=mechanism.output_tokens,
+                prompts=self._prompts,
+            )
+            proposal, source, violations = result.value, result.source, result.violations
+            if result.response is not None and result.response.truncated:
+                proposal, source = _wait("Model output was truncated."), "fallback"
+                violations = (*violations, "Truncated model output.")
+        except CacheMissError:
+            raise  # Missing recordings must fail replay, never silently pass an eval.
+        except LLMError as error:
+            self._last_round = context.round_number
+            return PersonaTurn(
+                _wait("Model provider unavailable."),
+                "provider_error",
+                self.next_due_round,
+                belief_changes=changes,
+                violations=(error.code,),
+            )
+        self._last_round = context.round_number
+        return PersonaTurn(
+            proposal,
+            source,
+            self.next_due_round,
+            tuple(str(credible[tag].id) for tag in proposal.citations),
+            changes,
+            violations,
+        )

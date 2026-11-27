@@ -85,7 +85,16 @@ ActionName = Literal[
 ]
 #: The dials a persona has. Closed, because a trait nothing reads is decoration:
 #: each of these is meant to be read by retrieval weighting or by the referee.
-Trait = Literal["risk_tolerance", "price_sensitivity", "trend_following", "patience"]
+Trait = Literal[
+    "risk_tolerance",
+    "price_sensitivity",
+    "trend_following",
+    "patience",
+    "skepticism",
+    "herd_bias",
+    "verbosity",
+    "temperature",
+]
 #: What a persona can run out of. `budget` and `capacity` rules are arithmetic over
 #: exactly these, which is why they are a closed set and not a free-form bag.
 Resource = Literal["budget", "headcount", "attention"]
