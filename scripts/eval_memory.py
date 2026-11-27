@@ -139,7 +139,9 @@ def render_report(report: dict[str, Any]) -> str:
         "",
         "Exact accuracy requires an actual answer run, a strict reference match and cited gold "
         "evidence in packed context. It can reject valid paraphrases. It is **not a calibrated "
-        "semantic accuracy**; that remains unavailable until 8.3. Evidence completion is a "
+        "semantic accuracy**. The separate eval-memory-judge command reports frozen-answer "
+        "sample diagnostics; those are not scores for fresh retrieval contexts. "
+        "Evidence completion is a "
         "retrieval diagnostic, not answer accuracy. An unavailable value is `n/a`, never zero.",
         "",
         "| variant | dimension | n | scored | exact accuracy | evidence complete |",
@@ -267,7 +269,7 @@ async def run(
             ).hexdigest(),
             "split": split,
             "answer_mode": answer_mode,
-            "semantic_judge": {"status": "not_calibrated", "accuracy": None},
+            "semantic_judge": {"status": "separate_frozen_sample_report", "accuracy": None},
             "answer_replay_policy": "exact_request_only_with_explicit_context_drift",
             "frozen_answer_baseline_validated": answer_mode == "replay_only",
             "embedding_model": cached.model,

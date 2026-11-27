@@ -53,7 +53,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | 5 | **Memory I** — schema, write path, storage | Vector DB engineering, reconciliation | 5–6 | [x] |
 | 6 | **Memory II** — retrieval | Hybrid search, RRF, reranking, ablation | 6–7 | [~] |
 | 7 | **Memory III** — lifecycle | Reflection, bi-temporal invalidation, self-editing memory | 6–7 | [x] |
-| 8 | **Memory evaluation & benchmarks** | Evaluating non-deterministic systems | 4–5 | [ ] |
+| 8 | **Memory evaluation & benchmarks** | Evaluating non-deterministic systems | 4–5 | [~] |
 | 9 | Persona agents & action system | Personas as mechanisms, rule engines | 4–5 | [ ] |
 | 10 | Simulation loop | Orchestration under hard rate limits, streaming | 5–6 | [ ] |
 | 11 | Robustness, determinism & comparison | Defensible claims, sensitivity analysis | 4–5 | [ ] |
@@ -745,7 +745,7 @@ make eval-memory-judge ARGS="--validation human"
 ```
 
 **8.3 complete:** `make check` passes **1,226 tests, no skips**, including 45
-judge validation/calibration/replay tests. Phase 8.4 remains unstarted.
+judge validation/calibration/replay tests. Remaining Phase 8 implementation is recorded below.
 
 **Recorded evidence:** all 60 distinct control requests match expected verdicts;
 all dimensions and verdict classes score 1.0; position consistency is 1.0 with
@@ -764,17 +764,46 @@ stays null unless an actual independent human review is supplied. Historical
 human-calibration and truncated attempts remain identified as historical runs.
 
 ### 8.4 CI gate & regression tracking
-- [ ] Store a baseline; CI fails if P@5 or any dimension drops >3 points
-- [ ] Nightly (or manual) full eval; a trend chart committed as markdown
+- [x] Store a baseline; CI fails if P@5 or any dimension drops >3 points
+- [x] Manual full eval and Markdown/SVG trend history, ready for the user to commit
+
+**8.4 verification:** `make check` passes **1,268 tests, no skips** (42 new
+regression tests); the exact CI command passes locally.
+`make eval-memory-ci` runs fresh Postgres/local-model
+retrieval plus the independently frozen semantic sample in replay-only mode.
+The frozen baseline binds dataset, models, prompts, weights, request settings,
+control oracle and sample IDs/coverage. More than 0.03 absolute score loss fails
+for any variant's P@5/Recall@10/nDCG@10/MRR or any sampled dimension. Incomplete,
+changed or nonfinite evidence refuses scores; baseline updates are explicit,
+never automatic or allowed in CI. Context overflow and visibility violations
+also fail. A deliberately empty retriever produces P@5/Recall@10=0 and a failed
+gate, with the baseline unchanged. CI uploads evidence and supports manual
+workflow dispatch; a hosted Actions run still needs the user's push.
+
+`make eval-memory-full` appends actual manual runs to
+`docs/results/memory-trends.{json,md,svg}`. Two independent real runs currently
+pass. Historical numbers are never invented; the semantic sample is frozen,
+not fresh generated answers or a population/per-variant accuracy estimate.
 
 ### 8.5 Publish
-- [ ] `docs/results/memory-report.md`: architecture diagram, ablation table, dimension table, cost table, what surprised you
+- [x] `docs/results/memory-report.md`: architecture diagram, ablation table, dimension table, cost table, what surprised you
 
 **Exit criteria**
 - [ ] P@5 ≥ 0.8; every ability dimension ≥ 0.8; abstention ≥ 0.9
-- [ ] Median retrieved-context ≤ 900 tokens
-- [ ] Constructed judge validation recorded (passed in 8.3; human κ optional); CI gate demonstrably fails on a deliberately broken retriever (8.4 pending)
-- [ ] Report committed and readable by someone who hasn't seen the code
+- [x] Median retrieved-context ≤ 900 tokens — full 225 estimated tokens in the 27 November run
+- [x] Constructed judge validation recorded (human κ optional); real-Postgres gate test rejects an intentionally empty retriever and CLI failure exits nonzero
+- [x] Report written and readable without prior project context; ready for the user to commit (no automatic commits)
+
+**Phase 8 implementation is complete; status remains `[~]` for quality gaps.**
+Standard P@5's attainable ceiling is 0.2625, so the unchanged 0.8 target cannot
+be met with this relevance annotation scheme. Strict reference multi-round
+accuracy is 0, while the n=2 semantic samples score extraction/multi-round/
+temporal 0.5 and updates/abstention 1.0; neither supports claiming every ability
+≥0.8. Correct abstention is 0.9 over ten full-variant cases. These findings are
+published rather than retuning thresholds, labels or prompts on held-out tests.
+Future work should use dev-only answer improvements and an independent, denser
+benchmark version. The remaining work is answer-quality research, not missing
+8.4/8.5 implementation. Phase 9 has not started.
 
 **Note:** `docs/notes/08-evaluating-memory.md`
 **Pitfalls:** writing probes from the code's perspective instead of the agent's · tuning on the test split · judging with the same model that generated · reporting accuracy without tokens (a memory system that wins by stuffing 10k tokens hasn't won).

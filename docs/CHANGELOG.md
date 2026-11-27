@@ -5,6 +5,33 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 8 — Memory evaluation & benchmarks
+- 8.4 freezes a regression baseline and adds `make eval-memory-ci`: fresh real
+  Postgres/local-model retrieval plus separate frozen-answer semantic replay.
+  A >3 percentage-point drop in any variant's P@5/Recall@10/nDCG@10/MRR or any
+  sampled ability dimension fails. Input/model/prompt/oracle/coverage drift,
+  invalid judge evidence, nonfinite scores, visibility leaks and context-budget
+  overflow also fail. CI cannot create baselines, and explicit initial creation
+  refuses to overwrite existing data. Failed runs invalidate prior gate success.
+  - The real-Postgres test injects an empty full retriever and verifies P@5 and
+    Recall@10 become zero, the gate fails, and the baseline is unchanged. CLI
+    failure exits nonzero. `make eval-memory-full` appends actual manual history
+    and renders Markdown/SVG trends. Two measured runs pass; CI uploads evidence
+    and supports manual dispatch. Remote Actions must still run after the push.
+- 8.5 publishes `docs/results/memory-report.md` with architecture, ablation,
+  strict-versus-semantic diagnostics, provider/local costs, reproduction commands
+  and limitations. The fresh 27 November run replays all 126 exact answers with
+  zero drift/cost; full Recall@10=1, nDCG@10=0.968, median context=225 estimated
+  tokens and p95=59.5 ms. All three variants abstain correctly on 9/10 cases.
+  - Final verification: **`make check`: 1,268 passed, no skips** (42 added
+    regression tests). The exact new CI command also passes locally. Strict
+    mypy on the changed evaluator scripts/modules and all layering contracts
+    pass. The database was stopped after verification.
+  - All Phase 8 implementation subphases are complete. Overall phase status is
+    `[~]`: sparse relevance caps standard P@5 at 0.2625, strict multi-round score
+    is zero, and three n=2 semantic dimensions are 0.5. The original absolute
+    quality targets remain unmet; no test tuning, renamed precision, fabricated
+    human labels or confidence/population claim hides those findings. No commit
+    or Phase 9 work was performed.
 - 8.3 adds a memory-answer judge with five dimension rubrics, short evidence
   assessments before verdicts, independently rotated answer/verdict positions,
   and actual model-family checks through LLMPipeline with failover disabled.
