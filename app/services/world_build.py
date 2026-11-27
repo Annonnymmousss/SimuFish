@@ -29,8 +29,9 @@ from app.agents.graph.world_build import build_world_graph, initial_build_state
 from app.agents.middleware import LLMPipeline
 from app.agents.prompts import PromptRegistry
 from app.core.config import Settings
-from app.core.errors import ConflictError, NotFoundError
+from app.core.errors import ConflictError, DomainValidationError, NotFoundError
 from app.core.logging import get_logger
+from app.domain.population import PopulationConfig, PopulationError
 from app.domain.review import (
     BuildStatus,
     PendingReview,
@@ -113,14 +114,22 @@ class WorldBuildService:
         documents: Sequence[str] = (),
         scenario_id: UUID | None = None,
         build_id: UUID | None = None,
+        population: PopulationConfig | None = None,
     ) -> BuildSnapshot:
         """Run the pipeline until it finishes or suspends for review."""
         build_id = build_id or uuid4()
-        await self._graph.ainvoke(
-            initial_build_state(scenario, documents, scenario_id=str(scenario_id or "")),
-            config=thread_config(build_id),
-            durability=self._durability,
-        )
+        try:
+            await self._graph.ainvoke(
+                initial_build_state(
+                    scenario, documents, scenario_id=str(scenario_id or ""), population=population
+                ),
+                config=thread_config(build_id),
+                durability=self._durability,
+            )
+        except PopulationError as exc:
+            raise DomainValidationError(
+                "The world population could not be generated.", details={"reason": str(exc)}
+            ) from exc
         snapshot = await self.get(build_id)
         _log.info(
             "world.build_started",

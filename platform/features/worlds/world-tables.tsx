@@ -27,11 +27,12 @@ import {
 } from "@/components/ui/table";
 import type { Build, Edits, World } from "@/lib/api";
 
-type Draft = Pick<World, "entities" | "relationships" | "rules">;
+type Draft = Pick<World, "entities" | "relationships" | "rules" | "agent_profiles">;
 
 type FieldPatch = Record<string, Record<string, string | number>>;
 
 export type DraftEdits = {
+  personas: NonNullable<Edits["personas"]>;
   entities: FieldPatch;
   relationships: FieldPatch;
   rules: FieldPatch;
@@ -41,6 +42,7 @@ export type DraftEdits = {
 };
 
 export const NO_EDITS: DraftEdits = {
+  personas: {},
   entities: {},
   relationships: {},
   rules: {},
@@ -56,6 +58,7 @@ export const edgeKey = (edge: World["relationships"][number]) =>
 /** Only what changed, in the shape `PATCH /worlds/{id}` and the review both take. */
 export function toEdits(edits: DraftEdits): Edits {
   return {
+    personas: edits.personas,
     entities: edits.entities,
     relationships: edits.relationships,
     rules: edits.rules,
@@ -67,6 +70,7 @@ export function toEdits(edits: DraftEdits): Edits {
 
 export function hasEdits(edits: DraftEdits): boolean {
   return (
+    Object.keys(edits.personas).length > 0 ||
     Object.keys(edits.entities).length > 0 ||
     Object.keys(edits.relationships).length > 0 ||
     Object.keys(edits.rules).length > 0 ||
@@ -101,7 +105,12 @@ export function useDraftEdits() {
         : [...current[table], key],
     }));
 
-  return { edits, set, drop, reset: () => setEdits(NO_EDITS) };
+  const setPersona = (key: string, patch: NonNullable<Edits["personas"]>[string]) =>
+    setEdits((current) => ({ ...current, personas: {
+      ...current.personas, [key]: { ...current.personas[key], ...patch },
+    } }));
+
+  return { edits, set, setPersona, drop, reset: () => setEdits(NO_EDITS) };
 }
 
 type TablesProps = {
@@ -115,6 +124,7 @@ export function WorldTables({ world, editor }: TablesProps) {
       <EntityTable world={world} editor={editor} />
       <RelationshipTable world={world} editor={editor} />
       <RuleTable world={world} editor={editor} />
+      <PersonaTable world={world} editor={editor} />
     </div>
   );
 }
@@ -406,4 +416,61 @@ export function GraphFindings({ graph }: { graph: Build["graph"] }) {
       )}
     </section>
   );
+}
+
+/** Personas are synthetic starting assumptions; a reviewer can change every mechanism. */
+function PersonaTable({ world, editor }: TablesProps) {
+  return <section className="space-y-3">
+    <h2 className="text-sm font-medium">Personas <Badge variant="secondary">{world.agent_profiles.length}</Badge></h2>
+    <p className="text-muted-foreground text-sm">Synthetic profiles. Review their goals, traits and starting resources before approving.</p>
+    {world.agent_profiles.map((original) => {
+      const patch = editor?.edits.personas[original.agent_id];
+      const persona = { ...original, ...patch };
+      const change = (values: NonNullable<Edits["personas"]>[string]) => editor?.setPersona(original.agent_id, values);
+      return <details key={original.agent_id} className="rounded-md border p-3">
+        <summary className="cursor-pointer text-sm font-medium">{persona.name} · {original.archetype}</summary>
+        <div className="mt-3 space-y-3 text-sm">
+          <label className="block">Name
+            <Input aria-label={`Name for ${original.agent_id}`} value={persona.name ?? original.name} disabled={!editor}
+              onChange={(e) => change({ name: e.target.value })} />
+          </label>
+          <label className="block">Goals (one per line)
+            <textarea aria-label={`Goals for ${original.agent_id}`} className="border-input mt-1 min-h-24 w-full rounded-md border p-2"
+              value={(persona.goals ?? []).join("\n")} disabled={!editor}
+              onChange={(e) => change({ goals: e.target.value.split("\n") })} />
+          </label>
+          <fieldset><legend>Traits (0 to 1)</legend><div className="grid gap-2 sm:grid-cols-3">
+            {Object.entries(persona.traits ?? {}).map(([trait, value]) => <label key={trait}>{trait.replaceAll("_", " ")}
+              <Input aria-label={`${trait} for ${original.agent_id}`} type="number" min="0" max="1" step="0.05" disabled={!editor} value={value}
+                onChange={(e) => change({ traits: { ...persona.traits, [trait]: Number(e.target.value) } })} />
+            </label>)}
+          </div></fieldset>
+          <fieldset><legend>Starting resources</legend><div className="grid gap-2 sm:grid-cols-3">
+            {Object.entries(persona.resources ?? {}).map(([resource, value]) => <label key={resource}>{resource}
+              <Input aria-label={`${resource} for ${original.agent_id}`} type="number" min="0" step={resource === "credibility" ? "0.05" : "1"} disabled={!editor} value={value}
+                onChange={(e) => change({ resources: { ...persona.resources, [resource]: Number(e.target.value) } })} />
+            </label>)}
+          </div></fieldset>
+          <label className="block">Initial beliefs (one per line)
+            <textarea aria-label={`Beliefs for ${original.agent_id}`} className="border-input mt-1 min-h-16 w-full rounded-md border p-2"
+              value={(persona.initial_beliefs ?? []).join("\n")} disabled={!editor}
+              onChange={(e) => change({ initial_beliefs: e.target.value ? e.target.value.split("\n") : [] })} />
+          </label>
+          <fieldset><legend>Available actions</legend><div className="flex flex-wrap gap-3">
+            {original.action_set.map((action) => <label key={action} className="flex items-center gap-1">
+              <input type="checkbox" checked={persona.action_set?.includes(action) ?? false} disabled={!editor || action === "wait"}
+                onChange={(e) => change({ action_set: e.target.checked ? [...(persona.action_set ?? []), action] : persona.action_set?.filter((a) => a !== action) })} />{action}
+            </label>)}
+          </div></fieldset>
+          <details><summary className="cursor-pointer">Trust in other personas (0 to 1)</summary>
+            <p className="text-muted-foreground my-2">0.5 is neutral. Explicit world-graph identity bindings supply directed follows strengths when generating.</p>
+            <div className="grid gap-2 sm:grid-cols-3">{Object.entries(persona.trust ?? {}).map(([other, value]) => <label key={other}>{other}
+              <Input aria-label={`Trust from ${original.agent_id} to ${other}`} type="number" min="0" max="1" step="0.05" disabled={!editor} value={value}
+                onChange={(e) => change({ trust: { ...persona.trust, [other]: Number(e.target.value) } })} />
+            </label>)}</div>
+          </details>
+        </div>
+      </details>;
+    })}
+  </section>;
 }

@@ -102,6 +102,7 @@ class WorldService:
             relationships=[edge.model_dump() for edge in current.relationships],
             rules=[rule.model_dump() for rule in current.rules],
             edits=edits,
+            profiles=[p.model_dump() for p in current.agent_profiles],
         )
         if not outcome.applied:
             raise DomainValidationError(
@@ -115,7 +116,7 @@ class WorldService:
             entities=outcome.entities,
             relationships=outcome.relationships,
             rules=outcome.rules,
-            profiles=current.agent_profiles,
+            profiles=tuple(AgentProfile.model_validate(p) for p in outcome.profiles),
         )
         build_id = await self._repo.build_of(world_id)
         assert build_id is not None, "a stored world always has the build it came from"
@@ -148,7 +149,9 @@ class WorldService:
             entities=[entity.model_dump() for entity in snapshot.entities],
             relationships=[edge.model_dump() for edge in snapshot.relationships],
             rules=snapshot.values.get("rules") or [],
-            profiles=(),
+            profiles=tuple(
+                AgentProfile.model_validate(p) for p in snapshot.values.get("agent_profiles") or []
+            ),
         )
         stored = await self._repo.add(world, build_id=snapshot.build_id, approved_by=by)
         await self._repo.session.commit()

@@ -73,6 +73,11 @@ export default function BuildPage({ params }: { params: Promise<{ id: string }> 
       ) : null}
 
       <GraphFindings graph={draft.graph} />
+      {draft.diversity ? <p className="text-muted-foreground text-sm">
+        Population: {draft.agent_profiles.length} personas · {draft.diversity.conflicting_goals ? "opposing price goals present" : "goal conflict needs review"}
+        {draft.population_config ? ` · seed ${draft.population_config.seed}` : ""}.
+        {" "}Keep opposing price goals on different personas when editing.
+      </p> : null}
       <WorldTables world={draft} editor={waiting ? editor : undefined} />
 
       {draft.merges.length > 0 ? (

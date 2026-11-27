@@ -64,6 +64,7 @@ async def test_the_history_is_one_checkpoint_per_node_newest_first() -> None:
     assert [ref.step for ref in refs] == list(range(len(refs) - 2, -2, -1))
     assert [ref.next_nodes for ref in refs] == [
         ("await_human_approval",),
+        ("generate_personas",),
         ("derive_rules",),
         ("resolve_entities",),
         ("extract_relations",),

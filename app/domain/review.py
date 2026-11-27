@@ -31,13 +31,19 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from app.domain.population import diversity
 from app.domain.world import (
+    ActionName,
+    AgentProfile,
     Enforcement,
     Entity,
     EntityType,
+    Fraction,
     Relationship,
     RelationshipType,
+    Resource,
     RuleKind,
+    Trait,
     WorldRule,
     normalise,
 )
@@ -52,7 +58,7 @@ ReviewDecision = Literal["approve", "revise"]
 #: What an edit referred to. Rules have no natural name, so they are keyed by
 #: their position in the draft the reviewer was shown; the draft cannot move
 #: underneath them, because the graph is suspended while they look at it.
-Target = Literal["entity", "relationship", "rule"]
+Target = Literal["entity", "relationship", "rule", "persona"]
 #: Whether a change was asked for, or followed from one that was. Dropping an
 #: entity takes its relationships with it, and that must not read as a human
 #: having asked to delete three edges.
@@ -119,11 +125,22 @@ class RuleEdit(FieldEdit):
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
 
 
+class PersonaEdit(FieldEdit):
+    name: str | None = None
+    goals: tuple[str, ...] | None = None
+    traits: dict[Trait, Fraction] | None = None
+    resources: dict[Resource, float] | None = None
+    initial_beliefs: tuple[str, ...] | None = None
+    action_set: tuple[ActionName, ...] | None = None
+    trust: dict[str, Fraction] | None = None
+
+
 class ReviewEdits(BaseModel):
     """What one review round asks for, keyed by the keys the draft was shown with."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
+    personas: dict[str, PersonaEdit] = Field(default_factory=dict)
     entities: dict[str, EntityEdit] = Field(default_factory=dict)
     relationships: dict[str, RelationshipEdit] = Field(default_factory=dict)
     rules: dict[str, RuleEdit] = Field(default_factory=dict)
@@ -134,7 +151,8 @@ class ReviewEdits(BaseModel):
     @property
     def is_empty(self) -> bool:
         return not (
-            self.entities
+            self.personas
+            or self.entities
             or self.relationships
             or self.rules
             or self.drop_entities
@@ -214,6 +232,7 @@ class PendingReview(BaseModel):
     question: str = "Approve this world, or revise it."
     #: 1 for the first review of a build, 2 after one revision, and so on.
     revision: int
+    persona_keys: tuple[str, ...] = ()
     entity_keys: tuple[str, ...] = ()
     relationship_keys: tuple[str, ...] = ()
     rule_keys: tuple[str, ...] = ()
@@ -229,6 +248,7 @@ class ReviewApplication:
     entities: list[dict[str, Any]]
     relationships: list[dict[str, Any]]
     rules: list[dict[str, Any]]
+    profiles: list[dict[str, Any]] = field(default_factory=list)
     changes: list[Change] = field(default_factory=list)
     rejections: list[str] = field(default_factory=list)
 
@@ -246,6 +266,7 @@ def apply_review(
     relationships: Sequence[Draft],
     rules: Sequence[Draft],
     edits: ReviewEdits,
+    profiles: Sequence[Draft] = (),
 ) -> ReviewApplication:
     """Merge one review round onto a draft, or refuse the whole round.
 
@@ -253,6 +274,7 @@ def apply_review(
     atomic: there is no partially-edited state for the next review to start from.
     """
     unchanged = ReviewApplication(
+        profiles=[dict(item) for item in profiles],
         entities=[dict(item) for item in entities],
         relationships=[dict(item) for item in relationships],
         rules=[dict(item) for item in rules],
@@ -276,6 +298,20 @@ def apply_review(
         rules, target="rule", key_of=rule_key, edits=edits.rules, drops=edits.drop_rules
     )
 
+    merged_profiles, persona_changes, persona_rejections = _merge(
+        profiles,
+        target="persona",
+        key_of=lambda _i, item: str(item["agent_id"]),
+        edits=edits.personas,
+        drops=(),
+    )
+    try:
+        typed_profiles = [AgentProfile.model_validate(item) for item in merged_profiles]
+        if typed_profiles:
+            persona_rejections.extend(diversity(typed_profiles).problems)
+    except ValidationError as exc:
+        persona_rejections.append(f"invalid persona edit: {exc}")
+
     renames = {
         change.before: change.after
         for change in entity_changes
@@ -290,8 +326,15 @@ def apply_review(
         merged_relationships, renames=renames, dropped=dropped
     )
 
-    changes = [*entity_changes, *relationship_changes, *rule_changes, *cascade_changes]
+    changes = [
+        *persona_changes,
+        *entity_changes,
+        *relationship_changes,
+        *rule_changes,
+        *cascade_changes,
+    ]
     rejections = [
+        *persona_rejections,
         *entity_rejections,
         *relationship_rejections,
         *rule_rejections,
@@ -302,12 +345,14 @@ def apply_review(
     ]
     if rejections:
         return ReviewApplication(
+            profiles=unchanged.profiles,
             entities=unchanged.entities,
             relationships=unchanged.relationships,
             rules=unchanged.rules,
             rejections=rejections,
         )
     return ReviewApplication(
+        profiles=[AgentProfile.model_validate(item).model_dump() for item in merged_profiles],
         entities=[Entity.model_validate(item).model_dump() for item in merged_entities],
         relationships=[
             Relationship.model_validate(item).model_dump() for item in merged_relationships
