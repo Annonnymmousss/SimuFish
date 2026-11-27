@@ -9,7 +9,7 @@ LANGFUSE_COMPOSE_URL ?= https://raw.githubusercontent.com/langfuse/langfuse/main
 OBS_COMPOSE := docker compose -p simufish-obs -f docker-compose.langfuse.yml -f docker-compose.observability.yml
 WEB_PORT ?= 3000
 
-.PHONY: help install up down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability bench-embeddings bench-index load-test reembed llm-smoke record types eval eval-agent eval-retrieval eval-memory ablate clean
+.PHONY: help install up down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability bench-embeddings bench-index load-test reembed llm-smoke record types eval eval-agent eval-retrieval eval-memory eval-memory-judge ablate clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -139,3 +139,6 @@ clean: ## Remove caches and build artifacts
 
 eval-memory: ## Phase 8 memory benchmark: replay answers with real retrieval/Postgres (ARGS="--answers off" skips answers)
 	$(UV) run python -m scripts.eval_memory $(ARGS)
+
+eval-memory-judge: ## Validate the memory judge with constructed controls, then score a held-out sample
+	$(UV) run python -m scripts.eval_memory_judge $(ARGS)

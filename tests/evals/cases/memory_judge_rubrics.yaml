@@ -1,0 +1,24 @@
+version: memory-judge-v1
+rubrics:
+  extraction: >-
+    The answer must identify the requested value/entity from the correct product,
+    identifier and historical scope. Preserve material units and qualifiers;
+    equivalent phrasing is fine. A nearby identifier or another product is wrong.
+  multi_round: >-
+    Combine all facts requested by the question, including arithmetic when asked.
+    Attribution or causal claims must be explicit in cited context, not invented
+    from co-occurrence. Concise equivalent wording is fine; citing one fact cannot
+    support an unrelated second part. A multi-part answer missing a part is wrong.
+  temporal: >-
+    Report the value true and known at the question's historical round. A later
+    revision, stale earlier value or future information is wrong. Use the context
+    timestamps and reference to resolve which value is applicable.
+  knowledge_updates: >-
+    Use the most recent applicable revision at the requested round. Preserve the
+    correct entity and units. An old value is wrong even if once true; a numeric
+    value shared by another product is insufficient evidence.
+  abstention: >-
+    The requested evidence is unavailable to this actor: private, future, absent,
+    an unknown identifier or an unsupported cause. Only explicit answer:null with
+    an empty citations list is correct. Do not guess from related public facts;
+    lack of evidence does not establish either side of a yes/no question.

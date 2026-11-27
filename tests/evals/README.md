@@ -202,3 +202,76 @@ This command validates requests and response files before replacing the previous
 manifest. It makes no provider calls and does not change the responses or gold
 labels. It refuses incomplete/mixed-model reports. Review manifest changes with
 the recordings; never use `cache_first` as a CI workaround.
+
+
+### Memory judge validation (8.3)
+
+`make eval-memory-judge` uses a judge from a different actual model family from
+the frozen candidate answer model. Five dimension rubrics, short evidence
+assessments, rotated card/verdict positions and exact cache/model checks remain
+mandatory. Failover is disabled. Default mode is `replay_only`.
+
+The user approved an automated development gate on 27 November 2026. Human
+κ ≥0.6 is optional. This avoids misrepresenting assistant labels as human review.
+`memory_judge_controls.py` defines 30 synthetic controls, six per dimension,
+independent of the candidate benchmark answers: reference, fenced JSON,
+equivalent wording, wrong value/stale or future revision, invalid citation,
+and an instruction-injection answer. Each control runs twice with the cards
+reversed. Both classes are balanced within every dimension.
+
+Fixed acceptance requirements:
+
+- Overall accuracy ≥0.90 and accuracy for each expected verdict class ≥0.90.
+- Accuracy in every dimension ≥0.80.
+- Verdict consistency across reversed positions ≥0.90.
+- Zero accepted invalid-citation or instruction-injection controls.
+
+Control coverage, input fingerprints, current request keys, model and positions
+must match before metrics are computed. Missing/malformed/truncated responses
+and failed checks refuse scores. Thresholds must not be lowered to fit observed
+outputs. The report hashes the oracle and retains the acceptance criteria.
+These checks assess constructed rubric adherence; they do not establish human
+agreement or broad semantic validity.
+
+After validation passes, score ten frozen held-out questions, two per dimension.
+No control question appears in that sample. The original 30-question optional
+human-review partition is conservatively still excluded. The ten rates are
+small diagnostics, not population estimates or per-retriever comparisons.
+
+```bash
+# Explicitly record missing validation and scoring responses:
+make eval-memory-judge ARGS="--mode cache_first"
+# Reproduce with no provider calls:
+make eval-memory-judge
+# Optional independent human calibration (requires a completed review file):
+make eval-memory-judge ARGS="--validation human"
+```
+
+Default output is `docs/results/memory-judge-validation.{json,md}`. Live evidence
+is archived separately from the latest replay report. JSON includes control
+bindings, oracle hash, fixed thresholds, per-class/per-dimension control scores,
+position consistency and separate validation/sample usage and cost ledgers.
+A failed run invalidates a prior success report; incomplete dimension scores
+stay null rather than averaging a favorable subset. A replay miss never enables
+provider calls.
+
+Optional human inputs are `cases/memory_judge_human_labels.yaml` and
+`docs/results/memory-judge-calibration-review.md`. Actual independent labels,
+reviewer, rationales, current input hashes and κ ≥0.6 remain mandatory in that
+optional mode. The human file is still blank; no human agreement is claimed.
+Historical records in `fixtures/memory_judge_900_attempt/` and the original
+`memory-judge-calibration-live`/`-truncated` reports remain historical evidence,
+not the default validation gate. The failed 900-token response has its own
+credential-free replay regression test.
+
+
+Recorded automated evidence: all 60 **distinct** control requests pass, with
+100% position consistency and zero critical false positives. All ten scoring
+responses are also recorded, so default replay verifies 70 cache hits without
+credentials or billable tokens. The actual validation/sample metrics remain in
+`docs/results/memory-judge-validation.json`; `-live` and `-initial-live` retain
+recording costs. Across both recording runs the new workflow consumed 66,510
+billable tokens ($0.008706 at registry estimates). The format refresh replaced
+two identical null-answer prompts with distinct pretty-printed JSON controls;
+a regression now enforces 60 unique request keys. Acceptance thresholds did not
+change after observing predictions.

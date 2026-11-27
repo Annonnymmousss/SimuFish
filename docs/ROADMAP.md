@@ -708,12 +708,60 @@ requests independently of numerical retrieval. Fresh rankings are still measured
 matching prompts replay, while new contexts are explicitly unscored. Incomplete
 answer aggregates remain unavailable. Missing/corrupt baseline files still fail.
 The full gate now passes 1,181 tests, including 15 additional replay/portability
-regressions. Phase 8.3 remains unstarted.
+regressions. Phase 8.3 is complete with constructed-control validation; human calibration is optional.
 
 ### 8.3 Judge discipline
-- [ ] Rubric per dimension; CoT before score; rotate answer positions; judge from a different model family
-- [ ] Calibrate κ on 30 hand-labelled samples; refuse to report scores if κ < 0.6
-- [ ] Sample rather than judge everything; track judge token cost separately
+- [x] Rubric per dimension; brief evidence assessment before score; rotate answer positions; judge from a different actual model family
+- [x] Validate 30 constructed controls in both positions before reporting scores: ≥90% overall and per-class accuracy, ≥80% per dimension, ≥90% position consistency, and no invalid-citation/instruction-injection false positives. Live validation and complete offline replay passed.
+- [x] Sample rather than judge everything; track judge token cost separately
+
+**Policy change approved by the user on 27 November 2026:** human κ ≥0.6 is an
+optional additional check, rather than the default development gate. Automated
+validation measures adherence to authored facts and the rubric; it is **not**
+human agreement or evidence of real-world semantic validity. Expected verdicts
+come from constructed reference answers and controlled corruptions, not copying
+the judge's own predictions or treating assistant labels as human labels.
+
+`tests/evals/memory_judge_controls.py` defines six controls per dimension: valid
+reference, fenced JSON, equivalent wording, wrong value/stale/future revision,
+invalid citation, and an instruction-injection answer. Each is judged twice with
+the candidate/reference positions reversed. The policy is fixed before the live
+run; either verdict class, any dimension, critical controls and position
+consistency can independently refuse scores. Model errors, stale request
+bindings and incomplete runs also refuse scores.
+
+Ten frozen held-out questions (two per dimension) form the scoring sample;
+constructed control questions are separate. The conservative original 30-question
+human-review partition stays excluded from scoring. Small sampled rates are
+judge-rated diagnostics, not population accuracy, per-variant rankings, or the
+Phase 8 ability exit targets. Family, response model and exact request checks
+remain enforced. No failover silently transfers validation to another judge.
+
+```bash
+make eval-memory-judge ARGS="--mode cache_first"
+make eval-memory-judge
+# Optional independent human agreement, with the original review file:
+make eval-memory-judge ARGS="--validation human"
+```
+
+**8.3 complete:** `make check` passes **1,226 tests, no skips**, including 45
+judge validation/calibration/replay tests. Phase 8.4 remains unstarted.
+
+**Recorded evidence:** all 60 distinct control requests match expected verdicts;
+all dimensions and verdict classes score 1.0; position consistency is 1.0 with
+zero critical false positives. All ten scoring responses are recorded. Final
+replay has **70 cache hits, zero billable tokens/cost**. Recording these requests
+used 66,510 billable tokens, $0.008706 at registry list prices across the initial
+recording and distinct-control refresh; both live reports retain their ledgers.
+The ten-question sample scores extraction/multi-round/temporal 0.5 each and
+updates/abstention 1.0 each, with **n=2 per dimension**. No phase exit accuracy
+target is claimed. The fixed thresholds were not weakened to obtain a pass.
+
+Default reports are `docs/results/memory-judge-validation.{json,md}`. The JSON
+records the oracle hash, exact thresholds, both positions, verdict classes,
+per-dimension validation results, and separate validation/sample costs. Human κ
+stays null unless an actual independent human review is supplied. Historical
+human-calibration and truncated attempts remain identified as historical runs.
 
 ### 8.4 CI gate & regression tracking
 - [ ] Store a baseline; CI fails if P@5 or any dimension drops >3 points
@@ -725,7 +773,7 @@ regressions. Phase 8.3 remains unstarted.
 **Exit criteria**
 - [ ] P@5 ≥ 0.8; every ability dimension ≥ 0.8; abstention ≥ 0.9
 - [ ] Median retrieved-context ≤ 900 tokens
-- [ ] κ ≥ 0.6 recorded; CI gate demonstrably fails on a deliberately broken retriever
+- [ ] Constructed judge validation recorded (passed in 8.3; human κ optional); CI gate demonstrably fails on a deliberately broken retriever (8.4 pending)
 - [ ] Report committed and readable by someone who hasn't seen the code
 
 **Note:** `docs/notes/08-evaluating-memory.md`
