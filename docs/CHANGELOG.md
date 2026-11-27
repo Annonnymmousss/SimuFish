@@ -5,6 +5,28 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 9 — Persona agents & the action system
+- 9.4 generates a seeded, reviewable population before world approval: 16 profiles
+  by default (8–64 configurable), all eight archetypes, declared uniform trait
+  priors, safe action sets and explicit synthetic starting resources. A bounded
+  five-draw loop screens mechanism-trait variance and declared opposing price
+  objectives; it fails closed instead of accepting a homogeneous population.
+  - Explicit persona-to-canonical-entity bindings initialize directed follows
+    strengths. Other relationships remain neutral at 0.5; no role-to-identity or
+    reverse-edge inference. Bindings, count and seed are optional build inputs.
+  - Extends the existing durable approval interrupt, field-edit merge and audit
+    trail to personas. Invalid/homogeneous edits refuse the entire review;
+    approved worlds persist the reviewed profiles. World revisions preserve the
+    previous roster/version. The shared UI edits names, goals, traits, resources,
+    beliefs, actions and trust; API types are regenerated from OpenAPI.
+  - Real Postgres verifies restart, review refusal, edits, approval and version
+    immutability. Property checks cover 100 seed/size combinations, actual
+    resampling and bounded exhaustion. No new provider calls or migrations are
+    needed. Phase 4's deferred 16-profile criterion is now complete; behavioral
+    distinctiveness/adherence remain 9.5. No commit was created.
+  - Gate: **1,457 passed, no skips** (19 new tests); strict mypy on changed
+    modules/tests, frontend lint/typecheck, webpack production compile, and a
+    styled Turbopack development browser review pass. Turbopack production build
+    is unverified here because a worker cannot bind its port in this environment.
 - 9.3 adds a deterministic referee and migration `0017`: immutable run manifests,
   per-agent decimal resource balances, durable round receipts and resource audit
   entries. A Postgres run lock serializes each complete decision batch; balances,

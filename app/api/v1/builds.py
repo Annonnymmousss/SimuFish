@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.agents.graph.timetravel import CheckpointRef
 from app.api.deps import ScenarioServiceDep, WorldBuildServiceDep, WorldServiceDep
 from app.core.errors import NotFoundError
+from app.domain.population import DiversityReport, PopulationConfig, diversity
 from app.domain.review import (
     BuildStatus,
     PendingReview,
@@ -30,7 +31,7 @@ from app.domain.review import (
     ReviewEntry,
 )
 from app.domain.scenario import MAX_PROMPT_CHARS, MAX_SEED_DOCS, MIN_PROMPT_CHARS
-from app.domain.world import Entity, MergeRecord, Relationship, WorldRule
+from app.domain.world import AgentProfile, Entity, MergeRecord, Relationship, WorldRule
 from app.memory.graph import GraphReport, Neighbour
 from app.services.world_build import BuildSnapshot
 
@@ -114,6 +115,9 @@ class BuildResponse(BaseModel):
     status: BuildStatus
     #: Nodes the graph will run next. Empty once it has finished.
     next: list[str]
+    agent_profiles: list[AgentProfile]
+    diversity: DiversityReport | None
+    population_config: PopulationConfig | None
     entities: list[Entity]
     relationships: list[Relationship]
     rules: list[WorldRule]
@@ -157,6 +161,19 @@ class BuildResponse(BaseModel):
             build_id=snapshot.build_id,
             status=snapshot.status,
             next=list(snapshot.next_nodes),
+            population_config=(
+                PopulationConfig.model_validate(values["population_config"])
+                if values.get("population_config")
+                else None
+            ),
+            agent_profiles=[
+                AgentProfile.model_validate(p) for p in values.get("agent_profiles") or []
+            ],
+            diversity=(
+                diversity([AgentProfile.model_validate(p) for p in values["agent_profiles"]])
+                if values.get("agent_profiles")
+                else None
+            ),
             entities=[Entity.model_validate(item) for item in values.get("entities") or []],
             relationships=[
                 Relationship.model_validate(item) for item in values.get("relationships") or []
@@ -185,7 +202,10 @@ class BuildResponse(BaseModel):
     status_code=status.HTTP_201_CREATED,
 )
 async def build_world(
-    scenario_id: UUID, scenarios: ScenarioServiceDep, builds: WorldBuildServiceDep
+    scenario_id: UUID,
+    scenarios: ScenarioServiceDep,
+    builds: WorldBuildServiceDep,
+    population: PopulationConfig | None = None,
 ) -> BuildResponse:
     """Extract a draft world from a scenario, then stop for review.
 
@@ -196,7 +216,10 @@ async def build_world(
     # Passed as separate documents, not joined: a citation has to be able to say
     # which document a span came from.
     snapshot = await builds.start(
-        scenario=scenario.prompt, documents=scenario.seed_docs, scenario_id=scenario.id
+        scenario=scenario.prompt,
+        documents=scenario.seed_docs,
+        scenario_id=scenario.id,
+        population=population,
     )
     return BuildResponse.of(snapshot, builds.report_of(snapshot))
 

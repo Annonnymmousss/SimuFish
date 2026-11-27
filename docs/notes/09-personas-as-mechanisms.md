@@ -1,7 +1,7 @@
 # 09 — Personas as mechanisms
 
 9.0 learning was marked complete on the user's instruction on 27 November 2026.
-This note covers **9.1–9.3**; generation and population evals remain 9.4–9.5.
+This note covers **9.1–9.4**; population action evals remain 9.5.
 A persona proposes; the code referee applies accepted actions.
 
 `AgentFactory.create(profile, scoped_memory, action_set=..., policy=...)` snapshots
@@ -220,3 +220,53 @@ narration modules. The live narration used 393 input/145 output tokens,
 1,019.09 ms, $0.000072975 notional cost; offline replay and scoped trace attribution
 pass. Migration 0017 was applied locally; the database was stopped after checks.
 Nothing was committed. Next: 9.4 persona generation, diversity and approval.
+
+
+### 9.4 — Generated populations, reviewed before use
+
+New builds insert a deterministic `generate_personas` node between rule derivation
+and the existing approval interrupt. Templates cycle through all eight archetypes;
+count defaults to 16 (8–64 supported). A local seeded RNG samples declared uniform
+priors: mechanism traits mostly [0.05,0.95], customer price sensitivity [0.4,0.95],
+other price sensitivity [0.05,0.95], and temperature [0.1,0.4]. Resources are
+synthetic assumptions (cash 1000, attention 20, headcount 1, inventory 0,
+credibility 0.5); they are editable rather than asserted facts about the scenario.
+
+Screening requires variance ≥0.01 on four of risk tolerance, skepticism, herd bias,
+patience and verbosity, plus different people retaining the declared minimize/maximize
+market-price objectives. Custom goal prose is preserved but is not semantic proof
+of conflict. Failed draws resample using the same local RNG, at most five times;
+exhaustion rejects. A narrowed-prior fixture actually fails its first draw and
+passes its second. A collapsed-prior fixture exhausts its three-draw test budget.
+This structural screen does not establish distinct action distributions.
+
+Trust initialization needs explicit `{persona_id: canonical_entity_name}` bindings
+in the optional build request. A follows edge initializes the source persona's
+trust in the target at its strength. No reverse edge or identity is invented;
+unbound pairs stay neutral at 0.5, and self trust is omitted. Bindings and seed
+remain in the checkpoint/API. Trust is a reviewed initial snapshot, not a live
+subscription to later graph edits; the reviewer can edit it directly.
+
+The shared draft/world editor now exposes persona fields. The existing Phase-3
+interrupt names persona keys; atomic review merging validates archetype actions,
+roster trust, numeric resources and diversity before applying any edit. Refused
+approvals stay suspended with reasons and an audit entry. Approved profiles enter
+immutable World versions, and revising a profile creates a new version. Real
+Postgres tests recreate the build service before editing/resuming and prove no
+regeneration or provider work occurs. Existing pre-9.4 checkpoints without a
+roster remain readable; new builds generate profiles automatically.
+
+What changed during verification: archetype action sets are frozensets. Sorting
+them before serialization avoids process-hash-dependent profile order despite a
+fixed RNG seed. Generator trust deliberately remains neutral without explicit
+world identities; guessing identity from a role would fabricate social evidence.
+Phase 4's deferred generated/editable-roster criterion is now covered. 9.5 still
+needs adherence, action clustering, reflection effects and conservatism measurements.
+
+9.4 gate: **1,457 passed, no skips** (19 new tests), all import contracts kept,
+strict mypy on every changed Python module/test, and frontend lint/typecheck pass.
+A synthetic browser preview verifies editing and returning to review (round 2),
+and the styled Turbopack development layout was inspected. Webpack production
+compilation passes; the normal Turbopack production build is environment-blocked
+by worker port binding, so it is not claimed as verified. Generation adds no
+provider calls and needs no migration. No commit was created.

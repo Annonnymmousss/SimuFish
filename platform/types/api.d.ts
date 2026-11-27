@@ -376,6 +376,10 @@ export interface components {
             status: "extracting" | "needs_clarification" | "awaiting_approval" | "approved" | "failed";
             /** Next */
             next: string[];
+            /** Agent Profiles */
+            agent_profiles: components["schemas"]["AgentProfile"][];
+            diversity: components["schemas"]["DiversityReport"] | null;
+            population_config: components["schemas"]["PopulationConfig"] | null;
             /** Entities */
             entities: components["schemas"]["Entity"][];
             /** Relationships */
@@ -412,7 +416,7 @@ export interface components {
              * Target
              * @enum {string}
              */
-            target: "entity" | "relationship" | "rule";
+            target: "entity" | "relationship" | "rule" | "persona";
             /** Key */
             key: string;
             /** Field */
@@ -508,6 +512,17 @@ export interface components {
             /** Structured First Pass Rate */
             structured_first_pass_rate: number;
             budget: components["schemas"]["BudgetStatus"];
+        };
+        /** DiversityReport */
+        DiversityReport: {
+            /** Variances */
+            variances: {
+                [key: string]: number;
+            };
+            /** Conflicting Goals */
+            conflicting_goals: boolean;
+            /** Problems */
+            problems: string[];
         };
         /**
          * Entity
@@ -734,6 +749,11 @@ export interface components {
             /** Revision */
             revision: number;
             /**
+             * Persona Keys
+             * @default []
+             */
+            persona_keys: string[];
+            /**
              * Entity Keys
              * @default []
              */
@@ -753,6 +773,46 @@ export interface components {
              * @default []
              */
             rejected: string[];
+        };
+        /** PersonaEdit */
+        PersonaEdit: {
+            /** Name */
+            name?: string | null;
+            /** Goals */
+            goals?: string[] | null;
+            /** Traits */
+            traits?: {
+                [key: string]: components["schemas"]["Fraction"];
+            } | null;
+            /** Resources */
+            resources?: {
+                [key: string]: number;
+            } | null;
+            /** Initial Beliefs */
+            initial_beliefs?: string[] | null;
+            /** Action Set */
+            action_set?: ("wait" | "trial" | "buy" | "churn" | "post" | "reply" | "dm" | "request_rfp" | "escalate_to_legal" | "price_change" | "launch_feature" | "fud_post" | "poach" | "invest" | "pass" | "publish_memo" | "pressure_founder" | "review" | "amplify" | "criticise" | "inquiry" | "warning" | "fine" | "no_action" | "interview" | "publish_story" | "launch" | "campaign" | "hire" | "respond")[] | null;
+            /** Trust */
+            trust?: {
+                [key: string]: components["schemas"]["Fraction"];
+            } | null;
+        };
+        /** PopulationConfig */
+        PopulationConfig: {
+            /**
+             * Count
+             * @default 16
+             */
+            count: number;
+            /**
+             * Seed
+             * @default 7
+             */
+            seed: number;
+            /** Bindings */
+            bindings?: {
+                [key: string]: string;
+            };
         };
         /**
          * Provenance
@@ -849,6 +909,10 @@ export interface components {
          * @description What one review round asks for, keyed by the keys the draft was shown with.
          */
         ReviewEdits: {
+            /** Personas */
+            personas?: {
+                [key: string]: components["schemas"]["PersonaEdit"];
+            };
             /** Entities */
             entities?: {
                 [key: string]: components["schemas"]["EntityEdit"];
@@ -1339,7 +1403,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PopulationConfig"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             201: {

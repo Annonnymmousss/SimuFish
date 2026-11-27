@@ -49,7 +49,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | 1 | LLM plumbing: ModelRouter & observability | Rate-limit engineering, reliability, tracing | 5–6 | [x] |
 | 2 | One agent, done properly | Agent anatomy, structured-output reliability | 4–5 | [x] |
 | 3 | LangGraph core: durable orchestration | Durable execution, interrupts, time travel, fan-out | 5–6 | [x] |
-| 4 | World Builder & knowledge graph | Structured extraction, entity resolution, graph context | 4–5 | [~] |
+| 4 | World Builder & knowledge graph | Structured extraction, entity resolution, graph context | 4–5 | [x] |
 | 5 | **Memory I** — schema, write path, storage | Vector DB engineering, reconciliation | 5–6 | [x] |
 | 6 | **Memory II** — retrieval | Hybrid search, RRF, reranking, ablation | 6–7 | [~] |
 | 7 | **Memory III** — lifecycle | Reflection, bi-temporal invalidation, self-editing memory | 6–7 | [x] |
@@ -64,10 +64,9 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 
 **Total:** ~65–80 sessions for Phases 0–14. First end-to-end demo lands at Phase 10.
 
-`[~]` means every subphase is done but an exit criterion is not met. Phase 4 is
-there because "16 agent profiles generated and editable" needs a persona
-generator that no 4.x subphase covers — the profiles are modelled, validated and
-editable, but nothing populates them, and generating a roster is Phase 9's job.
+`[~]` means every subphase is done but an exit criterion is not met. Phase 9.4
+closed Phase 4's deferred roster criterion: new builds generate 16 editable
+personas and persist them only after the existing human approval interrupt.
 
 ---
 
@@ -327,7 +326,7 @@ checkpointing, resume-after-crash, interrupts, time travel, dynamic fan-out.
 - [x] Paste the "AI startup enters HR-tech" scenario → approved `World v1` with ≥0.8 entity F1 — the eval's `hr_tech_entrant` case scores **1.00**, and the live path was verified end to end in 4.5: built, approved into v1 with every item cited, then revised into v2 with v1 unchanged
 - [x] Duplicate-entity fixture resolves to one node with 3 aliases — "Acme Inc." / "ACME" / "Acme Corporation" fold to one entity carrying all three names (one canonical, two aliases)
 - [x] Graph validation flags a deliberately orphaned entity — and flagged a real one on its first live run, along with a world in six pieces
-- [ ] 16 agent profiles generated and editable — **not done, and no subphase covers it.** `World.agent_profiles` is modelled, validated (archetype decides the action set) and editable through the world screen, but nothing populates it: generating a roster is the PRD's Tier-1 Persona Generator, which belongs to Phase 9. Flagged rather than quietly ticked
+- [x] 16 agent profiles generated and editable — completed in 9.4: seeded templates populate the draft before review; the shared build/world editor supports profile fields; real Postgres verifies restart, edit/approval, and immutable world revisions.
 
 **Note:** `docs/notes/04-extraction-and-entity-resolution.md`
 **Pitfalls:** letting the model invent relationship types · no provenance (then you can't debug or cite) · resolving too aggressively and merging two real competitors · graph in the DB *and* in memory drifting apart (make the graph a derived cache keyed by world version).
@@ -873,10 +872,32 @@ Typed bindings are code-owned configuration; arbitrary English rules are not
 silently interpreted. Scheduler integration remains Phase 10.
 
 ### 9.4 Persona generator
-- [ ] Archetype templates + sampling of traits from declared distributions
-- [ ] **Diversity validator**: trait variance and goal-conflict checks; regenerate if the population is too homogeneous
-- [ ] Trust matrix initialization from the world graph (who follows whom)
-- [ ] Human edit + approval before a run (reuses the Phase-3 interrupt)
+- [x] Archetype templates + sampling of traits from declared distributions
+- [x] **Diversity validator**: trait variance and goal-conflict checks; regenerate if the population is too homogeneous
+- [x] Trust matrix initialization from the world graph (who follows whom)
+- [x] Human edit + approval before a run (reuses the Phase-3 interrupt)
+
+**9.4 evidence:** default 16 personas across all eight archetypes, configurable
+8–64 and seed; uniform trait priors are declared in `app/domain/population.py`.
+At least four of five mechanism traits need variance ≥0.01, with opposing
+declared market-price goals on different people. Failed draws resample at most
+five times; exhaustion fails closed. These are structural checks, not measured
+action distinctiveness or a semantic judgment about arbitrary custom prose.
+Explicit persona/entity bindings initialize directed `follows` strengths;
+unbound/unknown relationships stay neutral at 0.5, with no inferred identity or
+reverse trust. Optional JSON `{count, seed, bindings}` accompanies scenario builds.
+The existing interrupt now carries persona keys; field edits are audited and
+validated atomically, and approval stores exactly the reviewed roster. The shared
+UI edits traits, goals, resources, beliefs, actions and trust. Postgres tests cover
+restart, refused homogeneous approvals, persistence and immutable revisions;
+100 generated seed/size property cases plus real resampling/exhaustion checks.
+Population generation uses no LLM calls. Phase 4's deferred roster exit is closed;
+9.5 behavioral measurements and Phase 10 scheduler wiring remain pending.
+`make check`: **1,457 passed, no skips** (19 new tests); strict mypy passes on
+all changed Python modules/tests. Frontend typecheck/lint and a webpack production
+compile pass. The normal Turbopack development page is visually checked, including
+editing and returning to review; its production build remains environment-blocked
+by a worker port-binding restriction.
 
 ### 9.5 Persona evals & bias counter-measures
 - [ ] Measure action-distribution effects of post-reflection core-memory edits across personas (Phase 7 proved only a controlled before/after smoke)

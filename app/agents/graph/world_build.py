@@ -10,6 +10,8 @@ START ──Send per chunk──▶ extract_entities ──▶ merge_entities (d
                                                                         ▼
                                                                   derive_rules
                                                                         │
+                                                                  generate_personas
+                                                                        │
                                                       await_human_approval ◄──┐
                                                                         │     │
                                                                 apply_review ─┘
@@ -57,6 +59,7 @@ from app.agents.prompts import PromptRegistry
 from app.agents.resolution import DEFAULT_THRESHOLD, resolve
 from app.agents.structured import run_structured
 from app.core.logging import get_logger
+from app.domain.population import PopulationConfig, diversity, generate_population
 from app.domain.review import (
     BuildStatus,
     PendingReview,
@@ -69,6 +72,7 @@ from app.domain.review import (
 from app.domain.review import apply_review as domain_apply_review
 from app.domain.world import (
     MIN_CONFIDENCE,
+    AgentProfile,
     DraftEntity,
     DraftRelationship,
     DraftRule,
@@ -211,6 +215,9 @@ class WorldBuildState(TypedDict):
 
     #: Which scenario this build reads. Carried so an approved world can record
     #: its parent: a world with no scenario cannot be compared with its siblings.
+    population_config: NotRequired[dict[str, Any]]
+    agent_profiles: NotRequired[list[dict[str, Any]]]
+    population_report: NotRequired[dict[str, Any]]
     scenario_id: str
     scenario: str
     #: One entry per seed document, so a span can be cited to the document it came
@@ -255,6 +262,8 @@ class WorldBuildState(TypedDict):
 class WorldBuildUpdate(TypedDict, total=False):
     """What a node may write. All optional: a node writes only what it owns."""
 
+    agent_profiles: list[dict[str, Any]]
+    population_report: dict[str, Any]
     entities: list[dict[str, Any]]
     relationships: list[dict[str, Any]]
     rules: list[dict[str, Any]]
@@ -481,6 +490,17 @@ def build_nodes(
         _log.info("world.clarification_requested", unclear=unclear)
         return {"status": "needs_clarification", "unclear": unclear or ["(nothing extracted)"]}
 
+    async def generate_personas(state: WorldBuildState) -> WorldBuildUpdate:
+        population = generate_population(
+            PopulationConfig.model_validate(state.get("population_config") or {}),
+            [Entity.model_validate(item) for item in state["entities"]],
+            [Relationship.model_validate(item) for item in state["relationships"]],
+        )
+        return {
+            "agent_profiles": [p.model_dump(mode="json") for p in population.profiles],
+            "population_report": population.model_dump(mode="json", exclude={"profiles"}),
+        }
+
     async def await_human_approval(state: WorldBuildState) -> WorldBuildUpdate:
         """Suspend until a human has reviewed the draft (PRD 4.5).
 
@@ -520,6 +540,7 @@ def build_nodes(
             relationships=state["relationships"],
             rules=state["rules"],
             edits=review.edits,
+            profiles=state.get("agent_profiles") or [],
         )
         entry = ReviewEntry(
             # Position in the history, not a fresh uuid: replay-stable by
@@ -546,6 +567,13 @@ def build_nodes(
 
         if outcome.changes:
             update |= {
+                "agent_profiles": outcome.profiles,
+                "population_report": {
+                    **(state.get("population_report") or {}),
+                    "report": diversity(
+                        [AgentProfile.model_validate(p) for p in outcome.profiles]
+                    ).model_dump(mode="json"),
+                },
                 "entities": outcome.entities,
                 "relationships": outcome.relationships,
                 "rules": outcome.rules,
@@ -562,6 +590,7 @@ def build_nodes(
         }
 
     return {
+        "generate_personas": generate_personas,
         "extract_entities": extract_entities,
         "merge_entities": merge_entities,
         "extract_relations": extract_relations,
@@ -583,6 +612,7 @@ def _review_request(state: WorldBuildState) -> PendingReview:
     history = state.get("provenance") or []
     return PendingReview(
         revision=len(history) + 1,
+        persona_keys=tuple(p["agent_id"] for p in state.get("agent_profiles") or []),
         entity_keys=tuple(entity_key(index, item) for index, item in enumerate(state["entities"])),
         relationship_keys=tuple(
             relationship_key(index, item) for index, item in enumerate(state["relationships"])
@@ -782,7 +812,7 @@ def build_world_graph(
     # Deferred: the draft world is every chunk's entities, so it must wait for the
     # last branch rather than the first (3.6 measures what that choice buys).
     graph.add_node("merge_entities", nodes["merge_entities"], defer=True)
-    for name in ("extract_relations", "resolve_entities", "derive_rules"):
+    for name in ("extract_relations", "resolve_entities", "derive_rules", "generate_personas"):
         graph.add_node(name, nodes[name])
     graph.add_node("request_clarification", nodes["request_clarification"])
     graph.add_node("await_human_approval", nodes["await_human_approval"])
@@ -793,7 +823,8 @@ def build_world_graph(
     graph.add_conditional_edges("merge_entities", needs_clarification)
     graph.add_edge("extract_relations", "resolve_entities")
     graph.add_edge("resolve_entities", "derive_rules")
-    graph.add_edge("derive_rules", "await_human_approval")
+    graph.add_edge("derive_rules", "generate_personas")
+    graph.add_edge("generate_personas", "await_human_approval")
     graph.add_edge("await_human_approval", "apply_review")
     graph.add_conditional_edges("apply_review", after_review)
     graph.add_edge("request_clarification", END)
@@ -804,9 +835,16 @@ def build_world_graph(
 
 
 def initial_build_state(
-    scenario: str, documents: Sequence[str] = (), *, scenario_id: str = ""
+    scenario: str,
+    documents: Sequence[str] = (),
+    *,
+    scenario_id: str = "",
+    population: PopulationConfig | None = None,
 ) -> WorldBuildState:
     return WorldBuildState(
+        population_config=(population or PopulationConfig()).model_dump(mode="json"),
+        agent_profiles=[],
+        population_report={},
         scenario_id=scenario_id,
         scenario=scenario,
         documents=list(documents),
