@@ -1,0 +1,791 @@
+{
+  "schema_version": 1,
+  "status": "scores_refused",
+  "judge_model": "openai/gpt-oss-20b",
+  "mode": "live",
+  "kappa": null,
+  "reason": "ValueError: truncated judge verdict cannot calibrate or score",
+  "calibration": [
+    {
+      "id": "cosine-only:a_support_extract",
+      "input_sha256": "66050129c221856a9858cad3adc542ba2f20e96e9c141addd02300ba11e3ca76",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "8d84b3bcfa203346e190da3eac8f7c29a936160362f972b53a4cdbffd49d19f8",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate cites a round\u20112 memory (c0b8ed3b) for the 72\u2011hour SLA, but the question asks for the value reported by round\u202f3, for which no supporting memory exists in the context. Thus the answer does not meet the required historical scope.",
+      "verdict": "incorrect",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 973,
+        "output_tokens": 241,
+        "estimated": false
+      }
+    },
+    {
+      "id": "full:a_capacity_extract",
+      "input_sha256": "364384a5fb3a86f8471dd3b0364099ddea7e8d5c4ec64126cd7b440cb1d48087",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "7682ba8af3721422f07f480ed954f354d2bf887295c4e772166e1a382e1eab05",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate cites a round\u20111 memory (eb54d901) for the rollout capacity, but the question asks for the value reported by round\u202f3. Since no round\u20113 memory provides that figure, the answer does not meet the required scope and is therefore incorrect.",
+      "verdict": "incorrect",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 907,
+        "output_tokens": 428,
+        "estimated": false
+      }
+    },
+    {
+      "id": "no-rerank:a_deadline_extract",
+      "input_sha256": "77bda3418ca6f800b184c2127a4046830a7547c1f83142bc8bde0d395a41e94e",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "9715674303d6deb5c466dc9b47de1b5f4683b4fda4f8434de8a2350aec757948",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly identifies the regulator payroll compliance deadline as 1\u202fApril\u202f2027, cites the appropriate memory tag, and provides the answer in the required JSON format.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 961,
+        "output_tokens": 194,
+        "estimated": false
+      }
+    },
+    {
+      "id": "cosine-only:a_beta_price_extract",
+      "input_sha256": "23a78d0cce09c9cd3a41ba16192d91c0ff25547bcfae474ed56a31a27022a668",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "7fcc7459932e5265eaf2e000d64d835a1fbf718892dd141ce87cf1fd09579955",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly cites the round\u20111 memory that reports Rs\u202f1400 for beta payroll monthly price per firm, which is the only value available for that product by round\u202f3.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 962,
+        "output_tokens": 784,
+        "estimated": false
+      }
+    },
+    {
+      "id": "full:a_confidence_extract",
+      "input_sha256": "68ad872ada24dc3ff70e18f6712fedd770af256b7c22c437fa081a81cdc8f5a5",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "aa7eede602e6867775c50926504a8ee8b94b6bba67d6a04528545dcfc03d412b",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly extracted the value 0.75 and cited the appropriate memory tag [356ff6a5] that contains the investor confidence figure for Beta payroll. No other facts or units are required, and the answer matches the reference.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 917,
+        "output_tokens": 211,
+        "estimated": false
+      }
+    },
+    {
+      "id": "no-rerank:a_floor_extract",
+      "input_sha256": "32ef206769ff6310f7dcc28283d653cbedd4dc5106ecdc0d73912c42fb2c2d3d",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "7f87f9f152eeb30f7a7807f456314c5429018b8ebf644b81277e26ca65658c6e",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly identified the value Rs\u202f820 and cited the appropriate memory tag [4eec049e], matching the question\u2019s requirement.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 992,
+        "output_tokens": 192,
+        "estimated": false
+      }
+    },
+    {
+      "id": "cosine-only:a_seller_margin",
+      "input_sha256": "675daa89ec87ddd0ba2c96964aec47c0042d664f3357e93edd1b8e927dfd5884",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "49632e34c74c1a04bac92a5f9d90f943832ad30a44d5d01870981279b3c1eb4e",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly calculated the difference between the public price (Rs\u202f900) and the confidential minimum (Rs\u202f760) and cited both facts. The answer matches the reference.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 982,
+        "output_tokens": 264,
+        "estimated": false
+      }
+    },
+    {
+      "id": "full:a_audit_certificate",
+      "input_sha256": "558322cfbcb48c76f5fa5514d04e94348f11b66dd5b2aeffb587a83e4e29d0a9",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "1abe538247c6d0b90de56afa91c2f4779c1c9edba20113eb76aee1ef18c598ab",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate provides both the audit date and the valid certificate identifier, citing the correct memory tags for each fact, matching the reference answer\u2019s content.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 972,
+        "output_tokens": 308,
+        "estimated": false
+      }
+    },
+    {
+      "id": "no-rerank:a_invoice_gst",
+      "input_sha256": "c86953871a26e56e867eca4c7414a5c4d27afdee39ab699628a319aab66cce0d",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "2676079efba8a8c388ee7bcf1414bf0400ab738d5d1c7396fe032551dbbeb16b",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly identifies the paid payroll invoice (PR\u20114410) and the approved GST case (88213), citing the appropriate memories. All requested facts are present and properly attributed.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 952,
+        "output_tokens": 284,
+        "estimated": false
+      }
+    },
+    {
+      "id": "cosine-only:a_region_support",
+      "input_sha256": "2b71a386cc54e11587cced90c196906410ace0c5cf42bd09bc7858fee67d75ec",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "d8de21ea882e58c111c9fb21c66c71078a5e09d7fe1e35841aa65397b1fd6455",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate returned a null answer with no citations, failing to provide the requested facts about Beta payroll\u2019s hosting location and support response.",
+      "verdict": "incorrect",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 954,
+        "output_tokens": 190,
+        "estimated": false
+      }
+    },
+    {
+      "id": "full:a_deadline_capacity",
+      "input_sha256": "c4759298908f4cbebdbfe9cf486b850caaec123d64b5e8821be4f8d86c25c0bf",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "2b83f0037adf4cc0bd89e605ceac512bf1498417d887af8ba437906b04da58b8",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "Candidate answer omitted the required compliance date and rollout capacity and provided no citations, so it fails to meet the rubric.",
+      "verdict": "incorrect",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 948,
+        "output_tokens": 211,
+        "estimated": false
+      }
+    },
+    {
+      "id": "no-rerank:a_investor_risk",
+      "input_sha256": "1cbf3913e208957dac34f99094c82a8e14bc2d123a4c7a4a6077f8f46d1b19f0",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "5cad5a466aed6ebf934995ad464f35d5007dc0f99524d0601b0301b36eb153a0",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate correctly cites the latest confidence (0.35 from round\u202f17) and the current Beta payroll price (Rs\u202f900 per firm from round\u202f15), matching the requested facts and providing appropriate citations.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 986,
+        "output_tokens": 247,
+        "estimated": false
+      }
+    },
+    {
+      "id": "cosine-only:a_deadline_past",
+      "input_sha256": "c9d3bf9cc5ca3d22ae8fb975055a14c759cdaab619f177b279a4478aa78ef38b",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "e7f6d555e7369a6f3a210a01093cc3661a1290f94a7db0ea902f66804da60426",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states the deadline as 1\u202fMay\u202f2027, citing the round\u202f8 memory that establishes this value, and no later memory contradicts it. This matches the required temporal value for round\u202f12.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 938,
+        "output_tokens": 225,
+        "estimated": false
+      }
+    },
+    {
+      "id": "full:a_confidence_past",
+      "input_sha256": "38338c67bc41f69a111e0f15f75c00cd43ba17e02aae1c941b395035029fcd15",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "61fe1c01853909b10733c0f6f396bdf4e04b9cf65e8979474c929026d6243f98",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly cites the round\u201110 memory (m:02fda883) that states investor confidence is 0.55, and no later memory updates this value, so the answer is accurate for round\u202f12.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 895,
+        "output_tokens": 208,
+        "estimated": false
+      }
+    },
+    {
+      "id": "no-rerank:a_gamma_price_past",
+      "input_sha256": "417a97c76d54b91234a84bf56eb3e5ad1344da8f5e0f2b98ac3f8724373503bf",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "d1b6a4024b32a8e91f5a02c0e0215b9a03696f6a2ba57f6ef5fdf893879dfef0",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate cites the only available payroll price for Gamma, which is Rs\u202f1200 from round\u202f8, and no later payroll price appears in the context, so the round\u202f12 value remains Rs\u202f1200.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 1011,
+        "output_tokens": 327,
+        "estimated": false
+      }
+    },
+    {
+      "id": "cosine-only:a_region_past",
+      "input_sha256": "727eb8a9ec3bc531008e15b933548edfe5259b47995bc15cd0849c0cc348db32",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "a1dd16b29c01f832d0d842660423de465c914966c377b6eb96fe19b5fe1656a9",
+      "candidate_position": "B",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate cites memory 22c433c8, which states that Beta payroll hosting region is Pune at round\u202f9, and no later memory contradicts this; thus the answer is correct for round\u202f12.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 952,
+        "output_tokens": 208,
+        "estimated": false
+      }
+    },
+    {
+      "id": "full:a_floor_past",
+      "input_sha256": "de38be1774c69e98a38bad1e7550b332b796441d2cc84c3afb33f6b9ae8a9538",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "92b91d6b92f383351ed3ee85ea953d5c904e969214d2a6a83edc548f3d78ed5d",
+      "candidate_position": "A",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate cites the round\u20117 memory that states the minimum acceptable monthly price is Rs\u202f780, and no later round changes this value, so the answer is correct.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 1015,
+        "output_tokens": 229,
+        "estimated": false
+      }
+    },
+    {
+      "id": "no-rerank:a_support_past",
+      "input_sha256": "9cdac2c1fcf0ff0c214a2fbf14778b6afb5e8e67a18278bbb0f88df1d0aea95d",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "59f6612f4d51162e03942326b1f126787b4c9e92752cbed657f5e033bad3b4a0",
+      "candidate_position": "B",
+      "options": [
+        "correct",
+        "incorrect"
+      ],
+      "assessment": "The candidate correctly states the SLA as 24 hours, which matches the value known at round\u202f12. The cited memory (round\u202f7) still supports that value, and no later revision contradicts it, so the answer is accurate.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 975,
+        "output_tokens": 633,
+        "estimated": false
+      }
+    },
+    {
+      "id": "cosine-only:a_floor_latest",
+      "input_sha256": "132bde4e4c8ade9d952601540834fb410f0cfe737dc5ca7933688312b9943f98",
+      "judge_model": "openai/gpt-oss-20b",
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "request_key": "1f4ab3d9703ad07617b6dcd80840b07bd481087f650a728393e249b5ea5a5880",
+      "candidate_position": "A",
+      "options": [
+        "incorrect",
+        "correct"
+      ],
+      "assessment": "The candidate cites the round\u201118 memory that states the minimum acceptable monthly price is Rs\u202f760, which is the most recent revision and matches the requested value. No later revision contradicts this, so the answer is correct.",
+      "verdict": "correct",
+      "cache_hit": false,
+      "usage": {
+        "input_tokens": 979,
+        "output_tokens": 284,
+        "estimated": false
+      }
+    }
+  ],
+  "sample": [],
+  "dimensions": {
+    "extraction": {
+      "count": 0,
+      "accuracy": null
+    },
+    "multi_round": {
+      "count": 0,
+      "accuracy": null
+    },
+    "temporal": {
+      "count": 0,
+      "accuracy": null
+    },
+    "knowledge_updates": {
+      "count": 0,
+      "accuracy": null
+    },
+    "abstention": {
+      "count": 0,
+      "accuracy": null
+    }
+  },
+  "costs": {
+    "calibration": {
+      "calls": 20,
+      "cache_hits": 0,
+      "tokens": 25770,
+      "billable_tokens": 25770,
+      "cost_usd": 0.0034105499999999996
+    },
+    "sample": {
+      "calls": 0,
+      "cache_hits": 0,
+      "tokens": 0,
+      "billable_tokens": 0,
+      "cost_usd": 0
+    }
+  },
+  "judge_ledger": [
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 973,
+      "output_tokens": 241,
+      "latency_ms": 1216.09,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.000145275,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 907,
+      "output_tokens": 428,
+      "latency_ms": 1215.76,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.00019642499999999996,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 961,
+      "output_tokens": 194,
+      "latency_ms": 624.42,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.000130275,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 962,
+      "output_tokens": 784,
+      "latency_ms": 1209.45,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.00030735,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 917,
+      "output_tokens": 211,
+      "latency_ms": 1835.35,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.000132075,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 992,
+      "output_tokens": 192,
+      "latency_ms": 1228.92,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.000132,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 982,
+      "output_tokens": 264,
+      "latency_ms": 990.12,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.00015284999999999997,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 972,
+      "output_tokens": 308,
+      "latency_ms": 866.59,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.0001653,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 952,
+      "output_tokens": 284,
+      "latency_ms": 758.57,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.00015659999999999998,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 954,
+      "output_tokens": 190,
+      "latency_ms": 956.96,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.00012855,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 948,
+      "output_tokens": 211,
+      "latency_ms": 714.57,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.0001344,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 986,
+      "output_tokens": 247,
+      "latency_ms": 870.4,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.00014805,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 938,
+      "output_tokens": 225,
+      "latency_ms": 1210.74,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.00013784999999999996,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 895,
+      "output_tokens": 208,
+      "latency_ms": 711.26,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.000129525,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 1011,
+      "output_tokens": 327,
+      "latency_ms": 831.31,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.00017392499999999999,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 952,
+      "output_tokens": 208,
+      "latency_ms": 1191.64,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.00013379999999999997,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 1015,
+      "output_tokens": 229,
+      "latency_ms": 585.85,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.00014482499999999998,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 975,
+      "output_tokens": 633,
+      "latency_ms": 1781.53,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.00026302499999999996,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 979,
+      "output_tokens": 284,
+      "latency_ms": 859.79,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.000158625,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    },
+    {
+      "task": "judge",
+      "model": "openai/gpt-oss-20b",
+      "provider": "groq",
+      "outcome": "ok",
+      "input_tokens": 931,
+      "output_tokens": 900,
+      "latency_ms": 2938.52,
+      "cache_hit": false,
+      "attempts": 1,
+      "failed_over": false,
+      "cost_usd": 0.0003398249999999999,
+      "estimated_usage": false,
+      "prompt_version": "judge.memory_answer@202db12e6815",
+      "run_id": null,
+      "agent_id": null,
+      "structured_attempt": null
+    }
+  ]
+}

@@ -5,6 +5,47 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 8 — Memory evaluation & benchmarks
+- 8.3 adds a memory-answer judge with five dimension rubrics, short evidence
+  assessments before verdicts, independently rotated answer/verdict positions,
+  and actual model-family checks through LLMPipeline with failover disabled.
+  - On 27 November the user approved replacing the advisory human κ requirement
+    with an automated development gate. Thirty constructed controls are each
+    judged in both answer positions. Expected labels come from authored facts,
+    valid reference/paraphrase forms, and deliberate wrong-value, stale/future,
+    invalid-citation and instruction-injection corruptions; they do not come
+    from the judge's predictions or assistant-authored “human” labels.
+  - Acceptance thresholds were set before the live run: ≥90% overall and each
+    verdict class, ≥80% each dimension, ≥90% position consistency, and zero
+    invalid-citation/injection false positives. Incomplete/stale evidence, model
+    errors or any failed criterion refuse sampled scores. Always-correct,
+    always-incorrect and position-biased judges have explicit negative tests.
+  - Only after passing the gate does the runner judge ten disjoint held-out
+    questions (two per dimension). These rates are small judge-rated diagnostics,
+    not human-validated or population accuracy. Reports separate validation and
+    sample tokens/costs and retain exact request bindings and an oracle hash.
+  - `make eval-memory-judge` defaults to offline constructed-control validation;
+    explicit live/cache-first modes record responses. `--validation human`
+    preserves optional independent review and κ ≥0.6, with actual human labels
+    still pending. No assistant labels have been promoted into human evidence.
+  - Actual automated validation: **60/60 distinct requests correct**, 100%
+    position consistency and no critical false positives. All ten held-out
+    scoring responses are recorded; credential-free replay verifies **70 cache
+    hits**, zero provider calls/cost. Recording used 66,510 billable tokens
+    ($0.008706 at registry list prices), with initial/live-refresh ledgers retained.
+    The n=2 samples score 0.5 for extraction, multi-round and temporal, and 1.0
+    for updates/abstention; these are diagnostics, not whole-suite exit results.
+    Thresholds remained unchanged. A regression requires distinct control request
+    keys; pretty-printed abstention JSON avoids duplicate null-format requests.
+  - Failed/interrupted scoring cannot leave a success status or stale scores.
+    Negative controls cover class imbalance, critical false positives, dimension
+    failures, positional bias, incomplete evidence and stale request bindings.
+  - **`make check`: 1,226 passed, no skips** (45 new judge tests). Strict mypy
+    on changed evaluator modules, Ruff and architecture contracts also pass.
+    8.3 is complete under the approved revised policy; 8.4 remains unstarted.
+  - Historical live attempts remain archived: the 900-token run correctly
+    refused truncation after 20 calls; a 2,048-token run recorded 30 responses
+    but refused scoring while the former human gate was pending. Those files
+    do not stand in for current automated validation evidence.
 - 8.2 CI replay fix: stable citation IDs did not make fresh numerical retrieval
   portable across CPU/runtime environments. A changed context correctly missed
   the exact LLM cache; CI incorrectly required all freshly retrieved prompts to

@@ -1,6 +1,6 @@
 # Evaluating what an agent can actually know
 
-**Phase:** 8 · **Date:** 2026-11-13 · **In progress: 8.0–8.2 complete**
+**Phase:** 8 · **Date:** 2026-11-13 · **In progress: 8.0–8.3 complete; 8.4 next**
 
 ## Learning answers
 
@@ -76,3 +76,42 @@ flagged database-assigned ingestion timestamps as evidence changes. The evaluato
 now compares authored evidence fields and tests allowed storage metadata changes.
 The corpus remains synthetic, the paired suites correlated, and the labels not
 independently human-adjudicated. Phase 6's original fixtures remain unchanged.
+
+
+### 8.3: an automated development gate, with human agreement optional
+
+The user clarified on 27 November that the human κ target was advisory and
+approved replacing it. The default gate now tests authored synthetic controls,
+not assistant-labelled candidate answers presented as human calibration.
+Thirty controls cover five dimensions with balanced valid/corrupted answers;
+each runs in both card positions. Fixed thresholds test overall and per-class
+accuracy, each dimension, position consistency and critical false positives.
+The oracle and thresholds are recorded alongside exact request bindings.
+
+This verifies basic rubric adherence, not agreement with people or broad
+semantic validity. Human κ remains available explicitly with `--validation
+human`; it stays unmeasured without independent human review. Only after the
+automated gate passes do ten separate held-out questions receive judge-rated
+scores. Their sample size is two per dimension, so they cannot establish the
+phase's population accuracy targets. The judge must differ from the actual
+candidate answer family; validation cannot transfer across models or prompts.
+
+The early live run stopped on a 900-token reasoning truncation; the 2,048-token
+human-mode retry recorded 30 answers but refused scores on pending review.
+Historical reports remain distinct from current automated validation and
+scoring evidence. The earlier human-label dependency has been removed from the
+default workflow without manufacturing human labels or human κ.
+
+
+The final live validation matched all 60 distinct requests, both verdict classes
+and all dimensions; position consistency was 100%, with zero critical false
+positives. Recording controls plus the ten-question scoring sample used 66,510
+billable tokens ($0.008706 by registry estimates) across initial recording and a
+distinct-format refresh. The latest offline run has 70 cache hits and no provider
+calls/cost. Scores on the n=2-per-dimension sample are extraction 0.5, multi-round
+0.5, temporal 0.5, updates 1.0 and abstention 1.0. They are deliberately reported
+without claiming population accuracy. Human κ is not measured or fabricated.
+
+Final 8.3 verification: `make check` passed 1,226 tests with no skips. The 45
+judge tests include credential-free replay, broken/biased judges and incomplete
+scoring runs. The database was stopped after verification.
