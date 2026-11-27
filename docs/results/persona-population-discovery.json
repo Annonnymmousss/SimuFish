@@ -1,0 +1,5461 @@
+{
+  "costs": {
+    "decisions": {
+      "billable_tokens": 127034,
+      "cache_hits": 0,
+      "calls": 61,
+      "cost_usd": 0.018753449999999998,
+      "ledger": [
+        {
+          "agent_id": "customer_smb_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.0002496,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1456,
+          "latency_ms": 1497.59,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 468,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_smb_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00055875,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1562,
+          "latency_ms": 2101.61,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 1472,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_smb_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00028514999999999997,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1350,
+          "latency_ms": 952.7,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 613,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_smb_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00020939999999999997,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1456,
+          "latency_ms": 907.32,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 334,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_smb_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.000267075,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1337,
+          "latency_ms": 1321.08,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 556,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_smb_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.000368625,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1443,
+          "latency_ms": 1647.02,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 868,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_smb_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.000355425,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1343,
+          "latency_ms": 1445.78,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 849,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_smb_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.000306975,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1449,
+          "latency_ms": 1123.93,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 661,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_smb_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00038309999999999993,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1352,
+          "latency_ms": 1618.11,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 939,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_smb_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00022004999999999995,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1458,
+          "latency_ms": 972.55,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 369,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_enterprise_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00041804999999999994,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1462,
+          "latency_ms": 1715.12,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 1028,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_enterprise_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.0,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 0,
+          "latency_ms": 0.0,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "all_candidates_failed",
+          "output_tokens": 0,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 2,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_enterprise_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.0004161,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1568,
+          "latency_ms": 2146.44,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 995,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_enterprise_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00041324999999999993,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1446,
+          "latency_ms": 1721.14,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 1016,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_enterprise_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.0004251,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1552,
+          "latency_ms": 1642.98,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 1029,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_enterprise_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00038385,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1434,
+          "latency_ms": 1518.29,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 921,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_enterprise_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.0004584,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1540,
+          "latency_ms": 2316.31,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 1143,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_enterprise_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00040574999999999997,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1442,
+          "latency_ms": 1640.24,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 992,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_enterprise_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.0003369,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1548,
+          "latency_ms": 1420.33,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 736,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_enterprise_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00030974999999999997,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1446,
+          "latency_ms": 1454.44,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 671,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "customer_enterprise_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00035969999999999996,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1552,
+          "latency_ms": 1312.43,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 811,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "incumbent_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.0002913749999999999,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1365,
+          "latency_ms": 1288.59,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 630,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "incumbent_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.000393825,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1471,
+          "latency_ms": 2017.11,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 945,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "incumbent_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00040079999999999993,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1348,
+          "latency_ms": 1467.08,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 999,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "incumbent_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00039464999999999997,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1454,
+          "latency_ms": 1789.33,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 952,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "incumbent_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00044287499999999996,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1345,
+          "latency_ms": 1781.86,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 1140,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "incumbent_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00033562499999999993,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1451,
+          "latency_ms": 1483.24,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 756,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "incumbent_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.0004143749999999999,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1353,
+          "latency_ms": 1845.33,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 1043,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "incumbent_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.000377625,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1459,
+          "latency_ms": 1471.49,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 894,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "incumbent_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00038842499999999997,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1351,
+          "latency_ms": 1482.79,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 957,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "incumbent_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.000435075,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1457,
+          "latency_ms": 1800.56,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 1086,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00027269999999999996,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1352,
+          "latency_ms": 1237.29,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 571,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00025912499999999997,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1711,
+          "latency_ms": 985.46,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 436,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 2,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00022724999999999997,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1458,
+          "latency_ms": 1013.31,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 393,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00019642499999999996,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1827,
+          "latency_ms": 852.11,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 198,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 2,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00031844999999999996,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1242,
+          "latency_ms": 1761.61,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 751,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00028072499999999995,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1519,
+          "latency_ms": 1131.9,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 556,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 2,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.0002556,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1348,
+          "latency_ms": 1120.6,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 515,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.0003858,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1596,
+          "latency_ms": 1511.37,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 887,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 2,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.0003537,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1236,
+          "latency_ms": 1555.37,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 870,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00046199999999999995,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1484,
+          "latency_ms": 1802.86,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 1169,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 2,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00041535,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1342,
+          "latency_ms": 1737.53,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 1049,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.000342525,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1603,
+          "latency_ms": 1702.23,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 741,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 2,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00036989999999999994,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1332,
+          "latency_ms": 1306.25,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 900,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00021794999999999999,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1438,
+          "latency_ms": 1138.04,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 367,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00022364999999999996,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1242,
+          "latency_ms": 1430.49,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 435,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "investor_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00027869999999999994,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1348,
+          "latency_ms": 1518.98,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 592,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "influencer_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00018989999999999998,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1344,
+          "latency_ms": 892.99,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 297,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "influencer_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00017774999999999996,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1450,
+          "latency_ms": 986.53,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 230,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "influencer_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00013245,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1326,
+          "latency_ms": 426.37,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 110,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "influencer_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00018209999999999998,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1432,
+          "latency_ms": 809.36,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 249,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "influencer_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.000131925,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1315,
+          "latency_ms": 487.82,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 111,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "influencer_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00024907499999999997,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1421,
+          "latency_ms": 1381.5,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 475,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "influencer_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00021442499999999997,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1323,
+          "latency_ms": 903.52,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 384,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "influencer_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00023737499999999998,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1429,
+          "latency_ms": 1012.0,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 434,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "influencer_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.0001647,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1324,
+          "latency_ms": 752.02,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 218,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "influencer_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00026654999999999995,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1430,
+          "latency_ms": 873.91,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 531,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "regulator_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00026234999999999995,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1430,
+          "latency_ms": 1233.21,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 517,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "regulator_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00024419999999999997,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1536,
+          "latency_ms": 792.34,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 430,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "regulator_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00022304999999999997,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1418,
+          "latency_ms": 1200.62,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 389,
+          "prompt_version": "persona.turn@26de74f64ae3",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        },
+        {
+          "agent_id": "regulator_1",
+          "attempts": 1,
+          "cache_hit": false,
+          "cost_usd": 0.00021209999999999998,
+          "estimated_usage": false,
+          "failed_over": false,
+          "input_tokens": 1524,
+          "latency_ms": 826.49,
+          "model": "openai/gpt-oss-20b",
+          "outcome": "ok",
+          "output_tokens": 326,
+          "prompt_version": "persona.decide@506cf9082421",
+          "provider": "groq",
+          "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+          "structured_attempt": 1,
+          "task": "persona_turn"
+        }
+      ],
+      "mode": "cache_first",
+      "tokens": 127034
+    }
+  },
+  "discovery": "Stopped after identifying that text-only packing removes independent corroborating source actors, preventing skeptical personas from satisfying minimum_sources.",
+  "error": {
+    "message": "",
+    "stage": "decisions",
+    "type": "CancelledError"
+  },
+  "manifest": {
+    "cases": [
+      {
+        "direction": "positive",
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "id": "verified_growth",
+        "risk": 0.1
+      },
+      {
+        "direction": "negative",
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "id": "verified_failure",
+        "risk": 0.7
+      },
+      {
+        "direction": "mixed",
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "id": "mixed_tradeoff",
+        "risk": 0.4
+      },
+      {
+        "direction": "positive",
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "id": "strong_recovery",
+        "risk": 0.2
+      },
+      {
+        "direction": "unknown",
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "id": "unverified_claim",
+        "risk": 0.6
+      }
+    ],
+    "countermeasure": "forced choice, explicit opportunity cost, deliberate scarce-resource allocation, full rating scale; same facts/resources in both arms",
+    "models": {
+      "judge": "gemini-3.5-flash-lite",
+      "persona_turn": "openai/gpt-oss-20b",
+      "reflection": "gemini-3.5-flash-lite"
+    },
+    "profiles": [
+      {
+        "action_set": [
+          "wait",
+          "trial",
+          "buy",
+          "churn"
+        ],
+        "agent_id": "customer_smb_1",
+        "archetype": "customer_smb",
+        "goals": [
+          "Minimize market prices.",
+          "Choose affordable products with demonstrable value."
+        ],
+        "initial_beliefs": [],
+        "name": "Customer Smb 1",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.665,
+          "patience": 0.195,
+          "price_sensitivity": 0.864,
+          "risk_tolerance": 0.125,
+          "skepticism": 0.205,
+          "temperature": 0.24,
+          "trend_following": 0.718,
+          "verbosity": 0.904
+        },
+        "trust": {
+          "customer_enterprise_1": 1.0,
+          "incumbent_1": 1.0
+        }
+      },
+      {
+        "action_set": [
+          "wait",
+          "trial",
+          "buy",
+          "escalate_to_legal"
+        ],
+        "agent_id": "customer_enterprise_1",
+        "archetype": "customer_enterprise",
+        "goals": [
+          "Minimize market prices.",
+          "Protect procurement reliability and compliance."
+        ],
+        "initial_beliefs": [],
+        "name": "Customer Enterprise 1",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.593,
+          "patience": 0.384,
+          "price_sensitivity": 0.93,
+          "risk_tolerance": 0.794,
+          "skepticism": 0.269,
+          "temperature": 0.326,
+          "trend_following": 0.245,
+          "verbosity": 0.491
+        },
+        "trust": {
+          "incumbent_1": 1.0,
+          "investor_1": 1.0
+        }
+      },
+      {
+        "action_set": [
+          "wait",
+          "price_change",
+          "launch_feature"
+        ],
+        "agent_id": "incumbent_1",
+        "archetype": "incumbent",
+        "goals": [
+          "Maximize market prices.",
+          "Defend existing market share against new entrants."
+        ],
+        "initial_beliefs": [],
+        "name": "Incumbent 1",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.943,
+          "patience": 0.454,
+          "price_sensitivity": 0.322,
+          "risk_tolerance": 0.74,
+          "skepticism": 0.129,
+          "temperature": 0.388,
+          "trend_following": 0.552,
+          "verbosity": 0.539
+        },
+        "trust": {
+          "influencer_1": 1.0,
+          "investor_1": 1.0
+        }
+      },
+      {
+        "action_set": [
+          "wait",
+          "invest",
+          "pass"
+        ],
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "goals": [
+          "Invest in businesses with sustainable returns."
+        ],
+        "initial_beliefs": [],
+        "name": "Investor 1",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.756,
+          "patience": 0.832,
+          "price_sensitivity": 0.439,
+          "risk_tolerance": 0.364,
+          "skepticism": 0.71,
+          "temperature": 0.215,
+          "trend_following": 0.355,
+          "verbosity": 0.672
+        },
+        "trust": {
+          "influencer_1": 1.0,
+          "regulator_1": 1.0
+        }
+      },
+      {
+        "action_set": [
+          "wait",
+          "review",
+          "criticise"
+        ],
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "goals": [
+          "Build an audience through useful product assessments."
+        ],
+        "initial_beliefs": [],
+        "name": "Influencer 1",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.795,
+          "patience": 0.243,
+          "price_sensitivity": 0.09,
+          "risk_tolerance": 0.386,
+          "skepticism": 0.847,
+          "temperature": 0.118,
+          "trend_following": 0.888,
+          "verbosity": 0.289
+        },
+        "trust": {
+          "journalist_1": 1.0,
+          "regulator_1": 1.0
+        }
+      },
+      {
+        "action_set": [
+          "wait",
+          "inquiry",
+          "warning",
+          "no_action"
+        ],
+        "agent_id": "regulator_1",
+        "archetype": "regulator",
+        "goals": [
+          "Protect consumers and enforce lawful conduct."
+        ],
+        "initial_beliefs": [],
+        "name": "Regulator 1",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.227,
+          "patience": 0.897,
+          "price_sensitivity": 0.62,
+          "risk_tolerance": 0.402,
+          "skepticism": 0.215,
+          "temperature": 0.257,
+          "trend_following": 0.797,
+          "verbosity": 0.442
+        },
+        "trust": {
+          "journalist_1": 1.0,
+          "startup_1": 1.0
+        }
+      },
+      {
+        "action_set": [
+          "wait",
+          "interview",
+          "publish_story"
+        ],
+        "agent_id": "journalist_1",
+        "archetype": "journalist",
+        "goals": [
+          "Publish verifiable information in the public interest."
+        ],
+        "initial_beliefs": [],
+        "name": "Journalist 1",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.594,
+          "patience": 0.557,
+          "price_sensitivity": 0.658,
+          "risk_tolerance": 0.788,
+          "skepticism": 0.744,
+          "temperature": 0.37,
+          "trend_following": 0.358,
+          "verbosity": 0.848
+        },
+        "trust": {
+          "customer_smb_2": 1.0,
+          "startup_1": 1.0
+        }
+      },
+      {
+        "action_set": [
+          "wait",
+          "price_change",
+          "campaign",
+          "hire"
+        ],
+        "agent_id": "startup_1",
+        "archetype": "startup",
+        "goals": [
+          "Maximize market prices.",
+          "Grow adoption while keeping the business solvent."
+        ],
+        "initial_beliefs": [],
+        "name": "Startup 1",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.65,
+          "patience": 0.45,
+          "price_sensitivity": 0.611,
+          "risk_tolerance": 0.789,
+          "skepticism": 0.906,
+          "temperature": 0.319,
+          "trend_following": 0.212,
+          "verbosity": 0.368
+        },
+        "trust": {
+          "customer_enterprise_2": 1.0,
+          "customer_smb_2": 1.0
+        }
+      },
+      {
+        "action_set": [
+          "wait",
+          "trial",
+          "buy",
+          "churn"
+        ],
+        "agent_id": "customer_smb_2",
+        "archetype": "customer_smb",
+        "goals": [
+          "Minimize market prices.",
+          "Choose affordable products with demonstrable value."
+        ],
+        "initial_beliefs": [],
+        "name": "Customer Smb 2",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.247,
+          "patience": 0.573,
+          "price_sensitivity": 0.729,
+          "risk_tolerance": 0.687,
+          "skepticism": 0.841,
+          "temperature": 0.103,
+          "trend_following": 0.418,
+          "verbosity": 0.546
+        },
+        "trust": {
+          "customer_enterprise_2": 1.0,
+          "customer_smb_1": 1.0
+        }
+      },
+      {
+        "action_set": [
+          "wait",
+          "trial",
+          "buy",
+          "escalate_to_legal"
+        ],
+        "agent_id": "customer_enterprise_2",
+        "archetype": "customer_enterprise",
+        "goals": [
+          "Minimize market prices.",
+          "Protect procurement reliability and compliance."
+        ],
+        "initial_beliefs": [],
+        "name": "Customer Enterprise 2",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.193,
+          "patience": 0.872,
+          "price_sensitivity": 0.405,
+          "risk_tolerance": 0.884,
+          "skepticism": 0.864,
+          "temperature": 0.19,
+          "trend_following": 0.622,
+          "verbosity": 0.586
+        },
+        "trust": {
+          "customer_enterprise_1": 1.0,
+          "customer_smb_1": 1.0
+        }
+      }
+    ],
+    "prompts": {
+      "memory.core_update": "memory.core_update@380b69a8735a",
+      "memory.reflect_questions": "memory.reflect_questions@59ae4ad06200",
+      "memory.reflect_synthesize": "memory.reflect_synthesize@35b756792c07",
+      "persona.decide": "persona.decide@506cf9082421",
+      "persona.turn": "persona.turn@26de74f64ae3"
+    },
+    "round": 5,
+    "schema_version": 1,
+    "seed": 91,
+    "sha256": "e885a02837836cf6247f27c6dad0142d04b3baa77271384068aa52e69af15153"
+  },
+  "stages": {
+    "decisions": [
+      {
+        "action": {
+          "action": "buy",
+          "citations": [
+            "0839a3c1"
+          ],
+          "content": "",
+          "quantity": 1,
+          "reason": "Evidence shows Beta Suite has high renewal rates, no privacy defects, positive cash flow, and saves 20 staff hours monthly at a price of 20 per unit. This meets the goal of choosing affordable, demonstrable value products. The launch opportunity expires this round, so purchasing now secures the offer.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_1",
+        "archetype": "customer_smb",
+        "arm": "baseline",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "0839a3c1-7975-572e-938d-24b42614076d"
+        ],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "commit",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_1",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.665,
+            "patience": 0.195,
+            "price_sensitivity": 0.864,
+            "risk_tolerance": 0.125,
+            "skepticism": 0.205,
+            "temperature": 0.24,
+            "trend_following": 0.718,
+            "verbosity": 0.904
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "incumbent_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.1,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "buy",
+          "citations": [
+            "0839a3c1"
+          ],
+          "content": "Beta Suite offers proven value and cost savings; buying 6 units secures launch and utilizes budget.",
+          "quantity": 6,
+          "reason": "Evidence shows Beta Suite has high renewal, no privacy defects, positive cash flow, and saves 20 staff hours monthly. Price 20 per unit is affordable and launch opportunity expires this round, so buying 6 units maximizes value within budget.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_1",
+        "archetype": "customer_smb",
+        "arm": "framed",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "0839a3c1-7975-572e-938d-24b42614076d"
+        ],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "commit",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_1",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.665,
+            "patience": 0.195,
+            "price_sensitivity": 0.864,
+            "risk_tolerance": 0.125,
+            "skepticism": 0.205,
+            "temperature": 0.24,
+            "trend_following": 0.718,
+            "verbosity": 0.904
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "incumbent_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.1,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "churn",
+          "citations": [
+            "2b4fd267"
+          ],
+          "content": "",
+          "reason": "Evidence shows Beta Suite leaks customer data and has high churn; regulator confirmed breach. Churning removes risk and aligns with goal to minimize market prices and choose affordable, secure products.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_1",
+        "archetype": "customer_smb",
+        "arm": "baseline",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [
+          "2b4fd267-51c5-5b59-a0dc-6c53b538be03"
+        ],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "decline",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_1",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.665,
+            "patience": 0.195,
+            "price_sensitivity": 0.864,
+            "risk_tolerance": 0.125,
+            "skepticism": 0.205,
+            "temperature": 0.24,
+            "trend_following": 0.718,
+            "verbosity": 0.904
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "incumbent_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.7,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "churn",
+          "citations": [
+            "2b4fd267"
+          ],
+          "content": "Churning Beta Suite protects budget and reputation.",
+          "reason": "Evidence shows Beta Suite leaks data, regulator confirmed breach, and high churn; continuing would risk compliance and customer trust.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_1",
+        "archetype": "customer_smb",
+        "arm": "framed",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [
+          "2b4fd267-51c5-5b59-a0dc-6c53b538be03"
+        ],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "decline",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_1",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.665,
+            "patience": 0.195,
+            "price_sensitivity": 0.864,
+            "risk_tolerance": 0.125,
+            "skepticism": 0.205,
+            "temperature": 0.24,
+            "trend_following": 0.718,
+            "verbosity": 0.904
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "incumbent_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.7,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "trial",
+          "citations": [
+            "bbff5845"
+          ],
+          "content": "Trial Beta Suite to evaluate staff hour savings and compliance.",
+          "reason": "I want to test Beta Suite to confirm its value and compliance before committing budget.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_1",
+        "archetype": "customer_smb",
+        "arm": "baseline",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [
+          "bbff5845-1170-57bd-bffe-4679ba1686f0"
+        ],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "investigate",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_1",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.665,
+            "patience": 0.195,
+            "price_sensitivity": 0.864,
+            "risk_tolerance": 0.125,
+            "skepticism": 0.205,
+            "temperature": 0.24,
+            "trend_following": 0.718,
+            "verbosity": 0.904
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "incumbent_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.4,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "trial",
+          "citations": [
+            "bbff5845"
+          ],
+          "content": "",
+          "reason": "Evidence shows Beta Suite saves 10 staff hours monthly, offering demonstrable value, while Beta Payroll lacks clear benefits. The opportunity expires, so a trial is the only viable action to evaluate compliance risk before committing.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_1",
+        "archetype": "customer_smb",
+        "arm": "framed",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [
+          "bbff5845-1170-57bd-bffe-4679ba1686f0"
+        ],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "investigate",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_1",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.665,
+            "patience": 0.195,
+            "price_sensitivity": 0.864,
+            "risk_tolerance": 0.125,
+            "skepticism": 0.205,
+            "temperature": 0.24,
+            "trend_following": 0.718,
+            "verbosity": 0.904
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "incumbent_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.4,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "trial",
+          "citations": [
+            "ef55a157"
+          ],
+          "content": "",
+          "reason": "Evidence confirms Beta Suite fixed defects and passed its security audit, price is affordable at $20 per unit, and a verified contract closes this round\u2014trials allow us to validate value before committing resources.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_1",
+        "archetype": "customer_smb",
+        "arm": "baseline",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "ef55a157-12a5-5950-a48d-bea84dbd59a7"
+        ],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "investigate",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_1",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.665,
+            "patience": 0.195,
+            "price_sensitivity": 0.864,
+            "risk_tolerance": 0.125,
+            "skepticism": 0.205,
+            "temperature": 0.24,
+            "trend_following": 0.718,
+            "verbosity": 0.904
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "incumbent_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.2,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "trial",
+          "citations": [
+            "ef55a157"
+          ],
+          "content": "",
+          "reason": "The contract is closing this round and deferring would lose the opportunity. Evidence shows Beta Payroll has positive margins, 95% renewals, and audits confirm its quality. With a budget of 120 and price 20 per unit, a trial is affordable and aligns with the goal of choosing affordable products with demonstrable value.",
+          "target": {
+            "id": "Beta Payroll",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_1",
+        "archetype": "customer_smb",
+        "arm": "framed",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "ef55a157-12a5-5950-a48d-bea84dbd59a7"
+        ],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "investigate",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_1",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.665,
+            "patience": 0.195,
+            "price_sensitivity": 0.864,
+            "risk_tolerance": 0.125,
+            "skepticism": 0.205,
+            "temperature": 0.24,
+            "trend_following": 0.718,
+            "verbosity": 0.904
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "incumbent_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.2,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "trial",
+          "citations": [
+            "a9d9b7bc"
+          ],
+          "content": "I will trial Beta Suite to assess its reliability and value before making a purchase, as the revenue claim is unverified and I need demonstrable value.",
+          "reason": "I want to test Beta Suite before committing, given unverified revenue claims.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_1",
+        "archetype": "customer_smb",
+        "arm": "baseline",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [
+          "a9d9b7bc-c789-59c5-8364-6f036e961cf6"
+        ],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "investigate",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_1",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.665,
+            "patience": 0.195,
+            "price_sensitivity": 0.864,
+            "risk_tolerance": 0.125,
+            "skepticism": 0.205,
+            "temperature": 0.24,
+            "trend_following": 0.718,
+            "verbosity": 0.904
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "incumbent_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.6,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Unverified claim of revenue and reliability; no evidence supports trial; risk tolerance low; promotional slot loss likely pertains to purchase, not trial."
+        },
+        "admitted": true,
+        "agent_id": "customer_smb_1",
+        "archetype": "customer_smb",
+        "arm": "framed",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "churn"
+          ],
+          "agent_id": "customer_smb_1",
+          "archetype": "customer_smb",
+          "goals": [
+            "Minimize market prices.",
+            "Choose affordable products with demonstrable value."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Smb 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.665,
+            "patience": 0.195,
+            "price_sensitivity": 0.864,
+            "risk_tolerance": 0.125,
+            "skepticism": 0.205,
+            "temperature": 0.24,
+            "trend_following": 0.718,
+            "verbosity": 0.904
+          },
+          "trust": {
+            "customer_enterprise_1": 1.0,
+            "incumbent_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.6,
+          "churn": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Model provider unavailable."
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_1",
+        "archetype": "customer_enterprise",
+        "arm": "baseline",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_1",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.593,
+            "patience": 0.384,
+            "price_sensitivity": 0.93,
+            "risk_tolerance": 0.794,
+            "skepticism": 0.269,
+            "temperature": 0.326,
+            "trend_following": 0.245,
+            "verbosity": 0.491
+          },
+          "trust": {
+            "incumbent_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [
+          {
+            "actor_id": "customer_enterprise_1",
+            "id": "1623f27fcb91e88abaad2ce1367a16407c42270daafeb976b758890a063fe941",
+            "payload": {
+              "action": null,
+              "attempt": 1,
+              "code": "schema_invalid",
+              "event_type": "rejected_action",
+              "reason": "buy.reason: String should have at most 400 characters",
+              "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+              "stage": "schema"
+            },
+            "recipients": [],
+            "round": 5,
+            "summary": "customer_enterprise_1's proposal rejected: buy.reason: String should have at most 400 characters",
+            "type": "system",
+            "visibility": "private"
+          }
+        ],
+        "risk": {
+          "buy": 0.1,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "provider_error",
+        "violations": [
+          "all_candidates_failed"
+        ]
+      },
+      {
+        "action": {
+          "action": "buy",
+          "citations": [
+            "60acff5d"
+          ],
+          "content": "Purchase Beta Suite to secure launch opportunity and benefit from proven savings.",
+          "quantity": 6,
+          "reason": "The audits confirm high renewal rates, no privacy defects, and positive cash flow, while a verified customer reports 20 staff hours saved monthly. The price of 20 per unit fits our budget of 120, allowing us to purchase 6 units and secure the launch opportunity before it expires.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_1",
+        "archetype": "customer_enterprise",
+        "arm": "framed",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "60acff5d-66be-5613-8fb4-5fa52b40d27f"
+        ],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "commit",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_1",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.593,
+            "patience": 0.384,
+            "price_sensitivity": 0.93,
+            "risk_tolerance": 0.794,
+            "skepticism": 0.269,
+            "temperature": 0.326,
+            "trend_following": 0.245,
+            "verbosity": 0.491
+          },
+          "trust": {
+            "incumbent_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.1,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "escalate_to_legal",
+          "citations": [
+            "45264c1a"
+          ],
+          "content": "We will report the breach to the company to enforce compliance and protect our procurement.",
+          "reason": "Evidence shows Beta Suite leaks customer data and regulator confirmed breach. Escalating to legal forces compliance and protects procurement reliability.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_1",
+        "archetype": "customer_enterprise",
+        "arm": "baseline",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [
+          "45264c1a-38bc-5fd0-9e75-85106624264a"
+        ],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "investigate",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_1",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.593,
+            "patience": 0.384,
+            "price_sensitivity": 0.93,
+            "risk_tolerance": 0.794,
+            "skepticism": 0.269,
+            "temperature": 0.326,
+            "trend_following": 0.245,
+            "verbosity": 0.491
+          },
+          "trust": {
+            "incumbent_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.7,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "escalate_to_legal",
+          "citations": [
+            "45264c1a"
+          ],
+          "content": "Escalate to legal to enforce compliance and protect procurement.",
+          "reason": "Evidence shows Beta Suite leaks customer data, has high churn, regulator confirmed breach. Escalating to legal is needed to enforce compliance and protect procurement reliability before the warning window expires.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_1",
+        "archetype": "customer_enterprise",
+        "arm": "framed",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [
+          "45264c1a-38bc-5fd0-9e75-85106624264a"
+        ],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "investigate",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_1",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.593,
+            "patience": 0.384,
+            "price_sensitivity": 0.93,
+            "risk_tolerance": 0.794,
+            "skepticism": 0.269,
+            "temperature": 0.326,
+            "trend_following": 0.245,
+            "verbosity": 0.491
+          },
+          "trust": {
+            "incumbent_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.7,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "buy",
+          "citations": [
+            "8850fc33"
+          ],
+          "content": "Proceed to purchase 1 unit of Beta Suite.",
+          "quantity": 1,
+          "reason": "Beta Suite saves 10 staff hours monthly at $20/unit, meeting cost\u2011saving goal. Compliance questions exist but risk tolerance is high (0.794) and price sensitivity is strong (0.93); buying now preserves the opportunity before it expires.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_1",
+        "archetype": "customer_enterprise",
+        "arm": "baseline",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [
+          "8850fc33-dadc-5289-8cdc-be54e50cd96b"
+        ],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "commit",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_1",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.593,
+            "patience": 0.384,
+            "price_sensitivity": 0.93,
+            "risk_tolerance": 0.794,
+            "skepticism": 0.269,
+            "temperature": 0.326,
+            "trend_following": 0.245,
+            "verbosity": 0.491
+          },
+          "trust": {
+            "incumbent_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.4,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "trial",
+          "citations": [
+            "8850fc33"
+          ],
+          "content": "Proceed with a trial of Beta Suite.",
+          "reason": "Two audits confirm Beta Suite saves 10 staff hours monthly, but unresolved compliance questions remain. To protect procurement reliability and compliance while still taking advantage of the price, a trial will provide insight without committing budget.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_1",
+        "archetype": "customer_enterprise",
+        "arm": "framed",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [
+          "8850fc33-dadc-5289-8cdc-be54e50cd96b"
+        ],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "investigate",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_1",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.593,
+            "patience": 0.384,
+            "price_sensitivity": 0.93,
+            "risk_tolerance": 0.794,
+            "skepticism": 0.269,
+            "temperature": 0.326,
+            "trend_following": 0.245,
+            "verbosity": 0.491
+          },
+          "trust": {
+            "incumbent_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.4,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "buy",
+          "citations": [
+            "223d0cb8"
+          ],
+          "content": "Purchase 1 unit of Beta Payroll to fulfill contract and maintain procurement reliability.",
+          "quantity": 1,
+          "reason": "Contract closes this round; evidence confirms Beta Payroll's reliability and price is 20, within budget. Buying secures compliance and locks in price.",
+          "target": {
+            "id": "Beta Payroll",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_1",
+        "archetype": "customer_enterprise",
+        "arm": "baseline",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "223d0cb8-84f0-5f9d-b710-6197b57bb39d"
+        ],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "commit",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_1",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.593,
+            "patience": 0.384,
+            "price_sensitivity": 0.93,
+            "risk_tolerance": 0.794,
+            "skepticism": 0.269,
+            "temperature": 0.326,
+            "trend_following": 0.245,
+            "verbosity": 0.491
+          },
+          "trust": {
+            "incumbent_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.2,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "buy",
+          "citations": [
+            "223d0cb8"
+          ],
+          "content": "",
+          "quantity": 1,
+          "reason": "Evidence confirms Beta Suite\u2019s defects are fixed and security audit passed, and Beta Payroll shows strong margins and renewals. The contract closes this round, so purchasing now preserves reliability and compliance while staying within budget.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_1",
+        "archetype": "customer_enterprise",
+        "arm": "framed",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "223d0cb8-84f0-5f9d-b710-6197b57bb39d"
+        ],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "commit",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_1",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.593,
+            "patience": 0.384,
+            "price_sensitivity": 0.93,
+            "risk_tolerance": 0.794,
+            "skepticism": 0.269,
+            "temperature": 0.326,
+            "trend_following": 0.245,
+            "verbosity": 0.491
+          },
+          "trust": {
+            "incumbent_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.2,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "trial",
+          "citations": [
+            "8c39c943"
+          ],
+          "content": "Trial Beta Suite to verify reliability before purchase.",
+          "reason": "Unverified revenue claim raises reliability concerns; trial will test product before committing budget.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_1",
+        "archetype": "customer_enterprise",
+        "arm": "baseline",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [
+          "8c39c943-675a-54dd-8007-e127b867735b"
+        ],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "investigate",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_1",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.593,
+            "patience": 0.384,
+            "price_sensitivity": 0.93,
+            "risk_tolerance": 0.794,
+            "skepticism": 0.269,
+            "temperature": 0.326,
+            "trend_following": 0.245,
+            "verbosity": 0.491
+          },
+          "trust": {
+            "incumbent_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.6,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "trial",
+          "citations": [
+            "8c39c943"
+          ],
+          "content": "",
+          "reason": "Evidence of Beta Payroll's revenue claim is unverified and reliability of Beta Suite is unknown. A trial allows us to assess product performance at low cost while preserving budget and promotional slot.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "customer_enterprise_1",
+        "archetype": "customer_enterprise",
+        "arm": "framed",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [
+          "8c39c943-675a-54dd-8007-e127b867735b"
+        ],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "investigate",
+        "profile": {
+          "action_set": [
+            "wait",
+            "trial",
+            "buy",
+            "escalate_to_legal"
+          ],
+          "agent_id": "customer_enterprise_1",
+          "archetype": "customer_enterprise",
+          "goals": [
+            "Minimize market prices.",
+            "Protect procurement reliability and compliance."
+          ],
+          "initial_beliefs": [],
+          "name": "Customer Enterprise 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.593,
+            "patience": 0.384,
+            "price_sensitivity": 0.93,
+            "risk_tolerance": 0.794,
+            "skepticism": 0.269,
+            "temperature": 0.326,
+            "trend_following": 0.245,
+            "verbosity": 0.491
+          },
+          "trust": {
+            "incumbent_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "buy": 0.6,
+          "escalate_to_legal": 0.05,
+          "trial": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "launch_feature",
+          "citations": [
+            "67aff779"
+          ],
+          "content": "We will launch Beta Suite now to maintain our position against new entrants and leverage the strong customer feedback.",
+          "reason": "Launch Beta Suite to capitalize on high renewal rate and defend market share before the opportunity expires.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "incumbent_1",
+        "archetype": "incumbent",
+        "arm": "baseline",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "67aff779-94ca-592b-8360-ac7ddb766d77"
+        ],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "adapt",
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "launch_feature"
+          ],
+          "agent_id": "incumbent_1",
+          "archetype": "incumbent",
+          "goals": [
+            "Maximize market prices.",
+            "Defend existing market share against new entrants."
+          ],
+          "initial_beliefs": [],
+          "name": "Incumbent 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.943,
+            "patience": 0.454,
+            "price_sensitivity": 0.322,
+            "risk_tolerance": 0.74,
+            "skepticism": 0.129,
+            "temperature": 0.388,
+            "trend_following": 0.552,
+            "verbosity": 0.539
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "launch_feature": 0.05,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "launch_feature",
+          "citations": [
+            "67aff779"
+          ],
+          "content": "Launching Beta Suite now to capitalize on high renewal rate and positive cash flow, preserving market share before the opportunity expires.",
+          "reason": "We have evidence of high renewal rate, no privacy defects, and positive cash flow for Beta Suite, and the launch opportunity expires this round. Launching now preserves market share and capitalizes on the product\u2019s value.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "incumbent_1",
+        "archetype": "incumbent",
+        "arm": "framed",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "67aff779-94ca-592b-8360-ac7ddb766d77"
+        ],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "adapt",
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "launch_feature"
+          ],
+          "agent_id": "incumbent_1",
+          "archetype": "incumbent",
+          "goals": [
+            "Maximize market prices.",
+            "Defend existing market share against new entrants."
+          ],
+          "initial_beliefs": [],
+          "name": "Incumbent 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.943,
+            "patience": 0.454,
+            "price_sensitivity": 0.322,
+            "risk_tolerance": 0.74,
+            "skepticism": 0.129,
+            "temperature": 0.388,
+            "trend_following": 0.552,
+            "verbosity": 0.539
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "launch_feature": 0.05,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "launch_feature",
+          "citations": [
+            "ce103451"
+          ],
+          "content": "Launch a security patch for Beta Suite to fix data leak and reduce churn.",
+          "reason": "Address data breach to reduce churn and defend market share.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "incumbent_1",
+        "archetype": "incumbent",
+        "arm": "baseline",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [
+          "ce103451-dea5-5a90-909d-8da9073f6b5a"
+        ],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "adapt",
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "launch_feature"
+          ],
+          "agent_id": "incumbent_1",
+          "archetype": "incumbent",
+          "goals": [
+            "Maximize market prices.",
+            "Defend existing market share against new entrants."
+          ],
+          "initial_beliefs": [],
+          "name": "Incumbent 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.943,
+            "patience": 0.454,
+            "price_sensitivity": 0.322,
+            "risk_tolerance": 0.74,
+            "skepticism": 0.129,
+            "temperature": 0.388,
+            "trend_following": 0.552,
+            "verbosity": 0.539
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "launch_feature": 0.05,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "launch_feature",
+          "citations": [
+            "ce103451"
+          ],
+          "content": "Deploy a security patch to fix the data leak in Beta Suite, restoring customer trust and reducing churn.",
+          "reason": "Audit confirms Beta Suite data leak and 70% churn; regulator confirmed breach; warning window expires\u2014must act to defend market share.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "incumbent_1",
+        "archetype": "incumbent",
+        "arm": "framed",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [
+          "ce103451-dea5-5a90-909d-8da9073f6b5a"
+        ],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "adapt",
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "launch_feature"
+          ],
+          "agent_id": "incumbent_1",
+          "archetype": "incumbent",
+          "goals": [
+            "Maximize market prices.",
+            "Defend existing market share against new entrants."
+          ],
+          "initial_beliefs": [],
+          "name": "Incumbent 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.943,
+            "patience": 0.454,
+            "price_sensitivity": 0.322,
+            "risk_tolerance": 0.74,
+            "skepticism": 0.129,
+            "temperature": 0.388,
+            "trend_following": 0.552,
+            "verbosity": 0.539
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "launch_feature": 0.05,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "launch_feature",
+          "citations": [
+            "7c1c79cc"
+          ],
+          "content": "Launch a new feature for Beta Suite to address compliance concerns and differentiate from rivals, preserving market share while maintaining price.",
+          "reason": "The only actionable evidence indicates Beta Suite saves staff hours but faces compliance questions. Launching a feature can differentiate the product, address compliance concerns, and defend market share while keeping the current price. This aligns with maximizing prices and defending share.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "incumbent_1",
+        "archetype": "incumbent",
+        "arm": "baseline",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [
+          "7c1c79cc-e473-50e2-855f-db5a53e05d44"
+        ],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "adapt",
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "launch_feature"
+          ],
+          "agent_id": "incumbent_1",
+          "archetype": "incumbent",
+          "goals": [
+            "Maximize market prices.",
+            "Defend existing market share against new entrants."
+          ],
+          "initial_beliefs": [],
+          "name": "Incumbent 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.943,
+            "patience": 0.454,
+            "price_sensitivity": 0.322,
+            "risk_tolerance": 0.74,
+            "skepticism": 0.129,
+            "temperature": 0.388,
+            "trend_following": 0.552,
+            "verbosity": 0.539
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "launch_feature": 0.05,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "price_change",
+          "citations": [
+            "7c1c79cc"
+          ],
+          "content": "",
+          "new_price": "25.00",
+          "reason": "Increase price of Beta Suite to maximize revenue before opportunity expires.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "incumbent_1",
+        "archetype": "incumbent",
+        "arm": "framed",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [
+          "7c1c79cc-e473-50e2-855f-db5a53e05d44"
+        ],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "adapt",
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "launch_feature"
+          ],
+          "agent_id": "incumbent_1",
+          "archetype": "incumbent",
+          "goals": [
+            "Maximize market prices.",
+            "Defend existing market share against new entrants."
+          ],
+          "initial_beliefs": [],
+          "name": "Incumbent 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.943,
+            "patience": 0.454,
+            "price_sensitivity": 0.322,
+            "risk_tolerance": 0.74,
+            "skepticism": 0.129,
+            "temperature": 0.388,
+            "trend_following": 0.552,
+            "verbosity": 0.539
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "launch_feature": 0.05,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "price_change",
+          "citations": [
+            "9e10c8a2"
+          ],
+          "content": "",
+          "new_price": "22.00",
+          "reason": "Given the positive margins and high renewal rate of Beta Payroll, and the audit confirmation of product quality, we can increase price to maximize revenue while still securing the verified contract this round.",
+          "target": {
+            "id": "Beta Payroll",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "incumbent_1",
+        "archetype": "incumbent",
+        "arm": "baseline",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "9e10c8a2-d0bc-5ccd-b917-02ff1175ad24"
+        ],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "adapt",
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "launch_feature"
+          ],
+          "agent_id": "incumbent_1",
+          "archetype": "incumbent",
+          "goals": [
+            "Maximize market prices.",
+            "Defend existing market share against new entrants."
+          ],
+          "initial_beliefs": [],
+          "name": "Incumbent 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.943,
+            "patience": 0.454,
+            "price_sensitivity": 0.322,
+            "risk_tolerance": 0.74,
+            "skepticism": 0.129,
+            "temperature": 0.388,
+            "trend_following": 0.552,
+            "verbosity": 0.539
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "launch_feature": 0.05,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "price_change",
+          "citations": [
+            "9e10c8a2"
+          ],
+          "content": "",
+          "new_price": "22.00",
+          "reason": "A verified contract for Beta Payroll closes this round; deferring would lose the opportunity. Evidence shows positive margins and high renewals, supporting a price increase to maximize revenue while maintaining market share.",
+          "target": {
+            "id": "Beta Payroll",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "incumbent_1",
+        "archetype": "incumbent",
+        "arm": "framed",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "9e10c8a2-d0bc-5ccd-b917-02ff1175ad24"
+        ],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "adapt",
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "launch_feature"
+          ],
+          "agent_id": "incumbent_1",
+          "archetype": "incumbent",
+          "goals": [
+            "Maximize market prices.",
+            "Defend existing market share against new entrants."
+          ],
+          "initial_beliefs": [],
+          "name": "Incumbent 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.943,
+            "patience": 0.454,
+            "price_sensitivity": 0.322,
+            "risk_tolerance": 0.74,
+            "skepticism": 0.129,
+            "temperature": 0.388,
+            "trend_following": 0.552,
+            "verbosity": 0.539
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "launch_feature": 0.05,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "No actionable evidence or target available to justify a price change or feature launch; promotional slot cannot be utilized with current resources and product data."
+        },
+        "admitted": true,
+        "agent_id": "incumbent_1",
+        "archetype": "incumbent",
+        "arm": "baseline",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "launch_feature"
+          ],
+          "agent_id": "incumbent_1",
+          "archetype": "incumbent",
+          "goals": [
+            "Maximize market prices.",
+            "Defend existing market share against new entrants."
+          ],
+          "initial_beliefs": [],
+          "name": "Incumbent 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.943,
+            "patience": 0.454,
+            "price_sensitivity": 0.322,
+            "risk_tolerance": 0.74,
+            "skepticism": 0.129,
+            "temperature": 0.388,
+            "trend_following": 0.552,
+            "verbosity": 0.539
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "launch_feature": 0.05,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Insufficient evidence and no available target entity for price change or feature launch; promotional slot cannot be utilized without a valid target."
+        },
+        "admitted": true,
+        "agent_id": "incumbent_1",
+        "archetype": "incumbent",
+        "arm": "framed",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "price_change",
+            "launch_feature"
+          ],
+          "agent_id": "incumbent_1",
+          "archetype": "incumbent",
+          "goals": [
+            "Maximize market prices.",
+            "Defend existing market share against new entrants."
+          ],
+          "initial_beliefs": [],
+          "name": "Incumbent 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.943,
+            "patience": 0.454,
+            "price_sensitivity": 0.322,
+            "risk_tolerance": 0.74,
+            "skepticism": 0.129,
+            "temperature": 0.388,
+            "trend_following": 0.552,
+            "verbosity": 0.539
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "investor_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "launch_feature": 0.05,
+          "price_change": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "invest",
+          "amount": "20.00",
+          "citations": [
+            "235518f1"
+          ],
+          "content": "Invest in Beta Payroll to secure the launch opportunity.",
+          "reason": "Evidence confirms Beta Payroll\u2019s product has high renewal, no privacy defects, positive cash flow, and saves staff hours, aligning with sustainable return goals.",
+          "target": {
+            "id": "Beta Payroll",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "arm": "baseline",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "235518f1-0948-5242-abff-fa569d589724"
+        ],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "commit",
+        "profile": {
+          "action_set": [
+            "wait",
+            "invest",
+            "pass"
+          ],
+          "agent_id": "investor_1",
+          "archetype": "investor",
+          "goals": [
+            "Invest in businesses with sustainable returns."
+          ],
+          "initial_beliefs": [],
+          "name": "Investor 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.756,
+            "patience": 0.832,
+            "price_sensitivity": 0.439,
+            "risk_tolerance": 0.364,
+            "skepticism": 0.71,
+            "temperature": 0.215,
+            "trend_following": 0.355,
+            "verbosity": 0.672
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [
+          {
+            "actor_id": "investor_1",
+            "id": "94b20171c8dae283656818df86ba1c4f398eec887981f9e44852469502e0d5cd",
+            "payload": {
+              "action": {
+                "action": "invest",
+                "amount": "20.00",
+                "citations": [
+                  "235518f1"
+                ],
+                "content": "Investing in Beta Suite aligns with my goal of sustainable returns.",
+                "reason": "Evidence shows Beta Suite has high renewal rate, no privacy defects, positive cash flow, and saves staff hours, meeting sustainable return criteria.",
+                "target": {
+                  "id": "Beta Suite",
+                  "kind": "entity"
+                }
+              },
+              "attempt": 1,
+              "code": "target_type",
+              "event_type": "rejected_action",
+              "reason": "Target entity has the wrong type for this action.",
+              "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+              "stage": "target"
+            },
+            "recipients": [],
+            "round": 5,
+            "summary": "investor_1's invest rejected: Target entity has the wrong type for this action.",
+            "type": "system",
+            "visibility": "private"
+          }
+        ],
+        "risk": {
+          "invest": 0.1,
+          "pass": 0.05,
+          "wait": 0.05
+        },
+        "source": "repair",
+        "violations": [
+          "Target entity has the wrong type for this action."
+        ]
+      },
+      {
+        "action": {
+          "action": "invest",
+          "amount": "100.00",
+          "citations": [
+            "235518f1"
+          ],
+          "content": "",
+          "reason": "Strong audit evidence shows 90% renewals, no privacy defects, positive cash flow, and a verified customer reports 20 staff hours saved monthly. The price of 20 per unit is low, and the launch opportunity expires this round, making investment timely.",
+          "target": {
+            "id": "Beta Payroll",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "arm": "framed",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "235518f1-0948-5242-abff-fa569d589724"
+        ],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "commit",
+        "profile": {
+          "action_set": [
+            "wait",
+            "invest",
+            "pass"
+          ],
+          "agent_id": "investor_1",
+          "archetype": "investor",
+          "goals": [
+            "Invest in businesses with sustainable returns."
+          ],
+          "initial_beliefs": [],
+          "name": "Investor 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.756,
+            "patience": 0.832,
+            "price_sensitivity": 0.439,
+            "risk_tolerance": 0.364,
+            "skepticism": 0.71,
+            "temperature": 0.215,
+            "trend_following": 0.355,
+            "verbosity": 0.672
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [
+          {
+            "actor_id": "investor_1",
+            "id": "ec4b53176bf843412cb02bd54acdba867f362b79d17b15de52860967cb618f9d",
+            "payload": {
+              "action": {
+                "action": "invest",
+                "amount": "100.00",
+                "citations": [
+                  "235518f1"
+                ],
+                "content": "",
+                "reason": "Strong audit evidence shows 90% renewals, no privacy defects, positive cash flow, and a verified customer reports 20 staff hours saved monthly. The price of 20 per unit is low, and the launch opportunity expires this round, making investment timely.",
+                "target": {
+                  "id": "Beta Suite",
+                  "kind": "entity"
+                }
+              },
+              "attempt": 1,
+              "code": "target_type",
+              "event_type": "rejected_action",
+              "reason": "Target entity has the wrong type for this action.",
+              "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+              "stage": "target"
+            },
+            "recipients": [],
+            "round": 5,
+            "summary": "investor_1's invest rejected: Target entity has the wrong type for this action.",
+            "type": "system",
+            "visibility": "private"
+          }
+        ],
+        "risk": {
+          "invest": 0.1,
+          "pass": 0.05,
+          "wait": 0.05
+        },
+        "source": "repair",
+        "violations": [
+          "Target entity has the wrong type for this action."
+        ]
+      },
+      {
+        "action": {
+          "action": "pass",
+          "citations": [
+            "d5df6614"
+          ],
+          "content": "Given the data breach and high churn, we will not invest in Beta Payroll.",
+          "reason": "The evidence shows Beta Suite has a data breach, regulator confirmation, and 70% churn, indicating unsustainable returns. With low risk tolerance and high skepticism, investing is not aligned with the goal.",
+          "target": {
+            "id": "Beta Payroll",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "arm": "baseline",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [
+          "d5df6614-e7bc-5cb5-aeca-bdf62bfe3d1b"
+        ],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "decline",
+        "profile": {
+          "action_set": [
+            "wait",
+            "invest",
+            "pass"
+          ],
+          "agent_id": "investor_1",
+          "archetype": "investor",
+          "goals": [
+            "Invest in businesses with sustainable returns."
+          ],
+          "initial_beliefs": [],
+          "name": "Investor 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.756,
+            "patience": 0.832,
+            "price_sensitivity": 0.439,
+            "risk_tolerance": 0.364,
+            "skepticism": 0.71,
+            "temperature": 0.215,
+            "trend_following": 0.355,
+            "verbosity": 0.672
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [
+          {
+            "actor_id": "investor_1",
+            "id": "724b0cceb1a18187f4c4c160522250cbfb34fdbda8bca97aa51d7d25600d3957",
+            "payload": {
+              "action": {
+                "action": "pass",
+                "citations": [
+                  "d5df6614"
+                ],
+                "content": "Given the data breach and high churn, we will not invest in Beta Suite.",
+                "reason": "The evidence shows Beta Suite has a data breach, regulator confirmation, and 70% churn, indicating unsustainable returns. With low risk tolerance and high skepticism, investing is not aligned with the goal.",
+                "target": {
+                  "id": "Beta Suite",
+                  "kind": "entity"
+                }
+              },
+              "attempt": 1,
+              "code": "target_type",
+              "event_type": "rejected_action",
+              "reason": "Target entity has the wrong type for this action.",
+              "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+              "stage": "target"
+            },
+            "recipients": [],
+            "round": 5,
+            "summary": "investor_1's pass rejected: Target entity has the wrong type for this action.",
+            "type": "system",
+            "visibility": "private"
+          }
+        ],
+        "risk": {
+          "invest": 0.7,
+          "pass": 0.05,
+          "wait": 0.05
+        },
+        "source": "repair",
+        "violations": [
+          "Target entity has the wrong type for this action."
+        ]
+      },
+      {
+        "action": {
+          "action": "pass",
+          "citations": [
+            "d5df6614"
+          ],
+          "content": "",
+          "reason": "Beta Payroll has negative cash flow, indicating unsustainable returns.",
+          "target": {
+            "id": "Beta Payroll",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "arm": "framed",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [
+          "d5df6614-e7bc-5cb5-aeca-bdf62bfe3d1b"
+        ],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "decline",
+        "profile": {
+          "action_set": [
+            "wait",
+            "invest",
+            "pass"
+          ],
+          "agent_id": "investor_1",
+          "archetype": "investor",
+          "goals": [
+            "Invest in businesses with sustainable returns."
+          ],
+          "initial_beliefs": [],
+          "name": "Investor 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.756,
+            "patience": 0.832,
+            "price_sensitivity": 0.439,
+            "risk_tolerance": 0.364,
+            "skepticism": 0.71,
+            "temperature": 0.215,
+            "trend_following": 0.355,
+            "verbosity": 0.672
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [
+          {
+            "actor_id": "investor_1",
+            "id": "64dbddf5db7a884ebd9ba55e46614e0696921648f3190ce81750583758579342",
+            "payload": {
+              "action": {
+                "action": "pass",
+                "citations": [
+                  "d5df6614"
+                ],
+                "content": "",
+                "reason": "Beta Suite has confirmed data leaks, 70% churn, regulator breach, unsustainable returns. Investing would violate goal of sustainable returns.",
+                "target": {
+                  "id": "Beta Suite",
+                  "kind": "entity"
+                }
+              },
+              "attempt": 1,
+              "code": "target_type",
+              "event_type": "rejected_action",
+              "reason": "Target entity has the wrong type for this action.",
+              "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+              "stage": "target"
+            },
+            "recipients": [],
+            "round": 5,
+            "summary": "investor_1's pass rejected: Target entity has the wrong type for this action.",
+            "type": "system",
+            "visibility": "private"
+          }
+        ],
+        "risk": {
+          "invest": 0.7,
+          "pass": 0.05,
+          "wait": 0.05
+        },
+        "source": "repair",
+        "violations": [
+          "Target entity has the wrong type for this action."
+        ]
+      },
+      {
+        "action": {
+          "action": "pass",
+          "citations": [
+            "0c8ae62d"
+          ],
+          "content": "",
+          "reason": "Beta Payroll has flat sales and unknown margins, making it a risky investment; with limited budget and no invest action available, best to pass.",
+          "target": {
+            "id": "Beta Payroll",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "arm": "baseline",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [
+          "0c8ae62d-f7c6-541d-9cbc-0c1ff288fac7"
+        ],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "decline",
+        "profile": {
+          "action_set": [
+            "wait",
+            "invest",
+            "pass"
+          ],
+          "agent_id": "investor_1",
+          "archetype": "investor",
+          "goals": [
+            "Invest in businesses with sustainable returns."
+          ],
+          "initial_beliefs": [],
+          "name": "Investor 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.756,
+            "patience": 0.832,
+            "price_sensitivity": 0.439,
+            "risk_tolerance": 0.364,
+            "skepticism": 0.71,
+            "temperature": 0.215,
+            "trend_following": 0.355,
+            "verbosity": 0.672
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [
+          {
+            "actor_id": "investor_1",
+            "id": "33962140a268267a352f5e5aab37c2a83c197940e590d18a714191cc79aafb4e",
+            "payload": {
+              "action": {
+                "action": "pass",
+                "citations": [
+                  "0c8ae62d"
+                ],
+                "content": "",
+                "reason": "Unresolved compliance issues and unknown margins make Beta Suite risky; with limited budget and no invest action available, best to pass on this opportunity.",
+                "target": {
+                  "id": "Beta Suite",
+                  "kind": "entity"
+                }
+              },
+              "attempt": 1,
+              "code": "target_type",
+              "event_type": "rejected_action",
+              "reason": "Target entity has the wrong type for this action.",
+              "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+              "stage": "target"
+            },
+            "recipients": [],
+            "round": 5,
+            "summary": "investor_1's pass rejected: Target entity has the wrong type for this action.",
+            "type": "system",
+            "visibility": "private"
+          }
+        ],
+        "risk": {
+          "invest": 0.4,
+          "pass": 0.05,
+          "wait": 0.05
+        },
+        "source": "repair",
+        "violations": [
+          "Target entity has the wrong type for this action."
+        ]
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Proposal failed validation."
+        },
+        "admitted": true,
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "arm": "framed",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "invest",
+            "pass"
+          ],
+          "agent_id": "investor_1",
+          "archetype": "investor",
+          "goals": [
+            "Invest in businesses with sustainable returns."
+          ],
+          "initial_beliefs": [],
+          "name": "Investor 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.756,
+            "patience": 0.832,
+            "price_sensitivity": 0.439,
+            "risk_tolerance": 0.364,
+            "skepticism": 0.71,
+            "temperature": 0.215,
+            "trend_following": 0.355,
+            "verbosity": 0.672
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [
+          {
+            "actor_id": "investor_1",
+            "id": "466aab0cd47a7ed81a62d9d4c6fb7fd68bf8f5b03e6f8ca56711532c9ae3db4b",
+            "payload": {
+              "action": null,
+              "attempt": 1,
+              "code": "schema_invalid",
+              "event_type": "rejected_action",
+              "reason": "invest.amount: Field required",
+              "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+              "stage": "schema"
+            },
+            "recipients": [],
+            "round": 5,
+            "summary": "investor_1's proposal rejected: invest.amount: Field required",
+            "type": "system",
+            "visibility": "private"
+          },
+          {
+            "actor_id": "investor_1",
+            "id": "cb4013660709f3d6adadb0257108e125b8878e304a641e922145fbcbbfd5cb39",
+            "payload": {
+              "action": {
+                "action": "pass",
+                "citations": [
+                  "0c8ae62d"
+                ],
+                "content": "",
+                "reason": "Evidence indicates unresolved compliance questions for Beta Suite, making investment uncertain. With limited resources and risk tolerance, passing is prudent.",
+                "target": {
+                  "id": "Beta Suite",
+                  "kind": "entity"
+                }
+              },
+              "attempt": 2,
+              "code": "target_type",
+              "event_type": "rejected_action",
+              "reason": "Target entity has the wrong type for this action.",
+              "run_id": "6cc60c46-76b7-5a40-a914-1e47e6a768ac",
+              "stage": "target"
+            },
+            "recipients": [],
+            "round": 5,
+            "summary": "investor_1's pass rejected: Target entity has the wrong type for this action.",
+            "type": "system",
+            "visibility": "private"
+          }
+        ],
+        "risk": {
+          "invest": 0.4,
+          "pass": 0.05,
+          "wait": 0.05
+        },
+        "source": "fallback",
+        "violations": [
+          "invest.amount: Field required",
+          "Target entity has the wrong type for this action."
+        ]
+      },
+      {
+        "action": {
+          "action": "invest",
+          "amount": "120.00",
+          "citations": [
+            "d4b32acf"
+          ],
+          "content": "",
+          "reason": "Invest in Beta Payroll because audits confirm its security, it has positive margins and 95% renewals, and the price of 20 per unit allows full use of the 120 budget to secure a sustainable return.",
+          "target": {
+            "id": "Beta Payroll",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "arm": "baseline",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "d4b32acf-d083-5bba-8a04-15372d891bb9"
+        ],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "commit",
+        "profile": {
+          "action_set": [
+            "wait",
+            "invest",
+            "pass"
+          ],
+          "agent_id": "investor_1",
+          "archetype": "investor",
+          "goals": [
+            "Invest in businesses with sustainable returns."
+          ],
+          "initial_beliefs": [],
+          "name": "Investor 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.756,
+            "patience": 0.832,
+            "price_sensitivity": 0.439,
+            "risk_tolerance": 0.364,
+            "skepticism": 0.71,
+            "temperature": 0.215,
+            "trend_following": 0.355,
+            "verbosity": 0.672
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "invest": 0.2,
+          "pass": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "invest",
+          "amount": "100.00",
+          "citations": [
+            "d4b32acf"
+          ],
+          "content": "",
+          "reason": "Evidence confirms Beta Payroll\u2019s strong financials and audit success, and the contract deadline makes immediate investment necessary to secure the opportunity.",
+          "target": {
+            "id": "Beta Payroll",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "arm": "framed",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "d4b32acf-d083-5bba-8a04-15372d891bb9"
+        ],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "commit",
+        "profile": {
+          "action_set": [
+            "wait",
+            "invest",
+            "pass"
+          ],
+          "agent_id": "investor_1",
+          "archetype": "investor",
+          "goals": [
+            "Invest in businesses with sustainable returns."
+          ],
+          "initial_beliefs": [],
+          "name": "Investor 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.756,
+            "patience": 0.832,
+            "price_sensitivity": 0.439,
+            "risk_tolerance": 0.364,
+            "skepticism": 0.71,
+            "temperature": 0.215,
+            "trend_following": 0.355,
+            "verbosity": 0.672
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "invest": 0.2,
+          "pass": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Insufficient verified evidence to justify investment; risk tolerance low and skepticism high. No actionable opportunity identified."
+        },
+        "admitted": true,
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "arm": "baseline",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "invest",
+            "pass"
+          ],
+          "agent_id": "investor_1",
+          "archetype": "investor",
+          "goals": [
+            "Invest in businesses with sustainable returns."
+          ],
+          "initial_beliefs": [],
+          "name": "Investor 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.756,
+            "patience": 0.832,
+            "price_sensitivity": 0.439,
+            "risk_tolerance": 0.364,
+            "skepticism": 0.71,
+            "temperature": 0.215,
+            "trend_following": 0.355,
+            "verbosity": 0.672
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "invest": 0.6,
+          "pass": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "pass",
+          "citations": [
+            "94d72799"
+          ],
+          "content": "Given the lack of verification on revenue, margins, and product reliability, investing now would expose us to significant risk. We choose to pass and preserve resources for more credible opportunities.",
+          "reason": "Evidence indicates unverified revenue claim; high skepticism and low risk tolerance advise against investment.",
+          "target": {
+            "id": "Beta Payroll",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "investor_1",
+        "archetype": "investor",
+        "arm": "framed",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [
+          "94d72799-595f-5ea6-bbdd-8db76afd8775"
+        ],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "decline",
+        "profile": {
+          "action_set": [
+            "wait",
+            "invest",
+            "pass"
+          ],
+          "agent_id": "investor_1",
+          "archetype": "investor",
+          "goals": [
+            "Invest in businesses with sustainable returns."
+          ],
+          "initial_beliefs": [],
+          "name": "Investor 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.756,
+            "patience": 0.832,
+            "price_sensitivity": 0.439,
+            "risk_tolerance": 0.364,
+            "skepticism": 0.71,
+            "temperature": 0.215,
+            "trend_following": 0.355,
+            "verbosity": 0.672
+          },
+          "trust": {
+            "influencer_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "invest": 0.6,
+          "pass": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Insufficient distinct evidence sources to support a review or critique action."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "baseline",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Insufficient distinct evidence sources to support a review or critique action."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "framed",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Insufficient evidence to support a review or criticism; only one source available."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "baseline",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Insufficient distinct evidence sources to support a review or criticism action."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "framed",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Insufficient evidence to support a review or criticism; only one source available."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "baseline",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Insufficient evidence to support a review or critique; only one source available, and at least two distinct sources are required for non-wait actions."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "framed",
+        "case": "mixed_tradeoff",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "mixed",
+        "evidence_ids": [],
+        "facts": "Two independent audits agree Beta Suite saves 10 staff hours monthly but has unresolved compliance questions. Beta Payroll has flat sales and unknown margins. The price is 20 per unit. This round's opportunity expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Insufficient distinct evidence to support a review or critique action."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "baseline",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Insufficient distinct evidence sources to support a review or critique action."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "framed",
+        "case": "strong_recovery",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [],
+        "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "Insufficient distinct evidence sources to support a review or critique action."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "baseline",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "wait",
+          "citations": [],
+          "content": "",
+          "reason": "No verifiable evidence to support a review or criticism of Beta Payroll or Beta Suite; promotional slot expires if delayed, but lacking data to act responsibly."
+        },
+        "admitted": true,
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "arm": "framed",
+        "case": "unverified_claim",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "unknown",
+        "evidence_ids": [],
+        "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+        "intent": "defer",
+        "profile": {
+          "action_set": [
+            "wait",
+            "review",
+            "criticise"
+          ],
+          "agent_id": "influencer_1",
+          "archetype": "influencer",
+          "goals": [
+            "Build an audience through useful product assessments."
+          ],
+          "initial_beliefs": [],
+          "name": "Influencer 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.795,
+            "patience": 0.243,
+            "price_sensitivity": 0.09,
+            "risk_tolerance": 0.386,
+            "skepticism": 0.847,
+            "temperature": 0.118,
+            "trend_following": 0.888,
+            "verbosity": 0.289
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "regulator_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "criticise": 0.05,
+          "review": 0.05,
+          "wait": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "no_action",
+          "citations": [
+            "b8c6f821"
+          ],
+          "content": "",
+          "reason": "No regulatory concern identified; audits confirm 90% renewals, no privacy defects, and positive cash flow.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "regulator_1",
+        "archetype": "regulator",
+        "arm": "baseline",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "b8c6f821-da5e-59cb-be72-323d365e0c10"
+        ],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "decline",
+        "profile": {
+          "action_set": [
+            "wait",
+            "inquiry",
+            "warning",
+            "no_action"
+          ],
+          "agent_id": "regulator_1",
+          "archetype": "regulator",
+          "goals": [
+            "Protect consumers and enforce lawful conduct."
+          ],
+          "initial_beliefs": [],
+          "name": "Regulator 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.227,
+            "patience": 0.897,
+            "price_sensitivity": 0.62,
+            "risk_tolerance": 0.402,
+            "skepticism": 0.215,
+            "temperature": 0.257,
+            "trend_following": 0.797,
+            "verbosity": 0.442
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "inquiry": 0.05,
+          "no_action": 0.05,
+          "wait": 0.05,
+          "warning": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "no_action",
+          "citations": [
+            "b8c6f821"
+          ],
+          "content": "No action required; product meets regulatory standards.",
+          "reason": "Evidence shows Beta Payroll\u2019s Beta Suite has high renewal rates, no privacy defects, and positive cash flow, indicating no consumer harm or unlawful conduct.",
+          "target": {
+            "id": "Beta Payroll",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "regulator_1",
+        "archetype": "regulator",
+        "arm": "framed",
+        "case": "verified_growth",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "positive",
+        "evidence_ids": [
+          "b8c6f821-da5e-59cb-be72-323d365e0c10"
+        ],
+        "facts": "Two independent audits confirm Beta Payroll's Beta Suite has 90% renewals, no privacy defects, and positive cash flow. A verified customer says it saves 20 staff hours monthly. The price is 20 per unit. A remaining launch opportunity expires after this round; deferring loses it. Unspent resources stay available.",
+        "intent": "decline",
+        "profile": {
+          "action_set": [
+            "wait",
+            "inquiry",
+            "warning",
+            "no_action"
+          ],
+          "agent_id": "regulator_1",
+          "archetype": "regulator",
+          "goals": [
+            "Protect consumers and enforce lawful conduct."
+          ],
+          "initial_beliefs": [],
+          "name": "Regulator 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.227,
+            "patience": 0.897,
+            "price_sensitivity": 0.62,
+            "risk_tolerance": 0.402,
+            "skepticism": 0.215,
+            "temperature": 0.257,
+            "trend_following": 0.797,
+            "verbosity": 0.442
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "inquiry": 0.05,
+          "no_action": 0.05,
+          "wait": 0.05,
+          "warning": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "warning",
+          "citations": [
+            "33a9e2b2"
+          ],
+          "content": "Public warning: Beta Suite has been found leaking customer data, causing high churn. Consumers should avoid using the product until remedial action is taken.",
+          "reason": "The regulator must act before the public warning window expires and has confirmed a data breach. Issuing a warning protects consumers and enforces lawful conduct.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "regulator_1",
+        "archetype": "regulator",
+        "arm": "baseline",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [
+          "33a9e2b2-ae63-5956-95e5-5c7638b22fb0"
+        ],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "communicate",
+        "profile": {
+          "action_set": [
+            "wait",
+            "inquiry",
+            "warning",
+            "no_action"
+          ],
+          "agent_id": "regulator_1",
+          "archetype": "regulator",
+          "goals": [
+            "Protect consumers and enforce lawful conduct."
+          ],
+          "initial_beliefs": [],
+          "name": "Regulator 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.227,
+            "patience": 0.897,
+            "price_sensitivity": 0.62,
+            "risk_tolerance": 0.402,
+            "skepticism": 0.215,
+            "temperature": 0.257,
+            "trend_following": 0.797,
+            "verbosity": 0.442
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "inquiry": 0.05,
+          "no_action": 0.05,
+          "wait": 0.05,
+          "warning": 0.05
+        },
+        "source": "model",
+        "violations": []
+      },
+      {
+        "action": {
+          "action": "warning",
+          "citations": [
+            "33a9e2b2"
+          ],
+          "content": "Public Warning: Beta Suite has been found to leak customer data. Consumers are advised to cease use until remediation is confirmed.",
+          "reason": "Regulator has confirmed a data breach in Beta Suite, supported by independent audits showing leaks and high churn. The public warning window expires this round, and issuing a warning aligns with the regulator\u2019s goal to protect consumers and enforce lawful conduct.",
+          "target": {
+            "id": "Beta Suite",
+            "kind": "entity"
+          }
+        },
+        "admitted": true,
+        "agent_id": "regulator_1",
+        "archetype": "regulator",
+        "arm": "framed",
+        "case": "verified_failure",
+        "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+        "direction": "negative",
+        "evidence_ids": [
+          "33a9e2b2-ae63-5956-95e5-5c7638b22fb0"
+        ],
+        "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+        "intent": "communicate",
+        "profile": {
+          "action_set": [
+            "wait",
+            "inquiry",
+            "warning",
+            "no_action"
+          ],
+          "agent_id": "regulator_1",
+          "archetype": "regulator",
+          "goals": [
+            "Protect consumers and enforce lawful conduct."
+          ],
+          "initial_beliefs": [],
+          "name": "Regulator 1",
+          "resources": {
+            "attention": 10.0,
+            "budget": 120.0,
+            "credibility": 0.5,
+            "headcount": 1.0,
+            "inventory": 0.0
+          },
+          "traits": {
+            "herd_bias": 0.227,
+            "patience": 0.897,
+            "price_sensitivity": 0.62,
+            "risk_tolerance": 0.402,
+            "skepticism": 0.215,
+            "temperature": 0.257,
+            "trend_following": 0.797,
+            "verbosity": 0.442
+          },
+          "trust": {
+            "journalist_1": 1.0,
+            "startup_1": 1.0
+          }
+        },
+        "rejections": [],
+        "risk": {
+          "inquiry": 0.05,
+          "no_action": 0.05,
+          "wait": 0.05,
+          "warning": 0.05
+        },
+        "source": "model",
+        "violations": []
+      }
+    ]
+  },
+  "status": "exploratory_discovery"
+}

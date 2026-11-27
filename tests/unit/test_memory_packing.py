@@ -293,3 +293,49 @@ def test_text_with_no_citations_resolves_to_nothing() -> None:
 
     assert parse_citations("I will wait and see.", packed) == []
     assert parse_citations("", PackedContext(text="")) == []
+
+
+def test_source_aware_packing_keeps_independent_corroboration() -> None:
+    a = memory("Audited cash flow is positive.").model_copy(
+        update={"provenance": {"actor_id": "auditor_a"}}
+    )
+    b = a.model_copy(update={"id": uuid.uuid4(), "provenance": {"actor_id": "auditor_b"}})
+    assert len(pack([a, b]).items) == 1, "the frozen text-only mode is unchanged"
+    packed = pack([a, b], preserve_sources=True)
+    assert len(packed.items) == 2
+    assert {item.memory.id for item in packed.items} == {a.id, b.id}
+    assert 'source "auditor_a"' in packed.text and 'source "auditor_b"' in packed.text
+    assert packed.tokens <= DEFAULT_BUDGET_TOKENS
+
+
+@pytest.mark.parametrize("kind", ["same_actor", "unknown_actor", "shared_event"])
+def test_source_aware_mode_does_not_count_copies_as_independent(kind: str) -> None:
+    a = memory("Audited cash flow is positive.")
+    b = a.model_copy(update={"id": uuid.uuid4()})
+    if kind == "same_actor":
+        a = a.model_copy(update={"provenance": {"actor_id": "auditor_a"}})
+        b = b.model_copy(update={"provenance": {"actor_id": "auditor_a"}})
+    if kind == "shared_event":
+        a = a.model_copy(
+            update={"provenance": {"actor_id": "auditor_a"}, "source_event_ids": ("audit_event",)}
+        )
+        b = b.model_copy(
+            update={"provenance": {"actor_id": "auditor_b"}, "source_event_ids": ("audit_event",)}
+        )
+    assert len(pack([a, b], preserve_sources=True).items) == 1
+
+
+@given(
+    count=st.integers(min_value=2, max_value=30), budget=st.integers(min_value=20, max_value=900)
+)
+@settings(max_examples=60, deadline=None)
+def test_source_labels_are_inside_the_hard_packing_budget(count: int, budget: int) -> None:
+    memories = [
+        memory("A complete independently reported finding.").model_copy(
+            update={"provenance": {"actor_id": f"source_{i}"}}
+        )
+        for i in range(count)
+    ]
+    packed = pack(memories, preserve_sources=True, budget_tokens=budget)
+    assert packed.tokens <= budget
+    assert all(item.line.endswith(item.memory.text) for item in packed.items)

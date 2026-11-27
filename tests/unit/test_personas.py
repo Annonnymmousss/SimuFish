@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import Mapping, Sequence
 from uuid import UUID, uuid4
 
@@ -349,6 +350,7 @@ async def test_provider_failure_is_an_explicit_wait() -> None:
     agent = AgentFactory(LLMPipeline(router)).create(profile(), MemoryHandle())
     result = await agent.turn(context())
     assert result.source == "provider_error" and result.proposal.action == "wait"
+    assert result.provider_failure == "provider_auth_error"
     assert result.violations and agent.next_due_round > 0
 
 
@@ -369,3 +371,55 @@ async def test_content_limit_is_enforced_on_non_wait_actions() -> None:
     )
     agent = creator.create(profile(verbosity=0), MemoryHandle(), policy=RouterPolicy(max_repairs=0))
     assert (await agent.turn(context())).source == "fallback"
+
+
+async def test_corroborating_reports_can_satisfy_skeptical_persona() -> None:
+    """The source threshold applies to available provenance, not unique wording."""
+    other = MEMORY.model_copy(update={"id": UUID(int=2), "provenance": {"actor_id": "auditor_2"}})
+    persona = profile(skepticism=0.9, risk_tolerance=0.9).model_copy(
+        update={"trust": {"seller_1": 1.0, "auditor_2": 1.0}}
+    )
+    memories = MemoryHandle([MEMORY, other])
+    tags = [item.tag for item in pack([MEMORY, other], preserve_sources=True).items]
+    answer = AIMessage(
+        content='{"action":"invest","reason":"Two independent audited reports support growth",'
+        f'"citations":{json.dumps(tags)},'
+        '"target":{"kind":"entity","id":"Beta Payroll"},"amount":"100.00"}'
+    )
+    creator, _ = factory(answer)
+    agent = creator.create(persona, memories, policy=RouterPolicy(max_repairs=0))
+    result = await agent.turn(context(risk=0.1))
+    assert result.source == "model" and result.proposal.action == "invest"
+    assert len(result.evidence_ids) == 2
+    baseline, _ = factory(answer)
+    old = baseline.create(
+        persona,
+        MemoryHandle([MEMORY, other]),
+        policy=RouterPolicy(max_repairs=0, preserve_sources=False),
+    )
+    assert (await old.turn(context(risk=0.1))).proposal.action == "wait"
+
+
+async def test_retaining_an_untrusted_second_source_cannot_satisfy_corroboration() -> None:
+    other = MEMORY.model_copy(update={"id": UUID(int=2), "provenance": {"actor_id": "auditor_2"}})
+    persona = profile(skepticism=0.9, risk_tolerance=0.9).model_copy(
+        update={"trust": {"seller_1": 1.0, "auditor_2": 0.0}}
+    )
+    tags = [item.tag for item in pack([MEMORY, other], preserve_sources=True).items]
+    answer = AIMessage(
+        content=json.dumps(
+            {
+                "action": "invest",
+                "reason": "Two reports say growth",
+                "citations": tags,
+                "target": {"kind": "entity", "id": "Beta Payroll"},
+                "amount": "100.00",
+            }
+        )
+    )
+    creator, _ = factory(answer)
+    agent = creator.create(
+        persona, MemoryHandle([MEMORY, other]), policy=RouterPolicy(max_repairs=0)
+    )
+    result = await agent.turn(context())
+    assert result.proposal.action == "wait"

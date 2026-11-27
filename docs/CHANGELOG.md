@@ -5,6 +5,27 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 9 — Persona agents & the action system
+- 9.5 **in progress**: adds a manifested ten-persona/five-case pilot, resumable
+  staged recording, strict replay, different-family adherence controls, matched
+  permutation/Holm diagnostics, native/shared-intent clustering and separate
+  framing, core-edit and trait-smoke probes. Behavioral targets remain unticked:
+  Groq's daily token allowance interrupted the main study at 35/100 processed cases
+  (34 model/repair responses, one unusable completion).
+  - Fixes a measured persona packing defect: identical reports from distinct
+    trusted actors no longer collapse into one source. A recorded matched probe
+    changes a skeptical influencer's wait into a two-citation review (5/5).
+    Same-source/shared-event copies still collapse; trust and budget guards remain.
+  - Stops evaluation on provider outages rather than interpreting circuit-breaker
+    waits as population behavior. First unusable completions have immutable
+    outcome records, separate from actual cached responses. Daily provider quotas
+    are classified without same-model retries. Reflection plans checkpoint before
+    dependent calls; the framing prompt remains opt-in.
+  - Validation: `make check` **1,501 passed, no skips**; strict typing also
+    passes on the changed runtime, provider adapter, runner and evaluation helpers.
+  - Current Gemini judge: 20/20 constructed-control assessments correct across
+    two orders, including injection resistance. This is not human calibration or
+    population adherence. Five matched cases cannot prove 45 corrected pairwise
+    differences; that exit requires a larger confirmatory study.
 - 9.4 generates a seeded, reviewable population before world approval: 16 profiles
   by default (8–64 configurable), all eight archetypes, declared uniform trait
   priors, safe action sets and explicit synthetic starting resources. A bounded

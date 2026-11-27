@@ -34,7 +34,9 @@ true with respect to any real tokeniser, which is the honest version of the clai
 
 from __future__ import annotations
 
+import json
 import re
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from uuid import UUID
@@ -139,8 +141,15 @@ def pack(
     *,
     core: CoreMemory | None = None,
     budget_tokens: int = DEFAULT_BUDGET_TOKENS,
+    preserve_sources: bool = False,
 ) -> PackedContext:
     """Pack ranked memories into the budget, highest-ranked first.
+
+    With `preserve_sources`, equal text from distinct known source actors remains
+    independently citable. Copies from one/unknown actor or the same source-event
+    set still collapse. This follows declared provenance, not a guarantee of
+    real-world source independence. The ordinary text-only mode remains available
+    for other consumers and the frozen baseline comparison.
 
     `memories` must already be in the order retrieval chose; this does not
     re-rank, because a packer that re-ordered would silently undo whichever of
@@ -170,19 +179,29 @@ def pack(
     items: list[PackedItem] = []
     dropped: list[UUID] = []
     taken: set[str] = set()
-    seen_text: set[str] = set()
+    seen_text: set[tuple[str, str]] = set()
+    seen_events: set[tuple[str, tuple[str, ...]]] = set()
+    repeated = Counter(normalise(memory.text) for memory in memories)
     seen_ids: set[UUID] = set()
 
     for memory in memories:
-        # Deduplication before budgeting, so a duplicate never costs an item its
-        # place. Two memories can carry the same text with different ids after a
-        # replay or a merge, and spending budget on both is pure loss.
-        key = normalise(memory.text)
-        if memory.id in seen_ids or key in seen_text:
+        # Remove copies before budgeting. Source-aware consumers retain distinct
+        # known actors, while copies of the same source event still collapse.
+        text_key = normalise(memory.text)
+        raw_actor = memory.provenance.get("actor_id")
+        actor = raw_actor if isinstance(raw_actor, str) and 0 < len(raw_actor) <= 64 else ""
+        key = (text_key, actor if preserve_sources else "")
+        event_key = (text_key, tuple(sorted(memory.source_event_ids)))
+        same_event = preserve_sources and bool(memory.source_event_ids) and event_key in seen_events
+        if memory.id in seen_ids or key in seen_text or same_event:
             dropped.append(memory.id)
             continue
         tag = tag_for(memory, taken)
         line = render(memory, tag)
+        if preserve_sources and repeated[text_key] > 1:
+            # Actor ids are metadata, escaped as data rather than new instructions.
+            source = json.dumps(actor or "unknown")
+            line = f"[m:{tag}] (round {memory.round}; source {source}) {memory.text}"
         cost = len(line) + (len(_JOIN) if items or header else 0)
         if used + cost > limit:
             taken.discard(tag)
@@ -191,6 +210,7 @@ def pack(
         used += cost
         seen_ids.add(memory.id)
         seen_text.add(key)
+        seen_events.add(event_key)
         items.append(PackedItem(tag=tag, memory=memory, line=line))
 
     body = _JOIN.join(item.line for item in items)

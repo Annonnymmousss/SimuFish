@@ -23,9 +23,10 @@ class CoreEdit(BaseModel):
     cites: list[UUID] = Field(default_factory=list, max_length=3)
 
 
-async def update_core(
-    caller: StructuredCaller, *, core: CoreMemory, reflections: Sequence[Memory], belt: ToolBelt
-) -> ToolResult | None:
+async def propose_core_edit(
+    caller: StructuredCaller, *, core: CoreMemory, reflections: Sequence[Memory]
+) -> CoreEdit | None:
+    """Plan a cited edit; applying it remains the responsibility of the scoped tool."""
     if not reflections:
         return None
     known = {memory.id for memory in reflections}
@@ -62,8 +63,14 @@ async def update_core(
         raise
     except LLMError:
         return None
-    edit = result.value
-    if edit.operation == "keep":
+    return result.value
+
+
+async def update_core(
+    caller: StructuredCaller, *, core: CoreMemory, reflections: Sequence[Memory], belt: ToolBelt
+) -> ToolResult | None:
+    edit = await propose_core_edit(caller, core=core, reflections=reflections)
+    if edit is None or edit.operation == "keep":
         return None
     suffix = f" [reflections {','.join(str(identifier) for identifier in edit.cites)}]"
     reason = f"{edit.reason[: 200 - len(suffix)]}{suffix}"

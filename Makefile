@@ -125,6 +125,10 @@ types: ## Regenerate platform/types/api.d.ts from the live OpenAPI schema
 eval: ## Run every eval suite from committed recordings (zero tokens)
 	SIMUFISH_LLM_MODE=replay_only $(UV) run pytest tests/evals -p no:randomly
 
+.PHONY: eval-personas
+eval-personas: ## Resume the persona study; replay only unless ARGS="--mode cache_first"
+	$(UV) run python -m scripts.eval_personas $(ARGS)
+
 ablate: ## Regenerate the retrieval ablation table (add ARGS=--write)
 	$(UV) run python -m scripts.retrieval_ablation $(ARGS)
 
