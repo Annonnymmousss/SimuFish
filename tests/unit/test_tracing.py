@@ -191,3 +191,33 @@ async def test_persona_runtime_attributes_its_scoped_call(spans: Any) -> None:
     [entry] = await router.ledger.entries_for_run(SCOPE.run_id)
     assert entry.agent_id == SCOPE.agent_id
     assert entry.prompt_version == parent.attributes["simufish.prompt_version"]
+
+
+async def test_referee_narration_keeps_run_and_actor_attribution(spans: Any) -> None:
+    from uuid import UUID
+
+    from app.agents.middleware import LLMPipeline
+    from app.agents.narration import narrate
+    from app.domain.events import Event
+    from app.llm.registry import TASK_MODELS
+
+    router, _ = build_router(
+        {
+            TASK_MODELS["narration"]: [
+                AIMessage(content='{"text":"The recorded trade completed."}'),
+            ]
+        },
+        llm_mode="live",
+    )
+    event = Event(
+        id="resolved_trade",
+        round=1,
+        actor_id="buyer_a",
+        visibility="private",
+        summary="The buyer purchased a unit.",
+    )
+    await narrate(LLMPipeline(router), run_id=UUID(int=900), event=event)
+    span = _by_name(spans, "simufish.llm.narration")
+    assert span.attributes["simufish.agent_id"] == "buyer_a"
+    assert span.attributes["simufish.run_id"] == str(UUID(int=900))
+    assert span.attributes["simufish.prompt_version"].startswith("referee.narrate@")

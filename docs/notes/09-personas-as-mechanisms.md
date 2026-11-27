@@ -1,8 +1,8 @@
 # 09 — Personas as mechanisms
 
 9.0 learning was marked complete on the user's instruction on 27 November 2026.
-This note covers **9.1–9.2**; referee, generation and population evals remain
-9.3–9.5. A persona now produces a proposal, never an applied world-state change.
+This note covers **9.1–9.3**; generation and population evals remain 9.4–9.5.
+A persona proposes; the code referee applies accepted actions.
 
 `AgentFactory.create(profile, scoped_memory, action_set=..., policy=...)` snapshots
 the profile, accepts only a subset of its archetype actions, and requires `wait`
@@ -135,3 +135,88 @@ criterion that illegal actions are never *applied*; execution is still 9.3.
 9.2 gate: `make check` **1,366 passed, no skips** (70 added tests). Strict mypy
 passes on changed domain/action/runtime/structured modules. The database was
 stopped after verification; no commit was created. Next: 9.3 referee resolution.
+
+
+## 9.3 — A referee transaction, not another model decision
+
+`RefereeService.initialize(RefereeConfig(...))` freezes the run seed, approved
+world, entity ownership, base cost terms, initial stock/prices and rule bindings.
+Each `RuleBinding` identifies the exact reviewed WorldRule by a content hash and
+supplies a typed program: `BudgetRule`, `CapacityRule`, `LegalRule`,
+`DiffusionRule` or `PricingRule`. These are explicit code-owned parameters, not
+numbers guessed from prose. Missing code bindings or wrong kind/hash fail
+initialization. Unassessed rules, including those marked `llm`, reject non-wait
+actions. Typed binding accuracy remains a configuration-review responsibility;
+the engine does not claim to translate arbitrary English rules.
+
+`admission(run_id, actor)` supplies current scoped balances, prices, feed and a
+legal-checker view for the 9.1 persona. `resolve(RoundRequest(...))` then takes a
+Postgres `FOR UPDATE` lock on the run and rechecks the whole batch against current
+state. Migration 0017 stores balance rows, round receipts and before/after/delta
+audit entries. All effects and receipt/event JSON commit atomically. A failed
+transaction changes none of them; an exact replay returns its stored receipt,
+even after a service/pool restart. Reordered inputs are the same batch; changed
+committed decisions raise `RoundConflict`. Receipt snapshots are historical;
+`state(run_id)` reads current state. The scheduler/batch producer remains Phase 10.
+
+The code resource vocabulary now includes `inventory` and `credibility` alongside
+`budget` (cash), `attention` and `headcount`. Decimal balances stay nonnegative;
+credibility stays within [0,1], and stock/workforce are integral. Inventory must
+equal the sum of named holdings. Purchases transfer current-price cash and stock;
+churn returns units with no invented refund. Investments credit the declared
+company owner; fines debit the owner's cash and credit the regulator only if the
+whole transfer is possible. Hiring adds staff, poaching moves them, and only the
+owner can change prices or launch a product/feature. Initial stock, ownership,
+prices and active products must be supplied explicitly. There is no automatic
+production, market demand, bankruptcy, debt or hidden credit facility.
+
+Base fixed/per-unit terms are overhead. Buy costs add the authoritative market
+price, investment adds its amount, and campaign adds its spend. Counterparty fine
+payments count toward gross cash outflow bounds too; credits cannot hide a fee.
+Attention, credibility, overhead cash and campaign spend are explicitly consumed.
+Inventory expenses require whole units of the named holding. Capacity limits
+count buy quantity, hire/poach count, and one unit for other selected actions.
+Diffusion caps check the actual event audience (including the actor) and accepted
+public-event count; an oversized broadcast rejects instead of silently inventing
+recipients. Pricing constraints cover both updates and executed purchase quotes.
+
+The fixed priority is fines, price changes, other actions, then wait. Within a
+priority, SHA-256(seed, round, actor) chooses order. Input order, private wording
+and run UUID cannot influence the tie-break. Sequential checking makes stock and
+capacity collisions reproducible, and rejected actors pay no cost. The round's
+visible-event set is frozen before resolution, so an agent cannot reference an
+event another action has yet to create. Outcome events preserve DM/private
+visibility; public payloads omit deliberation reasons, memory citations and
+balance snapshots. Complete receipts/audit entries are privileged operator data,
+not an agent feed. Feed delivery and timeline rendering remain Phases 10 and 13.
+
+The optional `narrate(pipeline, run_id=..., event=...)` receives an already resolved
+event and returns separate prose. It runs outside the transaction, uses a capped
+structured call, and rejects digits. Its output cannot replace the authoritative
+summary, resource values or events. Missing recordings raise in evals; provider
+failure falls back without affecting an already committed outcome. One live Groq
+recording verifies this path, with the same recording replayed offline.
+
+Verification includes all 30 action paths, bounds for all five rule kinds,
+current-price checks, ownership, cash/stock conservation, seeded conflict winners,
+privacy and snapshot isolation. A Hypothesis run generated **1,000 passing cases,
+zero invalid/failing cases**, exercising 3,000 submitted buy/invest actions with
+varied budgets, stock, seed and legal limits. No rejected action gets transfers
+or audit debits. This supports the illegal/unaffordable-application checkpoint;
+it is not a population distinctiveness or adherence result. Real Postgres tests
+exercise concurrent retries and conflicting batches, restart replay, crash
+rollback after writes, cross-run isolation and server-side numeric constraints.
+
+What changed during verification: Postgres rejects infinity through numeric
+field overflow rather than the check-constraint exception used for negatives and
+NaN. Tests now check the server SQLSTATE instead of assuming one driver subclass.
+Read-only admission/state views take the same short run lock to avoid mixing old
+position JSON with newly committed balance rows under READ COMMITTED.
+
+
+9.3 gate: **`make check`: 1,438 passed, no skips** (72 added tests), all import
+contracts kept and strict mypy green on the changed domain/service/repository/
+narration modules. The live narration used 393 input/145 output tokens,
+1,019.09 ms, $0.000072975 notional cost; offline replay and scoped trace attribution
+pass. Migration 0017 was applied locally; the database was stopped after checks.
+Nothing was committed. Next: 9.4 persona generation, diversity and approval.

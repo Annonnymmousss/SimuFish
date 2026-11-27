@@ -315,7 +315,10 @@ class PersonaAgent:
             memories=packed.text,
             actions=", ".join(actions),
             targets=target_catalog(context.validation),
-            costs=context.validation.model_dump_json(include={"resources", "terms"}),
+            costs=context.validation.model_dump_json(
+                include={"resources", "terms"}
+                | ({"prices"} if context.validation.prices else set())
+            ),
             evidence=", ".join(credible),
             limits=f"content <= {mechanism.content_chars} characters; "
             f"at least {mechanism.minimum_sources} distinct sources for non-wait actions",

@@ -5,6 +5,41 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 9 — Persona agents & the action system
+- 9.3 adds a deterministic referee and migration `0017`: immutable run manifests,
+  per-agent decimal resource balances, durable round receipts and resource audit
+  entries. A Postgres run lock serializes each complete decision batch; balances,
+  inventory/price state, events and audit entries commit in one transaction.
+  Exact committed batches replay without applying effects twice; changed batches
+  for the same round fail, and rounds must be contiguous.
+  - Typed, fingerprint-bound programs cover budget outflow limits, shared/workforce
+    capacity, legal permission/amount/credibility thresholds, diffusion audience
+    and public-event caps, and price bounds. Missing code-rule bindings fail
+    initialization. Any remaining unassessed rule fails closed for non-wait
+    actions; no prose parser or LLM grants numeric permission.
+  - Cash (`budget`), attention, inventory and credibility have ledgers; existing
+    headcount is retained. Code resolves purchases/churn, investment and fine
+    transfers, hiring/poaching, ownership-controlled prices and product launches.
+    Communications/decisions produce typed outcome events and quoted costs.
+    Buyers pay the authoritative current price; neither a proposal nor a stale
+    admission snapshot can supply the execution price. Explicit overhead and
+    campaign costs are external consumption, not transfers to invented agents.
+  - Fine → price change → other actions → wait is the fixed priority order.
+    Ties hash seed/round/actor, independent of batch order, run UUID and model
+    wording. Stock losers pay nothing. Event references are frozen at round start;
+    public outcomes omit private reasons, memory citations and balance snapshots.
+  - Optional Groq narration runs after resolution through LLMPipeline under its
+    own registry task. It returns qualitative commentary separately; digits,
+    malformed output and provider failures degrade safely. It cannot rewrite a
+    receipt, apply an action or enter the database transaction.
+  - Validation: **`make check`: 1,438 passed, no skips** (72 added tests); strict
+    mypy passes on changed domain, narration, service and repository modules.
+    A 1,000-case / 3,000-submission property run has zero failures. Actual Postgres
+    tests verify concurrent retries/conflicts, restart replay, post-write rollback,
+    run isolation, stale quotes and SQL numeric constraints. The live Groq
+    narration uses 393 input + 145 output tokens, 1,019.09 ms and $0.000072975
+    notional cost; its recording replays offline. Run/actor/prompt trace attribution
+    is tested. Migration 0017 was applied to the local development database;
+    the database was stopped after verification. No commit was created; 9.4 is next.
 - 9.2 replaces the generic proposal envelope with **30 typed action models**
   (including `wait`), tagged unions for all eight archetypes, and closed target
   kinds with finite world/roster/visible-event catalogs. Counts reject booleans,

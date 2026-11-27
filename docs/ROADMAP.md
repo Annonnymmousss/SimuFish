@@ -855,10 +855,22 @@ property check. Strict mypy passes on changed runtime/contract/domain modules.
 Admission neither spends resources nor applies actions; those remain 9.3.
 
 ### 9.3 Referee / rule engine
-- [ ] Code-first resolution for every `enforced_by: code` rule (budgets, capacity, legal thresholds, diffusion caps)
-- [ ] Resource ledgers per agent (cash, attention, inventory, credibility) with atomic updates
-- [ ] LLM used only for *narration* of resolved outcomes, never for the arithmetic
-- [ ] Conflict resolution when two actions collide in a round (deterministic priority + seeded tiebreak)
+- [x] Code-first resolution for every `enforced_by: code` rule (budgets, capacity, legal thresholds, diffusion caps)
+- [x] Resource ledgers per agent (cash, attention, inventory, credibility) with atomic updates
+- [x] LLM used only for *narration* of resolved outcomes, never for the arithmetic
+- [x] Conflict resolution when two actions collide in a round (deterministic priority + seeded tiebreak)
+
+**9.3 evidence:** explicit, exact-rule-hash bindings cover all five code-rule kinds;
+missing bindings fail closed. Atomic Postgres balances/receipts/audit entries pass
+concurrent retry/conflict, restart, rollback, isolation, numeric-bound and stale-price
+checks. The 1,000-case Hypothesis run exercised 3,000 submissions with varied legal
+limits/budgets/stock/seeds and zero failures. All 30 action paths resolve in code;
+fixed priorities and seed/round/actor hashes determine conflicts. Narration is
+optional separate prose, verified through one live Groq call and offline replay.
+`make check`: **1,438 passed, no skips** (72 added tests); strict mypy passes on
+changed inner/service/repository/narration modules. Migration 0017 applied locally.
+Typed bindings are code-owned configuration; arbitrary English rules are not
+silently interpreted. Scheduler integration remains Phase 10.
 
 ### 9.4 Persona generator
 - [ ] Archetype templates + sampling of traits from declared distributions
@@ -874,7 +886,7 @@ Admission neither spends resources nor applies actions; those remain 9.3.
 
 **Exit criteria**
 - [ ] 10 personas with statistically distinct action distributions (report the clustering)
-- [ ] No illegal or unaffordable action is ever applied to world state (property test over 1000 random actions)
+- [x] No illegal or unaffordable action is ever applied to world state (property test over 1000 random actions; 9.3: 1,000 generated cases / 3,000 submissions, plus real-Postgres atomicity checks)
 - [ ] Adherence ≥ 4.0; over-conservatism measured and mitigated with numbers
 - [ ] Flipping one trait visibly changes outcomes in a 5-round smoke run
 

@@ -390,6 +390,7 @@ class ActionContext(Payload):
     terms: Mapping[ActionName, ActionTerms] = Field(default_factory=dict)
     # A run-scoped feed supplied by the caller; visibility/time are checked below.
     events: tuple[Event, ...] = ()
+    prices: Mapping[str, Money] = Field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -404,7 +405,7 @@ class LegalChecker(Protocol):
     def check(self, rule: WorldRule, action: Action) -> LegalVerdict | None: ...
 
 
-Stage = Literal["schema", "action_set", "affordable", "legal", "target", "persona"]
+Stage = Literal["schema", "action_set", "affordable", "legal", "target", "persona", "resolution"]
 
 
 @dataclass(frozen=True)
@@ -435,6 +436,11 @@ def action_costs(action: Action, terms: ActionTerms) -> dict[Resource, Decimal]:
         + units * terms.per_unit.get(resource, Decimal(0))
         for resource in ("budget", "headcount", "attention")
     }
+    for resource in ("inventory", "credibility"):
+        if resource in terms.fixed or resource in terms.per_unit:
+            costs[resource] = terms.fixed.get(resource, Decimal(0)) + units * terms.per_unit.get(
+                resource, Decimal(0)
+            )
     if isinstance(action, Invest):
         costs["budget"] += action.amount
     elif isinstance(action, Campaign):
@@ -495,6 +501,8 @@ def validate_action(
             ),
         )
     costs = action_costs(action, terms)
+    if isinstance(action, Buy) and action.target.id in context.prices:
+        costs["budget"] += context.prices[action.target.id] * action.quantity
     for resource, cost in costs.items():
         if cost > context.resources.get(resource, Decimal(0)):
             return ActionValidation(
