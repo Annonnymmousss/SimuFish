@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import date as date_type
 from datetime import datetime
+from decimal import Decimal
 
 from pgvector.sqlalchemy import HALFVEC
 from sqlalchemy import (
@@ -15,8 +16,10 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    ForeignKeyConstraint,
     Identity,
     Integer,
+    Numeric,
     String,
     Text,
     UniqueConstraint,
@@ -415,3 +418,68 @@ class ScenarioRow(Base, TimestampMixin):
     seed_docs: Mapped[list[str]] = mapped_column(
         JSONB, nullable=False, server_default=sql_text("'[]'::jsonb")
     )
+
+
+class RefereeRunRow(Base):
+    __tablename__ = "referee_runs"
+    run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    config: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    state: Mapped[dict] = mapped_column(JSONB, nullable=False)
+
+
+class RefereeBalanceRow(Base):
+    __tablename__ = "referee_balances"
+    __table_args__ = (
+        CheckConstraint("amount BETWEEN 0 AND 1000000000000000", name="balance_bounds"),
+        CheckConstraint(
+            "resource IN ('budget','headcount','attention','inventory','credibility')",
+            name="balance_resource",
+        ),
+        CheckConstraint("resource <> 'credibility' OR amount <= 1", name="credibility_bounds"),
+        CheckConstraint(
+            "resource NOT IN ('inventory','headcount') OR amount = trunc(amount)",
+            name="integral_resources",
+        ),
+    )
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("referee_runs.run_id", ondelete="CASCADE"), primary_key=True
+    )
+    agent_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    resource: Mapped[str] = mapped_column(String(24), primary_key=True)
+    amount: Mapped[Decimal] = mapped_column(Numeric(24, 2), nullable=False)
+
+
+class RefereeRoundRow(Base):
+    __tablename__ = "referee_rounds"
+    __table_args__ = (CheckConstraint("round_number >= 1", name="round_positive"),)
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("referee_runs.run_id", ondelete="CASCADE"), primary_key=True
+    )
+    round_number: Mapped[int] = mapped_column(Integer, primary_key=True)
+    fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    result: Mapped[dict] = mapped_column(JSONB, nullable=False)
+
+
+class RefereeEntryRow(Base):
+    __tablename__ = "referee_entries"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["run_id", "round_number"],
+            ["referee_rounds.run_id", "referee_rounds.round_number"],
+            ondelete="CASCADE",
+        ),
+        CheckConstraint(
+            '"before" BETWEEN 0 AND 1000000000000000 AND "after" BETWEEN 0 AND 1000000000000000',
+            name="entry_bounds",
+        ),
+        CheckConstraint('delta = "after" - "before"', name="entry_arithmetic"),
+    )
+    run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    round_number: Mapped[int] = mapped_column(Integer, primary_key=True)
+    sequence: Mapped[int] = mapped_column(Integer, primary_key=True)
+    agent_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    resource: Mapped[str] = mapped_column(String(24), nullable=False)
+    before: Mapped[Decimal] = mapped_column(Numeric(24, 2), nullable=False)
+    after: Mapped[Decimal] = mapped_column(Numeric(24, 2), nullable=False)
+    delta: Mapped[Decimal] = mapped_column(Numeric(24, 2), nullable=False)
+    event_id: Mapped[str] = mapped_column(String(64), nullable=False)

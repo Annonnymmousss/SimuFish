@@ -97,7 +97,7 @@ Trait = Literal[
 ]
 #: What a persona can run out of. `budget` and `capacity` rules are arithmetic over
 #: exactly these, which is why they are a closed set and not a free-form bag.
-Resource = Literal["budget", "headcount", "attention"]
+Resource = Literal["budget", "headcount", "attention", "inventory", "credibility"]
 
 #: Below this, an extraction is reported as unclear rather than acted on.
 MIN_CONFIDENCE = 0.6

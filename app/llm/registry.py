@@ -24,6 +24,7 @@ Task = Literal[
     # priority need to be tunable without moving the scorer too.
     "reconcile",
     "reflection",
+    "narration",
     "report",
     "judge",
 ]
@@ -152,6 +153,7 @@ MODEL_SPECS: dict[str, ModelSpec] = {
 TASK_MODELS: dict[Task, str] = {
     "world_build": "gemini-3.8-flash",
     "persona_turn": "openai/gpt-oss-20b",
+    "narration": "openai/gpt-oss-20b",
     "importance": "gemini-3.5-flash-lite",
     "reconcile": "gemini-3.5-flash-lite",
     "reflection": "gemini-3.5-flash-lite",
@@ -164,6 +166,7 @@ TASK_MODELS: dict[Task, str] = {
 #: a reflection can wait, a report is written after the run is already over.
 TASK_PRIORITY: dict[Task, int] = {
     "persona_turn": 10,
+    "narration": 50,
     "world_build": 20,
     "importance": 30,
     # After importance, which feeds it, and before reflection: the next round's
