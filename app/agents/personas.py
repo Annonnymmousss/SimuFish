@@ -12,11 +12,24 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from app.agents.action_contracts import action_contract, target_catalog
 from app.agents.middleware import LLMPipeline
 from app.agents.prompts import PromptRegistry
-from app.agents.structured import run_structured
+from app.agents.structured import extract_json, run_structured
+from app.domain.actions import (
+    DECISIONS,
+    Action,
+    ActionContext,
+    ActionDecision,
+    ActionIssue,
+    LegalChecker,
+    Wait,
+    rejected_action,
+    validate_action,
+)
+from app.domain.events import Event
 from app.domain.world import ActionName, AgentProfile
 from app.llm.budget import call_context
 from app.llm.errors import CacheMissError, LLMError
@@ -46,16 +59,7 @@ class TurnContext(BaseModel):
     # Assessed by the caller/world rules, never by the model proposing the action.
     # Missing risks exclude an action. Wait always has zero risk.
     action_risks: Mapping[ActionName, Unit] = Field(default_factory=dict)
-
-
-class ActionProposal(BaseModel):
-    """Small envelope until 9.2 supplies action-specific payloads."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid", str_strip_whitespace=True)
-    action: ActionName
-    reason: str = Field(min_length=1, max_length=400)
-    content: str = Field(default="", max_length=1000)
-    citations: tuple[str, ...] = Field(default=(), max_length=8)
+    validation: ActionContext
 
 
 @dataclass(frozen=True)
@@ -98,22 +102,30 @@ class Mechanisms:
 
 @dataclass(frozen=True)
 class PersonaTurn:
-    proposal: ActionProposal
+    proposal: Action
     source: Literal["model", "repair", "fallback", "not_due", "provider_error"]
     next_due_round: int
     evidence_ids: tuple[str, ...] = ()
     belief_changes: tuple[BeliefChange, ...] = ()
     violations: tuple[str, ...] = ()
+    rejections: tuple[Event, ...] = ()
 
 
-def _wait(reason: str) -> ActionProposal:
-    return ActionProposal(action="wait", reason=reason)
+def _wait(reason: str) -> Wait:
+    return Wait(reason=reason)
 
 
 class AgentFactory:
-    def __init__(self, pipeline: LLMPipeline, *, prompts: PromptRegistry | None = None) -> None:
+    def __init__(
+        self,
+        pipeline: LLMPipeline,
+        *,
+        prompts: PromptRegistry | None = None,
+        legal_checker: LegalChecker | None = None,
+    ) -> None:
         self._pipeline = pipeline
         self._prompts = prompts or PromptRegistry()
+        self._legal_checker = legal_checker
 
     def create(
         self,
@@ -133,7 +145,13 @@ class AgentFactory:
         if "wait" not in actions:
             raise ValueError("runtime action set must include wait for safe degradation")
         return PersonaAgent(
-            snapshot, memory, actions, policy or RouterPolicy(), self._pipeline, self._prompts
+            snapshot,
+            memory,
+            actions,
+            policy or RouterPolicy(),
+            self._pipeline,
+            self._prompts,
+            self._legal_checker,
         )
 
 
@@ -146,6 +164,7 @@ class PersonaAgent:
         policy: RouterPolicy,
         pipeline: LLMPipeline,
         prompts: PromptRegistry,
+        legal_checker: LegalChecker | None,
     ) -> None:
         self._profile = profile
         self._memory = memory
@@ -154,6 +173,7 @@ class PersonaAgent:
         self._policy = policy
         self._pipeline = pipeline
         self._prompts = prompts
+        self._legal_checker = legal_checker
         self.mechanisms = Mechanisms.from_profile(profile, policy)
         self._last_round: int | None = None
         self._lock = asyncio.Lock()
@@ -168,9 +188,15 @@ class PersonaAgent:
     async def turn(self, context: TurnContext) -> PersonaTurn:
         # Serialize calls on this instance; scheduler persistence comes in Phase 10.
         context = TurnContext.model_validate_json(context.model_dump_json())
+        if (
+            context.validation.scope != self._scope
+            or context.validation.round_number != context.round_number
+        ):
+            raise ValueError("action state belongs to another scope or round")
         async with self._lock:
             if not self.due(context.round_number):
                 return PersonaTurn(_wait("Not scheduled yet."), "not_due", self.next_due_round)
+            validate_action(_wait("Validate action context."), self._profile, context.validation)
             if self._memory.scope != self._scope:
                 raise ValueError("memory handle scope changed")
             with call_context(
@@ -222,16 +248,29 @@ class PersonaAgent:
             )
         )
 
-        def check(value: ActionProposal) -> list[str]:
+        rejections: list[Event] = []
+        pending_issue: ActionIssue | None = None
+
+        def check(decision: ActionDecision) -> list[str]:
+            nonlocal pending_issue
+            value = decision.root
+            if value.action not in self._actions:
+                pending_issue = ActionIssue(
+                    "action_set", "not_in_action_set", "Action is outside the runtime action set."
+                )
+            else:
+                validation = validate_action(
+                    value, self._profile, context.validation, legal_checker=self._legal_checker
+                )
+                pending_issue = validation.issue
+            if pending_issue is not None:
+                return [pending_issue.reason]
             problems = []
             if value.action not in actions:
                 problems.append("Action is outside the permitted risk-filtered action set.")
             if len(value.content) > mechanism.content_chars:
                 problems.append(f"content must be at most {mechanism.content_chars} characters.")
-            if value.action == "wait":
-                if value.content or value.citations:
-                    problems.append("wait must have empty content and citations.")
-            else:
+            if value.action != "wait":
                 if not value.citations or any(tag not in credible for tag in value.citations):
                     problems.append(
                         "Cite only supplied evidence tags meeting the evidence threshold."
@@ -245,7 +284,29 @@ class PersonaAgent:
                     problems.append(
                         f"Need {mechanism.minimum_sources} independent evidence sources."
                     )
+            if problems:
+                pending_issue = ActionIssue("persona", "persona_constraint", problems[0])
             return problems
+
+        def audit(text: str, problems: Sequence[str], attempt: int) -> None:
+            nonlocal pending_issue
+            try:
+                attempted = ActionDecision.model_validate_json(extract_json(text)).root
+            except ValidationError:
+                attempted = None
+            issue = pending_issue or ActionIssue(
+                "schema", "schema_invalid", "; ".join(problems)[:400]
+            )
+            rejections.append(
+                rejected_action(
+                    context.validation,
+                    issue,
+                    attempt=attempt,
+                    action=attempted,
+                    fingerprint=hashlib.sha256(text.encode()).hexdigest(),
+                )
+            )
+            pending_issue = None
 
         prompt = self._prompts.render(
             "persona.turn",
@@ -253,6 +314,8 @@ class PersonaAgent:
             question=context.question,
             memories=packed.text,
             actions=", ".join(actions),
+            targets=target_catalog(context.validation),
+            costs=context.validation.model_dump_json(include={"resources", "terms"}),
             evidence=", ".join(credible),
             limits=f"content <= {mechanism.content_chars} characters; "
             f"at least {mechanism.minimum_sources} distinct sources for non-wait actions",
@@ -264,17 +327,27 @@ class PersonaAgent:
                 self._pipeline,
                 task="persona_turn",
                 prompt=prompt,
-                output=ActionProposal,
+                output=DECISIONS[self._profile.archetype],
+                contract=action_contract(actions),
+                on_rejection=audit,
                 checks=(check,),
-                fallback=lambda: _wait("Proposal failed validation."),
+                fallback=lambda: ActionDecision(_wait("Proposal failed validation.")),
                 max_repairs=self._policy.max_repairs,
                 temperature=mechanism.temperature,
                 seed=seed,
                 max_output_tokens=mechanism.output_tokens,
                 prompts=self._prompts,
             )
-            proposal, source, violations = result.value, result.source, result.violations
+            proposal, source, violations = result.value.root, result.source, result.violations
             if result.response is not None and result.response.truncated:
+                rejections.append(
+                    rejected_action(
+                        context.validation,
+                        ActionIssue("schema", "truncated_output", "Model output was truncated."),
+                        attempt=result.attempts,
+                        action=proposal,
+                    )
+                )
                 proposal, source = _wait("Model output was truncated."), "fallback"
                 violations = (*violations, "Truncated model output.")
         except CacheMissError:
@@ -287,6 +360,7 @@ class PersonaAgent:
                 self.next_due_round,
                 belief_changes=changes,
                 violations=(error.code,),
+                rejections=tuple(rejections),
             )
         self._last_round = context.round_number
         return PersonaTurn(
@@ -296,4 +370,5 @@ class PersonaAgent:
             tuple(str(credible[tag].id) for tag in proposal.citations),
             changes,
             violations,
+            tuple(rejections),
         )

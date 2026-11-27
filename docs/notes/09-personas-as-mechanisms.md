@@ -1,8 +1,8 @@
 # 09 — Personas as mechanisms
 
 9.0 learning was marked complete on the user's instruction on 27 November 2026.
-This note covers **9.1**; schemas, referee, generation and population evals remain
-9.2–9.5. A persona now produces a proposal, never an applied world-state change.
+This note covers **9.1–9.2**; referee, generation and population evals remain
+9.3–9.5. A persona now produces a proposal, never an applied world-state change.
 
 `AgentFactory.create(profile, scoped_memory, action_set=..., policy=...)` snapshots
 the profile, accepts only a subset of its archetype actions, and requires `wait`
@@ -13,9 +13,9 @@ a portable protocol, preserving the import contracts. For example:
 ```python
 agent = AgentFactory(pipeline).create(profile, memory, policy=RouterPolicy(seed=91))
 turn = await agent.turn(
-    TurnContext(round_number=3, question="Invest?", action_risks={"invest": 0.4})
+    TurnContext(round_number=3, question="Invest?", action_risks={"invest": 0.4}, validation=state)
 )
-# turn.proposal still requires the later action validator and referee.
+# state is the current ActionContext; turn.proposal still requires referee resolution.
 ```
 
 | Trait | Code mechanism (traits are fractions from 0 to 1) |
@@ -72,8 +72,66 @@ control, not a claim that social weighting improves retrieval accuracy.
 
 Cadence is instance-local and serialized by a lock; durable scheduler state,
 restarts and fairness are Phase 10. Risk assessments come from trusted caller
-code; affordability, legality, concrete targets and payloads belong to 9.2–9.3.
+code; 9.2 validates affordability, legal assessments and concrete targets; 9.3 applies effects.
 No population distinctiveness or phase-exit criterion is claimed here.
 
-Final gate: `make check` **1,296 passed, no skips** (28 added tests); strict mypy
+9.1 gate: `make check` **1,296 passed, no skips** (28 added tests); strict mypy
 also passes on the new runtime, adapter and portable memory protocol.
+
+
+## 9.2 — Payloads before effects
+
+The old generic envelope could express “invest” without naming a company or an
+amount. It now uses 30 Pydantic models, including `wait`, with an `action` tag and
+one union per archetype. `Invest` requires an entity target and positive amount;
+`Buy` requires quantity; `Hire`/`Poach` require count; `PriceChange` requires a
+new price; `Campaign` requires spend; `Review` requires a 1–5 rating; messages
+require content. Fixed target kinds are agent/entity/event, with canonical IDs
+checked against the world's finite roster, entities or visible feed. No target
+is invented by accepting a free-form ID. Counts are strict positive integers,
+money is finite, bounded Decimal with at most two fractional digits, and unknown
+fields are rejected. Single-value tags are shown explicitly in prompt examples.
+
+Every `TurnContext` now requires an `ActionContext` with matching run/agent/round,
+approved world, current balances, cost terms and feed. This state comes from
+trusted caller code, never the model. The checks are ordered: action set,
+affordability, legal rules, then target existence/type/visibility. Quotes explicitly
+state fixed and per-unit costs (buy quantity, hire/poach count); investment amount
+and campaign spend are added as cash costs. A fine is the target's eventual
+liability, not a regulator expense. Missing quotes reject even apparently free
+actions. Acceptance compares to a snapshot; it neither reserves nor spends it.
+The 9.3 referee must recheck balances atomically before applying effects.
+
+A `LegalChecker` capability supplies code verdicts for the world's legal rules.
+Absent or unsupported assessments reject, including rules marked `llm`; matching
+prose keywords never grants permission. This is the admission interface; 9.3
+implements rule interpretation/resolution for all code-enforced rule kinds.
+`wait` remains a safe internal no-op. Hidden and future event targets receive a
+generic absent-target reason; private events cannot be amplified publicly.
+
+Structured repairs preserve a private `rejected_action` Event for each failed
+attempt, including schema errors, illegal/unaffordable payloads, unknown targets,
+trait-gate failures and truncation. It includes stage, code, bounded reason,
+attempt and typed attempted payload when parsable. Invalid raw text is hashed,
+not copied into the audit body. Events keep stable IDs on replay, use the normal
+Event JSON shape, and never broadcast private attempted content. `PersonaTurn`
+returns them in `rejections`; the existing memory writer can consume them today.
+Phase 10 connects delivery to the run loop; Phase 13 renders the run timeline.
+
+Verification covers every action variant and each archetype union; a 1,000-case
+property check admits no investment beyond its snapshot budget. Real Postgres
+stores a rejection exactly once across replay and only for its actor. The final
+live Groq check returned a valid cited investment for 100.00 on its first attempt
+(816 input/377 output tokens, 1,097.79 ms), then replayed offline. Two live checks
+cost $0.00038985 notional in total; no judge/provider-policy change was needed.
+
+What needed correction: generic schema formatting renders single-value Literals
+as strings, so action contracts now print literal tags and the empty wait payload
+explicitly. This correction is local to action contracts, keeping existing agents'
+recordings valid. Neither admission nor these tests claim the Phase 9 exit
+criterion that illegal actions are never *applied*; execution is still 9.3.
+
+
+9.2 gate: `make check` **1,366 passed, no skips** (70 added tests). Strict mypy
+passes on changed domain/action/runtime/structured modules. The database was
+stopped after verification; no commit was created. Next: 9.3 referee resolution.

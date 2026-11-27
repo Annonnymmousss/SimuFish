@@ -5,6 +5,34 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 9 — Persona agents & the action system
+- 9.2 replaces the generic proposal envelope with **30 typed action models**
+  (including `wait`), tagged unions for all eight archetypes, and closed target
+  kinds with finite world/roster/visible-event catalogs. Counts reject booleans,
+  money is bounded/finite Decimal with at most two fractional digits, and extra
+  payload fields cannot invent prices, balances or permissions.
+  - Admission runs in order: action set → affordable → legal → target. Costs
+    come from current caller-supplied balances and explicit fixed/per-unit terms;
+    investment/campaign cash is added in code. Missing terms reject. Every legal
+    rule requires a trusted code checker verdict; unsupported rules reject rather
+    than guessing permission from prose. The full rule engine remains 9.3.
+  - The persona runtime uses action-specific prompt examples, validates actual
+    model payloads, and retains private `rejected_action` events for **every**
+    failed schema/semantic attempt, even when repair succeeds. Events contain
+    stage/code/reason and replay-stable IDs. Truncated output is also audited.
+    A public amplification cannot target a private event; hidden/future event
+    IDs receive the same unavailable-target response as absent IDs.
+  - Postgres verifies the emitted events pass the existing memory write path,
+    replay without duplicate rows and never reach another agent. No balances or
+    world effects are changed by admission. Runtime orchestration/event delivery
+    remains Phase 10; timeline rendering remains Phase 13.
+  - Two synthetic live Groq contract checks passed; the final first-pass response
+    is a typed, cited 100.00 investment. Its final recording uses 816 input +
+    377 output tokens, 1,097.79 ms; combined live notional cost is $0.00038985.
+    The final fixture replays offline without keys. No provider policy changed.
+  - Final `make check`: **1,366 passed, no skips** (70 added tests), with lint,
+    mypy and all import contracts green. Strict mypy also passes on changed
+    runtime, contract, structured-runner and domain modules. The local database
+    was stopped after verification. No commit was created; 9.3 is next.
 - 9.0 learning marked complete at the user's request; mechanism answers recorded
   in `docs/notes/09-personas-as-mechanisms.md`.
 - 9.1 adds `AgentFactory`, a scoped SQL memory adapter and runnable personas using
