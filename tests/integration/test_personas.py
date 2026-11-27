@@ -23,7 +23,7 @@ from tests.integration.test_belief_revision import (
     observe,
 )
 from tests.unit.test_llm_router import build_router
-from tests.unit.test_personas import profile
+from tests.unit.test_personas import action_context, profile
 
 
 async def test_scoped_runtime_revises_real_beliefs_with_skepticism(database: Settings) -> None:
@@ -57,7 +57,8 @@ async def test_scoped_runtime_revises_real_beliefs_with_skepticism(database: Set
             tag = pack([evidence]).items[0].tag
             answer = AIMessage(
                 content='{"action":"invest","reason":"Supported contract",'
-                f'"citations":["{tag}"]' + "}"
+                f'"citations":["{tag}"],'
+                '"target":{"kind":"entity","id":"Beta Payroll"},"amount":"100.00"}'
             )
             router, models = build_router({TASK_MODELS["persona_turn"]: [answer]}, llm_mode="live")
             pipeline = LLMPipeline(router)
@@ -80,6 +81,7 @@ async def test_scoped_runtime_revises_real_beliefs_with_skepticism(database: Set
                     round_number=3,
                     question="Beta Payroll price contract",
                     action_risks={"invest": 0.1},
+                    validation=action_context(3, scope),
                 )
             )
             assert result.source == "model" and result.proposal.action == "invest"
@@ -150,10 +152,64 @@ async def test_historical_turn_cannot_revise_future_belief_state(database: Setti
         memory = ScopedPersonaMemory(db, LLMPipeline(router), ConstantEmbedder(), scope)
         agent = AgentFactory(LLMPipeline(router)).create(profile(), memory)
         with pytest.raises(ValueError, match="belief state is newer"):
-            await agent.turn(TurnContext(round_number=1, question="Invest?"))
+            await agent.turn(
+                TurnContext(round_number=1, question="Invest?", validation=action_context(1, scope))
+            )
         assert not models
         async with db.session() as session:
             [persisted] = await MemoryRepository(session, scope).beliefs()
         assert persisted == original
+    finally:
+        await db.dispose()
+
+
+async def test_rejected_proposal_uses_real_memory_write_path_privately_and_replays_once(
+    database: Settings,
+) -> None:
+    from app.domain.actions import Wait
+    from app.domain.events import Event
+
+    from tests.integration.test_memory_write_path import writer_over
+    from tests.unit.test_personas import INVEST, WAIT
+
+    db = Database(database.database_url)
+    try:
+        scope = MemoryScope(run_id=UUID(int=400), agent_id="investor_1")
+        bad = AIMessage(content=str(INVEST.content).replace('"100.00"', '"1001.00"'))
+        router, _ = build_router({TASK_MODELS["persona_turn"]: [bad, WAIT]}, llm_mode="live")
+        pipeline = LLMPipeline(router)
+        memory = ScopedPersonaMemory(db, pipeline, ConstantEmbedder(), scope)
+        agent = AgentFactory(pipeline).create(profile(), memory)
+        state = action_context(0, scope)
+        before = state.model_dump_json()
+        result = await agent.turn(
+            TurnContext(
+                round_number=0,
+                question="Should we invest?",
+                action_risks={"invest": 0.1},
+                validation=state,
+            )
+        )
+        assert result.source == "repair" and isinstance(result.proposal, Wait)
+        [rejection] = result.rejections
+        assert rejection.payload["code"] == "unaffordable"
+        assert Event.model_validate_json(rejection.model_dump_json()) == rejection
+        assert state.model_dump_json() == before
+        roster = {item.agent_id: item.archetype for item in state.world.agent_profiles}
+        for _ in range(2):
+            async with db.session() as session:
+                await writer_over(session).write_round(
+                    run_id=scope.run_id,
+                    round_number=0,
+                    events=result.rejections,
+                    roster=roster,
+                )
+                await session.commit()
+        async with db.session() as session:
+            [stored] = await MemoryRepository(session, scope).open_memories()
+            assert stored.source_event_ids == (rejection.id,)
+            assert "Insufficient budget" in stored.text
+            other = MemoryScope(run_id=scope.run_id, agent_id="seller_1")
+            assert await MemoryRepository(session, other).count() == 0
     finally:
         await db.dispose()

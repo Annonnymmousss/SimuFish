@@ -841,9 +841,18 @@ runtime; durable scheduling remains Phase 10. Proposals do not apply world chang
 Validation: `make check` **1,296 passed, no skips**; strict mypy passes on the new runtime/adapter/protocol.
 
 ### 9.2 Action schemas
-- [ ] One Pydantic model per action, discriminated union per archetype; enums for targets
-- [ ] Validator chain: in-action-set → affordable (resources) → legal (world rules) → target exists
-- [ ] Rejections produce a `rejected_action` event with the reason (visible in the UI, great for demos)
+- [x] One Pydantic model per action, discriminated union per archetype; enums for targets
+- [x] Validator chain: in-action-set → affordable (resources) → legal (world rules) → target exists
+- [x] Rejections produce a `rejected_action` event with the reason (private reason-bearing payloads ready for the inspector; timeline rendering is Phase 13)
+
+**9.2 evidence:** 30 models and eight tagged archetype unions; ordered admission
+with trusted cost terms and code legal-checker assessments (unresolved rules reject).
+Every failed structured attempt returns a private `rejected_action` event, retained
+through repairs. Real Postgres proves replay deduplication and actor-only memory
+visibility. The final live Groq payload and offline replay pass. `make check`:
+**1,366 passed, no skips** (70 added tests), including a 1,000-case affordability
+property check. Strict mypy passes on changed runtime/contract/domain modules.
+Admission neither spends resources nor applies actions; those remain 9.3.
 
 ### 9.3 Referee / rule engine
 - [ ] Code-first resolution for every `enforced_by: code` rule (budgets, capacity, legal thresholds, diffusion caps)

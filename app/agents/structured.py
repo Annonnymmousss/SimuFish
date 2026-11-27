@@ -218,6 +218,8 @@ async def run_structured[T: BaseModel](
     seed: int | None = None,
     max_output_tokens: int | None = None,
     prompts: PromptRegistry | None = None,
+    contract: str | None = None,
+    on_rejection: Callable[[str, Sequence[str], int], None] | None = None,
 ) -> StructuredResult[T]:
     """Ask for `output`, repairing up to `max_repairs` times, then degrade or raise.
 
@@ -229,7 +231,7 @@ async def run_structured[T: BaseModel](
     seed; `Sampling.for_spec` drops it for any that stops.
     """
     prompts = prompts or PromptRegistry()
-    contract = output_contract(output)
+    contract = contract if contract is not None else output_contract(output)
     instruction = prompts.render("system.json_only", contract=contract)
 
     history: list[ChatMessage] = [
@@ -262,6 +264,8 @@ async def run_structured[T: BaseModel](
                 response=response,
             )
 
+        if on_rejection is not None:
+            on_rejection(response.text, problems, attempt)
         violations.extend(problems)
         _log.info(
             "agent.structured_rejected",

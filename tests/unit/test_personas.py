@@ -9,8 +9,9 @@ from uuid import UUID, uuid4
 import pytest
 from app.agents.middleware import LLMPipeline
 from app.agents.personas import AgentFactory, Mechanisms, RouterPolicy, TurnContext
+from app.domain.actions import ActionContext, ActionTerms
 from app.domain.memory import CoreMemory, Memory, MemoryScope
-from app.domain.world import AgentProfile
+from app.domain.world import AgentProfile, Entity, World
 from app.llm.cache import InMemoryCacheStore, ResponseCache
 from app.llm.errors import CacheMissError
 from app.llm.registry import TASK_MODELS
@@ -38,7 +39,8 @@ MEMORY = Memory(
 )
 TAG = pack([MEMORY]).items[0].tag
 INVEST = AIMessage(
-    content=f'{{"action":"invest","reason":"Contract growth","citations":["{TAG}"]' + "}"
+    content=f'{{"action":"invest","reason":"Contract growth","citations":["{TAG}"],'
+    '"target":{"kind":"entity","id":"Beta Payroll"},"amount":"100.00"}'
 )
 WAIT = AIMessage(content='{"action":"wait","reason":"Need more evidence"}')
 
@@ -52,6 +54,40 @@ def profile(**traits: float) -> AgentProfile:
         traits=traits,
         action_set=("wait", "invest"),
         trust={"seller_1": 1.0},
+    )
+
+
+def action_context(round_number: int = 0, scope: MemoryScope = SCOPE) -> ActionContext:
+    return ActionContext(
+        scope=scope,
+        round_number=round_number,
+        world=World(
+            id=UUID(int=2),
+            scenario_id=UUID(int=3),
+            version=1,
+            entities=(
+                Entity(
+                    name="Beta Payroll",
+                    type="company",
+                    summary="Payroll vendor",
+                    confidence=1,
+                    evidence="Beta Payroll",
+                ),
+            ),
+            agent_profiles=(
+                profile(),
+                AgentProfile(
+                    agent_id="seller_1",
+                    name="Seller",
+                    archetype="startup",
+                    goals=("Grow sustainably",),
+                    action_set=("wait",),
+                ),
+            ),
+            approved_by_human=True,
+        ),
+        resources={"budget": "1000.00", "attention": "10.00", "headcount": "5.00"},
+        terms={"invest": ActionTerms()},
     )
 
 
@@ -106,6 +142,7 @@ def context(round_number: int = 0, risk: float = 0.1) -> TurnContext:
         round_number=round_number,
         question="Should we invest in Beta Payroll?",
         action_risks={"invest": risk},
+        validation=action_context(round_number),
     )
 
 
@@ -148,7 +185,10 @@ async def test_low_credibility_is_not_revised_or_citable() -> None:
 
 
 async def test_repair_known_citations_and_hard_output_cap() -> None:
-    bad = AIMessage(content='{"action":"invest","reason":"Trust me","citations":["fake"]}')
+    bad = AIMessage(
+        content='{"action":"invest","reason":"Trust me","citations":["fake"],'
+        '"target":{"kind":"entity","id":"Beta Payroll"},"amount":"100.00"}'
+    )
     creator, models = factory(bad, INVEST)
     agent = creator.create(profile(verbosity=0, temperature=1), MemoryHandle())
     result = await agent.turn(context())
@@ -237,7 +277,9 @@ async def test_missing_risk_is_excluded_and_profile_snapshot_is_owned() -> None:
     agent = creator.create(original, MemoryHandle(), policy=RouterPolicy(max_repairs=0))
     original.traits["risk_tolerance"] = 0.0  # type: ignore[index]
     assert agent.mechanisms.risk_tolerance == 0.8
-    result = await agent.turn(TurnContext(round_number=0, question="Invest?"))
+    result = await agent.turn(
+        TurnContext(round_number=0, question="Invest?", validation=action_context())
+    )
     assert result.proposal.action == "wait"
 
 
@@ -253,7 +295,9 @@ async def test_replay_miss_is_never_disguised_as_safe_success() -> None:
 @pytest.mark.parametrize("risks", [{"invest": -0.1}, {"invest": 1.1}, {"invest": float("nan")}])
 def test_invalid_risk_inputs_fail_closed(risks) -> None:
     with pytest.raises(ValidationError):
-        TurnContext(round_number=0, question="Invest?", action_risks=risks)
+        TurnContext(
+            round_number=0, question="Invest?", action_risks=risks, validation=action_context()
+        )
 
 
 async def test_sampling_seed_is_repeatable_and_round_scoped() -> None:
