@@ -1,14 +1,14 @@
 {
   "all_recorded_experiments": {
     "gemini-3.5-flash-lite": {
-      "notional_usd": 0.008894899999999999,
-      "responses": 4,
-      "tokens": 12365
+      "notional_usd": 0.05728569999999999,
+      "responses": 64,
+      "tokens": 108005
     },
     "openai/gpt-oss-20b": {
-      "notional_usd": 0.025784850000000005,
-      "responses": 80,
-      "tokens": 172903
+      "notional_usd": 0.051179399999999965,
+      "responses": 165,
+      "tokens": 351387
     }
   },
   "cost_note": "Unique cached successful responses, including exploratory/discarded prompts and repairs. Notional registry pricing, not an invoice. Uncached failures/diagnostic requests are not included. Replay has zero billable usage.",

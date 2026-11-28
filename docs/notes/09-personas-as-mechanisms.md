@@ -1,7 +1,8 @@
 # 09 — Personas as mechanisms
 
 9.0 learning was marked complete on the user's instruction on 27 November 2026.
-This note covers **9.1–9.4**; population action evals remain 9.5.
+This note covers **9.1–9.5**, including the completed population pilot.
+Phase 9 remains partial for its statistical-distinctiveness and five-round exits.
 A persona proposes; the code referee applies accepted actions.
 
 `AgentFactory.create(profile, scoped_memory, action_set=..., policy=...)` snapshots
@@ -271,94 +272,116 @@ compilation passes; the normal Turbopack production build is environment-blocked
 by worker port binding, so it is not claimed as verified. Generation adds no
 provider calls and needs no migration. No commit was created.
 
-## 9.5 progress — evaluation infrastructure and a packing defect
+## 9.5 — population pilot, measured limits and remaining exits
 
-9.5 remains **in progress**. The population experiment has processed 35/100 main cases (34 model/repair
-responses and one unusable completion);
-there is no completed population adherence score, reflection-effect measurement,
-clustering result or five-round trait smoke. Run `make eval-personas` for strict
-replay, or explicitly use `make eval-personas ARGS='--mode cache_first'` to resume
-recording after provider quota recovers. Individual stages accept `--stage`;
-`--stage calibration` evaluates only the judge's constructed controls.
+The 28 November pilot completes the four 9.5 measurement tasks. **Phase 9 is still
+partial.** The statistical exit is not met, and the five-round trait smoke is
+unverified because Groq exhausted its daily quota after the low-risk arm's fourth
+valid round. Provider-error waits are not behavioral observations. The canonical
+scorecard is `docs/results/persona-population.md`, with full inputs, outputs and
+statistics in the adjacent JSON (`status: partial_report`).
 
-The fixed pilot uses ten seeded profiles across eight archetypes, five matched
-market cases, budget 120 and two synthetic trusted source actors per persona.
-The main comparison changes source-aware packing only; the persona prompt, facts,
-traits and seed stay fixed. A separate five-case influencer ablation compares the
-optional decision-framing prompt, with identical source-aware packing in both arms.
-The default persona prompt is unchanged. Framing makes the cost of deferring and
-the rating scale explicit, while retaining justified waits and negative decisions.
-It has not yet been evaluated; scarce resources and expiring opportunities are
-held fixed rather than presented as separately identified interventions.
+| Measurement | Text-only baseline | Source-aware packing |
+|---|---:|---:|
+| Main cases | 50 | 50 |
+| Valid model/repair responses | 49 | 47 |
+| Packed-source shortfalls | 20 | 0 |
+| Waits among valid responses | 23/49 (46.94%) | 2/47 (4.26%) |
+| Adherence mean, all returned actions | 4.74 | 4.86 |
+| Adherence mean, valid responses only | 4.776 | 4.915 |
+| Native-action clustering ARI | −0.056 | 0.366 |
+| Shared-intent clustering ARI | −0.056 | 0.477 |
 
-The pilot exposed a code defect before a prompt-level bias could be measured:
-packing deduplicated normalized text even when it came from two different trusted
-actors. Skeptical personas require two credible sources; their own packing step
-removed the corroboration they needed. Persona consumers now preserve equal text
-with different known actor provenance. Repeated copies from one/unknown actor and
-identical nonempty source-event sets still collapse. Source labels count toward
-the same hard context budget, and memories remain whole. Other consumers retain
-the original text-only default. Declared provenance is not proof that real-world
-sources are independent; the experiment supplies that provenance explicitly.
+The ten profiles cover eight archetypes and five fixed market cases. Both main
+arms hold persona, facts, costs, risks, initial core and seed fixed. Retrieval is
+controlled; this is not a running population simulation or the Phase 10 scheduler.
+Synthetic source actors are explicitly trusted, rather than inferred from roles.
 
-One recorded, strictly replayed corroboration probe gives this before/after:
+**What broke first.** Text deduplication discarded identical reports from different
+trusted actors. Personas requiring two sources then saw only one and waited.
+Persona packing now retains distinct known actors, while collapsing same/unknown
+actors and identical nonempty source-event sets. Escaped labels count inside the
+900-token budget and memories remain whole. Other consumers retain text-only
+packing. Declared provenance is not proof of real-world independence.
 
-| Same influencer and verified growth case | Text-only packing | Source-aware packing |
-|---|---|---|
-| Credible packed actors / required | 1 / 2 | 2 / 2 |
-| Action | wait | review, rating 5/5 |
-| Resolved citations on the review | — | 2 |
+The recorded corroboration probe changes the same skeptical influencer from a
+one-source wait into a two-citation, 5/5 review. Across the pilot, the source
+shortfall disappears and waits fall. **This is a packing correction, not a
+finding that the underlying LLM is intrinsically conservative.** Among cases
+already meeting source/risk eligibility, favorable deferrals are 0/7 versus 0/15.
+Review ratings in the corrected arm are 5 and 4 on positive cases and 3 on mixed
+evidence. Serious failure produces criticism rather than a review. Missing reviews
+are not imputed, and no uniform rating or action spread is assumed.
 
-This is a mechanism regression, **not** a population mitigation estimate.
-The artifact is `docs/results/persona-packing-probe.json`. Trust cutoffs and code
-admission still apply; retaining an untrusted second source does not satisfy the
-two-source requirement.
+The optional framing prompt compares scarce resources, cost of delay and the full
+rating scale while retaining legitimate waits. It has four usable neutral/framed
+pairs: zero action-type changes, with a recovery review changing rating 4 to 5.
+The fifth neutral completion failed; its safe wait cannot be called a framing
+improvement. Framing remains disabled by default. Scarcity/stakes are held fixed
+in the main arms; this study does not isolate each prompt intervention separately.
 
-The current Gemini judge prompt passes ten constructed positive/negative controls
-in both presentation orders: accuracy 20/20 and order consistency 10/10. Controls
-include a prompt-injection attempt and all carry the same admitted status, so the
-judge cannot obtain its labels from a validation flag. This is a constructed
-calibration, not independent human agreement or a population adherence result.
-The declared different-family policy remains Groq-hosted `openai/gpt-oss-20b` for
-persona turns and Google `gemini-3.5-flash-lite` for reflection/judging.
+**Judge.** Groq-hosted `openai/gpt-oss-20b` generates persona decisions; Google's
+`gemini-3.5-flash-lite` judges and reflects. The current rubric correctly scores
+ten constructed positive/negative controls in both orders (20/20, order
+consistency 10/10), including an injection attempt. All controls share admitted
+status, preventing label leakage through validation flags. The 4.86 mean clears
+the 4.0 target; this calibration is not independent human agreement. Four unusable
+main completions remain explicit first-attempt outcomes, separate from actual
+response-cache hits. Behavioral distributions exclude those failures.
 
-The larger run stopped at Groq's **tokens-per-day** allowance. A one-attempt
-provider diagnosis reported limit 200,000, used 199,032 and requested 1,489 tokens.
-It was not a requests-per-minute problem. Explicit daily quota errors now map to
-`DailyQuotaExhaustedError`, avoiding pointless same-model retries. The benchmark
-stops on transport/quota/circuit failures and records their history separately;
-it never fills the remaining population with safe waits and calls that behavior.
-One first-attempt empty completion remains an immutable outcome-only record,
-distinct from a cacheable model response. Source-aware successful responses and
-previous valid baseline responses replay without keys or a provider client.
+**Core effects.** Actual reflection synthesis and grounded planning edit seven
+cores and keep three. Ten matched before/after pairs produce one action-type
+change (incumbent price change → feature launch), also one structured payload
+change. Another-seed unchanged-core control has no type changes and one payload
+change. Pooled shared-intent distance is zero, exact p=1. No general causal effect
+of core edits is established. Amounts, ratings and targets count as payload;
+prose/citation changes and decimal formatting do not.
 
-The JSON manifest freezes profiles, cases, models, prompts and packing version.
-Reflection plans checkpoint before dependent persona calls, and core comparisons
-include an unchanged-core repeat at another seed. Those comparisons use controlled
-retrieval and bounded in-memory core blocks; they do not claim new SQL persistence
-or Phase 10 scheduler coverage. The existing scoped-tool/SQL tests still exercise
-actual persisted core edits.
+All ten plans also run through the actual scoped Postgres core-memory tools:
+persisted blocks match the planned blocks and retries do not append twice or
+create duplicate audit entries. That check exposed a whitespace mismatch; automatic
+edits now trim outer whitespace before invoking the existing tools. The controlled
+memory benchmark still does not claim new SQL retrieval or scheduler coverage.
 
-The analysis code reports model responses separately from fallbacks, counts actual
-packed source shortfalls, and excludes provider failures from action distributions.
-It reports native-action and shared-intent clustering because different roles
-have different permitted actions. Matched permutation tests hold scenario fixed,
-use exact small-design enumeration, and apply Holm correction to the 45 persona
-pairs. A significant omnibus result would not establish all 45 pairwise differences.
-**Five cases cannot meet that pairwise exit criterion:** even complete separation
-has minimum two-sided exact p = 2/32 = .0625 before correction. This pilot must be
-expanded into a sufficiently powered confirmatory design before that roadmap exit
-can be ticked. No statistical threshold has been relaxed to fit observed results.
+**Statistical limit.** Clustering improves but does not perfectly recover the eight
+archetypes. Native actions are confounded by role-specific permitted actions;
+shared intents reduce, but do not eliminate, that constraint. The source-aware
+shared-intent omnibus has p=.023 on complete scenarios, but **0/45 matched persona
+pairs survive Holm correction**. An omnibus difference is not all-pairs separation.
+Five paired cases have minimum two-sided exact p=2/32=.0625 even under complete
+separation, before correction. A larger confirmatory design is needed. Neither
+alpha nor the roadmap exit was relaxed to fit observed results.
 
-The saved discovery and outage JSON files are explicitly invalidated experimental
-attempts, retained for audit. Across all successful cached requests in this new
-fixture namespace, including discarded exploratory prompts and repairs, there are
-80 Groq responses / 172,903 tokens ($0.02578485 notional) and four Gemini responses /
-12,365 tokens ($0.00889490 notional). These totals exclude uncached failures and
-standalone diagnostics; they are registry-price estimates, not a billing invoice.
-Replaying the recordings adds zero billable usage.
+**Operational limit and resume.** The first day stopped at 35/100 cases. The next
+day completed the main cohort, framing and core comparisons, then exhausted Groq's
+daily token allowance during the trait smoke. Earlier code could fill an unanswered
+cohort with circuit-breaker waits; the harness now stops on transport/quota errors,
+and the smoke refuses provider fallbacks before applying them. Strict report
+creation still requires both five-round arms. The explicitly selected
+`--stage report_partial` publishes the completed measurements with an unverified
+smoke and cannot tick that exit.
 
-9.5 progress gate: `make check` **1,501 passed, no skips**. Strict mypy also
-passes on the changed runtime, provider adapter, runner and evaluation helpers.
-This verifies the implementation and available recordings; it does not complete
-the unfinished live population experiment.
+```bash
+make eval-personas ARGS='--mode cache_first --stage smoke'
+make eval-personas ARGS='--stage report'
+```
+
+Both commands reuse recorded responses. Missing calls in the first command spend
+provider quota; the second is offline. `make eval` replays available observations,
+control assessments and the saved scorecard without credentials or provider clients.
+The main manifest freezes profiles, cases, models, prompts and packing version;
+reflection plans checkpoint before dependent persona calls.
+
+Successful recordings across the whole new namespace, including discarded pilots,
+repairs, planning and smoke attempts, total **165 Groq responses / 351,387 tokens**
+($0.0511794 notional) and **64 Gemini responses / 108,005 tokens** ($0.0572857).
+These registry-price estimates exclude uncached failure/diagnostic usage and are
+not an invoice. Replay adds zero billable usage. Separate core-planning and
+partial/final adherence JSON artifacts retain actual generation ledgers, since
+later main-stage replay costs are zero. Discovery and outage snapshots remain
+explicitly invalidated historical attempts, not population results.
+
+9.5 measurement gate: **`make check`: 1,512 passed, no skips**; strict typing
+also passes on the changed planner, runner and evaluation helpers. The database
+is stopped after verification. This gate does not complete the two remaining
+phase-exit criteria.
