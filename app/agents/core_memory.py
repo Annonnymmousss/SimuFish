@@ -79,7 +79,7 @@ async def update_core(
     return await belt.invoke(
         f"core_memory_{edit.operation}",
         {
-            "addition" if edit.operation == "append" else "block": edit.content,
+            "addition" if edit.operation == "append" else "block": edit.content.strip(),
             "reason": reason,
         },
     )

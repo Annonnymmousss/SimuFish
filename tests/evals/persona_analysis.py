@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from decimal import Decimal
 from itertools import combinations
 from statistics import mean
 from typing import Any
@@ -22,7 +23,49 @@ from tests.evals.persona_benchmark import CASES, INTENTS, profiles
 VALID = {"model", "repair"}
 
 
-def analyze(report: dict[str, Any]) -> dict[str, Any]:
+def decision_payload(action: dict[str, Any]) -> dict[str, Any]:
+    """Compare amounts/ratings/targets without treating prose rewrites as effects."""
+    payload = {
+        key: value for key, value in action.items() if key not in {"reason", "content", "citations"}
+    }
+    for key in ("amount", "new_price", "spend"):
+        if key in payload:
+            payload[key] = Decimal(str(payload[key]))
+    return payload
+
+
+def analyze_smoke(smoke: list[dict[str, Any]]) -> dict[str, Any]:
+    if len(smoke) != 2:
+        raise ValueError("smoke stage incomplete")
+    if any(r["source"] == "provider_error" for arm in smoke for r in arm["rounds"]):
+        raise ValueError("provider outages cannot verify a behavioral smoke")
+    if [s["risk_tolerance"] for s in smoke] != [0.05, 0.95]:
+        raise ValueError("trait smoke requires the declared risk-tolerance arms")
+    smoke_profiles = []
+    for arm in smoke:
+        profile = {**arm["profile"], "traits": dict(arm["profile"]["traits"])}
+        if profile["traits"].pop("risk_tolerance") != arm["risk_tolerance"]:
+            raise ValueError("trait smoke profile does not match its declared arm")
+        if profile["traits"]["patience"] != 0:
+            raise ValueError("trait smoke must keep patience fixed at zero")
+        smoke_profiles.append(profile)
+    if smoke_profiles[0] != smoke_profiles[1]:
+        raise ValueError("trait smoke changed more than risk tolerance")
+    if any(len(arm["rounds"]) != 5 for arm in smoke):
+        raise ValueError("smoke must resolve five rounds per arm")
+    investments = [
+        sum(r["action"]["action"] == "invest" and r["accepted"] for r in arm["rounds"])
+        for arm in smoke
+    ]
+    smoke_pass = (
+        investments[0] != investments[1]
+        and smoke[0]["balances"] != smoke[1]["balances"]
+        and all(r["accepted"] and r["source"] in VALID for arm in smoke for r in arm["rounds"])
+    )
+    return {"investments": investments, "passed": smoke_pass, "verified": True}
+
+
+def analyze(report: dict[str, Any], *, allow_pending_smoke: bool = False) -> dict[str, Any]:
     stages = report["stages"]
     samples = stages["decisions"]
     expected = {
@@ -36,7 +79,9 @@ def analyze(report: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("population report needs exactly the declared 100 paired samples")
     if any(not s["admitted"] for s in samples):
         raise ValueError("unadmitted final action in scorecard")
-    if len(stages["reflection"]) != 10 or len(stages["smoke"]) != 2:
+    if len(stages["reflection"]) != 10 or (
+        len(stages.get("smoke", [])) != 2 and not (allow_pending_smoke and not stages.get("smoke"))
+    ):
         raise ValueError("reflection or smoke stage incomplete")
     judge = stages["judge"]
     if judge["prompt_version"] != PromptRegistry().get("judge.persona_adherence").version:
@@ -49,6 +94,12 @@ def analyze(report: dict[str, Any]) -> dict[str, Any]:
     ):
         raise ValueError("calibrated judge must grade every sample")
     rows = dict(zip(keys, samples, strict=True))
+    for p in profiles():
+        for c in CASES:
+            before = rows[p.agent_id, c.id, "baseline"]
+            after = rows[p.agent_id, c.id, "source_aware"]
+            if any(before[k] != after[k] for k in ("profile", "facts", "risk", "core")):
+                raise ValueError("packing comparison changed persona, facts, risk or core")
     arms: dict[str, dict[str, Any]] = {}
     diagnostics: dict[str, dict[str, Any]] = {}
     labels = sorted({s["action"]["action"] for s in samples})
@@ -182,8 +233,14 @@ def analyze(report: dict[str, Any]) -> dict[str, Any]:
         is_comparable = before["source"] in VALID and after["source"] in VALID
         if (
             before["core"] != item["before"]
+            or after["core"] != item["after"]
+            or repeat["core"] != item["before"]
             or before["facts"] != after["facts"]
             or before["profile"] != after["profile"]
+            or before["facts"] != repeat["facts"]
+            or before["profile"] != repeat["profile"]
+            or before["risk"] != after["risk"]
+            or before["risk"] != repeat["risk"]
         ):
             raise ValueError("core comparison changed current evidence or persona")
         reflection.append(
@@ -195,10 +252,14 @@ def analyze(report: dict[str, Any]) -> dict[str, Any]:
                 "after": after["action"]["action"],
                 "changed_action": is_comparable
                 and before["action"]["action"] != after["action"]["action"],
+                "changed_payload": is_comparable
+                and decision_payload(before["action"]) != decision_payload(after["action"]),
                 "before_intent": before["intent"],
                 "after_intent": after["intent"],
                 "repeat_comparable": before["source"] in VALID and repeat["source"] in VALID,
                 "repeat_changed_action": before["action"]["action"] != repeat["action"]["action"],
+                "repeat_changed_payload": decision_payload(before["action"])
+                != decision_payload(repeat["action"]),
                 "repeat_action": repeat["action"]["action"],
             }
         )
@@ -212,17 +273,9 @@ def analyze(report: dict[str, Any]) -> dict[str, Any]:
         if comparable
         else None
     )
-    smoke = stages["smoke"]
-    if any(len(arm["rounds"]) != 5 for arm in smoke):
-        raise ValueError("smoke must resolve five rounds per arm")
-    investments = [
-        sum(r["action"]["action"] == "invest" and r["accepted"] for r in arm["rounds"])
-        for arm in smoke
-    ]
-    smoke_pass = (
-        investments[0] != investments[1]
-        and smoke[0]["balances"] != smoke[1]["balances"]
-        and all(r["accepted"] and r["source"] in VALID for arm in smoke for r in arm["rounds"])
+    smoke = stages.get("smoke", [])
+    smoke_result = (
+        analyze_smoke(smoke) if smoke else {"investments": None, "passed": False, "verified": False}
     )
     framing = []
     for item in stages["framing"]:
@@ -237,8 +290,10 @@ def analyze(report: dict[str, Any]) -> dict[str, Any]:
             {
                 "case": item["case"],
                 "neutral": neutral["action"],
+                "neutral_source": neutral["source"],
                 "framed": item["action"],
                 "source": item["source"],
+                "comparable": neutral["source"] in VALID and item["source"] in VALID,
             }
         )
     return {
@@ -250,13 +305,17 @@ def analyze(report: dict[str, Any]) -> dict[str, Any]:
             "changed_cores": sum(r["core_changed"] for r in reflection),
             "comparable": len(comparable),
             "changed_actions": sum(r["changed_action"] for r in reflection),
+            "changed_payloads": sum(r["changed_payload"] for r in comparable),
             "repeat_comparable": sum(r["repeat_comparable"] for r in reflection),
             "repeat_changes": sum(
                 r["repeat_changed_action"] for r in reflection if r["repeat_comparable"]
             ),
+            "repeat_payload_changes": sum(
+                r["repeat_changed_payload"] for r in reflection if r["repeat_comparable"]
+            ),
             "intent_test": core_stats,
         },
-        "smoke": {"investments": investments, "passed": smoke_pass},
+        "smoke": smoke_result,
         "judge_validated": calibrated,
         "target_adherence": 4.0,
         "adherence_target_met": calibrated and arms["source_aware"]["adherence_mean_all"] >= 4,
@@ -299,6 +358,12 @@ def render(report: dict[str, Any]) -> str:
     a = report["analysis"]
     lines = [
         "# Persona behavior benchmark",
+        "",
+        (
+            "Status: measurements complete."
+            if a["smoke"]["verified"]
+            else "Status: partial report; five-round trait smoke is unverified."
+        ),
         "",
         f"Manifest: `{report['manifest']['sha256']}`. "
         "Ten personas, eight archetypes, five paired scenarios.",
@@ -362,10 +427,11 @@ def render(report: dict[str, Any]) -> str:
         "only the forced-choice/stake/full-scale prompt differs. This five-case comparison is "
         "descriptive. Framing remains opt-in; it does not bypass evidence or risk guards.",
         "",
-        "| case | neutral action | framed action | framed source |",
-        "|---|---|---|---|",
+        "| case | neutral action | neutral source | framed action | framed source | comparable |",
+        "|---|---|---|---|---|---|",
         *[
-            f"| {r['case']} | {r['neutral']['action']} | {r['framed']['action']} | {r['source']} |"
+            f"| {r['case']} | {r['neutral']['action']} | {r['neutral_source']} | "
+            f"{r['framed']['action']} | {r['source']} | {r['comparable']} |"
             for r in a["framing_ablation"]
         ],
         "",
@@ -406,6 +472,7 @@ def render(report: dict[str, Any]) -> str:
         f"Core changed for {a['reflection']['changed_cores']}/10 personas. "
         f"Comparable pairs: {a['reflection']['comparable']}; "
         f"changed actions: {a['reflection']['changed_actions']}. "
+        f"Structured payload changes: {a['reflection']['changed_payloads']}. "
         f"Pooled intent comparison: {a['reflection']['intent_test']}.",
         "",
         "| persona | core edited | comparable | action before | action after |",
@@ -428,13 +495,23 @@ def render(report: dict[str, Any]) -> str:
         f"Unchanged-core seed-92 control: {a['reflection']['repeat_changes']} action changes "
         f"among {a['reflection']['repeat_comparable']} comparable repeats. A single "
         "core-edit difference is not automatically a causal effect beyond model variation.",
+        f"Structured payload changes in that control: {a['reflection']['repeat_payload_changes']}. "
+        "Payload comparisons include action type, target, amounts and ratings; prose and "
+        "citation changes are excluded.",
         "",
         "## Five-round trait intervention",
         "",
-        f"Risk tolerance .05 versus .95: accepted investments {a['smoke']['investments']}; "
-        f"resolved-action/balance change gate: {a['smoke']['passed']}. "
-        "Only risk tolerance differs between arms; patience is fixed at zero in both "
-        "so every round is due. Actual code resolution debits and transfers funds.",
+        (
+            f"Risk tolerance .05 versus .95: accepted investments {a['smoke']['investments']}; "
+            f"resolved-action/balance change gate: {a['smoke']['passed']}. "
+            "Only risk tolerance differs; patience is zero in both arms. Actual code "
+            "resolution debits and transfers funds."
+            if a["smoke"]["verified"]
+            else "Unverified: no complete smoke recording is available. Provider-error "
+            "waits are not behavioral observations. Resume with `make eval-personas "
+            "ARGS='--mode cache_first --stage smoke'`, then regenerate the full report "
+            "with `make eval-personas ARGS='--stage report'`."
+        ),
         "",
         "## Judge and operational cost",
         "",

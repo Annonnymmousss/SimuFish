@@ -351,6 +351,8 @@ async def reflected_core(pipeline: LLMPipeline, profile: AgentProfile) -> dict[s
             )
         )
         edit = await propose_core_edit(pipeline, core=memory.block, reflections=stored)
+    if stored and edit is None:
+        raise RuntimeError("Core-edit planner unavailable; intervention is incomplete")
     block = memory.block.block
     if edit and edit.operation != "keep":
         block = (block + " " + edit.content.strip()) if edit.operation == "append" else edit.content
@@ -419,6 +421,11 @@ async def trait_smoke(pipeline: LLMPipeline) -> list[dict[str, Any]]:
                     validation=action_context(config, state, profile.agent_id, number),
                 )
             )
+            if turn.source == "provider_error":
+                raise RuntimeError(
+                    f"Trait smoke provider unavailable ({turn.provider_failure}); "
+                    "no behavioral observation exists"
+                )
             resolved = resolve_round(
                 config,
                 state,
@@ -444,6 +451,7 @@ async def trait_smoke(pipeline: LLMPipeline) -> list[dict[str, Any]]:
         result.append(
             {
                 "risk_tolerance": tolerance,
+                "profile": profile.model_dump(mode="json"),
                 "rounds": rounds,
                 "balances": {
                     agent: {key: str(value) for key, value in values.items()}

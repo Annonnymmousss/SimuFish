@@ -37,7 +37,9 @@ class BenchmarkLimiter(RateLimiter):
 def save(path: Path, report: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    # Keep recorded evaluation artifacts within the repository's 512 KiB limit.
+    # The companion Markdown report provides the readable presentation.
+    temporary.write_text(json.dumps(report, separators=(",", ":"), sort_keys=True) + "\n")
     temporary.replace(path)
 
 
@@ -145,6 +147,13 @@ async def run_stage(
                     f"framing {case.id}: {item['action']['action']} ({item['source']})", flush=True
                 )
                 await asyncio.to_thread(save, output, report)
+        elif stage == "core_plans":
+            planned = report.setdefault("core_plans", {})
+            for profile in roster:
+                if profile.agent_id not in planned:
+                    planned[profile.agent_id] = await reflected_core(pipeline, profile)
+                    await asyncio.to_thread(save, output, report)
+                print(f"core plan {len(planned)}/10 {profile.agent_id}", flush=True)
         elif stage == "reflection":
             report["stages"][stage] = []
             for profile in roster:
@@ -182,14 +191,20 @@ async def run_stage(
 
             samples = report["stages"]["decisions"] if stage == "judge" else []
             report["stages"][stage] = await evaluate_judge(pipeline, samples)
-        elif stage == "report":
+        elif stage in {"report", "report_partial"}:
             from tests.evals.persona_analysis import analyze, render
 
-            report["analysis"] = analyze(report)
+            report["analysis"] = analyze(report, allow_pending_smoke=stage == "report_partial")
             await asyncio.to_thread(output.with_suffix(".md").write_text, render(report))
         else:
             raise ValueError(f"unknown stage {stage}")
-        report["status"] = "complete" if stage == "report" else "stage_complete"
+        report["status"] = (
+            "complete"
+            if stage == "report"
+            else "partial_report"
+            if stage == "report_partial"
+            else "stage_complete"
+        )
     except BaseException as exc:
         report["status"] = "incomplete"
         report["error"] = {"stage": stage, "type": type(exc).__name__, "message": str(exc)}
@@ -210,7 +225,7 @@ async def run_stage(
             report.setdefault("recording_sessions", []).append({"stage": stage, **cost})
         # UUIDs in trace attribution need a stable JSON representation.
         await asyncio.to_thread(save, output, json.loads(json.dumps(report, default=str)))
-        if stage != "report" or report["status"] == "incomplete":
+        if stage not in {"report", "report_partial"} or report["status"] == "incomplete":
             observed = len(report["stages"].get("decisions", []))
             progress = (
                 f"Stopped at {stage}: {report['error']['type']}. "
@@ -241,10 +256,12 @@ def main() -> None:
             "decisions",
             "framing",
             "reflection",
+            "core_plans",
             "smoke",
             "calibration",
             "judge",
             "report",
+            "report_partial",
             "all",
         ),
         default="all",

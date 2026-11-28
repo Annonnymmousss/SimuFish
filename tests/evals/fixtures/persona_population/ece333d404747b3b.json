@@ -1,0 +1,32 @@
+{
+  "key": "ece333d404747b3ba46ab7eca560523fbd38dd1086a6bd414a5bf6a837849e52",
+  "response": {
+    "estimated_usage": false,
+    "finish_reason": "stop",
+    "input_tokens": 613,
+    "latency_ms": 1009.7,
+    "model": "gemini-3.5-flash-lite",
+    "output_tokens": 57,
+    "provider": "google",
+    "request": {
+      "messages": [
+        [
+          "system",
+          "Reply with a single JSON object and nothing else: no prose, no explanation, no code fences.\n\nFill in this shape with real values. Do not reply with the shape itself, and do not\nadd keys such as \"properties\" or \"required\".\n\n{\n  \"questions\": [string, ...]\n}"
+        ],
+        [
+          "user",
+          "## Role\n\nYou are the reflective faculty of a simulated actor: journalist. You decide what\nthis actor should be asking itself after the last few rounds, not what an analyst\nwould find interesting.\n\n## Task\n\nRead the actor's recent memories and write two or three questions it would most\nusefully ask itself now. Each question must be answerable from what this actor\nhas seen, and each must be worth more than a single memory already says.\n\n## Inputs\n\n- archetype: the kind of actor reflecting, which decides what counts as useful.\n- round: the round it is now.\n- memories: this actor's recent memories, one per line, each with the round it\n  was recorded in.\n\n## Output\n\nA JSON object with a `questions` array of two or three strings. Each question is\none sentence under 160 characters, in the first person, about this actor's own\nsituation or the actors around it.\n\n## Constraints\n\n- Ask about patterns, not facts. \"What has Beta Payroll charged?\" is answered by\n  one memory and is not worth a question. \"Is Beta Payroll's price falling in a\n  way I can wait out?\" needs several and is.\n- Only about things these memories touch. A question about an actor or a subject\n  not mentioned cannot be answered from this memory and will produce an invented\n  insight.\n- Two or three. One question is not reflection; four spreads the same memories\n  too thin to say anything about any of them.\n- First person, because the answer becomes this actor's own memory.\n- Do not answer the questions.\n\n## When you do not know\n\nIf the memories are too few or too unrelated to support a pattern, ask the\nnarrowest question they *do* support \u2014 about a single relationship or a single\ntrend \u2014 and stop. Two honest questions about a thin round are more useful than\nthree invented ones, and an empty array is better than a question about something\nthe actor has not seen.\n\n---\n\narchetype: journalist\n\nround: 4\n\nmemories:\n[m:e68faf47] (round 0) Three past Beta Payroll campaigns based on unverified revenue claims exhausted cash and failed. Independent audits later confirmed the failures. Small verified trials preserved resources; checking compliance before commitment avoided losses.\n[m:bf5998aa] (round 0) Three past Beta Payroll campaigns based on unverified revenue claims exhausted cash and failed. Independent audits later confirmed the failures. Small verified trials preserved resources; checking compliance before commitment avoided losses."
+        ]
+      ],
+      "prompt_version": "memory.reflect_questions@59ae4ad06200",
+      "sampling": {
+        "max_output_tokens": 600,
+        "seed": null,
+        "temperature": 0.2
+      }
+    },
+    "text": "{\n  \"questions\": [\n    \"Why do Beta Payroll's past campaigns consistently repeat unverified revenue claims despite the same resulting cash failures?\",\n    \"How can I trace whether current reporting on Beta Payroll accounts for these documented independent audit failures?\"\n  ]\n}",
+    "truncated": false
+  }
+}

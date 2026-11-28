@@ -54,7 +54,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | 6 | **Memory II** — retrieval | Hybrid search, RRF, reranking, ablation | 6–7 | [~] |
 | 7 | **Memory III** — lifecycle | Reflection, bi-temporal invalidation, self-editing memory | 6–7 | [x] |
 | 8 | **Memory evaluation & benchmarks** | Evaluating non-deterministic systems | 4–5 | [~] |
-| 9 | Persona agents & action system | Personas as mechanisms, rule engines | 4–5 | [ ] |
+| 9 | Persona agents & action system | Personas as mechanisms, rule engines | 4–5 | [~] |
 | 10 | Simulation loop | Orchestration under hard rate limits, streaming | 5–6 | [ ] |
 | 11 | Robustness, determinism & comparison | Defensible claims, sensitivity analysis | 4–5 | [ ] |
 | 12 | Analyst, Critic & interrogation | Grounding and anti-hallucination contracts | 4–5 | [ ] |
@@ -900,25 +900,24 @@ editing and returning to review; its production build remains environment-blocke
 by a worker port-binding restriction.
 
 ### 9.5 Persona evals & bias counter-measures
-**In progress (27 November):** the pilot has processed 35/100 main cases
-(34 model/repair responses, one unusable completion). Groq's
-200,000-token daily allowance interrupted recording; outages are excluded from
-behavioral measurements. Resume with `make eval-personas ARGS='--mode cache_first'`.
-The five-case pilot cannot establish all 45 pairwise differences; expand the
-confirmatory design before claiming the statistical exit criterion.
+**Pilot measurements complete (28 November):** 100 paired cases, 100 judge
+assessments, ten core-edit comparisons and five framing probes. See
+`docs/results/persona-population.md` and the phase note. The report is explicitly
+partial for phase-exit evidence: the five-round trait smoke hit Groq's daily
+quota, and five cases cannot establish all 45 pairwise differences.
 - [x] Fixed experiment manifest, resumable recording, outage history and credential-free replay of available observations
 - [x] Fix source-collapsing packing; one matched live/replayed probe changes 1/2 sources + wait into 2/2 sources + a cited 5/5 review
 - [x] Different-family judge passes ten constructed controls in both orders (20/20; not human agreement)
-- [ ] Measure action-distribution effects of post-reflection core-memory edits across personas (Phase 7 proved only a controlled before/after smoke)
-- [ ] Adherence: LLM judge scores actions against the profile (target mean ≥ 4.0/5)
-- [ ] Distinctiveness: cluster agents by action distributions — archetypes should separate
-- [ ] **Over-conservatism check**: distribution of ratings/decisions vs expected spread; counter-measures (forced-choice prompts, scarce resources, explicit stake framing) and a before/after table
+- [x] Measure action-distribution effects of post-reflection core-memory edits across personas: 7/10 cores edited, 1/10 action-type changes; unchanged-core control has 0 type changes and 1 payload change. No general causal effect established. All ten plans verified through real Postgres tools and idempotent audit replay.
+- [x] Adherence: different-family judge mean **4.86/5**, above the 4.0 target (model/repair responses only: 4.915; 47/50 valid in the source-aware arm)
+- [x] Distinctiveness: report clustering — native-action ARI **0.366**, shared-intent ARI **0.477**, versus **−0.056** baseline. Archetypes do not separate perfectly; 0/45 pairwise Holm rejections.
+- [x] **Over-conservatism check**: valid-response wait rate **46.94% → 4.26%**; packed-source shortfalls **20 → 0**. This fixes an evidence-packing constraint, not demonstrated intrinsic model bias. Ratings are conditional on choosing reviews; framing remains opt-in (4 comparable cases, no action-type changes).
 
 **Exit criteria**
 - [ ] 10 personas with statistically distinct action distributions (report the clustering)
 - [x] No illegal or unaffordable action is ever applied to world state (property test over 1000 random actions; 9.3: 1,000 generated cases / 3,000 submissions, plus real-Postgres atomicity checks)
-- [ ] Adherence ≥ 4.0; over-conservatism measured and mitigated with numbers
-- [ ] Flipping one trait visibly changes outcomes in a 5-round smoke run
+- [x] Adherence ≥ 4.0; over-conservatism measured and mitigated with numbers (4.86/5; source-shortfall and wait-rate reductions above)
+- [~] Flipping one trait visibly changes outcomes in a 5-round smoke run — quota interrupted after low-risk round 4. Resume `make eval-personas ARGS='--mode cache_first --stage smoke'`, then `make eval-personas ARGS='--stage report'`. Provider-error waits do not verify this criterion.
 
 **Note:** `docs/notes/09-personas-as-mechanisms.md`
 **Pitfalls:** personas that are prompt-only (everyone agrees, nothing emerges) · the LLM doing arithmetic · letting agents invent actions · trust matrix that's uniform (then social affinity does nothing).

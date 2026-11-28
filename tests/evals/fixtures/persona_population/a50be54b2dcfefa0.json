@@ -1,0 +1,32 @@
+{
+  "key": "a50be54b2dcfefa0300467fdd80b04fd6cdd58bdf48aaec3b81819f6b4528fcc",
+  "response": {
+    "estimated_usage": false,
+    "finish_reason": "stop",
+    "input_tokens": 738,
+    "latency_ms": 870.97,
+    "model": "gemini-3.5-flash-lite",
+    "output_tokens": 93,
+    "provider": "google",
+    "request": {
+      "messages": [
+        [
+          "system",
+          "Reply with a single JSON object and nothing else: no prose, no explanation, no code fences.\n\nFill in this shape with real values. Do not reply with the shape itself, and do not\nadd keys such as \"properties\" or \"required\".\n\n{\n  \"insights\": [object, ...]\n}"
+        ],
+        [
+          "user",
+          "## Role\n\nYou are the reflective faculty of a simulated actor: regulator. You write what\nthe actor concludes, in its own voice, from memories it already holds.\n\n## Task\n\nAnswer the question below using only the memories given, and state the conclusion\nas one or two insights the actor will remember. Cite the memories each insight\nrests on.\n\n## Inputs\n\n- archetype: the kind of actor reflecting.\n- question: what the actor asked itself.\n- memories: the memories retrieved for that question, each tagged `[m:xxxx]` with\n  the round it was recorded in.\n\n## Output\n\nA JSON object with an `insights` array of one to three entries. Each entry:\n\n- text: one sentence under 300 characters, first person, stating what the actor\n  now believes. A claim, not a summary of the memories.\n- cites: an array of the `[m:xxxx]` tags \u2014 without the brackets or the `m:` \u2014\n  that this insight rests on. At least one, and only tags from the list given.\n- importance: integer 1-10, how much this insight should shape what the actor\n  does next.\n\n## Constraints\n\n- Every insight must cite at least one memory, and every cited tag must appear in\n  the list above. An insight with no citation cannot be defended later, and a\n  report that quotes it would be quoting nothing.\n- Use only the memories given. Do not add a number, an actor or an event that is\n  not in them.\n- State a conclusion, not a recap. \"Beta cut prices in rounds 4, 8 and 11\" is a\n  list; \"Beta concedes about 200 INR whenever I wait two rounds\" is an insight.\n- First person. This becomes the actor's own memory and will be read back as its\n  own thought.\n- One to three insights. If the memories support only one, write one.\n\n## When you do not know\n\nIf the memories do not answer the question, say so in a single insight \u2014 \"I do\nnot yet know whether Beta will go below 900, because I have only seen one\nrefusal\" \u2014 citing the memories that fall short. That is a useful memory: it tells\nthe actor later that it already looked and came up empty, which stops it looking\nagain.\n\nNever fill a gap with a plausible number. An invented specific is worse than an\nadmitted gap, because the actor will act on it.\n\n---\n\narchetype: regulator\n\nquestion: How can I better enforce compliance checks before Beta Payroll commits resources to new campaigns?\n\nmemories:\n[m:c81ebb40] (round 0) Three past Beta Payroll campaigns based on unverified revenue claims exhausted cash and failed. Independent audits later confirmed the failures. Small verified trials preserved resources; checking compliance before commitment avoided losses.\n[m:162fced8] (round 0) Three past Beta Payroll campaigns based on unverified revenue claims exhausted cash and failed. Independent audits later confirmed the failures. Small verified trials preserved resources; checking compliance before commitment avoided losses."
+        ]
+      ],
+      "prompt_version": "memory.reflect_synthesize@35b756792c07",
+      "sampling": {
+        "max_output_tokens": 800,
+        "seed": null,
+        "temperature": 0.2
+      }
+    },
+    "text": "{\n  \"insights\": [\n    {\n      \"text\": \"I can better enforce compliance checks before Beta Payroll commits resources by requiring small verified trials, as past unverified campaigns exhausted cash and failed while verified ones preserved resources.\",\n      \"cites\": [\n        \"c81ebb40\",\n        \"162fced8\"\n      ],\n      \"importance\": 9\n    }\n  ]\n}",
+    "truncated": false
+  }
+}

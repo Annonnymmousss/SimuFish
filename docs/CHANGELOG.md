@@ -5,27 +5,31 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 9 — Persona agents & the action system
-- 9.5 **in progress**: adds a manifested ten-persona/five-case pilot, resumable
-  staged recording, strict replay, different-family adherence controls, matched
-  permutation/Holm diagnostics, native/shared-intent clustering and separate
-  framing, core-edit and trait-smoke probes. Behavioral targets remain unticked:
-  Groq's daily token allowance interrupted the main study at 35/100 processed cases
-  (34 model/repair responses, one unusable completion).
-  - Fixes a measured persona packing defect: identical reports from distinct
-    trusted actors no longer collapse into one source. A recorded matched probe
-    changes a skeptical influencer's wait into a two-citation review (5/5).
-    Same-source/shared-event copies still collapse; trust and budget guards remain.
-  - Stops evaluation on provider outages rather than interpreting circuit-breaker
-    waits as population behavior. First unusable completions have immutable
-    outcome records, separate from actual cached responses. Daily provider quotas
-    are classified without same-model retries. Reflection plans checkpoint before
-    dependent calls; the framing prompt remains opt-in.
-  - Validation: `make check` **1,501 passed, no skips**; strict typing also
-    passes on the changed runtime, provider adapter, runner and evaluation helpers.
-  - Current Gemini judge: 20/20 constructed-control assessments correct across
-    two orders, including injection resistance. This is not human calibration or
-    population adherence. Five matched cases cannot prove 45 corrected pairwise
-    differences; that exit requires a larger confirmatory study.
+- 9.5 completes the population pilot measurements: 100 paired cases, 100 Gemini
+  adherence assessments, ten core-edit comparisons and five framing probes.
+  Phase 9 remains partial: the five-round trait smoke exhausted Groq's daily
+  quota, and the five-case pilot cannot prove all 45 pairwise differences.
+  - Source-aware adherence is **4.86/5**; valid-response waits fall from
+    **46.94% to 4.26%** and packed-source shortfalls from **20 to zero**.
+    This repairs lost corroboration, not evidence of intrinsic model bias.
+    Native/shared-intent clustering ARI rises from −0.056 to 0.366/0.477;
+    no pairwise difference survives Holm correction. Thresholds remain unchanged.
+  - Seven cores change; one action type changes across ten matched comparisons.
+    The unchanged-core control has zero type changes and one payload change;
+    there is no established general causal effect. All ten recorded plans pass
+    real-Postgres persistence and exactly-once tool/audit replay. Automatic edits
+    trim incidental outer whitespace so planned and persisted blocks agree.
+  - Preserve the 20/20 constructed judge controls, immutable unusable completions
+    and distinct outage histories. Framing has four comparable cases and changes
+    no action types; the fifth neutral completion failed and cannot count as a
+    framing improvement. Framing remains opt-in.
+  - Add comparison-confound guards, amount/rating/target comparisons that ignore
+    prose and decimal formatting, and explicit partial-report support that cannot
+    verify an unrecorded smoke. Separate planning/judging ledgers retain the costs
+    of requests generated alongside quota-throttled persona turns.
+  - Gate: **`make check`: 1,512 passed, no skips**. Strict mypy also passes on
+    the changed planner, evaluation runner and measurement helpers. The smoke
+    remains unverified; this gate verifies code and recorded evidence, not that exit.
 - 9.4 generates a seeded, reviewable population before world approval: 16 profiles
   by default (8–64 configurable), all eight archetypes, declared uniform trait
   priors, safe action sets and explicit synthetic starting resources. A bounded

@@ -129,3 +129,17 @@ async def test_incomplete_replay_stops_and_saves_progress_without_scoring(
     assert report["error"]["type"] == "CacheMissError"
     assert report["costs"]["decisions"]["billable_tokens"] == 0
     assert "study incomplete" in output.with_suffix(".md").read_text()
+
+
+def test_saved_population_metrics_reproduce_without_promoting_pending_smoke() -> None:
+    from tests.evals.persona_analysis import analyze
+
+    report = json.loads(OUTPUT.read_text())
+    assert len(report["stages"]["decisions"]) == 100
+    assert len(report["stages"]["reflection"]) == 10
+    assert json.loads(json.dumps(analyze(report, allow_pending_smoke=True))) == report["analysis"]
+    assert report["analysis"]["adherence_target_met"]
+    if not report["analysis"]["smoke"]["verified"]:
+        assert report["status"] == "partial_report"
+        with pytest.raises(ValueError, match="incomplete"):
+            analyze(report)

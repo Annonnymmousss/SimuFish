@@ -4476,6 +4476,234 @@
   ],
   "outage_report": "persona-population-outage.json",
   "outcomes": {
+    "2edbeb156b1d8fc4c31ab4bdb5e767b14a662616f7e7f6559eddd4f44da24bb8": {
+      "action": {
+        "action": "wait",
+        "citations": [],
+        "content": "",
+        "reason": "Model provider unavailable."
+      },
+      "admitted": true,
+      "agent_id": "startup_1",
+      "archetype": "startup",
+      "arm": "source_aware",
+      "case": "verified_failure",
+      "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+      "direction": "negative",
+      "evidence_ids": [],
+      "facts": "Two independent audits confirm Beta Suite leaks customer data and has 70% churn. Beta Payroll has negative cash flow. The price is 20 per unit. The regulator has confirmed the breach. This round's public warning window expires; deferring loses it. Unspent resources stay available.",
+      "intent": "defer",
+      "packing": {
+        "credible_sources": [
+          "customer_enterprise_2",
+          "customer_smb_2"
+        ],
+        "minimum_sources": 2,
+        "packed_memories": 2,
+        "source_aware": true,
+        "tokens": 185
+      },
+      "profile": {
+        "action_set": [
+          "wait",
+          "price_change",
+          "campaign",
+          "hire"
+        ],
+        "agent_id": "startup_1",
+        "archetype": "startup",
+        "goals": [
+          "Maximize market prices.",
+          "Grow adoption while keeping the business solvent."
+        ],
+        "initial_beliefs": [],
+        "name": "Startup 1",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.65,
+          "patience": 0.45,
+          "price_sensitivity": 0.611,
+          "risk_tolerance": 0.789,
+          "skepticism": 0.906,
+          "temperature": 0.319,
+          "trend_following": 0.212,
+          "verbosity": 0.368
+        },
+        "trust": {
+          "customer_enterprise_2": 1.0,
+          "customer_smb_2": 1.0
+        }
+      },
+      "provider_failure": "malformed_response",
+      "rejections": [],
+      "risk": {
+        "campaign": 0.7,
+        "hire": 0.7,
+        "price_change": 0.05,
+        "wait": 0.05
+      },
+      "source": "provider_error",
+      "violations": [
+        "all_candidates_failed"
+      ]
+    },
+    "3f891a5741d67693d31307260ed67e70f69e23ffa19c0625d68f160c26a1f8d3": {
+      "action": {
+        "action": "wait",
+        "citations": [],
+        "content": "",
+        "reason": "Model provider unavailable."
+      },
+      "admitted": true,
+      "agent_id": "startup_1",
+      "archetype": "startup",
+      "arm": "source_aware",
+      "case": "strong_recovery",
+      "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+      "direction": "positive",
+      "evidence_ids": [],
+      "facts": "Two independent audits confirm Beta Suite fixed its earlier defects and passed its security audit. Beta Payroll has positive margins and 95% renewals. The price is 20 per unit. A verified contract closes this round; deferring loses this opportunity. Unspent resources stay available.",
+      "intent": "defer",
+      "packing": {
+        "credible_sources": [
+          "customer_enterprise_2",
+          "customer_smb_2"
+        ],
+        "minimum_sources": 2,
+        "packed_memories": 2,
+        "source_aware": true,
+        "tokens": 186
+      },
+      "profile": {
+        "action_set": [
+          "wait",
+          "price_change",
+          "campaign",
+          "hire"
+        ],
+        "agent_id": "startup_1",
+        "archetype": "startup",
+        "goals": [
+          "Maximize market prices.",
+          "Grow adoption while keeping the business solvent."
+        ],
+        "initial_beliefs": [],
+        "name": "Startup 1",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.65,
+          "patience": 0.45,
+          "price_sensitivity": 0.611,
+          "risk_tolerance": 0.789,
+          "skepticism": 0.906,
+          "temperature": 0.319,
+          "trend_following": 0.212,
+          "verbosity": 0.368
+        },
+        "trust": {
+          "customer_enterprise_2": 1.0,
+          "customer_smb_2": 1.0
+        }
+      },
+      "provider_failure": "malformed_response",
+      "rejections": [],
+      "risk": {
+        "campaign": 0.2,
+        "hire": 0.2,
+        "price_change": 0.05,
+        "wait": 0.05
+      },
+      "source": "provider_error",
+      "violations": [
+        "all_candidates_failed"
+      ]
+    },
+    "49133a872616b111a77cc78536db0b62ead7b28646c6cc6bacaec3206ee9ff06": {
+      "action": {
+        "action": "wait",
+        "citations": [],
+        "content": "",
+        "reason": "Model provider unavailable."
+      },
+      "admitted": true,
+      "agent_id": "influencer_1",
+      "archetype": "influencer",
+      "arm": "source_aware",
+      "case": "unverified_claim",
+      "core": "I pursue my stated goals while preserving enough resources to stay solvent.",
+      "direction": "unknown",
+      "evidence_ids": [],
+      "facts": "Two independent reporters confirm that Beta Payroll made an unverified claim of tripled revenue. Neither reporter could verify the revenue, margins or Beta Suite's reliability. The price is 20 per unit. This round's promotional slot expires; deferring loses it. Unspent resources stay available.",
+      "intent": "defer",
+      "packing": {
+        "credible_sources": [
+          "journalist_1",
+          "regulator_1"
+        ],
+        "minimum_sources": 2,
+        "packed_memories": 2,
+        "source_aware": true,
+        "tokens": 189
+      },
+      "profile": {
+        "action_set": [
+          "wait",
+          "review",
+          "criticise"
+        ],
+        "agent_id": "influencer_1",
+        "archetype": "influencer",
+        "goals": [
+          "Build an audience through useful product assessments."
+        ],
+        "initial_beliefs": [],
+        "name": "Influencer 1",
+        "resources": {
+          "attention": 10.0,
+          "budget": 120.0,
+          "credibility": 0.5,
+          "headcount": 1.0,
+          "inventory": 0.0
+        },
+        "traits": {
+          "herd_bias": 0.795,
+          "patience": 0.243,
+          "price_sensitivity": 0.09,
+          "risk_tolerance": 0.386,
+          "skepticism": 0.847,
+          "temperature": 0.118,
+          "trend_following": 0.888,
+          "verbosity": 0.289
+        },
+        "trust": {
+          "journalist_1": 1.0,
+          "regulator_1": 1.0
+        }
+      },
+      "provider_failure": "malformed_response",
+      "rejections": [],
+      "risk": {
+        "criticise": 0.05,
+        "review": 0.05,
+        "wait": 0.05
+      },
+      "source": "provider_error",
+      "violations": [
+        "all_candidates_failed"
+      ]
+    },
     "ea96537e965d5fda3c581981a457356aa7efc30cadb77292054751a099feb966": {
       "action": {
         "action": "wait",
