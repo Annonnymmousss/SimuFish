@@ -73,12 +73,15 @@ async def compact_span(
     last_round: int,
     lines: Sequence[str],
     prompts: PromptRegistry | None = None,
+    raise_on_error: bool = False,
 ) -> Summary | None:
     """Compress a span, or return `None` if it cannot be done faithfully.
 
     No fallback, deliberately. A degraded summary is an unfaithful record that
     later rounds treat as the record, and the honest alternative is to leave the
     originals uncompacted — which costs rows and loses nothing.
+    Perception sets `raise_on_error` so budget/replay failures can reach the run
+    controller instead of becoming an unavailable summary.
     """
     registry = prompts or PromptRegistry()
     try:
@@ -99,6 +102,8 @@ async def compact_span(
             prompts=registry,
         )
     except Exception as exc:
+        if raise_on_error:
+            raise
         _log.warning(
             "consolidation.summary_failed",
             rounds=f"{first_round}-{last_round}",

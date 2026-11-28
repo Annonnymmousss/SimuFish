@@ -5,6 +5,28 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 10 — Simulation loop
+- 10.2 adds audience-safe round-start perception from a run-scoped referee
+  snapshot. Public events, DMs and private observations use the existing audience
+  rule; the last-action round is inclusive because its outcomes were resolved
+  after that agent deliberated. Current/future-round events never enter the feed.
+  - Strip inspector payloads and DM recipient lists before constructing context.
+    Canonical ordering and visible-ID deduplication make replay stable; mismatched
+    run snapshots, unknown agents and inconsistent visible records fail explicitly.
+  - Cap the slice at 12 items by default. Keep recent events verbatim and roll all
+    older visible events through bounded summary batches, retaining a source
+    digest, count and round span. Filter before every compaction; no shared agent
+    summaries. Summary failure returns an explicit error without moving history.
+    Budget/replay errors propagate unchanged; existing memory compaction keeps its
+    prior default behavior. Semantic summaries remain lossy model outputs, with
+    source events retained in the append-only run snapshot.
+  - Property tests verify complete authorized coverage, boundaries and caps;
+    concurrent tests inspect compaction inputs for private-event leakage. A real
+    Postgres restart test checks committed DM visibility, snapshot immutability
+    and the full pipeline's run/agent ledger attribution using a scripted model.
+    No live provider calls or schema changes. Round-graph integration remains 10.3.
+  - Gate: **`make check`: 1,563 passed, no skips** (29 new tests). Strict
+    mypy also passes on the perception models, service and shared compactor. The
+    database was stopped after verification; no commit was created.
 - 10.0 learning is complete on the user's instruction; the phase note records
   activation-order tradeoffs, bounded fan-out and the shared event-log substrate.
 - 10.1 adds a pure scheduler with a policy protocol and round-robin, salience and
