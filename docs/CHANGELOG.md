@@ -4,6 +4,26 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
+### Phase 10 — Simulation loop
+- 10.0 learning is complete on the user's instruction; the phase note records
+  activation-order tradeoffs, bounded fan-out and the shared event-log substrate.
+- 10.1 adds a pure scheduler with a policy protocol and round-robin, salience and
+  seeded random implementations. Salience weights event relevance by impatience;
+  an oldest-first fairness queue overrides policy preference before starvation.
+  Configurations that cannot meet its cadence/capacity bound fail explicitly.
+  - Configurable 4–6-agent caps respect the shared persona patience cadence;
+    rounds can be underfilled when fewer agents are due. Inputs and outputs are
+    serializable, and each selection records its reason, wait and score inputs.
+    Random replay depends only on seed, round and canonical IDs, not global RNG
+    state. Scheduling leaves input history unchanged for later atomic persistence.
+  - Tests cover 100 generated 100-round runs, adversarial salience, all policies,
+    cooldown, cap/uniqueness, seed variation, input ordering, restart replay and
+    invalid history/configuration. No live model calls or database changes needed.
+    Perception and integration with the round loop remain 10.2 onward.
+  - Gate: **`make check`: 1,534 passed, no skips**. Strict mypy also passes
+    on the scheduler and persona runtime. The test database was stopped; no
+    commit was created.
+
 ### Phase 9 — Persona agents & the action system
 - 9.5 completes the population pilot measurements: 100 paired cases, 100 Gemini
   adherence assessments, ten core-edit comparisons and five framing probes.
