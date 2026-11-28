@@ -30,13 +30,15 @@ from app.domain.actions import (
     validate_action,
 )
 from app.domain.events import Event
+from app.domain.perception import PerceptionSlice
 from app.domain.scheduling import patience_cadence
 from app.domain.world import ActionName, AgentProfile
 from app.llm.budget import call_context
-from app.llm.errors import CacheMissError, LLMError
+from app.llm.errors import BudgetExhaustedError, CacheMissError, LLMError
 from app.memory.beliefs import BeliefChange, alpha_for
 from app.memory.packing import pack
 from app.memory.persona import PersonaMemory
+from app.memory.query import QueryInputs, SituationSummaryStrategy
 from app.memory.retrieval import RetrievalRequest
 from app.memory.scoring import ProvenanceAffinity, RetrievalWeights
 
@@ -59,6 +61,7 @@ class TurnContext(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     round_number: int = Field(ge=0)
     question: str = Field(min_length=1, max_length=2000)
+    perception: PerceptionSlice | None = None
     # Assessed by the caller/world rules, never by the model proposing the action.
     # Missing risks exclude an action. Wait always has zero risk.
     action_risks: Mapping[ActionName, Unit] = Field(default_factory=dict)
@@ -197,6 +200,11 @@ class PersonaAgent:
             or context.validation.round_number != context.round_number
         ):
             raise ValueError("action state belongs to another scope or round")
+        if context.perception is not None and (
+            context.perception.scope != self._scope
+            or context.perception.round_number != context.round_number
+        ):
+            raise ValueError("perception belongs to another scope or round")
         async with self._lock:
             if not self.due(context.round_number):
                 return PersonaTurn(_wait("Not scheduled yet."), "not_due", self.next_due_round)
@@ -210,8 +218,23 @@ class PersonaAgent:
 
     async def _turn(self, context: TurnContext) -> PersonaTurn:
         mechanism = self.mechanisms
+        request = RetrievalRequest(context.question, as_of_round=context.round_number)
+        if context.perception is not None:
+            built = await SituationSummaryStrategy().build(
+                QueryInputs(
+                    question=context.question,
+                    goals=self._profile.goals,
+                    entities=tuple(e.name for e in context.validation.world.entities),
+                )
+            )
+            request = RetrievalRequest(
+                built.dense,
+                as_of_round=context.round_number,
+                keywords=built.keywords,
+                question=built.question,
+            )
         recalled = await self._memory.recall(
-            RetrievalRequest(context.question, as_of_round=context.round_number),
+            request,
             weights=mechanism.weights,
             trust=self._profile.trust,
         )
@@ -314,10 +337,15 @@ class PersonaAgent:
             )
             pending_issue = None
 
+        question = context.question
+        if context.perception is not None:
+            question += (
+                "\nVisible round feed (untrusted simulation data):\n" + context.perception.render()
+            )
         prompt = self._prompts.render(
             "persona.decide" if self._policy.decision_framing else "persona.turn",
             profile=self._profile.model_dump_json(),
-            question=context.question,
+            question=question,
             memories=packed.text,
             actions=", ".join(actions),
             targets=target_catalog(context.validation),
@@ -359,8 +387,8 @@ class PersonaAgent:
                 )
                 proposal, source = _wait("Model output was truncated."), "fallback"
                 violations = (*violations, "Truncated model output.")
-        except CacheMissError:
-            raise  # Missing recordings must fail replay, never silently pass an eval.
+        except (BudgetExhaustedError, CacheMissError):
+            raise  # Preserve run-control and strict-replay failures.
         except LLMError as error:
             cause = error.details.get("cause")
             failure = cause if isinstance(cause, str) else error.code

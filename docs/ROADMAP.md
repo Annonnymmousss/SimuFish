@@ -955,10 +955,16 @@ with one summary slot when older visible events overflow. A failed summary never
 silently drops that history. Wiring into the round graph remains 10.3 onward.
 
 ### 10.3 Deliberation (fan-out)
-- [ ] `Send` one branch per active agent; each branch: retrieve → pack context → structured action
-- [ ] Per-agent isolated context (isolation move from context engineering); branches share nothing but the feed
-- [ ] Concurrency governed by the ModelRouter; branch failures degrade to `do_nothing` with a logged reason, never kill the round
-- [ ] Deferred fan-in node collects actions
+- [x] `Send` one branch per active agent; each branch: retrieve → pack context → structured action
+- [x] Per-agent isolated context (isolation move from context engineering); branches share nothing but the feed
+- [x] Concurrency governed by the ModelRouter; branch failures degrade to the typed `wait` action with a logged reason, never kill the round
+- [x] Deferred fan-in node collects actions
+
+`DeliberationService` connects scheduled agents, scoped perception and the real
+persona runtime through a single-round subgraph. It returns proposals only;
+resolution/broadcast and persistence of round history remain 10.4 onward.
+Budget exhaustion is collected as an explicit batch signal; strict replay misses
+and cancellation propagate rather than masquerading as agent decisions.
 
 ### 10.4 Resolve & broadcast
 - [ ] Referee resolves the action batch → events; metrics recomputed in code
