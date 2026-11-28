@@ -55,7 +55,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | 7 | **Memory III** — lifecycle | Reflection, bi-temporal invalidation, self-editing memory | 6–7 | [x] |
 | 8 | **Memory evaluation & benchmarks** | Evaluating non-deterministic systems | 4–5 | [~] |
 | 9 | Persona agents & action system | Personas as mechanisms, rule engines | 4–5 | [~] |
-| 10 | Simulation loop | Orchestration under hard rate limits, streaming | 5–6 | [ ] |
+| 10 | Simulation loop | Orchestration under hard rate limits, streaming | 5–6 | [~] |
 | 11 | Robustness, determinism & comparison | Defensible claims, sensitivity analysis | 4–5 | [ ] |
 | 12 | Analyst, Critic & interrogation | Grounding and anti-hallucination contracts | 4–5 | [ ] |
 | 13 | Frontend assembly (time-boxed) | — (assembly only) | 5–6 | [ ] |
@@ -931,14 +931,18 @@ streaming, pause/resume, and a graceful stop when the budget runs out.
 **Depends on:** 3, 9. **Sessions:** 5–6.
 
 ### 10.0 Learn
-- [ ] Read: scheduling in agent-based models (synchronous vs asynchronous activation, random vs round-robin); why turn order is a confound (Phase 11 fixes this)
-- [ ] Read: SSE semantics — `Last-Event-ID`, retry, heartbeats; FastAPI streaming responses
-- [ ] Answer in note: what would break if all 16 agents acted every round? Why is an append-only event log the right substrate for both memory and UI?
+Completed on the user's instruction on 28 November 2026; learning answers are
+recorded in `docs/notes/10-simulation-loop-and-streaming.md`.
+- [x] Read: scheduling in agent-based models (synchronous vs asynchronous activation, random vs round-robin); why turn order is a confound (Phase 11 fixes this)
+- [x] Read: SSE semantics — `Last-Event-ID`, retry, heartbeats; FastAPI streaming responses
+- [x] Answer in note: what would break if all 16 agents acted every round? Why is an append-only event log the right substrate for both memory and UI?
 
 ### 10.1 Scheduler
-- [ ] Policy interface with three implementations: `round_robin`, `salience` (event relevance × patience), `random`
-- [ ] Fairness constraint (no agent starves > N rounds); seeded RNG from the run seed
-- [ ] Active set size 4–6, configurable; records *why* each agent was selected
+- [x] Policy interface with three implementations: `round_robin`, `salience` (event relevance × impatience, `1 − patience`), `random`
+- [x] Fairness constraint (no agent starves > N rounds); seeded RNG from the run seed
+- [x] Active set cap 4–6, configurable; records *why* each agent was selected.
+  Patience cooldown may leave fewer due agents. Fairness bounds must accommodate
+  cadence and roster capacity; impossible configurations fail before selection.
 
 ### 10.2 Perception
 - [ ] Visibility resolution: public feed, DMs, private observations; per-agent feed slice since last action

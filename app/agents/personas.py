@@ -30,6 +30,7 @@ from app.domain.actions import (
     validate_action,
 )
 from app.domain.events import Event
+from app.domain.scheduling import patience_cadence
 from app.domain.world import ActionName, AgentProfile
 from app.llm.budget import call_context
 from app.llm.errors import CacheMissError, LLMError
@@ -95,7 +96,7 @@ class Mechanisms:
                 redundancy=0.054,
                 social=0.3 * traits.get("herd_bias", traits.get("trend_following", 0.5)),
             ),
-            cadence_rounds=1 + int(4 * traits.get("patience", 0.5)),
+            cadence_rounds=patience_cadence(traits.get("patience", 0.5)),
             temperature=min(traits.get("temperature", 0.2), policy.temperature_cap),
             output_tokens=min(policy.output_tokens_cap, 1024 + int(1024 * verbosity)),
             content_chars=80 + int(400 * verbosity),
