@@ -1,8 +1,8 @@
 # 10 — Simulation loop and streaming
 
 10.0 learning was marked complete on the user's instruction on 28 November 2026.
-This note currently covers **10.1 scheduling and 10.2 perception**. Round
-orchestration, streaming and run controls remain later subphases. Phase 9's two unverified exits
+This note currently covers **10.1–10.3: scheduling, perception and deliberation**.
+Resolution/broadcast, halting, streaming and run controls remain later subphases. Phase 9's two unverified exits
 remain explicit in the roadmap; starting this phase does not establish them.
 
 Activating all 16 agents every round multiplies retrieval, generation and repair
@@ -146,3 +146,83 @@ model, not live model output. No database migration or new prompt is required.
 10.2 validation: **`make check`: 1,563 passed, no skips** (29 added tests), plus
 strict mypy on the perception models/service and shared compactor. The test
 database was stopped. No commit was created; 10.3 deliberation is next.
+
+## 10.3 — Deliberation fan-out
+
+The Phase-3 round graph still demonstrates a generic `speak` turn. The production
+persona path now has its own single-round deliberation subgraph, composed by
+`DeliberationService`. It accepts the immutable referee manifest, committed
+snapshot and scheduler result. Preflight checks the run/next-round boundary,
+seed, active-set cap/uniqueness, roster membership and supplied patience history.
+The service returns a `DeliberationBatch` containing typed turns and an aligned
+`RoundRequest`, ready for the referee in 10.4. It does not resolve actions, publish
+events, advance scheduler/action history or expose a new run-control endpoint.
+
+A `Send` contains only run UUID, round and agent ID. It carries no sibling state,
+raw shared feed, model messages or memory capabilities. Inside the branch, the
+service makes fresh copies of the trusted world/referee data, builds scoped
+perception, obtains a run/agent-scoped `PersonaMemory` handle, and constructs an
+`AgentFactory` instance with its own legal checker. The caller injects the memory
+factory; production code can use `ScopedPersonaMemory` with the shared database
+pool/embedder. All actors reuse the same pipeline/router for admission, ledger,
+budget and provider state. These infrastructure objects are shared; mutable agent
+context and model conversation history are not.
+
+The existing persona path retrieves, packs bounded core/recalled evidence,
+revises its own beliefs, and requests a structured typed action. When perception
+is supplied, retrieval uses the existing intent-plus-goals strategy and keyword
+construction. The raw feed is deliberately absent from that query, consistent
+with Phase 6's dilution findings. The bounded visible feed is instead appended
+as untrusted situation data to the persona's question in the existing prompt.
+No prompt template changes, and calls without perception retain their prior
+prompt/cache inputs. Event targets are limited to the recent visible slice;
+compacted historical events remain inspectable in the source log but are not
+silently expanded into an unbounded target catalog. Run/agent/round checks reject
+mis-scoped perception or memory before model work.
+
+Each branch returns an `AgentDeliberation` with its typed proposal, source,
+next-due round, evidence IDs, private rejection records and an optional failure
+code. A malformed completion or ordinary provider failure is already converted
+by the persona into `wait`. The graph also catches branch/retrieval exceptions
+and returns a failed `wait` for that actor, logging an error code rather than the
+exception's potentially private text. These outcomes count as failed turns;
+a model choosing `wait` normally does not. Failed outcomes cannot carry a non-wait
+action. The repository's typed `wait` is the roadmap's `do_nothing` behavior.
+
+Budget errors now propagate out of the persona and are collected as explicit
+`budget_exhausted` turns and a batch flag. Siblings can finish so the later halt
+controller has a complete partial trace. This subphase neither reserves in-flight
+token budgets nor enforces a hard ceiling or error-budget pause; those remain
+10.5. Strict cache misses still fail replay, and cancellation is not converted to
+a behavioral wait (LangGraph wraps node cancellation in `NodeCancelledError`).
+The existing per-agent belief revision can write scoped memory during a turn;
+world resources and resolved events are untouched by deliberation. Atomic round
+history and crash-safe orchestration still belong to later subphases.
+
+The result reducer keys by actor, accepts identical replay updates and rejects
+conflicting replacements. The deferred `collect` node checks exactly one result
+per active agent and returns them in scheduler selection order, independent of
+completion order. An empty due set still reaches the collector with an empty
+batch. Graph/checkpoint state contains only plain data; model objects, SQL handles,
+raw feeds and retrieved memories never enter the checkpoint. The subgraph can
+be compiled with a checkpointer, with a distinct thread per run/round; the service
+currently invokes it in-process. It does not claim the Phase-10 kill/resume exit.
+
+Tests use an explicit completion barrier to prove six branches start together
+and collection waits for the last one. They cover branch failures with siblings
+preserved, budget/replay/cancellation behavior, wrong-actor results, reducer replay,
+checkpoint serialization and completed resume. Real persona prompts are inspected
+for isolation of goals, feed, core and recalled memories. Wrong-run memory is
+refused before model calls. A fake-clock test runs three concurrent six-agent
+batches through one pipeline and its real Google 15-RPM limiter: all 18 calls
+complete and the clock advances by at least the required 12 seconds. This is an
+admission mechanism check with scripted models, not a live free-tier benchmark.
+Postgres integration uses actual scoped SQL retrieval and core blocks; one case
+produces an admitted, cited `buy` proposal while proving that cash, inventory and
+events still match the input snapshot. The referee applies it in 10.4, not here.
+
+10.3 validation: **`make check`: 1,583 passed, no skips** (20 added tests), plus
+strict mypy on the graph/service/result models and persona runtime. The stress
+test clock yields to concurrent tasks and advances past floating-point precision;
+log capture is independent of previously cached suite loggers. The database was
+stopped after verification. No commit was created; 10.4 resolve/broadcast is next.

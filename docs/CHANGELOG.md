@@ -5,6 +5,30 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 10 — Simulation loop
+- 10.3 connects the scheduler and scoped perception to actual persona turns in a
+  single-round LangGraph subgraph. `Send` carries only run/round/agent identity;
+  each branch builds its own profile, perception, memory capability and admission
+  context. Typed proposals fan in once through a deferred collector in selection
+  order; no world action or broadcast occurs during deliberation.
+  - Perception is checked against persona scope/round and supplied separately from
+    the packed core/retrieved evidence. Intent/goal query construction reuses the
+    measured retrieval strategy without diluting it with raw feed text. The event
+    target catalog includes only the bounded recent visible events.
+  - Branch/retrieval failures, provider outages and invalid completions become
+    explicit failed `wait` proposals with logged reason codes. Budget exhaustion
+    retains its identity through the persona and is collected as a batch signal;
+    cache misses and cancellation still propagate. Failure counts are exposed for
+    10.5; no halt/error-budget policy is claimed yet.
+  - One shared pipeline/router owns admission, with no graph semaphore. Tests
+    exercise six simultaneous branches, delayed fan-in, scoped prompts, reducer
+    replay/conflicts and checkpoint serialization. Three concurrent six-agent runs
+    send 18 calls through the real limiter using a fake clock and scripted models.
+    Real Postgres tests use scoped retrieval/core memory and an admitted typed
+    purchase; all world balances, inventory and events remain unchanged until the
+    later referee step. No migration, new prompt or live provider call is needed.
+  - Gate: **`make check`: 1,583 passed, no skips** (20 new tests). Strict
+    mypy also passes on the graph, service, result models and persona runtime.
+    The database was stopped after verification. No commit was created.
 - 10.2 adds audience-safe round-start perception from a run-scoped referee
   snapshot. Public events, DMs and private observations use the existing audience
   rule; the last-action round is inclusive because its outcomes were resolved
