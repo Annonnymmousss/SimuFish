@@ -945,9 +945,14 @@ recorded in `docs/notes/10-simulation-loop-and-streaming.md`.
   cadence and roster capacity; impossible configurations fail before selection.
 
 ### 10.2 Perception
-- [ ] Visibility resolution: public feed, DMs, private observations; per-agent feed slice since last action
-- [ ] Slice size capped; overflow summarized (compaction, not truncation)
-- [ ] Test: an agent never receives an event it isn't an audience for
+- [x] Visibility resolution: public feed, DMs, private observations; per-agent feed slice since last action
+- [x] Slice size capped; overflow summarized (compaction, not truncation)
+- [x] Test: an agent never receives an event it isn't an audience for
+
+The round-start window includes outcomes from the last action round; feeds are
+filtered before compaction and omit inspector payloads. Default cap: 12 items,
+with one summary slot when older visible events overflow. A failed summary never
+silently drops that history. Wiring into the round graph remains 10.3 onward.
 
 ### 10.3 Deliberation (fan-out)
 - [ ] `Send` one branch per active agent; each branch: retrieve → pack context → structured action
