@@ -33,6 +33,11 @@ export type ReviseBody =
 /** The field edits a review round or a revision carries. */
 export type Edits = ReviseBody["edits"];
 
+export type RunProvenance =
+  paths["/api/v1/runs/{run_id}/config"]["get"]["responses"]["200"]["content"]["application/json"];
+export type ConfigComparison =
+  paths["/api/v1/runs/{run_id}/config/diff/{other_id}"]["get"]["responses"]["200"]["content"]["application/json"];
+
 /** Mirrors the backend's single error envelope: {error:{code,message,details,request_id}}. */
 export class ApiError extends Error {
   constructor(
@@ -77,6 +82,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  getRunConfig: (id: string) => request<RunProvenance>(`/api/v1/runs/${encodeURIComponent(id)}/config`),
+  diffRunConfig: (id: string, other: string) =>
+    request<ConfigComparison>(`/api/v1/runs/${encodeURIComponent(id)}/config/diff/${encodeURIComponent(other)}`),
+  compareRunConfig: (id: string, other: string, declared_paths: string[]) =>
+    request<ConfigComparison>(`/api/v1/runs/${encodeURIComponent(id)}/compare/${encodeURIComponent(other)}`, {
+      method: "POST", body: JSON.stringify({ declared_paths }),
+    }),
   listScenarios: (params: { limit?: number; offset?: number } = {}) => {
     const query = new URLSearchParams({
       limit: String(params.limit ?? 20),

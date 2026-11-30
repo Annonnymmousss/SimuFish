@@ -26,6 +26,7 @@ class RunOptions(Value):
 class ManagedRunReport(ExecutionReport):
     run_id: UUID
     requested_action: ControlIntent
+    config_hash: str | None = None
 
 
 class RunSetup(Value):

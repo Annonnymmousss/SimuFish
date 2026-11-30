@@ -4,6 +4,26 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
+### Phase 11 — Robustness and comparison
+- 11.0 is complete at the user's request. 11.1 saves a canonical, versioned
+  `RunConfig` and SHA-256 identity at registration (migration `0022`). It records
+  world/setup, model routes and sampling support, prompt hashes, actual persona
+  temperatures/retrieval weights, seeds, scheduler, memory toggles and runtime policy.
+  - Saved provenance and exact JSON Pointer diffs are available through the API
+    and `/runs/{id}` UI. Comparison validation rejects every undeclared change,
+    broad parent/wildcard declarations and declarations of unchanged fields.
+  - Runtime drift pauses before provider calls. Restore the original policy to
+    resume, or cancel; historical runs retain unknown provenance rather than
+    receiving fabricated snapshots. Hash/payload mismatches fail closed.
+  - Configuration identity does not establish paired randomness or matched
+    semantic imports; the phase note records these requirements for 11.2.
+  - Gate: **`make check`: 1,711 passed, no skips** (19 new tests). Strict mypy
+    passes on provenance contracts/capture/repository; frontend lint/typecheck pass.
+    Real browser checks displayed the saved hash and round-limit diff, rejected
+    an undeclared intervention and accepted its exact path. Migration `0022` is
+    applied locally. Temporary probe rows and API/web servers were cleaned up;
+    the database was stopped. 11.1 is ticked; 11.2 is next. No provider calls or commits.
+
 ### Phase 10 — Simulation loop
 - 10.7 wires managed run creation, inspection and pause/resume/cancel endpoints
   to the application pipeline, scoped persona memory and durable round graph.

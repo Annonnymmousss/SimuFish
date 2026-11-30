@@ -550,6 +550,11 @@ class ManagedRunRow(Base):
     __table_args__ = (
         CheckConstraint("intent IN ('running','paused','cancelled')", name="control_intent"),
         CheckConstraint("revision >= 0", name="control_revision"),
+        CheckConstraint(
+            "(config IS NULL AND config_hash IS NULL) OR "
+            "(config IS NOT NULL AND config_hash IS NOT NULL AND length(config_hash) = 64)",
+            name="provenance_pair",
+        ),
     )
     run_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("referee_runs.run_id", ondelete="CASCADE"), primary_key=True
@@ -558,3 +563,5 @@ class ManagedRunRow(Base):
     intent: Mapped[str] = mapped_column(String(16), nullable=False, default="running")
     revision: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     sealed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    config: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True), nullable=True)
+    config_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)

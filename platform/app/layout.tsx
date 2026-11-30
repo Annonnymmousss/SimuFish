@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { Providers } from "./providers";
@@ -23,7 +24,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <header className="border-b">
             <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-4">
               <span className="font-semibold tracking-tight">SimuFish</span>
-              <span className="text-muted-foreground text-xs">phase 0 · skeleton</span>
+              <nav className="flex gap-4 text-sm" aria-label="Main navigation">
+                <Link href="/">Scenarios</Link>
+                <Link href="/runs">Run provenance</Link>
+              </nav>
             </div>
           </header>
           <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-8">{children}</main>

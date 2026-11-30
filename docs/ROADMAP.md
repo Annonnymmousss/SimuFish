@@ -56,7 +56,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | 8 | **Memory evaluation & benchmarks** | Evaluating non-deterministic systems | 4–5 | [~] |
 | 9 | Persona agents & action system | Personas as mechanisms, rule engines | 4–5 | [~] |
 | 10 | Simulation loop | Orchestration under hard rate limits, streaming | 5–6 | [~] |
-| 11 | Robustness, determinism & comparison | Defensible claims, sensitivity analysis | 4–5 | [ ] |
+| 11 | Robustness, determinism & comparison | Defensible claims, sensitivity analysis | 4–5 | [~] |
 | 12 | Analyst, Critic & interrogation | Grounding and anti-hallucination contracts | 4–5 | [ ] |
 | 13 | Frontend assembly (time-boxed) | — (assembly only) | 5–6 | [ ] |
 | 14 | Hardening, deploy & showcase | Ops, docs, demo | 4–5 | [ ] |
@@ -1059,14 +1059,18 @@ phrasing — this phase is how we avoid fooling ourselves.
 **Depends on:** 10. **Sessions:** 4–5.
 
 ### 11.0 Learn
-- [ ] Read: *Stop Drawing Scientific Claims from LLM Social Simulations Without Robustness Audits*; *Validation is the central challenge for generative social simulation*; the micro-to-macro validity gap
-- [ ] Read: paired experimental design, seeds, noise bands, sensitivity analysis
-- [ ] Answer in note: what is a turn-taking artifact and how would you detect one? Why is A-vs-A the first experiment you must run?
+- [x] Read: *Stop Drawing Scientific Claims from LLM Social Simulations Without Robustness Audits*; *Validation is the central challenge for generative social simulation*; the micro-to-macro validity gap
+- [x] Read: paired experimental design, seeds, noise bands, sensitivity analysis
+- [x] Answer in note: what is a turn-taking artifact and how would you detect one? Why is A-vs-A the first experiment you must run?
 
 ### 11.1 Provenance & config hashing
-- [ ] `RunConfig` captures: model IDs, temperatures, seeds, prompt versions, retrieval weights, scheduler policy, world version, memory toggles → `config_hash`
-- [ ] Stored on the run; shown in the UI; two runs can be diffed on config alone
-- [ ] Reject a comparison whose configs differ in more than the declared intervention
+- [x] `RunConfig` captures: model IDs, temperatures, seeds, prompt versions, retrieval weights, scheduler policy, world version, memory toggles → `config_hash`
+- [x] Stored on the run; shown in the UI; two runs can be diffed on config alone
+- [x] Reject a comparison whose configs differ in more than the declared intervention
+
+Verified with migration `0022`, saved-config/diff/comparison API and browser UI
+checks. `make check`: **1,711 passed, no skips**; frontend lint/typecheck pass.
+Runtime drift pauses before model work; historical provenance remains explicitly unknown.
 
 ### 11.2 Paired runs & repeats
 - [ ] `POST /runs` accepts `repeats` (default 3) → paired seeds across conditions
