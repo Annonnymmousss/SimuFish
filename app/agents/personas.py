@@ -30,6 +30,7 @@ from app.domain.actions import (
     validate_action,
 )
 from app.domain.events import Event
+from app.domain.experiments import persona_seed
 from app.domain.perception import PerceptionSlice
 from app.domain.scheduling import patience_cadence
 from app.domain.world import ActionName, AgentProfile
@@ -49,6 +50,7 @@ class RouterPolicy(BaseModel):
     """Evidence packing, framing and sampling limits; model choice stays in the registry."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+    paired_randomness: bool = False
     preserve_sources: bool = True
     decision_framing: bool = False
     seed: int = Field(default=0, ge=0)
@@ -357,8 +359,11 @@ class PersonaAgent:
             limits=f"content <= {mechanism.content_chars} characters; "
             f"at least {mechanism.minimum_sources} distinct sources for non-wait actions",
         )
-        identity = f"{self._policy.seed}:{self._scope}:{context.round_number}"
-        seed = int.from_bytes(hashlib.sha256(identity.encode()).digest()[:4], "big") % (2**31)
+        if self._policy.paired_randomness:
+            seed = persona_seed(self._policy.seed, self._scope.agent_id, context.round_number)
+        else:
+            identity = f"{self._policy.seed}:{self._scope}:{context.round_number}"
+            seed = int.from_bytes(hashlib.sha256(identity.encode()).digest()[:4], "big") % (2**31)
         try:
             result = await run_structured(
                 self._pipeline,

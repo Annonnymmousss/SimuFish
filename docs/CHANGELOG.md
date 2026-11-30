@@ -5,6 +5,27 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 11 — Robustness and comparison
+- 11.2 adds durable repeat groups to `POST /runs` (default three, bounded 1–10),
+  returning the first run report, group ID and every member ID. `paired_with`
+  reuses a condition's seeds and validates exact intervention declarations.
+  - Group/member registration is atomic in migration `0023`. Repeated personas
+    use seeds independent of storage UUIDs; existing single-run recordings keep
+    their original scheme. Actual persona-request pairing is checked.
+  - One frozen world-semantic snapshot feeds every carry-enabled member and
+    paired condition. Later learning cannot contaminate repeats; provenance and
+    prepared manifests retain owner/source identity and are checked for agreement.
+  - Group results report per-round means, sample standard deviations, ranges,
+    actual/expected counts and matched B−A deltas. Only complete, clean A-vs-A
+    pairs publish descriptive noise bands; missing rounds are never imputed.
+    Reports include the validity caveat and cache mode.
+  - A scripted six-run/two-round Postgres baseline publishes 110 zero noise bands
+    in `docs/results/repeats-aa-scripted.json`. This is a mechanism check, with
+    no live provider calls or scientific robustness claim. Probe data was removed.
+  - Gate: **`make check`: 1,727 passed, no skips** (16 new tests). Strict mypy
+    passes on domain/memory and the repeat service/repository; frontend lint/typecheck
+    pass with regenerated OpenAPI types. Migration `0023` is applied locally.
+    Probe data/checkpoints were removed and the database stopped. 11.2 is ticked;
+    11.3 is next. No live provider calls or commits were made.
 - 11.0 is complete at the user's request. 11.1 saves a canonical, versioned
   `RunConfig` and SHA-256 identity at registration (migration `0022`). It records
   world/setup, model routes and sampling support, prompt hashes, actual persona

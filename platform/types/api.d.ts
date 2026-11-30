@@ -460,6 +460,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/repeats/{group_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Repeat Results */
+        get: operations["get_repeat_results_api_v1_runs_repeats__group_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -960,6 +977,18 @@ export interface components {
              * @default 7
              */
             seed: number;
+            /**
+             * Repeats
+             * @default 3
+             */
+            repeats: number;
+            /** Paired With */
+            paired_with?: string | null;
+            /**
+             * Declared Paths
+             * @default []
+             */
+            declared_paths: string[];
             /**
              * Rounds
              * @default 15
@@ -1648,6 +1677,15 @@ export interface components {
             /** Similarity */
             similarity?: number | null;
         };
+        /** MetricRound */
+        MetricRound: {
+            /** Round Number */
+            round_number: number;
+            /** Metrics */
+            metrics: {
+                [key: string]: components["schemas"]["Summary"];
+            };
+        };
         /**
          * NeighbourResponse
          * @description An entity one edge away, and the edge that reaches it.
@@ -1682,6 +1720,25 @@ export interface components {
              */
             action: "no_action";
             target: components["schemas"]["EntityTarget"];
+        };
+        /** NoiseBand */
+        NoiseBand: {
+            /** Round Number */
+            round_number: number;
+            /** Metric */
+            metric: string;
+            /** Samples */
+            samples: number;
+            /** Lower */
+            lower: string;
+            /** Upper */
+            upper: string;
+            /**
+             * Method
+             * @default observed_max_absolute_paired_delta
+             * @constant
+             */
+            method: "observed_max_absolute_paired_delta";
         };
         /** Pass */
         Pass: {
@@ -2138,6 +2195,95 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** RepeatGroup */
+        RepeatGroup: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Paired With */
+            paired_with?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "repeats" | "baseline" | "intervention";
+            /**
+             * Declared Paths
+             * @default []
+             */
+            declared_paths: string[];
+            /**
+             * Semantic Seed
+             * @default []
+             */
+            semantic_seed: components["schemas"]["SemanticBatch"][];
+            /** Members */
+            members: components["schemas"]["RepeatMember"][];
+        };
+        /** RepeatMember */
+        RepeatMember: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Seed */
+            seed: number;
+            /** Config Hash */
+            config_hash: string;
+        };
+        /** RepeatResults */
+        RepeatResults: {
+            group: components["schemas"]["RepeatGroup"];
+            /** Complete */
+            complete: boolean;
+            /** Comparison Ready */
+            comparison_ready: boolean;
+            /** Issues */
+            issues: string[];
+            /** Statuses */
+            statuses: components["schemas"]["RepeatStatus"][];
+            /** Series */
+            series: components["schemas"]["MetricRound"][];
+            /**
+             * Paired Deltas
+             * @default []
+             */
+            paired_deltas: components["schemas"]["MetricRound"][];
+            /**
+             * Noise Bands
+             * @default []
+             */
+            noise_bands: components["schemas"]["NoiseBand"][];
+            /**
+             * Execution Modes
+             * @default []
+             */
+            execution_modes: string[];
+            /**
+             * Caveat
+             * @default Simulated mechanisms do not establish validity for real populations or bridge the micro-to-macro validity gap. Seeds and matching settings do not guarantee deterministic provider responses. Observed ranges are descriptive, not confidence intervals. Cache replays do not measure fresh provider variability.
+             */
+            caveat: string;
+        };
+        /** RepeatStatus */
+        RepeatStatus: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Seed */
+            seed: number;
+            /** Status */
+            status: string;
+            /** Reason */
+            reason: string | null;
+            /** Reached Round */
+            reached_round: number;
+        };
         /** Reply */
         Reply: {
             /** Reason */
@@ -2505,6 +2651,34 @@ export interface components {
                 [key: string]: components["schemas"]["JsonValue"];
             };
         };
+        /** RunLaunch */
+        RunLaunch: {
+            execution: components["schemas"]["ExecutionRecord"];
+            run: components["schemas"]["RefereeConfig"];
+            initial_state: components["schemas"]["RefereeState"];
+            /** Trace */
+            trace: components["schemas"]["BroadcastReceipt"][];
+            usage: components["schemas"]["TokenUsage"];
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /**
+             * Requested Action
+             * @enum {string}
+             */
+            requested_action: "running" | "paused" | "cancelled";
+            /** Config Hash */
+            config_hash?: string | null;
+            /**
+             * Repeat Group Id
+             * Format: uuid
+             */
+            repeat_group_id: string;
+            /** Run Ids */
+            run_ids: string[];
+        };
         /** RunProvenance */
         RunProvenance: {
             /**
@@ -2676,6 +2850,59 @@ export interface components {
             patience: number;
             /** Score */
             score: number;
+        };
+        /**
+         * SemanticBatch
+         * @description One completed run's distillation for one agent; an empty batch is meaningful.
+         */
+        SemanticBatch: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * World Id
+             * Format: uuid
+             */
+            world_id: string;
+            /**
+             * Source Run Id
+             * Format: uuid
+             */
+            source_run_id: string;
+            /** Agent Id */
+            agent_id: string;
+            /** Final Round */
+            final_round: number;
+            /** Facts */
+            facts: components["schemas"]["SemanticFact"][];
+        };
+        /** SemanticFact */
+        SemanticFact: {
+            /** Text */
+            text: string;
+            /** Importance */
+            importance: number;
+            /** Source Memory Ids */
+            source_memory_ids: string[];
+            /** Source Event Ids */
+            source_event_ids: string[];
+        };
+        /** Summary */
+        Summary: {
+            /** Samples */
+            samples: number;
+            /** Expected */
+            expected: number;
+            /** Mean */
+            mean: string;
+            /** Sample Stddev */
+            sample_stddev: string | null;
+            /** Minimum */
+            minimum: string;
+            /** Maximum */
+            maximum: string;
         };
         /** TokenUsage */
         TokenUsage: {
@@ -3524,7 +3751,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ManagedRunReport"];
+                    "application/json": components["schemas"]["RunLaunch"];
                 };
             };
             /** @description Validation Error */
@@ -3748,6 +3975,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConfigComparison"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_repeat_results_api_v1_runs_repeats__group_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepeatResults"];
                 };
             };
             /** @description Validation Error */

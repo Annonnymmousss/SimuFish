@@ -96,6 +96,7 @@ class RunService:
         options: RunOptions | None = None,
         halting: HaltingConfig | None = None,
         scheduler: SchedulerConfig | None = None,
+        session: AsyncSession | None = None,
     ) -> UUID:
         if self._closed:
             raise ConflictError("Run workers are shutting down.")
@@ -111,34 +112,52 @@ class RunService:
             raise ValueError("scheduler seed must match run seed")
         if (set(options.action_risks) | set(options.questions)) - set(run.world.agent_ids):
             raise ValueError("run options name an unknown agent")
+        if options.semantic_seed is not None:
+            if not options.carry_memory:
+                raise ValueError("a semantic seed requires carry_memory")
+            if len({batch.id for batch in options.semantic_seed}) != len(options.semantic_seed):
+                raise ValueError("duplicate semantic seed batch")
+            if any(
+                batch.world_id != run.world.id
+                or batch.agent_id not in run.world.agent_ids
+                or batch.source_run_id == run.run_id
+                for batch in options.semantic_seed
+            ):
+                raise ValueError("semantic seed belongs to another world, agent or current run")
         if options.carry_memory and self.semantic is None:
             raise ValueError("carry_memory requires the semantic lifecycle")
         Scheduler(record.scheduler).select(
             [SchedulerAgent.from_profile(p) for p in run.world.agent_profiles], round_number=1
         )
         provenance = self._capture(run, record, options)
-        async with self.db.session() as session:
-            await RefereeRepository(session, run.run_id).initialize(run)
-            _, existing_state = await RefereeRepository(session, run.run_id).load(lock=True)
-            control = RunControlRepository(session, run.run_id)
-            existing = await control.get()
-            if existing is not None:
-                previous = await ExecutionRepository(session, run.run_id).get()
-                if (
-                    existing.config_hash != provenance.config_hash
-                    or existing.options != options.model_dump(mode="json")
-                    or previous is None
-                    or previous.halting != record.halting
-                    or previous.scheduler != record.scheduler
-                ):
-                    raise ConflictError("Run configuration is immutable.")
-                return run.run_id
-            if existing_state.round_number:
-                raise ConflictError("Managed execution requires a fresh run.")
-            if not await ExecutionRepository(session, run.run_id).start(record):
-                raise ConflictError("Run already uses another execution lifecycle.")
-            await control.add(options, provenance)
-            await session.commit()
+        if session is None:
+            async with self.db.session() as local:
+                identifier = await self.register(
+                    run, options=options, halting=halting, scheduler=scheduler, session=local
+                )
+                await local.commit()
+                return identifier
+        await RefereeRepository(session, run.run_id).initialize(run)
+        _, existing_state = await RefereeRepository(session, run.run_id).load(lock=True)
+        control = RunControlRepository(session, run.run_id)
+        existing = await control.get()
+        if existing is not None:
+            previous = await ExecutionRepository(session, run.run_id).get()
+            if (
+                existing.config_hash != provenance.config_hash
+                or existing.options != options.model_dump(mode="json")
+                or previous is None
+                or previous.halting != record.halting
+                or previous.scheduler != record.scheduler
+            ):
+                raise ConflictError("Run configuration is immutable.")
+            return run.run_id
+        if existing_state.round_number:
+            raise ConflictError("Managed execution requires a fresh run.")
+        if not await ExecutionRepository(session, run.run_id).start(record):
+            raise ConflictError("Run already uses another execution lifecycle.")
+        await control.add(options, provenance)
+
         return run.run_id
 
     async def report(self, run_id: UUID) -> ExecutionReport:
@@ -375,12 +394,22 @@ class RunService:
     async def _prepare(self, state: ExecutionState) -> dict[str, Any]:
         run, _, row = await self._load(UUID(state["run_id"]))
         if self.semantic is not None:
-            await self.semantic.prepare_run(
-                run_id=run.run_id,
-                world_id=run.world.id,
-                agents=run.world.agent_ids,
-                carry_memory=RunOptions.model_validate(row.options).carry_memory,
-            )
+            options = RunOptions.model_validate(row.options)
+            if options.semantic_seed is not None:
+                await self.semantic.prepare_run(
+                    run_id=run.run_id,
+                    world_id=run.world.id,
+                    agents=run.world.agent_ids,
+                    carry_memory=options.carry_memory,
+                    semantic_seed=options.semantic_seed,
+                )
+            else:
+                await self.semantic.prepare_run(
+                    run_id=run.run_id,
+                    world_id=run.world.id,
+                    agents=run.world.agent_ids,
+                    carry_memory=options.carry_memory,
+                )
         return {"next_stage": "plan"}
 
     async def _control(self, state: ExecutionState, resumed: bool) -> str:
@@ -475,6 +504,7 @@ class RunService:
                 action_risks=options.action_risks,
                 questions=options.questions,
                 last_action_rounds=history,
+                **({"paired_randomness": True} if options.paired_randomness else {}),
             )
         except BudgetExhaustedError:
             return {"reason": "budget_exhausted", "batch": {}}

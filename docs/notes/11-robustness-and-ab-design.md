@@ -55,19 +55,21 @@ and `/scheduler/seed` must be declared. Changing only the round limit requires
 `/halting/max_rounds`. This endpoint validates configuration compatibility; it does
 not execute repeats, compare outcomes or assert scientific validity.
 
-## Limits and the next checkpoint
+## Limits identified in 11.1
 
 A config hash is an input-policy identity, not a deterministic-output guarantee.
 Providers can ignore sampling controls, and fallback selection depends on runtime
-availability; the ledger records the model actually used. Current persona seeds
-also include run scope (including run ID). 11.2 must establish paired randomness
-explicitly rather than assuming equal top-level seeds make two runs paired.
+availability; the ledger records the model actually used. At 11.1, persona seeds
+also included run scope (including run ID). The repeated-run path introduced in
+11.2 below addresses this explicitly; legacy single-run recordings retain their
+original scoped seed scheme.
 
 Opt-in semantic imports are frozen by the existing preparation manifest, separately
 from this registration-time config. Equal memory toggles alone do not prove equal
 imported knowledge. Comparison outcome machinery must account for that manifest
-before treating carry-enabled runs as matched initial conditions. No noise bands,
-robustness claims or repeat-execution API are supplied by 11.1.
+before treating carry-enabled runs as matched initial conditions. The frozen group
+snapshot and manifest checks in 11.2 address this. 11.1 itself supplied no noise
+bands or repeat-execution API.
 
 ## Verification
 
@@ -85,3 +87,82 @@ lint/typecheck pass. Migration 0022 is applied locally. Browser checks showed th
 saved hash and `/halting/max_rounds` changing from 2 to 3, rejected an empty
 declaration, then accepted that exact path. No live model calls were made.
 Temporary UI/API servers and probe rows were cleaned up; the database was stopped.
+
+
+## 11.2 — Paired repeats and the first yardstick
+
+`POST /api/v1/runs` now accepts `repeats` (default **3**, bounded 1–10). The
+response retains the first member's ordinary run report and adds `repeat_group_id`
+and all `run_ids`. Use `repeats: 1` for one run. Each member keeps its existing
+inspection, SSE, cost and pause/resume/cancel endpoints. Registration of every
+member and its immutable group plan is one database transaction (migration 0023).
+No worker starts until it commits. After an interrupted launch, inspect the group
+and resume its nonterminal member IDs through the existing run controls.
+
+To compare conditions, create A, then create B with `paired_with` set to A's
+**group ID**. Supply the same base seed and repeat count. Each repeat index gets
+the same seed in both conditions; the first seed is the requested seed and later
+ones are unique SHA-256-derived values. Scheduler seeds follow those values.
+Persona sampling in this path hashes seed, length-framed actor ID and round,
+excluding the storage UUID. The scheme is recorded in provenance. Existing
+single-run/eval seed behavior is preserved to keep old recordings replayable.
+
+B must declare every changed config path exactly, as in 11.1. An unchanged B with
+`declared_paths: []` is the A-vs-A baseline. For example, changing only the round
+limit requires `/halting/max_rounds`; it is an intervention, not an A-vs-A band.
+A mismatched repeat count/base seed or hidden config difference rejects before
+launch. Failed creation rolls back all members rather than leaving runnable orphans.
+
+Every root group snapshots the bounded world-semantic batches for its whole roster
+under one repeatable-read database snapshot, even when carry is off. Descendant
+conditions inherit that same snapshot. Carry-enabled members store those exact
+batches in immutable options and provenance, and preparation imports only them.
+Later repeats therefore cannot consume learnings published by earlier members.
+The original world/owner/source citations survive copying; no foreign-agent
+knowledge is merged. This also permits a declared off-versus-on carry intervention
+without resampling new world knowledge. Result validation checks the prepared
+batch manifest against the frozen options.
+
+`GET /api/v1/runs/repeats/{group_id}` exposes:
+
+- Member seeds, statuses, stop reasons, reached rounds and quality issues.
+- Each round's metric vector and count metrics as mean, sample standard deviation
+  (denominator n−1), observed minimum/maximum, actual sample count and expected count.
+- Paired B−A deltas by matching repeat index, not all cross-products.
+- For a complete, clean A-vs-A group with at least two pairs and equal horizons,
+  a symmetric descriptive band `[-max(abs(delta)), +max(abs(delta))]` per metric/round.
+
+A missing coordinate in an observed round is zero (e.g. no buy actions). A missing
+whole round is missing data, never an invented zero observation. Singleton spread
+is null. Incomplete runs, failed persona turns, unequal horizons or mismatched
+carry manifests prevent `comparison_ready` and suppress trusted baseline bands.
+Partial series remain inspectable with their real sample counts. A nonterminal
+parent condition also blocks readiness. Results retain the micro-to-macro caveat
+and disclose cache execution mode; cached responses cannot estimate fresh provider
+variability. These are observed finite-sample ranges, not confidence intervals or
+claims of population validity. Divergence detection belongs to 11.3.
+
+### Measured mechanism baseline
+
+`docs/results/repeats-aa-scripted.json` records two conditions × three paired seeds
+× two rounds on the actual managed graphs, Postgres round receipts and persistent
+ledger. Persona proposals and model responses were scripted; **no live provider
+calls** were made. The 110 metric/round noise bands are zero, as expected for this
+constant-Wait mechanism check. That verifies pairing/aggregation, not the noise of
+a live model or any scientific robustness conclusion. Temporary probe data and
+checkpoints were removed after export. Reproduce the mechanism with:
+
+`uv run pytest tests/integration/test_repeat_groups.py -k three_repeat_aa_baseline`
+
+Additional checks capture actual persona requests across distinct run UUIDs,
+confirm equal paired seeds and different repeat seeds, exercise atomic rollback
+on a late member failure, verify the default-three API, and show later semantic
+learning cannot contaminate frozen imports. The phase exits concerning divergence
+and live robustness remain unticked.
+
+Measured 11.2 gate: **1,727 passed, no skips** in 89.95 seconds (`make check`),
+including 16 new tests. Strict mypy on domain/memory and the repeat service/repository
+passes, as do frontend lint/typecheck after regenerating OpenAPI types. Migration
+0023 is applied locally. The database was stopped after verification. No commit
+or live provider call was made. Event/memory identifiers remain run-scoped for
+isolation; paired seeds do not promise byte-identical prompts or responses.

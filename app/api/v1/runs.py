@@ -11,13 +11,15 @@ from starlette.responses import Response, StreamingResponse
 from app.api.deps import DatabaseDep, LLMDep, RunServiceDep, RunStreamDep
 from app.core.errors import DomainValidationError, NotFoundError
 from app.domain.cost import CostRollup
+from app.domain.experiments import RepeatResults
 from app.domain.halting import HaltingConfig
 from app.domain.provenance import ConfigComparison, RunProvenance
 from app.domain.referee import RefereeConfig
-from app.domain.run_control import ManagedRunReport, RunOptions, RunSetup
+from app.domain.run_control import ManagedRunReport, RunLaunch, RunOptions, RunSetup
 from app.domain.scheduling import SchedulerConfig
 from app.domain.world import ActionName
 from app.infra.repositories.worlds import WorldRepository
+from app.services.repeats import RepeatService
 
 router = APIRouter(prefix="/runs", tags=["runs"])
 
@@ -111,6 +113,9 @@ class CreateRun(BaseModel):
     model_config = ConfigDict(extra="forbid")
     world_id: UUID
     seed: int = Field(default=7, ge=0)
+    repeats: int = Field(default=3, ge=1, le=10, strict=True)
+    paired_with: UUID | None = None
+    declared_paths: tuple[str, ...] = ()
     rounds: int = Field(default=15, ge=1, le=10000)
     carry_memory: bool = False
     convergence: bool = True
@@ -120,15 +125,16 @@ class CreateRun(BaseModel):
     questions: dict[str, str] = Field(default_factory=dict)
 
 
-@router.post("", response_model=ManagedRunReport, status_code=201)
-async def create_run(body: CreateRun, db: DatabaseDep, runs: RunServiceDep) -> ManagedRunReport:
+@router.post("", response_model=RunLaunch, status_code=201)
+async def create_run(body: CreateRun, db: DatabaseDep, runs: RunServiceDep) -> RunLaunch:
     async with db.session() as session:
         world = await WorldRepository(session).get(body.world_id)
     if world is None:
         raise NotFoundError("Approved world not found.")
     try:
         run = RefereeConfig(run_id=uuid4(), seed=body.seed, world=world, **body.setup.model_dump())
-        await runs.register(
+        repeats = RepeatService(runs)
+        group = await repeats.create(
             run,
             options=RunOptions(
                 carry_memory=body.carry_memory,
@@ -137,11 +143,19 @@ async def create_run(body: CreateRun, db: DatabaseDep, runs: RunServiceDep) -> M
             ),
             halting=HaltingConfig(max_rounds=body.rounds, convergence=body.convergence),
             scheduler=body.scheduler,
+            repeats=body.repeats,
+            paired_with=body.paired_with,
+            declared_paths=body.declared_paths,
         )
     except ValueError as error:
         raise DomainValidationError(str(error)) from error
-    runs.launch(run.run_id)
-    return await runs.inspect(run.run_id)
+    repeats.launch(group)
+    first = await runs.inspect(group.members[0].run_id)
+    return RunLaunch(
+        **first.model_dump(),
+        repeat_group_id=group.id,
+        run_ids=tuple(member.run_id for member in group.members),
+    )
 
 
 @router.get("/{run_id}", response_model=ManagedRunReport)
@@ -188,3 +202,8 @@ async def compare_config(
 ) -> ConfigComparison:
     """Validate configuration compatibility only; repeat execution arrives in 11.2."""
     return await runs.compare(run_id, other_id, body.declared_paths)
+
+
+@router.get("/repeats/{group_id}", response_model=RepeatResults)
+async def get_repeat_results(group_id: UUID, runs: RunServiceDep) -> RepeatResults:
+    return await RepeatService(runs).results(group_id)
