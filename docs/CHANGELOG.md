@@ -5,6 +5,33 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 10 — Simulation loop
+- 10.4 resolves the collected typed batch and persists its round snapshot in the
+  referee's existing transaction: resource effects, events, receipt, active set,
+  selection/action history, per-agent outcomes, metrics and directed social exposure
+  commit together.
+  The shared entity graph and reviewed trust values are not inferred from reach.
+  - Metrics use this round's resolutions/audit deltas and previous counters.
+    Audience receipts and observer-to-actor exposure counts obey public/private/DM
+    visibility; reach counts distinct external viewers rather than repeat views.
+  - Migration `0018` adds snapshots and a fenced post-commit memory-delivery lease.
+    Only durable referee outcomes enter the existing memory writer. Failed delivery
+    remains retryable, blocks later rounds, and never repeats a trade or increments
+    reach again. A crash after memory commit can repeat scoring, but source dedupe
+    prevents duplicate observation rows; stale lease holders cannot finalize.
+  - Completed snapshots freeze ledger usage through memory delivery, with per-round
+    deltas, cache/billable distinctions and estimated-call counts. The application's
+    persistent ledger survives restart; missing prior history refuses advancement.
+    Conflicting batches/schedules and bypassing the snapshot path are refused.
+  - Real Postgres checks cover rollback, restart, concurrent retries, lost memory
+    acknowledgement, expired leases, cancellation, private rejection outcomes,
+    idle rounds and persisted usage. A full deliberation → resolution → memory →
+    perception test produces a cited purchase with audience-safe next-round context.
+    Migration `0018` was applied locally. No live provider call was made; run-loop
+    halting, streaming and controls remain 10.5–10.7.
+  - Gate: **`make check`: 1,609 passed, no skips** (26 new tests). Strict
+    mypy passes on the snapshot models, repository, broadcast service and referee
+    service. Migration `0018` is applied locally; the database was stopped. No
+    commit was created.
 - 10.3 connects the scheduler and scoped perception to actual persona turns in a
   single-round LangGraph subgraph. `Send` carries only run/round/agent identity;
   each branch builds its own profile, perception, memory capability and admission

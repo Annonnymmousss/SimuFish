@@ -483,3 +483,33 @@ class RefereeEntryRow(Base):
     after: Mapped[Decimal] = mapped_column(Numeric(24, 2), nullable=False)
     delta: Mapped[Decimal] = mapped_column(Numeric(24, 2), nullable=False)
     event_id: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class SimulationRoundRow(Base):
+    __tablename__ = "simulation_rounds"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["run_id", "round_number"],
+            ["referee_rounds.run_id", "referee_rounds.round_number"],
+            ondelete="CASCADE",
+        ),
+        CheckConstraint("round_number >= 1", name="simulation_round_positive"),
+        CheckConstraint(
+            "memory_status IN ('pending','delivering','complete')", name="memory_status"
+        ),
+        CheckConstraint(
+            "(memory_status = 'delivering' AND lease_token IS NOT NULL "
+            "AND lease_until IS NOT NULL) "
+            "OR (memory_status <> 'delivering' AND lease_token IS NULL AND lease_until IS NULL)",
+            name="memory_lease",
+        ),
+    )
+    run_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    round_number: Mapped[int] = mapped_column(Integer, primary_key=True)
+    fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    snapshot: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    memory_status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")
+    lease_token: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    memory_result: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    error_code: Mapped[str | None] = mapped_column(String(100), nullable=True)
