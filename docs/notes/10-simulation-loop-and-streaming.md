@@ -471,3 +471,143 @@ strict mypy on stream contracts, the bus, journal repository and stream service.
 Migration `0020` was applied locally. The three-tab native EventSource check passed;
 its server, browser tabs and scoped probe data were cleaned up. Changes remain
 uncommitted. 10.7 run control, lifecycle composition and crash recovery are next.
+
+## 10.7 — Managed runs, control and recovery
+
+The application now wires a managed run service to the shared pipeline, Postgres
+checkpointer, scoped persona memory, broadcaster, semantic lifecycle and stream
+bus. This is the product execution path; the earlier imperative executor remains
+a backwards-compatible test/helper path and supplies the common report reader.
+Managed threads use `simulation:<run UUID>`, separate from the Phase-3 demo and
+world-builder threads. Checkpoints use synchronous durability and plain JSON state.
+
+The API adds:
+
+| Method/path | Result |
+|---|---|
+| `POST /api/v1/runs` | Create a run from an approved stored world and start its worker |
+| `GET /api/v1/runs/{id}` | Initial/configured state, committed receipts, usage, status and requested action |
+| `POST /api/v1/runs/{id}/pause` | Persist a pause request; return 202 before the current stage necessarily ends |
+| `POST /api/v1/runs/{id}/resume` | Resume an interrupt or recover an orphaned worker after restart |
+| `POST /api/v1/runs/{id}/cancel` | Persist cancellation; stop in-flight work and retain a valid partial trace |
+
+Creation accepts `world_id`, `seed`, `rounds`, `carry_memory` (default **false**),
+convergence/scheduler settings and optional per-agent questions/risk inputs.
+`setup` explicitly supplies ownership, prices, holdings, action terms, initial
+round-zero events and executable bindings where the reviewed world requires them.
+The existing referee validates those bindings; missing code enforcement is a 422,
+not a silent LLM interpretation. Unknown/unapproved stored worlds return 404.
+Options and the world configuration are frozen before starting. Request bodies
+cannot change them through controls. Unknown managed runs return 404 and terminal
+runs reject changes with 409. The response separates requested intent from actual
+checkpoint status, so a 202 pause response does not falsely claim work has stopped.
+
+The graph is:
+
+`prepare → gate → plan → propose → resolve → gate → deliver → gate → … → finish`.
+
+The proposal batch is checkpointed before resolution. Replaying a resolve node
+uses that exact typed batch and the existing fingerprinted receipt. Replaying a
+delivery uses its committed events, not another persona turn. A pause interrupts
+at a gate, before the next round or before memory delivery. In particular, a
+world round may already be committed while its delivery remains pending; the
+report states that boundary explicitly. Resume uses `Command(resume=True)` for
+saved interrupts and the pending checkpoint for an interrupted process/node.
+Error-budget and delivery pauses can be inspected and resumed without reproposing
+their round. Once inspected, the same failed batch does not immediately pause
+again; the next round gets a fresh error-budget check.
+
+Controlled pauses do **not** emit `run_done`, so an existing SSE connection stays
+open with heartbeats through pause/resume. Terminal completion, cancellation and
+budget stops do emit it. Earlier unmanaged 10.5 records retain their historical
+stream semantics and are not silently adopted as managed executions. Unexpected
+errors, including missing recordings, remain explicit and pause with a safe error
+class; resuming retries the failed node rather than inventing a simulated result.
+
+Migration `0021` stores immutable managed options, requested intent, a control
+revision and the final-publication seal. Actual execution status stays in the
+existing report record. Pauses and worker ownership survive API-process changes.
+A resume arriving while another worker is saving its interrupt cannot be lost:
+the old worker rechecks intent after invocation, and the new dispatcher retries
+ownership during the pause/resume handoff. App shutdown cancels owned workers and
+waits for their cleanup before closing checkpoints, the bus and database. Startup
+does not silently restart model spending: an orphaned run is recovered by its
+explicit resume endpoint.
+
+Each active worker holds a dedicated PostgreSQL session advisory lock for its
+run. It holds no world transaction across model admission and does not monopolize
+an application-pool checkout. A second worker cannot advance the same graph;
+closing or killing the process releases ownership. If the ownership connection
+is lost, the owner capability is invalidated and its task is cancelled. Managed
+broadcast writes require that capability, and the raw referee path cannot bypass
+the snapshot lifecycle. Acquiring a new exclusive owner proves the old managed
+writer is gone, so an orphaned `delivering` receipt can be reset to pending and
+retried immediately instead of waiting for the generic delivery lease to expire.
+Lease tokens still fence stale acknowledgement/cleanup. This does not claim
+exactly-once provider execution: a crash after memory commit may repeat scoring,
+while source dedupe prevents duplicate observations or closures. Spend remains in
+the persistent ledger.
+
+Cancellation is observed by a small worker monitor even while a persona is waiting
+for admission. It cancels graph work, rolls back uncommitted work and releases
+owned delivery leases. Already committed outcomes/observations remain inspectable;
+no semantic export is performed for a cancelled or budget-stopped partial run.
+After the last round, the gate seals the finished simulation under the same row
+lock used for controls and sets `finalizing`. Semantic publication can then be
+retried after a crash, but late pause/cancel is rejected. This prevents a completed
+learning source from becoming cancelled after its facts have been published.
+Resume remains available to retry an interrupted/failed finalization.
+
+The graph invokes the existing semantic prepare hook before observations, freezing
+both the empty/default-off manifest and opt-in imports. Imports stay qualified as
+prior simulation learning, scoped to the same immutable world and owner, with
+original citations. Completed runs invoke the existing idempotent finish hook.
+Every actual persona turn reads its own core-memory block through
+`ScopedPersonaMemory`; a test inspects the real model prompt for that standing
+policy. If no embedder is configured, retrieval explicitly degrades to scoped,
+time-filtered recency results with a `degraded_recency` component, rather than
+inventing embeddings or turning every agent into a failed branch. This fallback
+is not claimed to match the measured hybrid retriever's semantic quality.
+
+Recovery verification really sends `SIGKILL` in a separate worker process at
+round 7 of a 15-round, eight-agent run, at **two** boundaries: after acknowledgement
+but before the graph node checkpoints, and after memory commit but before
+acknowledgement. Each recovered run is compared with an uninterrupted pass using
+the same run identity. Event IDs and full event payloads, final balances and
+`(agent, memory dedupe key)` sets match exactly, with no duplicate observations or
+completion event. The second case also proves immediate orphan-lease recovery.
+A separate check terminates only the test run's ownership backend and verifies
+that its stale worker stops before a replacement completes the run.
+
+Concurrency verification uses two actual persona graphs through one shared router,
+a contended one-request-per-minute bucket and a yielding fake clock. Both runs
+finish three rounds; both run IDs receive admission within the first eight grants,
+the queue drains, and resolved event IDs stay isolated. The fake clock avoids
+spending live quota or waiting real minutes; it proves admission/concurrency
+mechanics, not free-tier latency or provider behavior. Other tests exercise API
+creation/control errors, carry-over off/on, real core reading and semantic finish,
+finalization sealing/recovery, active cancellation, default-off input validation,
+paused-stream behavior, cross-worker handoff and ownership guards.
+
+The focused regression commands are:
+
+- `uv run pytest tests/integration/test_run_controls.py tests/unit/test_run_control_options.py`
+- `uv run pytest tests/integration/test_run_controls.py -k sigkill`
+- `uv run pytest tests/integration/test_run_controls.py -k priority_queue`
+
+The live 16-agent × 15-round free-tier target and actual product-UI timing remain
+unverified. For the first, start `SIMUFISH_LLM_MODE=live make api`, create a reviewed
+16-agent run with `rounds: 15` and convergence disabled, then time
+`curl -N --max-time 1200 http://localhost:8000/api/v1/runs/<id>/stream` and inspect
+`GET /runs/<id>` plus `GET /runs/<id>/cost` for completion and ≤500k billable tokens.
+The UI check requires the product run view, then `make dev` and browser timing from
+start to the first visible round. These remain phase exits, not claims inferred
+from scripted models or the earlier SSE transport probe.
+
+10.7 validation: **`make check`: 1,692 passed, no skips** (24 added tests), plus
+strict mypy on control contracts, graph, ownership, repository, manager and persona
+memory. Migration `0021` was applied to the local development database. Both real
+round-7 kill boundaries, lock-backend termination, control handoff and contended
+concurrent-run tests passed. No live provider calls or commits were made. The
+managed loop/control work is complete; the phase remains partially verified until
+the live free-tier and product-UI timing exits are measured.

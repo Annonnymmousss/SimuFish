@@ -1,4 +1,4 @@
-"""Round execution with durable stream publication. Interactive resume remains 10.7."""
+"""Legacy executor and shared report reader; managed controls live in services.runs."""
 
 from collections.abc import Mapping
 from typing import Literal

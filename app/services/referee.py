@@ -13,6 +13,7 @@ from app.domain.referee import (
     resolve_round,
 )
 from app.infra.db import Database
+from app.infra.models import ManagedRunRow
 from app.infra.repositories.broadcast import BroadcastRepository
 from app.infra.repositories.referee import RefereeRepository
 
@@ -56,6 +57,8 @@ class RefereeService:
                 if previous.fingerprint != request.fingerprint:
                     raise RoundConflict("committed round has different actions")
                 return previous
+            if await session.get(ManagedRunRow, request.run_id) is not None:
+                raise RoundConflict("managed runs resolve through their checkpointed worker")
             if await BroadcastRepository(session, request.run_id).has_rounds():
                 raise RoundConflict(
                     "run uses snapshot/broadcast lifecycle; resolve through BroadcastService"

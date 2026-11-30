@@ -16,6 +16,7 @@ from app.infra.repositories.scenarios import ScenarioRepository
 from app.infra.repositories.worlds import WorldRepository
 from app.llm.pool import ProviderPool
 from app.memory.embeddings import Embedder
+from app.services.runs import RunService
 from app.services.scenarios import ScenarioService
 from app.services.stream import RunStreamService
 from app.services.world_build import WorldBuildService
@@ -124,3 +125,13 @@ def get_run_stream_service(request: Request) -> RunStreamService:
 
 
 RunStreamDep = Annotated[RunStreamService, Depends(get_run_stream_service)]
+
+
+def get_run_service(request: Request) -> RunService:
+    service = getattr(request.app.state, "runs", None)
+    if not isinstance(service, RunService):
+        raise DependencyUnavailableError("Run execution is not initialised.")
+    return service
+
+
+RunServiceDep = Annotated[RunService, Depends(get_run_service)]

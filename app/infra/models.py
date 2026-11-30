@@ -543,3 +543,18 @@ class RunStreamRow(Base):
     kind: Mapped[str] = mapped_column(String(32), nullable=False)
     round_number: Mapped[int] = mapped_column(Integer, nullable=False)
     data: Mapped[dict] = mapped_column(JSONB, nullable=False)
+
+
+class ManagedRunRow(Base):
+    __tablename__ = "managed_runs"
+    __table_args__ = (
+        CheckConstraint("intent IN ('running','paused','cancelled')", name="control_intent"),
+        CheckConstraint("revision >= 0", name="control_revision"),
+    )
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("referee_runs.run_id", ondelete="CASCADE"), primary_key=True
+    )
+    options: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    intent: Mapped[str] = mapped_column(String(16), nullable=False, default="running")
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    sealed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)

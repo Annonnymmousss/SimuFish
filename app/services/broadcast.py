@@ -21,9 +21,11 @@ from app.domain.referee import resolve_round
 from app.domain.scheduling import Schedule
 from app.domain.stream import StreamMessage
 from app.infra.db import Database
+from app.infra.models import ManagedRunRow
 from app.infra.repositories.broadcast import BroadcastRepository, receipt
 from app.infra.repositories.referee import RefereeRepository
 from app.infra.repositories.stream import StreamRepository
+from app.infra.run_lock import owns_run
 from app.llm.budget import call_context
 from app.memory.write import WriteResult
 from app.services.referee import RoundConflict
@@ -77,6 +79,7 @@ class BroadcastService:
     async def resolve_and_broadcast(
         self, batch: DeliberationBatch, schedule: Schedule, *, deliver_memory: bool = True
     ) -> BroadcastReceipt:
+        await self._require_owner(batch.request.run_id)
         batch = DeliberationBatch.model_validate_json(batch.model_dump_json())
         schedule = Schedule.model_validate_json(schedule.model_dump_json())
         run_id, number = batch.request.run_id, batch.request.round_number
@@ -151,7 +154,15 @@ class BroadcastService:
             return await self.snapshot(run_id, number)
         return await self.retry_memory(run_id, number)
 
+    async def _require_owner(self, run_id: UUID) -> None:
+        if owns_run(run_id):
+            return
+        async with self._db.session() as session:
+            if await session.get(ManagedRunRow, run_id) is not None:
+                raise RoundConflict("managed run writes require its exclusive worker")
+
     async def retry_memory(self, run_id: UUID, round_number: int) -> BroadcastReceipt:
+        await self._require_owner(run_id)
         token = uuid4()
         async with self._db.session() as session:
             repo = BroadcastRepository(session, run_id)
