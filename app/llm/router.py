@@ -26,6 +26,7 @@ import random
 from dataclasses import asdict, dataclass
 
 from opentelemetry.trace import Span
+from pydantic import JsonValue
 
 from app.core.config import Settings
 from app.core.logging import get_logger
@@ -156,6 +157,19 @@ class ModelRouter:
     @property
     def breakers(self) -> BreakerRegistry:
         return self._breakers
+
+    @property
+    def provenance_settings(self) -> dict[str, JsonValue]:
+        """Explicit safe policy projection; never dump credential-bearing Settings."""
+        return {
+            "cache_mode": self.cache.mode,
+            "cache_enabled": self.cache.enabled,
+            "retry": asdict(self._policy),
+            "request_timeout_s": self._settings.llm_request_timeout_s,
+            "breaker_failures": self._settings.llm_breaker_failures,
+            "provider_breaker_failures": self._settings.llm_provider_breaker_failures,
+            "breaker_cooldown_s": self._settings.llm_breaker_cooldown_s,
+        }
 
     def candidates(self, task: Task) -> list[ModelSpec]:
         """The preferred model first, then one default per other provider.

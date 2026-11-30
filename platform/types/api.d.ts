@@ -301,10 +301,233 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stream Run
+         * @description Inspector timeline with durable, run-scoped Last-Event-ID replay.
+         */
+        get: operations["stream_run_api_v1_runs__run_id__stream_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Run */
+        post: operations["create_run_api_v1_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["get_run_api_v1_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pause Run */
+        post: operations["pause_run_api_v1_runs__run_id__pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume Run */
+        post: operations["resume_run_api_v1_runs__run_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Run */
+        post: operations["cancel_run_api_v1_runs__run_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Config */
+        get: operations["get_config_api_v1_runs__run_id__config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/config/diff/{other_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Diff Config */
+        get: operations["diff_config_api_v1_runs__run_id__config_diff__other_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/compare/{other_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compare Config
+         * @description Validate configuration compatibility only; repeat execution arrives in 11.2.
+         */
+        post: operations["compare_config_api_v1_runs__run_id__compare__other_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Action: components["schemas"]["Wait"] | components["schemas"]["Trial"] | components["schemas"]["Buy"] | components["schemas"]["Churn"] | components["schemas"]["Post"] | components["schemas"]["Reply"] | components["schemas"]["DM"] | components["schemas"]["RequestRFP"] | components["schemas"]["EscalateToLegal"] | components["schemas"]["PriceChange"] | components["schemas"]["LaunchFeature"] | components["schemas"]["FudPost"] | components["schemas"]["Poach"] | components["schemas"]["Invest"] | components["schemas"]["Pass"] | components["schemas"]["PublishMemo"] | components["schemas"]["PressureFounder"] | components["schemas"]["Review"] | components["schemas"]["Amplify"] | components["schemas"]["Criticise"] | components["schemas"]["Inquiry"] | components["schemas"]["Warning"] | components["schemas"]["Fine"] | components["schemas"]["NoAction"] | components["schemas"]["Interview"] | components["schemas"]["PublishStory"] | components["schemas"]["Launch"] | components["schemas"]["Campaign"] | components["schemas"]["Hire"] | components["schemas"]["Respond"];
+        /**
+         * ActionTerms
+         * @description Code-assessed overhead, plus per-unit costs for buy/hire/poach counts.
+         *
+         *     Explicit investment/campaign cash is added in code, so a zero quote cannot
+         *     make it free. A fine is a liability for its target, not a regulator expense.
+         *     Terms are required even when they explicitly declare an action free.
+         */
+        "ActionTerms-Input": {
+            /** Fixed */
+            fixed?: {
+                [key: string]: number | string;
+            };
+            /** Per Unit */
+            per_unit?: {
+                [key: string]: number | string;
+            };
+        };
+        /**
+         * ActionTerms
+         * @description Code-assessed overhead, plus per-unit costs for buy/hire/poach counts.
+         *
+         *     Explicit investment/campaign cash is added in code, so a zero quote cannot
+         *     make it free. A fine is a liability for its target, not a regulator expense.
+         *     Terms are required even when they explicitly declare an action free.
+         */
+        "ActionTerms-Output": {
+            /** Fixed */
+            fixed?: {
+                [key: string]: string;
+            };
+            /** Per Unit */
+            per_unit?: {
+                [key: string]: string;
+            };
+        };
+        /** AgentDeliberation */
+        AgentDeliberation: {
+            /** Agent Id */
+            agent_id: string;
+            /** Round Number */
+            round_number: number;
+            proposal: components["schemas"]["Action"];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "model" | "repair" | "fallback" | "not_due" | "provider_error" | "branch_error" | "budget_exhausted";
+            /** Next Due Round */
+            next_due_round?: number | null;
+            /**
+             * Evidence Ids
+             * @default []
+             */
+            evidence_ids: string[];
+            /**
+             * Rejections
+             * @default []
+             */
+            rejections: components["schemas"]["Event"][];
+            /** Error Code */
+            error_code?: string | null;
+        };
         /**
          * AgentProfile
          * @description One inhabitant of the world, frozen before the run starts (PRD 5.1).
@@ -350,6 +573,100 @@ export interface components {
             trust?: {
                 [key: string]: components["schemas"]["Fraction"];
             };
+        };
+        /** AgentTarget */
+        AgentTarget: {
+            /**
+             * Kind
+             * @default agent
+             * @constant
+             */
+            kind: "agent";
+            /** Id */
+            id: string;
+        };
+        /** Amplify */
+        Amplify: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "amplify";
+            target: components["schemas"]["EventTarget"];
+        };
+        /** AudienceReceipt */
+        AudienceReceipt: {
+            /** Event Id */
+            event_id: string;
+            /** Actor Id */
+            actor_id: string;
+            /** Viewers */
+            viewers: string[];
+        };
+        /** BroadcastReceipt */
+        BroadcastReceipt: {
+            snapshot: components["schemas"]["RoundSnapshot"];
+            /**
+             * Memory Status
+             * @enum {string}
+             */
+            memory_status: "pending" | "delivering" | "complete";
+            memory_result?: components["schemas"]["MemoryDelivery"] | null;
+            /** Error Code */
+            error_code?: string | null;
+        };
+        /** BudgetRule */
+        "BudgetRule-Input": {
+            /**
+             * Actors
+             * @default []
+             */
+            actors: string[];
+            /**
+             * Actions
+             * @default []
+             */
+            actions: ("wait" | "trial" | "buy" | "churn" | "post" | "reply" | "dm" | "request_rfp" | "escalate_to_legal" | "price_change" | "launch_feature" | "fud_post" | "poach" | "invest" | "pass" | "publish_memo" | "pressure_founder" | "review" | "amplify" | "criticise" | "inquiry" | "warning" | "fine" | "no_action" | "interview" | "publish_story" | "launch" | "campaign" | "hire" | "respond")[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "budget";
+            /** Per Action */
+            per_action?: number | string | null;
+            /** Per Round */
+            per_round?: number | string | null;
+        };
+        /** BudgetRule */
+        "BudgetRule-Output": {
+            /**
+             * Actors
+             * @default []
+             */
+            actors: string[];
+            /**
+             * Actions
+             * @default []
+             */
+            actions: ("wait" | "trial" | "buy" | "churn" | "post" | "reply" | "dm" | "request_rfp" | "escalate_to_legal" | "price_change" | "launch_feature" | "fud_post" | "poach" | "invest" | "pass" | "publish_memo" | "pressure_founder" | "review" | "amplify" | "criticise" | "inquiry" | "warning" | "fine" | "no_action" | "interview" | "publish_story" | "launch" | "campaign" | "hire" | "respond")[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "budget";
+            /** Per Action */
+            per_action?: string | null;
+            /** Per Round */
+            per_round?: string | null;
         };
         /** BudgetStatus */
         BudgetStatus: {
@@ -403,6 +720,71 @@ export interface components {
             /** World Id */
             world_id: string | null;
             graph: components["schemas"]["GraphReport"];
+        };
+        /** Buy */
+        Buy: {
+            /** Reason */
+            reason: string;
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "buy";
+            target: components["schemas"]["EntityTarget"];
+            /** Quantity */
+            quantity: number;
+        };
+        /** Campaign */
+        Campaign: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "campaign";
+            target: components["schemas"]["EntityTarget"];
+            /** Spend */
+            spend: string;
+        };
+        /** CapacityRule */
+        CapacityRule: {
+            /**
+             * Actors
+             * @default []
+             */
+            actors: string[];
+            /**
+             * Actions
+             * @default []
+             */
+            actions: ("wait" | "trial" | "buy" | "churn" | "post" | "reply" | "dm" | "request_rfp" | "escalate_to_legal" | "price_change" | "launch_feature" | "fud_post" | "poach" | "invest" | "pass" | "publish_memo" | "pressure_founder" | "review" | "amplify" | "criticise" | "inquiry" | "warning" | "fine" | "no_action" | "interview" | "publish_story" | "launch" | "campaign" | "hire" | "respond")[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "capacity";
+            /** Per Target Per Round */
+            per_target_per_round?: number | null;
+            /** Max Headcount */
+            max_headcount?: number | null;
         };
         /**
          * Change
@@ -458,6 +840,35 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** Churn */
+        Churn: {
+            /** Reason */
+            reason: string;
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "churn";
+            target: components["schemas"]["EntityTarget"];
+        };
+        /** CompareRuns */
+        CompareRuns: {
+            /**
+             * Declared Paths
+             * @default []
+             */
+            declared_paths: string[];
+        };
         /** Component */
         Component: {
             /**
@@ -467,6 +878,30 @@ export interface components {
             status: "ok" | "disabled" | "error";
             /** Detail */
             detail?: string | null;
+        };
+        /** ConfigComparison */
+        ConfigComparison: {
+            left: components["schemas"]["RunProvenance"];
+            right: components["schemas"]["RunProvenance"];
+            /** Differences */
+            differences: components["schemas"]["ConfigDifference"][];
+        };
+        /** ConfigDifference */
+        ConfigDifference: {
+            /** Path */
+            path: string;
+            left: components["schemas"]["JsonValue"];
+            right: components["schemas"]["JsonValue"];
+            /**
+             * Left Present
+             * @default true
+             */
+            left_present: boolean;
+            /**
+             * Right Present
+             * @default true
+             */
+            right_present: boolean;
         };
         /** CostResponse */
         CostResponse: {
@@ -512,6 +947,104 @@ export interface components {
             /** Structured First Pass Rate */
             structured_first_pass_rate: number;
             budget: components["schemas"]["BudgetStatus"];
+        };
+        /** CreateRun */
+        CreateRun: {
+            /**
+             * World Id
+             * Format: uuid
+             */
+            world_id: string;
+            /**
+             * Seed
+             * @default 7
+             */
+            seed: number;
+            /**
+             * Rounds
+             * @default 15
+             */
+            rounds: number;
+            /**
+             * Carry Memory
+             * @default false
+             */
+            carry_memory: boolean;
+            /**
+             * Convergence
+             * @default true
+             */
+            convergence: boolean;
+            scheduler?: components["schemas"]["SchedulerConfig"] | null;
+            setup?: components["schemas"]["RunSetup"];
+            /** Action Risks */
+            action_risks?: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /** Questions */
+            questions?: {
+                [key: string]: string;
+            };
+        };
+        /** Criticise */
+        Criticise: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "criticise";
+            target: components["schemas"]["EntityTarget"];
+        };
+        /** DM */
+        DM: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "dm";
+            target: components["schemas"]["AgentTarget"];
+        };
+        /** DiffusionRule */
+        DiffusionRule: {
+            /**
+             * Actors
+             * @default []
+             */
+            actors: string[];
+            /**
+             * Actions
+             * @default []
+             */
+            actions: ("wait" | "trial" | "buy" | "churn" | "post" | "reply" | "dm" | "request_rfp" | "escalate_to_legal" | "price_change" | "launch_feature" | "fud_post" | "poach" | "invest" | "pass" | "publish_memo" | "pressure_founder" | "review" | "amplify" | "criticise" | "inquiry" | "warning" | "fine" | "no_action" | "interview" | "publish_story" | "launch" | "campaign" | "hire" | "respond")[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "diffusion";
+            /** Max Public Events Per Round */
+            max_public_events_per_round?: number | null;
+            /** Max Audience */
+            max_audience?: number | null;
         };
         /** DiversityReport */
         DiversityReport: {
@@ -586,6 +1119,143 @@ export interface components {
             /** Communities */
             communities: string[][];
         };
+        /** EntityTarget */
+        EntityTarget: {
+            /**
+             * Kind
+             * @default entity
+             * @constant
+             */
+            kind: "entity";
+            /** Id */
+            id: string;
+        };
+        /** EscalateToLegal */
+        EscalateToLegal: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "escalate_to_legal";
+            target: components["schemas"]["EntityTarget"];
+        };
+        /**
+         * Event
+         * @description One thing that happened, in a form the write path can consume.
+         *
+         *     Frozen, because an event that can be edited after the fact is not a record.
+         *     The `summary` is already a sentence: the referee that resolved the action
+         *     wrote it, so the memory write path never has to ask a model to turn
+         *     structured data back into prose.
+         */
+        Event: {
+            /** Id */
+            id: string;
+            /** Round */
+            round: number;
+            /** Actor Id */
+            actor_id: string;
+            /**
+             * Type
+             * @default action
+             * @enum {string}
+             */
+            type: "action" | "world" | "system";
+            /**
+             * Visibility
+             * @default public
+             * @enum {string}
+             */
+            visibility: "public" | "private" | "dm";
+            /**
+             * Recipients
+             * @default []
+             */
+            recipients: string[];
+            /** Summary */
+            summary: string;
+            /** Payload */
+            payload?: {
+                [key: string]: unknown;
+            };
+        };
+        /** EventTarget */
+        EventTarget: {
+            /**
+             * Kind
+             * @default event
+             * @constant
+             */
+            kind: "event";
+            /** Id */
+            id: string;
+        };
+        /** ExecutionRecord */
+        ExecutionRecord: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            halting: components["schemas"]["HaltingConfig"];
+            scheduler: components["schemas"]["SchedulerConfig"];
+            /**
+             * Status
+             * @default running
+             * @enum {string}
+             */
+            status: "running" | "finalizing" | "completed" | "stopped" | "paused" | "cancelled";
+            /**
+             * Carry Memory
+             * @default false
+             */
+            carry_memory: boolean;
+            /** Reason */
+            reason?: ("max_rounds" | "convergence" | "budget_exhausted" | "error_budget" | "delivery_error" | "user_pause" | "cancelled" | "execution_error") | null;
+            /** Error Code */
+            error_code?: string | null;
+        };
+        /** Exposure */
+        Exposure: {
+            /** Observer */
+            observer: string;
+            /** Actor */
+            actor: string;
+            /** Events */
+            events: number;
+        };
+        /** Fine */
+        Fine: {
+            /** Reason */
+            reason: string;
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "fine";
+            target: components["schemas"]["EntityTarget"];
+            /** Amount */
+            amount: string;
+        };
         /**
          * ForkOrigin
          * @description Where a forked build came from. Absent on a build that was started fresh.
@@ -621,6 +1291,24 @@ export interface components {
             documents?: string[] | null;
         };
         Fraction: number;
+        /** FudPost */
+        FudPost: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "fud_post";
+            target: components["schemas"]["EntityTarget"];
+        };
         /**
          * GraphFinding
          * @description Something about the graph's shape that a human should look at.
@@ -680,6 +1368,24 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HaltingConfig */
+        HaltingConfig: {
+            /**
+             * Max Rounds
+             * @default 15
+             */
+            max_rounds: number;
+            /**
+             * Convergence
+             * @default true
+             */
+            convergence: boolean;
+            /**
+             * Tolerance
+             * @default 0
+             */
+            tolerance: string;
+        };
         /** HealthResponse */
         HealthResponse: {
             /**
@@ -691,6 +1397,230 @@ export interface components {
             version: string;
             /** Env */
             env: string;
+        };
+        /** Hire */
+        Hire: {
+            /** Reason */
+            reason: string;
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "hire";
+            /** Count */
+            count: number;
+        };
+        /** Inquiry */
+        Inquiry: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "inquiry";
+            target: components["schemas"]["EntityTarget"];
+        };
+        /** Interview */
+        Interview: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "interview";
+            target: components["schemas"]["AgentTarget"];
+        };
+        /** Invest */
+        Invest: {
+            /** Reason */
+            reason: string;
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "invest";
+            target: components["schemas"]["EntityTarget"];
+            /** Amount */
+            amount: string;
+        };
+        JsonValue: unknown;
+        /** Launch */
+        Launch: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "launch";
+            target: components["schemas"]["EntityTarget"];
+        };
+        /** LaunchFeature */
+        LaunchFeature: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "launch_feature";
+            target: components["schemas"]["EntityTarget"];
+        };
+        /** LedgerEntry */
+        LedgerEntry: {
+            /** Agent Id */
+            agent_id: string;
+            /**
+             * Resource
+             * @enum {string}
+             */
+            resource: "budget" | "headcount" | "attention" | "inventory" | "credibility";
+            /** Before */
+            before: string;
+            /** After */
+            after: string;
+            /** Delta */
+            delta: string;
+            /** Event Id */
+            event_id: string;
+        };
+        /** LegalRule */
+        "LegalRule-Input": {
+            /**
+             * Actors
+             * @default []
+             */
+            actors: string[];
+            /**
+             * Actions
+             * @default []
+             */
+            actions: ("wait" | "trial" | "buy" | "churn" | "post" | "reply" | "dm" | "request_rfp" | "escalate_to_legal" | "price_change" | "launch_feature" | "fud_post" | "poach" | "invest" | "pass" | "publish_memo" | "pressure_founder" | "review" | "amplify" | "criticise" | "inquiry" | "warning" | "fine" | "no_action" | "interview" | "publish_story" | "launch" | "campaign" | "hire" | "respond")[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "legal";
+            /** Allow */
+            allow: boolean;
+            /** Max Amount */
+            max_amount?: number | string | null;
+            /** Min Credibility */
+            min_credibility?: number | string | null;
+            /** Allowed Targets */
+            allowed_targets?: string[] | null;
+        };
+        /** LegalRule */
+        "LegalRule-Output": {
+            /**
+             * Actors
+             * @default []
+             */
+            actors: string[];
+            /**
+             * Actions
+             * @default []
+             */
+            actions: ("wait" | "trial" | "buy" | "churn" | "post" | "reply" | "dm" | "request_rfp" | "escalate_to_legal" | "price_change" | "launch_feature" | "fud_post" | "poach" | "invest" | "pass" | "publish_memo" | "pressure_founder" | "review" | "amplify" | "criticise" | "inquiry" | "warning" | "fine" | "no_action" | "interview" | "publish_story" | "launch" | "campaign" | "hire" | "respond")[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "legal";
+            /** Allow */
+            allow: boolean;
+            /** Max Amount */
+            max_amount?: string | null;
+            /** Min Credibility */
+            min_credibility?: string | null;
+            /** Allowed Targets */
+            allowed_targets?: string[] | null;
+        };
+        /** ManagedRunReport */
+        ManagedRunReport: {
+            execution: components["schemas"]["ExecutionRecord"];
+            run: components["schemas"]["RefereeConfig"];
+            initial_state: components["schemas"]["RefereeState"];
+            /** Trace */
+            trace: components["schemas"]["BroadcastReceipt"][];
+            usage: components["schemas"]["TokenUsage"];
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /**
+             * Requested Action
+             * @enum {string}
+             */
+            requested_action: "running" | "paused" | "cancelled";
+            /** Config Hash */
+            config_hash?: string | null;
+        };
+        /** MemoryDelivery */
+        MemoryDelivery: {
+            /** Written */
+            written: number;
+            /** Skipped Duplicate */
+            skipped_duplicate: number;
+            /** Superseded */
+            superseded: number;
+            /** Scored Calls */
+            scored_calls: number;
+            /** Decisions */
+            decisions: {
+                [key: string]: number;
+            };
         };
         /**
          * MergeRecord
@@ -731,6 +1661,48 @@ export interface components {
             strength: number;
             /** Direction */
             direction: string;
+        };
+        /** NoAction */
+        NoAction: {
+            /** Reason */
+            reason: string;
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "no_action";
+            target: components["schemas"]["EntityTarget"];
+        };
+        /** Pass */
+        Pass: {
+            /** Reason */
+            reason: string;
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "pass";
+            target: components["schemas"]["EntityTarget"];
         };
         /**
          * PendingReview
@@ -797,6 +1769,29 @@ export interface components {
                 [key: string]: components["schemas"]["Fraction"];
             } | null;
         };
+        /** Poach */
+        Poach: {
+            /** Reason */
+            reason: string;
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "poach";
+            target: components["schemas"]["EntityTarget"];
+            /** Count */
+            count: number;
+        };
         /** PopulationConfig */
         PopulationConfig: {
             /**
@@ -813,6 +1808,114 @@ export interface components {
             bindings?: {
                 [key: string]: string;
             };
+        };
+        /** Post */
+        Post: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "post";
+            /**
+             * Channel
+             * @default public_feed
+             * @constant
+             */
+            channel: "public_feed";
+        };
+        /** PressureFounder */
+        PressureFounder: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "pressure_founder";
+            target: components["schemas"]["AgentTarget"];
+        };
+        /** PriceChange */
+        PriceChange: {
+            /** Reason */
+            reason: string;
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "price_change";
+            target: components["schemas"]["EntityTarget"];
+            /** New Price */
+            new_price: string;
+        };
+        /** PricingRule */
+        "PricingRule-Input": {
+            /**
+             * Actors
+             * @default []
+             */
+            actors: string[];
+            /**
+             * Actions
+             * @default []
+             */
+            actions: ("wait" | "trial" | "buy" | "churn" | "post" | "reply" | "dm" | "request_rfp" | "escalate_to_legal" | "price_change" | "launch_feature" | "fud_post" | "poach" | "invest" | "pass" | "publish_memo" | "pressure_founder" | "review" | "amplify" | "criticise" | "inquiry" | "warning" | "fine" | "no_action" | "interview" | "publish_story" | "launch" | "campaign" | "hire" | "respond")[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "pricing";
+            /** Minimum */
+            minimum: number | string;
+            /** Maximum */
+            maximum: number | string;
+        };
+        /** PricingRule */
+        "PricingRule-Output": {
+            /**
+             * Actors
+             * @default []
+             */
+            actors: string[];
+            /**
+             * Actions
+             * @default []
+             */
+            actions: ("wait" | "trial" | "buy" | "churn" | "post" | "reply" | "dm" | "request_rfp" | "escalate_to_legal" | "price_change" | "launch_feature" | "fud_post" | "poach" | "invest" | "pass" | "publish_memo" | "pressure_founder" | "review" | "amplify" | "criticise" | "inquiry" | "warning" | "fine" | "no_action" | "interview" | "publish_story" | "launch" | "campaign" | "hire" | "respond")[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "pricing";
+            /** Minimum */
+            minimum: string;
+            /** Maximum */
+            maximum: string;
         };
         /**
          * Provenance
@@ -846,6 +1949,47 @@ export interface components {
             /** End */
             end: number;
         };
+        /** PublishMemo */
+        PublishMemo: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "publish_memo";
+            /**
+             * Channel
+             * @default public_feed
+             * @enum {string}
+             */
+            channel: "public_feed" | "private";
+        };
+        /** PublishStory */
+        PublishStory: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "publish_story";
+            target: components["schemas"]["EntityTarget"];
+        };
         /** ReadyResponse */
         ReadyResponse: {
             /**
@@ -859,6 +2003,96 @@ export interface components {
             components: {
                 [key: string]: components["schemas"]["Component"];
             };
+        };
+        /** RefereeConfig */
+        RefereeConfig: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Seed */
+            seed: number;
+            world: components["schemas"]["World"];
+            /** Ownership */
+            ownership?: {
+                [key: string]: string;
+            };
+            /** Terms */
+            terms?: {
+                [key: string]: {
+                    [key: string]: components["schemas"]["ActionTerms-Output"];
+                };
+            };
+            /**
+             * Rules
+             * @default []
+             */
+            rules: components["schemas"]["RuleBinding-Output"][];
+            /** Holdings */
+            holdings?: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /** Prices */
+            prices?: {
+                [key: string]: string;
+            };
+            /**
+             * Launched
+             * @default []
+             */
+            launched: string[];
+            /**
+             * Initial Events
+             * @default []
+             */
+            initial_events: components["schemas"]["Event"][];
+        };
+        /** RefereeState */
+        RefereeState: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Round Number */
+            round_number: number;
+            /** Balances */
+            balances: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
+            /** Holdings */
+            holdings: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /** Prices */
+            prices: {
+                [key: string]: string;
+            };
+            /**
+             * Launched
+             * @default []
+             */
+            launched: string[];
+            /** Features */
+            features?: {
+                [key: string]: string[];
+            };
+            /** Trials */
+            trials?: {
+                [key: string]: string[];
+            };
+            /**
+             * Events
+             * @default []
+             */
+            events: components["schemas"]["Event"][];
         };
         /**
          * Relationship
@@ -903,6 +2137,107 @@ export interface components {
             confidence?: number | null;
             /** Note */
             note?: string | null;
+        };
+        /** Reply */
+        Reply: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "reply";
+            target: components["schemas"]["EventTarget"];
+        };
+        /** RequestRFP */
+        RequestRFP: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "request_rfp";
+            target: components["schemas"]["EntityTarget"];
+        };
+        /** Resolution */
+        Resolution: {
+            /** Agent Id */
+            agent_id: string;
+            action: components["schemas"]["Action"];
+            /** Accepted */
+            accepted: boolean;
+            event: components["schemas"]["Event"];
+            /** Costs */
+            costs?: {
+                [key: string]: string;
+            };
+            /**
+             * Transfers
+             * @default []
+             */
+            transfers: components["schemas"]["Transfer"][];
+            /**
+             * Entries
+             * @default []
+             */
+            entries: components["schemas"]["LedgerEntry"][];
+            /** Priority */
+            priority: number;
+            /** Tie Break */
+            tie_break: string;
+        };
+        /** Respond */
+        Respond: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "respond";
+            target: components["schemas"]["EventTarget"];
+        };
+        /** Review */
+        Review: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "review";
+            target: components["schemas"]["EntityTarget"];
+            /** Rating */
+            rating: number;
         };
         /**
          * ReviewEdits
@@ -1019,6 +2354,95 @@ export interface components {
             by: string;
             edits: components["schemas"]["ReviewEdits"];
         };
+        /** RoundMetrics */
+        RoundMetrics: {
+            /** Round Actions */
+            round_actions: number;
+            /** Round Accepted */
+            round_accepted: number;
+            /** Round Rejected */
+            round_rejected: number;
+            /** Round Failed Turns */
+            round_failed_turns: number;
+            /** Cumulative Actions */
+            cumulative_actions: number;
+            /** Cumulative Accepted */
+            cumulative_accepted: number;
+            /** Cumulative Rejected */
+            cumulative_rejected: number;
+            /** Cumulative Events */
+            cumulative_events: number;
+            /** Actions By Type */
+            actions_by_type: {
+                [key: string]: number;
+            };
+            /** Events By Visibility */
+            events_by_visibility: {
+                [key: string]: number;
+            };
+            /** Resource Totals */
+            resource_totals: {
+                [key: string]: string;
+            };
+        };
+        /** RoundResult */
+        RoundResult: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Round Number */
+            round_number: number;
+            /** Fingerprint */
+            fingerprint: string;
+            /** Resolutions */
+            resolutions: components["schemas"]["Resolution"][];
+            state: components["schemas"]["RefereeState"];
+        };
+        /** RoundSnapshot */
+        RoundSnapshot: {
+            result: components["schemas"]["RoundResult"];
+            schedule: components["schemas"]["Schedule"];
+            /**
+             * Turns
+             * @default []
+             */
+            turns: components["schemas"]["AgentDeliberation"][];
+            metrics: components["schemas"]["RoundMetrics"];
+            /** Audiences */
+            audiences: components["schemas"]["AudienceReceipt"][];
+            /** Exposures */
+            exposures: components["schemas"]["Exposure"][];
+            /** Reach By Actor */
+            reach_by_actor: {
+                [key: string]: number;
+            };
+            /** Last Selected Rounds */
+            last_selected_rounds: {
+                [key: string]: number;
+            };
+            /** Last Action Rounds */
+            last_action_rounds: {
+                [key: string]: number;
+            };
+            usage_total: components["schemas"]["TokenUsage"];
+            usage_round: components["schemas"]["TokenUsage"];
+        };
+        "Rule-Input": components["schemas"]["BudgetRule-Input"] | components["schemas"]["CapacityRule"] | components["schemas"]["LegalRule-Input"] | components["schemas"]["DiffusionRule"] | components["schemas"]["PricingRule-Input"];
+        "Rule-Output": components["schemas"]["BudgetRule-Output"] | components["schemas"]["CapacityRule"] | components["schemas"]["LegalRule-Output"] | components["schemas"]["DiffusionRule"] | components["schemas"]["PricingRule-Output"];
+        /** RuleBinding */
+        "RuleBinding-Input": {
+            /** Rule Key */
+            rule_key: string;
+            constraint: components["schemas"]["Rule-Input"];
+        };
+        /** RuleBinding */
+        "RuleBinding-Output": {
+            /** Rule Key */
+            rule_key: string;
+            constraint: components["schemas"]["Rule-Output"];
+        };
         /** RuleEdit */
         RuleEdit: {
             /** Kind */
@@ -1029,6 +2453,106 @@ export interface components {
             enforced_by?: ("code" | "llm") | null;
             /** Confidence */
             confidence?: number | null;
+        };
+        /** RunConfig */
+        RunConfig: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** World */
+            world: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Setup */
+            setup: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Seed */
+            seed: number;
+            /** Scheduler */
+            scheduler: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Halting */
+            halting: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Memory */
+            memory: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Options */
+            options: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Model Routes */
+            model_routes: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Prompt Versions */
+            prompt_versions: {
+                [key: string]: string;
+            };
+            /** Personas */
+            personas: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+            /** Runtime */
+            runtime: {
+                [key: string]: components["schemas"]["JsonValue"];
+            };
+        };
+        /** RunProvenance */
+        RunProvenance: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Config Hash */
+            config_hash: string;
+            config: components["schemas"]["RunConfig"];
+        };
+        /** RunSetup */
+        RunSetup: {
+            /** Ownership */
+            ownership?: {
+                [key: string]: string;
+            };
+            /** Terms */
+            terms?: {
+                [key: string]: {
+                    [key: string]: components["schemas"]["ActionTerms-Input"];
+                };
+            };
+            /**
+             * Rules
+             * @default []
+             */
+            rules: components["schemas"]["RuleBinding-Input"][];
+            /** Holdings */
+            holdings?: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /** Prices */
+            prices?: {
+                [key: string]: number | string;
+            };
+            /**
+             * Launched
+             * @default []
+             */
+            launched: string[];
+            /**
+             * Initial Events
+             * @default []
+             */
+            initial_events: components["schemas"]["Event"][];
         };
         /** ScenarioCreateRequest */
         ScenarioCreateRequest: {
@@ -1089,6 +2613,138 @@ export interface components {
             /** Seed Docs */
             seed_docs?: string[] | null;
         };
+        /** Schedule */
+        Schedule: {
+            /** Round Number */
+            round_number: number;
+            /**
+             * Policy
+             * @enum {string}
+             */
+            policy: "round_robin" | "salience" | "random";
+            /** Seed */
+            seed: number;
+            /** Active Set Size */
+            active_set_size: number;
+            /** Max Wait Rounds */
+            max_wait_rounds: number;
+            /** Fairness Threshold */
+            fairness_threshold: number;
+            /** Selections */
+            selections: components["schemas"]["Selection"][];
+            /** Cooling Down */
+            cooling_down: string[];
+        };
+        /** SchedulerConfig */
+        SchedulerConfig: {
+            /**
+             * Policy
+             * @default round_robin
+             * @enum {string}
+             */
+            policy: "round_robin" | "salience" | "random";
+            /**
+             * Active Set Size
+             * @default 4
+             */
+            active_set_size: number;
+            /**
+             * Max Wait Rounds
+             * @default 8
+             */
+            max_wait_rounds: number;
+            /**
+             * Seed
+             * @default 7
+             */
+            seed: number;
+        };
+        /** Selection */
+        Selection: {
+            /** Agent Id */
+            agent_id: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "fairness" | "round_robin" | "salience" | "random";
+            /** Waited Rounds */
+            waited_rounds: number;
+            /** Relevance */
+            relevance: number;
+            /** Patience */
+            patience: number;
+            /** Score */
+            score: number;
+        };
+        /** TokenUsage */
+        TokenUsage: {
+            /**
+             * Calls
+             * @default 0
+             */
+            calls: number;
+            /**
+             * Input Tokens
+             * @default 0
+             */
+            input_tokens: number;
+            /**
+             * Output Tokens
+             * @default 0
+             */
+            output_tokens: number;
+            /**
+             * Billable Tokens
+             * @default 0
+             */
+            billable_tokens: number;
+            /**
+             * Cache Hits
+             * @default 0
+             */
+            cache_hits: number;
+            /**
+             * Estimated Calls
+             * @default 0
+             */
+            estimated_calls: number;
+        };
+        /** Transfer */
+        Transfer: {
+            /** Sender */
+            sender: string;
+            /** Recipient */
+            recipient: string;
+            /**
+             * Resource
+             * @enum {string}
+             */
+            resource: "budget" | "headcount" | "attention" | "inventory" | "credibility";
+            /** Amount */
+            amount: string;
+        };
+        /** Trial */
+        Trial: {
+            /** Reason */
+            reason: string;
+            /**
+             * Content
+             * @default
+             */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "trial";
+            target: components["schemas"]["EntityTarget"];
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -1101,6 +2757,101 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** Wait */
+        Wait: {
+            /** Reason */
+            reason: string;
+            /**
+             * Content
+             * @default
+             * @constant
+             */
+            content: "";
+            /**
+             * Citations
+             * @default []
+             */
+            citations: unknown[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "wait";
+        };
+        /** Warning */
+        Warning: {
+            /** Reason */
+            reason: string;
+            /** Content */
+            content: string;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "warning";
+            target: components["schemas"]["EntityTarget"];
+        };
+        /**
+         * World
+         * @description A scenario, read: typed, de-duplicated and reviewed (PRD 5.1).
+         *
+         *     Immutable once a run references it — enforced at the storage boundary in 4.5,
+         *     but true here too, because every invariant below is checked on construction
+         *     and a frozen object cannot be edited out of compliance afterwards. Editing
+         *     means building the next version.
+         *
+         *     The invariants are the deliverable. Each one is a bug that would otherwise
+         *     surface halfway through a twenty-minute run:
+         *
+         *     * **Entity names are unique under normalisation.** Two spellings of one
+         *       company in one graph means every retrieval splits its evidence between them.
+         *     * **No relationship points at a name that is not here.** Extraction is capable
+         *       of inventing a node by naming it in an edge; so is a reviewer.
+         *     * **No self-loops.** An edge from a thing to itself asserts nothing.
+         *     * **No agent trusts an id that does not exist**, which is the same bug as a
+         *       dangling edge wearing different clothes.
+         */
+        World: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Scenario Id
+             * Format: uuid
+             */
+            scenario_id: string;
+            /** Version */
+            version: number;
+            /** Entities */
+            entities: components["schemas"]["Entity"][];
+            /**
+             * Relationships
+             * @default []
+             */
+            relationships: components["schemas"]["Relationship"][];
+            /**
+             * Rules
+             * @default []
+             */
+            rules: components["schemas"]["WorldRule"][];
+            /**
+             * Agent Profiles
+             * @default []
+             */
+            agent_profiles: components["schemas"]["AgentProfile"][];
+            /**
+             * Approved By Human
+             * @default false
+             */
+            approved_by_human: boolean;
         };
         /** WorldResponse */
         WorldResponse: {
@@ -1712,6 +3463,291 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CostResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stream_run_api_v1_runs__run_id__stream_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_run_api_v1_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRun"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedRunReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_run_api_v1_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedRunReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pause_run_api_v1_runs__run_id__pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedRunReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_run_api_v1_runs__run_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedRunReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_run_api_v1_runs__run_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedRunReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_config_api_v1_runs__run_id__config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunProvenance"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    diff_config_api_v1_runs__run_id__config_diff__other_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                other_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfigComparison"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_config_api_v1_runs__run_id__compare__other_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                other_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompareRuns"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfigComparison"];
                 };
             };
             /** @description Validation Error */

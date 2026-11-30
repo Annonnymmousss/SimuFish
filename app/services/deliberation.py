@@ -39,6 +39,14 @@ class DeliberationService:
         self._perception_config = perception_config or PerceptionConfig()
         self._policy = policy or RouterPolicy()
 
+    @property
+    def policy(self) -> RouterPolicy:
+        return self._policy
+
+    @property
+    def perception_config(self) -> PerceptionConfig:
+        return self._perception_config
+
     async def deliberate(
         self,
         run: RefereeConfig,

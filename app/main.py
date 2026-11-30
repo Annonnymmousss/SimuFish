@@ -116,6 +116,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.checkpointer,
             bus=app.state.run_events,
             semantic=app.state.semantic_memory,
+            memory_runtime={
+                "embedding_model": getattr(app.state.embedder, "model", None),
+                "reranker_model": getattr(app.state.reranker, "model", None),
+                "retrieval": "hybrid" if app.state.embedder is not None else "degraded_recency",
+            },
         )
         _log.info(
             "app.startup",

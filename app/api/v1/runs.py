@@ -12,6 +12,7 @@ from app.api.deps import DatabaseDep, LLMDep, RunServiceDep, RunStreamDep
 from app.core.errors import DomainValidationError, NotFoundError
 from app.domain.cost import CostRollup
 from app.domain.halting import HaltingConfig
+from app.domain.provenance import ConfigComparison, RunProvenance
 from app.domain.referee import RefereeConfig
 from app.domain.run_control import ManagedRunReport, RunOptions, RunSetup
 from app.domain.scheduling import SchedulerConfig
@@ -164,3 +165,26 @@ async def resume_run(run_id: UUID, runs: RunServiceDep) -> ManagedRunReport:
 async def cancel_run(run_id: UUID, runs: RunServiceDep) -> ManagedRunReport:
     await runs.request(run_id, "cancelled")
     return await runs.inspect(run_id)
+
+
+@router.get("/{run_id}/config", response_model=RunProvenance)
+async def get_config(run_id: UUID, runs: RunServiceDep) -> RunProvenance:
+    return await runs.provenance(run_id)
+
+
+@router.get("/{run_id}/config/diff/{other_id}", response_model=ConfigComparison)
+async def diff_config(run_id: UUID, other_id: UUID, runs: RunServiceDep) -> ConfigComparison:
+    return await runs.compare(run_id, other_id)
+
+
+class CompareRuns(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    declared_paths: tuple[str, ...] = ()
+
+
+@router.post("/{run_id}/compare/{other_id}", response_model=ConfigComparison)
+async def compare_config(
+    run_id: UUID, other_id: UUID, body: CompareRuns, runs: RunServiceDep
+) -> ConfigComparison:
+    """Validate configuration compatibility only; repeat execution arrives in 11.2."""
+    return await runs.compare(run_id, other_id, body.declared_paths)

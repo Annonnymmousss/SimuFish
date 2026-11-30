@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domain.halting import ExecutionRecord
+from app.domain.provenance import RunConfig
 from app.domain.run_control import RunOptions
 from app.infra.models import ManagedRunRow, SimulationExecutionRow
 
@@ -16,8 +17,15 @@ class RunControlRepository:
     async def get(self) -> ManagedRunRow | None:
         return await self.session.get(ManagedRunRow, self.run_id)
 
-    async def add(self, options: RunOptions) -> None:
-        self.session.add(ManagedRunRow(run_id=self.run_id, options=options.model_dump(mode="json")))
+    async def add(self, options: RunOptions, config: RunConfig) -> None:
+        self.session.add(
+            ManagedRunRow(
+                run_id=self.run_id,
+                options=options.model_dump(mode="json"),
+                config=config.model_dump(mode="json"),
+                config_hash=config.config_hash,
+            )
+        )
         await self.session.flush()
 
     async def save_record(self, record: ExecutionRecord) -> None:

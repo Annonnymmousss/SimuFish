@@ -36,6 +36,10 @@ class ConflictError(AppError):
     message = "Resource conflict."
 
 
+class ProvenanceConflictError(ConflictError):
+    """A policy mismatch cannot be retried as a transient ownership conflict."""
+
+
 class DomainValidationError(AppError):
     """A domain invariant was violated (as opposed to a malformed HTTP request)."""
 

@@ -6,11 +6,12 @@ from uuid import UUID
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.types import Command
+from pydantic import JsonValue
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.graph.execution import ExecutionState, build_execution_graph
 from app.agents.middleware import LLMPipeline
-from app.core.errors import ConflictError, NotFoundError
+from app.core.errors import ConflictError, NotFoundError, ProvenanceConflictError
 from app.core.logging import get_logger
 from app.domain.deliberation import DeliberationBatch
 from app.domain.halting import (
@@ -19,6 +20,13 @@ from app.domain.halting import (
     HaltingConfig,
     error_budget_exceeded,
     stop_reason,
+)
+from app.domain.provenance import (
+    ConfigComparison,
+    RunConfig,
+    RunProvenance,
+    config_diff,
+    validate_intervention,
 )
 from app.domain.referee import RefereeConfig
 from app.domain.run_control import ControlIntent, ManagedRunReport, RunOptions
@@ -38,6 +46,7 @@ from app.memory.semantic import SemanticMemoryLifecycle
 from app.services.broadcast import BroadcastService
 from app.services.deliberation import DeliberationService
 from app.services.execution import ExecutionService
+from app.services.provenance import capture_config
 
 _log = get_logger("app.services.runs")
 TERMINAL = {"completed", "stopped", "cancelled"}
@@ -54,6 +63,7 @@ class RunService:
         *,
         bus: RunEventBus,
         semantic: SemanticMemoryLifecycle | None = None,
+        memory_runtime: dict[str, JsonValue] | None = None,
     ) -> None:
         self.db, self.pipeline, self.deliberation, self.broadcast = (
             db,
@@ -62,6 +72,7 @@ class RunService:
             broadcast,
         )
         self.bus, self.semantic = bus, semantic
+        self.memory_runtime = dict(memory_runtime or {})
         self._reporter = ExecutionService(db, pipeline, deliberation, broadcast)
         self._tasks: dict[UUID, asyncio.Task[ExecutionReport]] = {}
         self._closed = False
@@ -105,6 +116,7 @@ class RunService:
         Scheduler(record.scheduler).select(
             [SchedulerAgent.from_profile(p) for p in run.world.agent_profiles], round_number=1
         )
+        provenance = self._capture(run, record, options)
         async with self.db.session() as session:
             await RefereeRepository(session, run.run_id).initialize(run)
             _, existing_state = await RefereeRepository(session, run.run_id).load(lock=True)
@@ -113,7 +125,8 @@ class RunService:
             if existing is not None:
                 previous = await ExecutionRepository(session, run.run_id).get()
                 if (
-                    existing.options != options.model_dump(mode="json")
+                    existing.config_hash != provenance.config_hash
+                    or existing.options != options.model_dump(mode="json")
                     or previous is None
                     or previous.halting != record.halting
                     or previous.scheduler != record.scheduler
@@ -124,7 +137,7 @@ class RunService:
                 raise ConflictError("Managed execution requires a fresh run.")
             if not await ExecutionRepository(session, run.run_id).start(record):
                 raise ConflictError("Run already uses another execution lifecycle.")
-            await control.add(options)
+            await control.add(options, provenance)
             await session.commit()
         return run.run_id
 
@@ -135,7 +148,52 @@ class RunService:
     async def inspect(self, run_id: UUID) -> ManagedRunReport:
         _, _, row = await self._load(run_id)
         report = await self.report(run_id)
-        return ManagedRunReport(**report.model_dump(), run_id=run_id, requested_action=row.intent)
+        return ManagedRunReport(
+            **report.model_dump(),
+            run_id=run_id,
+            requested_action=row.intent,
+            config_hash=row.config_hash,
+        )
+
+    def _capture(
+        self, run: RefereeConfig, record: ExecutionRecord, options: RunOptions
+    ) -> RunConfig:
+        return capture_config(
+            run, record, options, self.pipeline, self.deliberation, self.memory_runtime
+        )
+
+    async def provenance(self, run_id: UUID) -> RunProvenance:
+        _, _, row = await self._load(run_id)
+        if row.config is None or row.config_hash is None:
+            raise ProvenanceConflictError(
+                "Historical run has no recorded provenance; create a new run."
+            )
+        config = RunConfig.model_validate(row.config)
+        if config.config_hash != row.config_hash:
+            raise ProvenanceConflictError("Stored configuration hash does not match its payload.")
+        return RunProvenance(run_id=run_id, config_hash=row.config_hash, config=config)
+
+    async def _check_runtime(
+        self, run: RefereeConfig, record: ExecutionRecord, row: ManagedRunRow
+    ) -> None:
+        saved = await self.provenance(run.run_id)
+        current_config = self._capture(run, record, RunOptions.model_validate(row.options))
+        if saved.config_hash != current_config.config_hash:
+            raise ProvenanceConflictError(
+                "Runtime configuration changed; restore it or create a new run."
+            )
+
+    async def compare(
+        self, left: UUID, right: UUID, declared: tuple[str, ...] | None = None
+    ) -> ConfigComparison:
+        a, b = await self.provenance(left), await self.provenance(right)
+        differences = config_diff(a.config, b.config)
+        if declared is not None:
+            try:
+                validate_intervention(differences, declared)
+            except ValueError as error:
+                raise ConflictError(str(error)) from error
+        return ConfigComparison(left=a, right=b, differences=differences)
 
     async def request(self, run_id: UUID, intent: ControlIntent) -> ExecutionReport:
         if self._closed:
@@ -150,12 +208,14 @@ class RunService:
                 intent == "cancelled" and record.status == "cancelled"
             ):
                 raise ConflictError("Terminal runs cannot be resumed or changed.")
+            if intent == "running":
+                await self._check_runtime(_run, record, row)
             if row.intent != intent:
                 row.intent = intent
                 row.revision += 1
             await session.commit()
         current = self._tasks.get(run_id)
-        if intent == "running" and current is not None and not current.done():
+        if intent in {"running", "cancelled"} and current is not None and not current.done():
             current.add_done_callback(lambda _: self.launch(run_id) if not self._closed else None)
         self.launch(run_id)
         return await self.report(run_id)
@@ -183,6 +243,8 @@ class RunService:
         while True:
             try:
                 return await self.work(run_id)
+            except ProvenanceConflictError:
+                raise
             except ConflictError:
                 _, record, row = await self._load(run_id)
                 if record.status not in TERMINAL and (
@@ -205,9 +267,21 @@ class RunService:
         async with run_lock(self.db, run_id) as owned:
             if not owned:
                 raise ConflictError("Another worker owns this run.")
-            _, record, row = await self._load(run_id)
+            run, record, row = await self._load(run_id)
             if record.status in TERMINAL:
                 return await self.report(run_id)
+            # Cancellation is always possible, including after a deployment. New
+            # model work requires exactly the policy recorded at registration.
+            if row.intent != "cancelled":
+                try:
+                    await self._check_runtime(run, record, row)
+                except ProvenanceConflictError as error:
+                    await self._pause_error(run_id, type(error).__name__)
+                    _, _, latest = await self._load(run_id)
+                    if latest.intent == "cancelled":
+                        await self._complete(run_id, "cancelled")
+                        return await self.report(run_id)
+                    raise
             async with self.db.session() as session:
                 _, world_state = await RefereeRepository(session, run_id).load(lock=True)
                 await BroadcastRepository(session, run_id).recover_owned_delivery(
@@ -505,6 +579,8 @@ class RunService:
     async def _pause_error(self, run_id: UUID, code: str) -> None:
         async with self.db.session() as session:
             _, record, row = await self._load(run_id, session=session, lock=True)
+            if row.intent == "cancelled":
+                return
             row.intent = "paused"
             row.revision += 1
             await RunControlRepository(session, run_id).save_record(
