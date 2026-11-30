@@ -30,7 +30,12 @@ def capture_config(
     policy = (
         deliberation.policy if isinstance(deliberation, DeliberationService) else RouterPolicy()
     )
-    policy = policy.model_copy(update={"paired_randomness": options.paired_randomness})
+    policy = policy.model_copy(
+        update={
+            "paired_randomness": options.paired_randomness,
+            "controls": options.persona_controls,
+        }
+    )
     prompts = PromptRegistry()
     # Conservative code identity covers defaults and mechanisms without maintaining
     # a second, drifting list of every internal tuning constant. No Git required.

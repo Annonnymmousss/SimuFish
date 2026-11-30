@@ -5,6 +5,7 @@ from collections.abc import Callable, Mapping
 from app.agents.graph.deliberation import BranchInput, build_deliberation_graph, initial_state
 from app.agents.middleware import LLMPipeline
 from app.agents.personas import AgentFactory, RouterPolicy, TurnContext
+from app.domain.audit import PersonaControls
 from app.domain.deliberation import AgentDeliberation, DeliberationBatch
 from app.domain.events import Event, audience_for
 from app.domain.memory import MemoryScope
@@ -57,6 +58,7 @@ class DeliberationService:
         last_action_rounds: Mapping[str, int] | None = None,
         questions: Mapping[str, str] | None = None,
         paired_randomness: bool = False,
+        persona_controls: PersonaControls | None = None,
     ) -> DeliberationBatch:
         # Clone before awaiting: callers and sibling branches own no shared mutable
         # profiles, resources, feed payloads, questions or risk dictionaries.
@@ -91,7 +93,11 @@ class DeliberationService:
             ):
                 raise ValueError("scheduled agent is still in patience cooldown")
         policy = self._policy.model_copy(
-            update={"seed": run.seed, "paired_randomness": paired_randomness}
+            update={
+                "seed": run.seed,
+                "paired_randomness": paired_randomness,
+                "controls": persona_controls or self._policy.controls,
+            }
         )
 
         async def turn(state: BranchInput) -> AgentDeliberation:

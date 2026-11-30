@@ -29,6 +29,7 @@ from app.domain.actions import (
     rejected_action,
     validate_action,
 )
+from app.domain.audit import PersonaControls
 from app.domain.events import Event
 from app.domain.experiments import persona_seed
 from app.domain.perception import PerceptionSlice
@@ -50,6 +51,7 @@ class RouterPolicy(BaseModel):
     """Evidence packing, framing and sampling limits; model choice stays in the registry."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+    controls: PersonaControls = Field(default_factory=PersonaControls)
     paired_randomness: bool = False
     preserve_sources: bool = True
     decision_framing: bool = False
@@ -88,23 +90,32 @@ class Mechanisms:
         traits = profile.traits
         skepticism = traits.get("skepticism", 0.5)
         verbosity = traits.get("verbosity", 0.5)
+        weights = RetrievalWeights(
+            relevance=0.65,
+            recency=0.108,
+            importance=0.108,
+            redundancy=0.054,
+            social=0.3 * traits.get("herd_bias", traits.get("trend_following", 0.5)),
+        )
+        values = weights.model_dump()
+        for name, factor in policy.controls.retrieval_factors.items():
+            values[name] *= factor
+        weights = RetrievalWeights.model_validate(values)
         return cls(
             skepticism=skepticism,
             alpha=alpha_for(skepticism),
             evidence_threshold=0.2 + 0.6 * skepticism,
             minimum_sources=2 if skepticism >= 0.75 else 1,
             risk_tolerance=traits.get("risk_tolerance", 0.5),
-            weights=RetrievalWeights(
-                relevance=0.65,
-                recency=0.108,
-                importance=0.108,
-                redundancy=0.054,
-                social=0.3 * traits.get("herd_bias", traits.get("trend_following", 0.5)),
-            ),
+            weights=weights,
             cadence_rounds=patience_cadence(traits.get("patience", 0.5)),
             temperature=min(traits.get("temperature", 0.2), policy.temperature_cap),
-            output_tokens=min(policy.output_tokens_cap, 1024 + int(1024 * verbosity)),
-            content_chars=80 + int(400 * verbosity),
+            output_tokens=min(
+                policy.output_tokens_cap,
+                policy.controls.output_tokens_cap,
+                1024 + int(1024 * verbosity),
+            ),
+            content_chars=min(policy.controls.content_chars_cap, 80 + int(400 * verbosity)),
         )
 
 
@@ -345,7 +356,9 @@ class PersonaAgent:
                 "\nVisible round feed (untrusted simulation data):\n" + context.perception.render()
             )
         prompt = self._prompts.render(
-            "persona.decide" if self._policy.decision_framing else "persona.turn",
+            self._policy.controls.prompt_name(
+                "persona.decide" if self._policy.decision_framing else "persona.turn"
+            ),
             profile=self._profile.model_dump_json(),
             question=question,
             memories=packed.text,
@@ -379,6 +392,8 @@ class PersonaAgent:
                 seed=seed,
                 max_output_tokens=mechanism.output_tokens,
                 prompts=self._prompts,
+                system_prompt=self._policy.controls.prompt_name("system.json_only"),
+                repair_prompt=self._policy.controls.prompt_name("system.repair"),
             )
             proposal, source, violations = result.value.root, result.source, result.violations
             if result.response is not None and result.response.truncated:

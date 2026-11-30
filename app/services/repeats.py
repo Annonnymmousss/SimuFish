@@ -51,6 +51,7 @@ class RepeatService:
         repeats: int = 3,
         paired_with: UUID | None = None,
         declared_paths: tuple[str, ...] = (),
+        semantic_seed: tuple[SemanticBatch, ...] | None = None,
     ) -> RepeatGroup:
         seeds = repeat_seeds(run.seed, repeats)
         scheduler = scheduler or SchedulerConfig(seed=run.seed)
@@ -65,6 +66,8 @@ class RepeatService:
         frozen: tuple[SemanticBatch, ...]
         if parent is not None:
             frozen = parent.semantic_seed
+        elif semantic_seed is not None:
+            frozen = semantic_seed
         else:
             async with self.db.session() as session:
                 # One MVCC snapshot for the whole roster, before any member can

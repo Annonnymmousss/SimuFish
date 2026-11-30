@@ -1,0 +1,3470 @@
+{
+  "scope": "scripted_controls",
+  "plan_hash": "74200738b145b36e2b17dbf23b83582cab7cbb16d9a65c5ff2c003a67a942470",
+  "plan": {
+    "run": {
+      "run_id": "00000000-0000-0000-0000-000000000384",
+      "seed": 5,
+      "world": {
+        "id": "00000000-0000-0000-0000-000000000385",
+        "scenario_id": "00000000-0000-0000-0000-000000000386",
+        "version": 1,
+        "entities": [
+          {
+            "name": "Vendor",
+            "type": "company",
+            "summary": "A simulation entity",
+            "confidence": 1.0,
+            "evidence": "A reviewed simulation entity",
+            "aliases": [],
+            "provenance": []
+          },
+          {
+            "name": "Rival",
+            "type": "company",
+            "summary": "A simulation entity",
+            "confidence": 1.0,
+            "evidence": "A reviewed simulation entity",
+            "aliases": [],
+            "provenance": []
+          },
+          {
+            "name": "Product",
+            "type": "product",
+            "summary": "A simulation entity",
+            "confidence": 1.0,
+            "evidence": "A reviewed simulation entity",
+            "aliases": [],
+            "provenance": []
+          }
+        ],
+        "relationships": [],
+        "rules": [],
+        "agent_profiles": [
+          {
+            "agent_id": "buyer_a",
+            "archetype": "customer_smb",
+            "name": "buyer_a",
+            "goals": [
+              "Pursue sustainable growth"
+            ],
+            "traits": {},
+            "initial_beliefs": [],
+            "resources": {
+              "budget": 100.0,
+              "attention": 20.0,
+              "headcount": 3.0
+            },
+            "action_set": [
+              "buy",
+              "churn",
+              "dm",
+              "post",
+              "reply",
+              "trial",
+              "wait"
+            ],
+            "trust": {}
+          },
+          {
+            "agent_id": "buyer_b",
+            "archetype": "customer_enterprise",
+            "name": "buyer_b",
+            "goals": [
+              "Pursue sustainable growth"
+            ],
+            "traits": {},
+            "initial_beliefs": [],
+            "resources": {
+              "budget": 100.0,
+              "attention": 20.0,
+              "headcount": 3.0
+            },
+            "action_set": [
+              "buy",
+              "churn",
+              "dm",
+              "escalate_to_legal",
+              "post",
+              "reply",
+              "request_rfp",
+              "trial",
+              "wait"
+            ],
+            "trust": {}
+          },
+          {
+            "agent_id": "seller",
+            "archetype": "startup",
+            "name": "seller",
+            "goals": [
+              "Pursue sustainable growth"
+            ],
+            "traits": {},
+            "initial_beliefs": [],
+            "resources": {
+              "budget": 100.0,
+              "attention": 20.0,
+              "headcount": 3.0
+            },
+            "action_set": [
+              "campaign",
+              "hire",
+              "launch",
+              "price_change",
+              "respond",
+              "wait"
+            ],
+            "trust": {}
+          },
+          {
+            "agent_id": "investor",
+            "archetype": "investor",
+            "name": "investor",
+            "goals": [
+              "Pursue sustainable growth"
+            ],
+            "traits": {},
+            "initial_beliefs": [],
+            "resources": {
+              "budget": 100.0,
+              "attention": 20.0,
+              "headcount": 3.0
+            },
+            "action_set": [
+              "invest",
+              "pass",
+              "pressure_founder",
+              "publish_memo",
+              "wait"
+            ],
+            "trust": {}
+          },
+          {
+            "agent_id": "regulator",
+            "archetype": "regulator",
+            "name": "regulator",
+            "goals": [
+              "Pursue sustainable growth"
+            ],
+            "traits": {},
+            "initial_beliefs": [],
+            "resources": {
+              "budget": 100.0,
+              "attention": 20.0,
+              "headcount": 3.0
+            },
+            "action_set": [
+              "fine",
+              "inquiry",
+              "no_action",
+              "wait",
+              "warning"
+            ],
+            "trust": {}
+          },
+          {
+            "agent_id": "incumbent",
+            "archetype": "incumbent",
+            "name": "incumbent",
+            "goals": [
+              "Pursue sustainable growth"
+            ],
+            "traits": {},
+            "initial_beliefs": [],
+            "resources": {
+              "budget": 100.0,
+              "attention": 20.0,
+              "headcount": 3.0
+            },
+            "action_set": [
+              "fud_post",
+              "launch_feature",
+              "poach",
+              "price_change",
+              "wait"
+            ],
+            "trust": {}
+          },
+          {
+            "agent_id": "voice",
+            "archetype": "influencer",
+            "name": "voice",
+            "goals": [
+              "Pursue sustainable growth"
+            ],
+            "traits": {},
+            "initial_beliefs": [],
+            "resources": {
+              "budget": 100.0,
+              "attention": 20.0,
+              "headcount": 3.0
+            },
+            "action_set": [
+              "amplify",
+              "criticise",
+              "post",
+              "review",
+              "wait"
+            ],
+            "trust": {}
+          },
+          {
+            "agent_id": "press",
+            "archetype": "journalist",
+            "name": "press",
+            "goals": [
+              "Pursue sustainable growth"
+            ],
+            "traits": {},
+            "initial_beliefs": [],
+            "resources": {
+              "budget": 100.0,
+              "attention": 20.0,
+              "headcount": 3.0
+            },
+            "action_set": [
+              "interview",
+              "publish_story",
+              "wait"
+            ],
+            "trust": {}
+          }
+        ],
+        "approved_by_human": true
+      },
+      "ownership": {
+        "Vendor": "seller",
+        "Product": "seller",
+        "Rival": "incumbent"
+      },
+      "terms": {
+        "buyer_a": {
+          "buy": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "churn": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "dm": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "post": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "reply": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "trial": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        },
+        "buyer_b": {
+          "buy": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "churn": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "dm": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "escalate_to_legal": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "post": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "reply": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "request_rfp": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "trial": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        },
+        "seller": {
+          "campaign": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "hire": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "launch": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "price_change": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "respond": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        },
+        "investor": {
+          "invest": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "pass": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "pressure_founder": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "publish_memo": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        },
+        "regulator": {
+          "fine": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "inquiry": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "no_action": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "warning": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        },
+        "incumbent": {
+          "fud_post": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "launch_feature": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "poach": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "price_change": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        },
+        "voice": {
+          "amplify": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "criticise": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "post": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "review": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        },
+        "press": {
+          "interview": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "publish_story": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        }
+      },
+      "rules": [],
+      "holdings": {
+        "seller": {
+          "Product": 2
+        }
+      },
+      "prices": {
+        "Product": "10.00",
+        "Vendor": "10.00"
+      },
+      "launched": [
+        "Product"
+      ],
+      "initial_events": [
+        {
+          "id": "news",
+          "round": 0,
+          "actor_id": "seller",
+          "type": "action",
+          "visibility": "public",
+          "recipients": [],
+          "summary": "A public launch.",
+          "payload": {}
+        }
+      ]
+    },
+    "control": {
+      "persona_controls": {
+        "prompt_variant": "original",
+        "retrieval_factors": {},
+        "output_tokens_cap": 2048,
+        "content_chars_cap": 480
+      },
+      "paired_randomness": false,
+      "carry_memory": false,
+      "semantic_seed": null,
+      "action_risks": {},
+      "questions": {}
+    },
+    "treatment": {
+      "persona_controls": {
+        "prompt_variant": "original",
+        "retrieval_factors": {},
+        "output_tokens_cap": 2048,
+        "content_chars_cap": 480
+      },
+      "paired_randomness": false,
+      "carry_memory": false,
+      "semantic_seed": null,
+      "action_risks": {},
+      "questions": {
+        "seller": "Raise the product price"
+      }
+    },
+    "declared_paths": [
+      "/options/questions/seller"
+    ],
+    "halting": {
+      "max_rounds": 6,
+      "convergence": false,
+      "tolerance": "0"
+    },
+    "repeats": 3,
+    "claims": [
+      {
+        "name": "The intervention raises the terminal Product price",
+        "kind": "terminal_delta_positive",
+        "metric": "price:Product",
+        "action": "wait",
+        "expected_round": 2
+      },
+      {
+        "name": "The first accepted price change occurs in round 2",
+        "kind": "first_action_round",
+        "metric": "",
+        "action": "price_change",
+        "expected_round": 2
+      }
+    ]
+  },
+  "reference_config": {
+    "schema_version": 1,
+    "world": {
+      "id": "00000000-0000-0000-0000-000000000385",
+      "rules": [],
+      "version": 1,
+      "entities": [
+        {
+          "name": "Vendor",
+          "type": "company",
+          "aliases": [],
+          "summary": "A simulation entity",
+          "evidence": "A reviewed simulation entity",
+          "confidence": 1.0,
+          "provenance": []
+        },
+        {
+          "name": "Rival",
+          "type": "company",
+          "aliases": [],
+          "summary": "A simulation entity",
+          "evidence": "A reviewed simulation entity",
+          "confidence": 1.0,
+          "provenance": []
+        },
+        {
+          "name": "Product",
+          "type": "product",
+          "aliases": [],
+          "summary": "A simulation entity",
+          "evidence": "A reviewed simulation entity",
+          "confidence": 1.0,
+          "provenance": []
+        }
+      ],
+      "scenario_id": "00000000-0000-0000-0000-000000000386",
+      "relationships": [],
+      "agent_profiles": [
+        {
+          "name": "buyer_a",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "trust": {},
+          "traits": {},
+          "agent_id": "buyer_a",
+          "archetype": "customer_smb",
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "buy",
+            "churn",
+            "dm",
+            "post",
+            "reply",
+            "trial",
+            "wait"
+          ],
+          "initial_beliefs": []
+        },
+        {
+          "name": "buyer_b",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "trust": {},
+          "traits": {},
+          "agent_id": "buyer_b",
+          "archetype": "customer_enterprise",
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "buy",
+            "churn",
+            "dm",
+            "escalate_to_legal",
+            "post",
+            "reply",
+            "request_rfp",
+            "trial",
+            "wait"
+          ],
+          "initial_beliefs": []
+        },
+        {
+          "name": "seller",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "trust": {},
+          "traits": {},
+          "agent_id": "seller",
+          "archetype": "startup",
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "campaign",
+            "hire",
+            "launch",
+            "price_change",
+            "respond",
+            "wait"
+          ],
+          "initial_beliefs": []
+        },
+        {
+          "name": "investor",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "trust": {},
+          "traits": {},
+          "agent_id": "investor",
+          "archetype": "investor",
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "invest",
+            "pass",
+            "pressure_founder",
+            "publish_memo",
+            "wait"
+          ],
+          "initial_beliefs": []
+        },
+        {
+          "name": "regulator",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "trust": {},
+          "traits": {},
+          "agent_id": "regulator",
+          "archetype": "regulator",
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "fine",
+            "inquiry",
+            "no_action",
+            "wait",
+            "warning"
+          ],
+          "initial_beliefs": []
+        },
+        {
+          "name": "incumbent",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "trust": {},
+          "traits": {},
+          "agent_id": "incumbent",
+          "archetype": "incumbent",
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "fud_post",
+            "launch_feature",
+            "poach",
+            "price_change",
+            "wait"
+          ],
+          "initial_beliefs": []
+        },
+        {
+          "name": "voice",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "trust": {},
+          "traits": {},
+          "agent_id": "voice",
+          "archetype": "influencer",
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "amplify",
+            "criticise",
+            "post",
+            "review",
+            "wait"
+          ],
+          "initial_beliefs": []
+        },
+        {
+          "name": "press",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "trust": {},
+          "traits": {},
+          "agent_id": "press",
+          "archetype": "journalist",
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "interview",
+            "publish_story",
+            "wait"
+          ],
+          "initial_beliefs": []
+        }
+      ],
+      "approved_by_human": true
+    },
+    "setup": {
+      "rules": [],
+      "terms": {
+        "press": {
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "interview": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "publish_story": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        },
+        "voice": {
+          "post": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "review": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "amplify": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "criticise": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        },
+        "seller": {
+          "hire": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "launch": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "respond": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "campaign": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "price_change": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        },
+        "buyer_a": {
+          "dm": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "buy": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "post": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "churn": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "reply": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "trial": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        },
+        "buyer_b": {
+          "dm": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "buy": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "post": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "churn": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "reply": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "trial": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "request_rfp": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "escalate_to_legal": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        },
+        "investor": {
+          "pass": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "invest": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "publish_memo": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "pressure_founder": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        },
+        "incumbent": {
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "poach": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "fud_post": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "price_change": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "launch_feature": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        },
+        "regulator": {
+          "fine": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "wait": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "inquiry": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "warning": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          },
+          "no_action": {
+            "fixed": {
+              "attention": "1"
+            },
+            "per_unit": {}
+          }
+        }
+      },
+      "prices": {
+        "Vendor": "10.00",
+        "Product": "10.00"
+      },
+      "holdings": {
+        "seller": {
+          "Product": 2
+        }
+      },
+      "launched": [
+        "Product"
+      ],
+      "ownership": {
+        "Rival": "incumbent",
+        "Vendor": "seller",
+        "Product": "seller"
+      },
+      "initial_events": [
+        {
+          "id": "news",
+          "type": "action",
+          "round": 0,
+          "payload": {},
+          "summary": "A public launch.",
+          "actor_id": "seller",
+          "recipients": [],
+          "visibility": "public"
+        }
+      ]
+    },
+    "seed": 5,
+    "scheduler": {
+      "seed": 5,
+      "policy": "round_robin",
+      "active_set_size": 4,
+      "max_wait_rounds": 8
+    },
+    "halting": {
+      "tolerance": "0",
+      "max_rounds": 6,
+      "convergence": false
+    },
+    "memory": {
+      "carry_memory": false,
+      "recency_lambda": 0.03465735902799726
+    },
+    "options": {
+      "questions": {},
+      "action_risks": {},
+      "semantic_seed": null,
+      "persona_controls": {
+        "prompt_variant": "original",
+        "content_chars_cap": 480,
+        "output_tokens_cap": 2048,
+        "retrieval_factors": {}
+      },
+      "paired_randomness": true
+    },
+    "model_routes": {
+      "judge": [
+        {
+          "rpd": 100000,
+          "rpm": 100000,
+          "tpm": 1000000000,
+          "name": "gemini-3.5-flash-lite",
+          "family": "gemini",
+          "provider": "google",
+          "free_tier": true,
+          "rpd_reset_tz": "America/Los_Angeles",
+          "supports_seed": true,
+          "context_tokens": 1048576,
+          "supports_tools": true,
+          "max_output_tokens": 65536,
+          "price_per_1k_input": 0.0003,
+          "price_per_1k_output": 0.0025,
+          "supports_temperature": false,
+          "supports_structured_output": true
+        }
+      ],
+      "report": [
+        {
+          "rpd": 100000,
+          "rpm": 100000,
+          "tpm": 1000000000,
+          "name": "gemini-3.8-flash",
+          "family": "gemini",
+          "provider": "google",
+          "free_tier": true,
+          "rpd_reset_tz": "America/Los_Angeles",
+          "supports_seed": true,
+          "context_tokens": 1048576,
+          "supports_tools": true,
+          "max_output_tokens": 65536,
+          "price_per_1k_input": 0.00075,
+          "price_per_1k_output": 0.00375,
+          "supports_temperature": true,
+          "supports_structured_output": true
+        }
+      ],
+      "narration": [
+        {
+          "rpd": 100000,
+          "rpm": 100000,
+          "tpm": 1000000000,
+          "name": "openai/gpt-oss-20b",
+          "family": "gpt-oss",
+          "provider": "groq",
+          "free_tier": true,
+          "rpd_reset_tz": "UTC",
+          "supports_seed": true,
+          "context_tokens": 131072,
+          "supports_tools": true,
+          "max_output_tokens": 32768,
+          "price_per_1k_input": 0.000075,
+          "price_per_1k_output": 0.0003,
+          "supports_temperature": true,
+          "supports_structured_output": true
+        }
+      ],
+      "reconcile": [
+        {
+          "rpd": 100000,
+          "rpm": 100000,
+          "tpm": 1000000000,
+          "name": "gemini-3.5-flash-lite",
+          "family": "gemini",
+          "provider": "google",
+          "free_tier": true,
+          "rpd_reset_tz": "America/Los_Angeles",
+          "supports_seed": true,
+          "context_tokens": 1048576,
+          "supports_tools": true,
+          "max_output_tokens": 65536,
+          "price_per_1k_input": 0.0003,
+          "price_per_1k_output": 0.0025,
+          "supports_temperature": false,
+          "supports_structured_output": true
+        }
+      ],
+      "importance": [
+        {
+          "rpd": 100000,
+          "rpm": 100000,
+          "tpm": 1000000000,
+          "name": "gemini-3.5-flash-lite",
+          "family": "gemini",
+          "provider": "google",
+          "free_tier": true,
+          "rpd_reset_tz": "America/Los_Angeles",
+          "supports_seed": true,
+          "context_tokens": 1048576,
+          "supports_tools": true,
+          "max_output_tokens": 65536,
+          "price_per_1k_input": 0.0003,
+          "price_per_1k_output": 0.0025,
+          "supports_temperature": false,
+          "supports_structured_output": true
+        }
+      ],
+      "reflection": [
+        {
+          "rpd": 100000,
+          "rpm": 100000,
+          "tpm": 1000000000,
+          "name": "gemini-3.5-flash-lite",
+          "family": "gemini",
+          "provider": "google",
+          "free_tier": true,
+          "rpd_reset_tz": "America/Los_Angeles",
+          "supports_seed": true,
+          "context_tokens": 1048576,
+          "supports_tools": true,
+          "max_output_tokens": 65536,
+          "price_per_1k_input": 0.0003,
+          "price_per_1k_output": 0.0025,
+          "supports_temperature": false,
+          "supports_structured_output": true
+        }
+      ],
+      "world_build": [
+        {
+          "rpd": 100000,
+          "rpm": 100000,
+          "tpm": 1000000000,
+          "name": "gemini-3.8-flash",
+          "family": "gemini",
+          "provider": "google",
+          "free_tier": true,
+          "rpd_reset_tz": "America/Los_Angeles",
+          "supports_seed": true,
+          "context_tokens": 1048576,
+          "supports_tools": true,
+          "max_output_tokens": 65536,
+          "price_per_1k_input": 0.00075,
+          "price_per_1k_output": 0.00375,
+          "supports_temperature": true,
+          "supports_structured_output": true
+        }
+      ],
+      "persona_turn": [
+        {
+          "rpd": 100000,
+          "rpm": 100000,
+          "tpm": 1000000000,
+          "name": "openai/gpt-oss-20b",
+          "family": "gpt-oss",
+          "provider": "groq",
+          "free_tier": true,
+          "rpd_reset_tz": "UTC",
+          "supports_seed": true,
+          "context_tokens": 131072,
+          "supports_tools": true,
+          "max_output_tokens": 32768,
+          "price_per_1k_input": 0.000075,
+          "price_per_1k_output": 0.0003,
+          "supports_temperature": true,
+          "supports_structured_output": true
+        }
+      ]
+    },
+    "prompt_versions": {
+      "smoke.ping": "smoke.ping@7a2f87f7671b",
+      "memory.hyde": "memory.hyde@c621211d7830",
+      "persona.turn": "persona.turn@26de74f64ae3",
+      "system.repair": "system.repair@c211d0d5c21b",
+      "memory.compact": "memory.compact@4411484009d3",
+      "memory.distill": "memory.distill@2a44d4aa332d",
+      "persona.decide": "persona.decide@506cf9082421",
+      "sim.agent_turn": "sim.agent_turn@6c77ebb64ee8",
+      "persona.turn.p1": "persona.turn.p1@8c1e5b5361d4",
+      "persona.turn.p2": "persona.turn.p2@a24ccb4eb067",
+      "persona.turn.p3": "persona.turn.p3@7506d0a8dce3",
+      "referee.narrate": "referee.narrate@0462b22c7117",
+      "memory.reconcile": "memory.reconcile@bea667c37485",
+      "system.json_only": "system.json_only@84701c9d7fd9",
+      "system.repair.p1": "system.repair.p1@bd5f6986d8eb",
+      "system.repair.p2": "system.repair.p2@2b2ce1f5145f",
+      "system.repair.p3": "system.repair.p3@1375da387399",
+      "memory.importance": "memory.importance@f214eb024a65",
+      "persona.decide.p1": "persona.decide.p1@85dcf4190632",
+      "persona.decide.p2": "persona.decide.p2@c7ea5d185369",
+      "persona.decide.p3": "persona.decide.p3@0fdeb3e7d162",
+      "memory.core_update": "memory.core_update@380b69a8735a",
+      "memory.eval_answer": "memory.eval_answer@935e71657715",
+      "world.derive_rules": "world.derive_rules@150d924bd00a",
+      "judge.memory_answer": "judge.memory_answer@202db12e6815",
+      "system.json_only.p1": "system.json_only.p1@5d6561ebc1de",
+      "system.json_only.p2": "system.json_only.p2@83474b269a27",
+      "system.json_only.p3": "system.json_only.p3@e475ab11fb00",
+      "judge.reason_quality": "judge.reason_quality@067ac29d4fa2",
+      "memory.contradiction": "memory.contradiction@2c606f424d6a",
+      "world.extract_entities": "world.extract_entities@f6b356434aca",
+      "judge.persona_adherence": "judge.persona_adherence@5102796eb240",
+      "memory.importance_batch": "memory.importance_batch@87e7ed5a408d",
+      "world.extract_relations": "world.extract_relations@b4f850523f38",
+      "memory.reflect_questions": "memory.reflect_questions@59ae4ad06200",
+      "memory.reflect_synthesize": "memory.reflect_synthesize@35b756792c07"
+    },
+    "personas": {
+      "press": {
+        "alpha": 0.19,
+        "weights": {
+          "social": 0.15,
+          "recency": 0.108,
+          "relevance": 0.65,
+          "importance": 0.108,
+          "redundancy": 0.054
+        },
+        "skepticism": 0.5,
+        "temperature": 0.2,
+        "content_chars": 280,
+        "output_tokens": 1536,
+        "cadence_rounds": 3,
+        "risk_tolerance": 0.5,
+        "minimum_sources": 1,
+        "evidence_threshold": 0.5
+      },
+      "voice": {
+        "alpha": 0.19,
+        "weights": {
+          "social": 0.15,
+          "recency": 0.108,
+          "relevance": 0.65,
+          "importance": 0.108,
+          "redundancy": 0.054
+        },
+        "skepticism": 0.5,
+        "temperature": 0.2,
+        "content_chars": 280,
+        "output_tokens": 1536,
+        "cadence_rounds": 3,
+        "risk_tolerance": 0.5,
+        "minimum_sources": 1,
+        "evidence_threshold": 0.5
+      },
+      "seller": {
+        "alpha": 0.19,
+        "weights": {
+          "social": 0.15,
+          "recency": 0.108,
+          "relevance": 0.65,
+          "importance": 0.108,
+          "redundancy": 0.054
+        },
+        "skepticism": 0.5,
+        "temperature": 0.2,
+        "content_chars": 280,
+        "output_tokens": 1536,
+        "cadence_rounds": 3,
+        "risk_tolerance": 0.5,
+        "minimum_sources": 1,
+        "evidence_threshold": 0.5
+      },
+      "buyer_a": {
+        "alpha": 0.19,
+        "weights": {
+          "social": 0.15,
+          "recency": 0.108,
+          "relevance": 0.65,
+          "importance": 0.108,
+          "redundancy": 0.054
+        },
+        "skepticism": 0.5,
+        "temperature": 0.2,
+        "content_chars": 280,
+        "output_tokens": 1536,
+        "cadence_rounds": 3,
+        "risk_tolerance": 0.5,
+        "minimum_sources": 1,
+        "evidence_threshold": 0.5
+      },
+      "buyer_b": {
+        "alpha": 0.19,
+        "weights": {
+          "social": 0.15,
+          "recency": 0.108,
+          "relevance": 0.65,
+          "importance": 0.108,
+          "redundancy": 0.054
+        },
+        "skepticism": 0.5,
+        "temperature": 0.2,
+        "content_chars": 280,
+        "output_tokens": 1536,
+        "cadence_rounds": 3,
+        "risk_tolerance": 0.5,
+        "minimum_sources": 1,
+        "evidence_threshold": 0.5
+      },
+      "investor": {
+        "alpha": 0.19,
+        "weights": {
+          "social": 0.15,
+          "recency": 0.108,
+          "relevance": 0.65,
+          "importance": 0.108,
+          "redundancy": 0.054
+        },
+        "skepticism": 0.5,
+        "temperature": 0.2,
+        "content_chars": 280,
+        "output_tokens": 1536,
+        "cadence_rounds": 3,
+        "risk_tolerance": 0.5,
+        "minimum_sources": 1,
+        "evidence_threshold": 0.5
+      },
+      "incumbent": {
+        "alpha": 0.19,
+        "weights": {
+          "social": 0.15,
+          "recency": 0.108,
+          "relevance": 0.65,
+          "importance": 0.108,
+          "redundancy": 0.054
+        },
+        "skepticism": 0.5,
+        "temperature": 0.2,
+        "content_chars": 280,
+        "output_tokens": 1536,
+        "cadence_rounds": 3,
+        "risk_tolerance": 0.5,
+        "minimum_sources": 1,
+        "evidence_threshold": 0.5
+      },
+      "regulator": {
+        "alpha": 0.19,
+        "weights": {
+          "social": 0.15,
+          "recency": 0.108,
+          "relevance": 0.65,
+          "importance": 0.108,
+          "redundancy": 0.054
+        },
+        "skepticism": 0.5,
+        "temperature": 0.2,
+        "content_chars": 280,
+        "output_tokens": 1536,
+        "cadence_rounds": 3,
+        "risk_tolerance": 0.5,
+        "minimum_sources": 1,
+        "evidence_threshold": 0.5
+      }
+    },
+    "runtime": {
+      "router": {
+        "retry": {
+          "max_delay_s": 0.0,
+          "base_delay_s": 0.0,
+          "max_attempts": 3
+        },
+        "cache_mode": "live",
+        "cache_enabled": false,
+        "breaker_failures": 4,
+        "request_timeout_s": 60.0,
+        "breaker_cooldown_s": 30.0,
+        "provider_breaker_failures": 8
+      },
+      "packages": {
+        "pydantic": "2.14.1",
+        "langgraph": "1.2.16",
+        "langchain-core": "1.6.12"
+      },
+      "middleware": [
+        "scrub_secrets",
+        "trim_to_context",
+        "guard_request",
+        "record_shaping"
+      ],
+      "perception": null,
+      "deliberation": "tests.integration.test_divergence.PriceTurns",
+      "source_digest": "14735f5373fc5d630edd0241ee22383fb4a82d71e94d088b73cad5c7b24a4086",
+      "token_ceiling": 500000,
+      "persona_policy": {
+        "controls": {
+          "prompt_variant": "original",
+          "content_chars_cap": 480,
+          "output_tokens_cap": 2048,
+          "retrieval_factors": {}
+        },
+        "max_repairs": 2,
+        "temperature_cap": 0.4,
+        "decision_framing": false,
+        "preserve_sources": true,
+        "output_tokens_cap": 2048,
+        "paired_randomness": true
+      },
+      "persona_seed_scheme": "persona-v2: sha256(seed:length-framed-agent:round)[:4] mod 2**31"
+    }
+  },
+  "complete": true,
+  "cases": [
+    {
+      "refs": {
+        "variant": {
+          "name": "baseline",
+          "axis": "baseline",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {},
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "fec91780-6e3a-4780-9bae-0230c6d070fa",
+        "calibration": "62859c38-3f99-4f5f-9e3c-210f072e0928",
+        "holdout": "440ec7ed-4f0e-44dd-8f07-d97e1f60bbf6",
+        "treatment": "3c1997c4-de33-4b44-9eae-420ccf7862d0"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "29e31afe-f656-48c6-a9c8-00f3484b0724",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "29e31afe-f656-48c6-a9c8-00f3484b0724",
+          "observed": 2,
+          "supports": true,
+          "event_id": "08d83a16be04cc97b3140efe1575ab830e881f4085257f35845e0362d6dac369"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "6203e5e8-8d26-4bea-8d00-96b2e18b332f",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "6203e5e8-8d26-4bea-8d00-96b2e18b332f",
+          "observed": 2,
+          "supports": true,
+          "event_id": "b3c4c2b6f9ebbf40062ad53f64e3940d80a03305c612d558ccdc0409faf266cb"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "6cad7da4-7094-4f42-9df0-fc2e4468ec56",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "6cad7da4-7094-4f42-9df0-fc2e4468ec56",
+          "observed": 2,
+          "supports": true,
+          "event_id": "26c0f4fe3768e3817b53245fd8b2f90a7ef20544d929f31ecfbc4559557ca771"
+        }
+      ],
+      "config_hashes": [
+        "d62fb37b960a39499d2544e4787437c2fdc252154c24d182dee4c5c971eb5a1b",
+        "33a28eb209b77f1effc68c50300354cc2aa555a716eb8c4611d1879b45f2b1f8",
+        "28b3af25f1016863507732ad7f52766ce7274c3cd0b2379eeb5d424ddfaec0d5"
+      ],
+      "condition_hashes": {
+        "control": [
+          "0c7529e05451f9b1ffe8005a08e72249b177e2e0efd21c94f16653b19779c190",
+          "3dd90407e7ea6674676e4d968d12d935d6e09ec70003017760b31fa6913cbc5a",
+          "c0efed8dd9cda424f53cadb35f3e6de35abd16459caa8761f89b09ace3da0108"
+        ],
+        "calibration": [
+          "0c7529e05451f9b1ffe8005a08e72249b177e2e0efd21c94f16653b19779c190",
+          "3dd90407e7ea6674676e4d968d12d935d6e09ec70003017760b31fa6913cbc5a",
+          "c0efed8dd9cda424f53cadb35f3e6de35abd16459caa8761f89b09ace3da0108"
+        ],
+        "holdout": [
+          "0c7529e05451f9b1ffe8005a08e72249b177e2e0efd21c94f16653b19779c190",
+          "3dd90407e7ea6674676e4d968d12d935d6e09ec70003017760b31fa6913cbc5a",
+          "c0efed8dd9cda424f53cadb35f3e6de35abd16459caa8761f89b09ace3da0108"
+        ],
+        "treatment": [
+          "d62fb37b960a39499d2544e4787437c2fdc252154c24d182dee4c5c971eb5a1b",
+          "33a28eb209b77f1effc68c50300354cc2aa555a716eb8c4611d1879b45f2b1f8",
+          "28b3af25f1016863507732ad7f52766ce7274c3cd0b2379eeb5d424ddfaec0d5"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "scheduler-salience",
+          "axis": "scheduler",
+          "scheduler": "salience",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {},
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "0a7a20c5-26c0-43f9-974e-60dfeb656826",
+        "calibration": "cba5a881-ca31-442b-9b3d-421f0e7d72e4",
+        "holdout": "eadff3a7-88b7-406d-8917-6ba028f02de6",
+        "treatment": "924b4c8d-dcd5-4c4b-9773-ac0ff9f7b1b8"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "c13c85bd-0632-4cdf-8d7e-856169e9b773",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "c13c85bd-0632-4cdf-8d7e-856169e9b773",
+          "observed": 2,
+          "supports": true,
+          "event_id": "66489e4e492e6735a90589346814269655749d3dca359f4c28e91220f6feb4c4"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "20295850-4a77-45d4-9397-8b8d4908ef1a",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "20295850-4a77-45d4-9397-8b8d4908ef1a",
+          "observed": 2,
+          "supports": true,
+          "event_id": "16b291dfbd6d17357bbd181231dd0f4fcc7a0cd7c23da08743136ab8d57eb108"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "30f586f9-7264-4beb-aecb-1bb3a668a6b6",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "30f586f9-7264-4beb-aecb-1bb3a668a6b6",
+          "observed": 2,
+          "supports": true,
+          "event_id": "bfa386dd0e95291e2d3fd7e23e5ff12b140d68500b29d381a80d699b248334ca"
+        }
+      ],
+      "config_hashes": [
+        "f48a27a2d4631c2feb4f26f0d314ad0a8056be07f0e82c8db3e3801cdbf06282",
+        "e61b979384e515008514de060bc5046911ee60d085fc50f0efe10ccb1113835b",
+        "991cae96caa0b0ae02983d9ea14c9c3071a05914984670e0fdc7d1502bd046b7"
+      ],
+      "condition_hashes": {
+        "control": [
+          "0df24712182584bfc5590aecc955333192556c39577cdc9697d4eba2b790634c",
+          "3526987f1f8c12125cfed3143bb18ab7ead0b0d3134f40e358f7ced955121a5d",
+          "5db6b77733433a20207a34537343829931698e38c6229fdbf1c943b6d0c567af"
+        ],
+        "calibration": [
+          "0df24712182584bfc5590aecc955333192556c39577cdc9697d4eba2b790634c",
+          "3526987f1f8c12125cfed3143bb18ab7ead0b0d3134f40e358f7ced955121a5d",
+          "5db6b77733433a20207a34537343829931698e38c6229fdbf1c943b6d0c567af"
+        ],
+        "holdout": [
+          "0df24712182584bfc5590aecc955333192556c39577cdc9697d4eba2b790634c",
+          "3526987f1f8c12125cfed3143bb18ab7ead0b0d3134f40e358f7ced955121a5d",
+          "5db6b77733433a20207a34537343829931698e38c6229fdbf1c943b6d0c567af"
+        ],
+        "treatment": [
+          "f48a27a2d4631c2feb4f26f0d314ad0a8056be07f0e82c8db3e3801cdbf06282",
+          "e61b979384e515008514de060bc5046911ee60d085fc50f0efe10ccb1113835b",
+          "991cae96caa0b0ae02983d9ea14c9c3071a05914984670e0fdc7d1502bd046b7"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "scheduler-random",
+          "axis": "scheduler",
+          "scheduler": "random",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {},
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "0b09453a-f2d2-432e-a7b6-914d2f4e32ab",
+        "calibration": "447cbf5b-52af-4535-b1b3-2f809a3dd219",
+        "holdout": "5df88f9a-146b-4050-99a3-b08ede2e3fa3",
+        "treatment": "ea9bb6f8-39cd-4e69-88db-6b66499e6802"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "5cae861d-5762-48e8-a992-1de1d1599f75",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "5cae861d-5762-48e8-a992-1de1d1599f75",
+          "observed": 2,
+          "supports": true,
+          "event_id": "e192ba814a21b1906217d334875cba2e12ac704ab2ffa3930180d6632f543edd"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "d87fc3fb-fc42-4b8f-aeaf-66b718fab56b",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "d87fc3fb-fc42-4b8f-aeaf-66b718fab56b",
+          "observed": 4,
+          "supports": false,
+          "event_id": "d6a7ea5d8b046280f758f8014718ef40ddefa9f26decc6f7aa571d1a24b070e8"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "f3284541-bf20-404e-9a5d-6ee1192c27f8",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "f3284541-bf20-404e-9a5d-6ee1192c27f8",
+          "observed": 4,
+          "supports": false,
+          "event_id": "818107072b7ee2a87198cc063a0152a8b2c504b4ab0669b549eb5ce581907332"
+        }
+      ],
+      "config_hashes": [
+        "ace20aecb74e89da7039ce9b3797c2f88525c3c369c4d055bfd0105a8528ff13",
+        "68d49d1e4191c7d27927efad2b5eed8788a649e63662d2b979077620eea2a485",
+        "b3ca43ebf351f7ebd5797a78f9c469f2acf60462f7112ad0bbaed38ece9fd139"
+      ],
+      "condition_hashes": {
+        "control": [
+          "bb510630e37668328ae1a8e31de9ef6189467b7080ab9e969e26c715cee42bf1",
+          "6dc84990cd882adf8fade1693d87e485da41d5047edbd588bb0a4abdb66a4ce2",
+          "7df856c1bbd46f90dce253d89220d18e7f5d6c7088201b402db86c8939b58114"
+        ],
+        "calibration": [
+          "bb510630e37668328ae1a8e31de9ef6189467b7080ab9e969e26c715cee42bf1",
+          "6dc84990cd882adf8fade1693d87e485da41d5047edbd588bb0a4abdb66a4ce2",
+          "7df856c1bbd46f90dce253d89220d18e7f5d6c7088201b402db86c8939b58114"
+        ],
+        "holdout": [
+          "bb510630e37668328ae1a8e31de9ef6189467b7080ab9e969e26c715cee42bf1",
+          "6dc84990cd882adf8fade1693d87e485da41d5047edbd588bb0a4abdb66a4ce2",
+          "7df856c1bbd46f90dce253d89220d18e7f5d6c7088201b402db86c8939b58114"
+        ],
+        "treatment": [
+          "ace20aecb74e89da7039ce9b3797c2f88525c3c369c4d055bfd0105a8528ff13",
+          "68d49d1e4191c7d27927efad2b5eed8788a649e63662d2b979077620eea2a485",
+          "b3ca43ebf351f7ebd5797a78f9c469f2acf60462f7112ad0bbaed38ece9fd139"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "prompt-p1",
+          "axis": "prompt",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "p1",
+            "retrieval_factors": {},
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "a785e5ee-50f7-4220-aa86-1e29097d3f18",
+        "calibration": "d21c71a9-c112-466b-bf3a-36a71bddd444",
+        "holdout": "b39de202-32aa-45b0-af42-0efbab56e018",
+        "treatment": "04665dfe-81b7-4015-8362-90a37ed15ef8"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "dda40744-33a9-4324-9d22-732199910519",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "dda40744-33a9-4324-9d22-732199910519",
+          "observed": 2,
+          "supports": true,
+          "event_id": "2ce4a5bdcf4d994edaa10ff110f6910a626d573fcfea88dc2009911cd747bf55"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "df4b5853-66fa-43a0-bd15-9b440a242faf",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "df4b5853-66fa-43a0-bd15-9b440a242faf",
+          "observed": 2,
+          "supports": true,
+          "event_id": "a728d8b833a792dd7500efd843f02d8fbb399bf0075991fd26386868f9c093af"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "eb45da65-28f5-42ad-9487-5457e80ed654",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "eb45da65-28f5-42ad-9487-5457e80ed654",
+          "observed": 2,
+          "supports": true,
+          "event_id": "af1d3a3c17d86eb9933d16fbc8d6e613021e1e5b709a1259461068e3b72efce1"
+        }
+      ],
+      "config_hashes": [
+        "448883a6ca792b1b23f1f69dcb799d591163bd19d547aef0545c6c1ea9eeeeab",
+        "99cb236f4eee42926b693028f2da70cf1a7282caa6db70a30202960a3072647d",
+        "f06ba0f218b75ea14841763ed975d5645aad44c71e1b1d463108f2eb739aa75e"
+      ],
+      "condition_hashes": {
+        "control": [
+          "e0ce1be0431d043405eca928a51c680c75491ffa7b2b71724bcf6e989c52fad4",
+          "5decbfc3a99cdfb8193d7a8bc86e69f00d83a0674d33c3cc84eb81fb111e9d3e",
+          "5587a3f9dff603eee0fda641eabf9a4252a2772a94258e6096e2869f3e87c50e"
+        ],
+        "calibration": [
+          "e0ce1be0431d043405eca928a51c680c75491ffa7b2b71724bcf6e989c52fad4",
+          "5decbfc3a99cdfb8193d7a8bc86e69f00d83a0674d33c3cc84eb81fb111e9d3e",
+          "5587a3f9dff603eee0fda641eabf9a4252a2772a94258e6096e2869f3e87c50e"
+        ],
+        "holdout": [
+          "e0ce1be0431d043405eca928a51c680c75491ffa7b2b71724bcf6e989c52fad4",
+          "5decbfc3a99cdfb8193d7a8bc86e69f00d83a0674d33c3cc84eb81fb111e9d3e",
+          "5587a3f9dff603eee0fda641eabf9a4252a2772a94258e6096e2869f3e87c50e"
+        ],
+        "treatment": [
+          "448883a6ca792b1b23f1f69dcb799d591163bd19d547aef0545c6c1ea9eeeeab",
+          "99cb236f4eee42926b693028f2da70cf1a7282caa6db70a30202960a3072647d",
+          "f06ba0f218b75ea14841763ed975d5645aad44c71e1b1d463108f2eb739aa75e"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "prompt-p2",
+          "axis": "prompt",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "p2",
+            "retrieval_factors": {},
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "c4f07714-0310-4005-af96-dd26c2fd39b8",
+        "calibration": "0522d21c-5472-4cfc-a0c7-d5ad852f50bb",
+        "holdout": "d4ae11d7-cc43-44f1-bb85-9e40a33cd5be",
+        "treatment": "dc7f5634-d1d0-4a70-af6f-007b4893bb62"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "ec8f7792-49ca-47d7-8d9e-19e742a9ce6c",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "ec8f7792-49ca-47d7-8d9e-19e742a9ce6c",
+          "observed": 2,
+          "supports": true,
+          "event_id": "cfe416ebabfa9129d022b5e6708c8c6deabd2cb3f6019dbfc76102d3e7e54ea5"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "95386ef2-4b86-45b0-a729-1d1ba82653d0",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "95386ef2-4b86-45b0-a729-1d1ba82653d0",
+          "observed": 2,
+          "supports": true,
+          "event_id": "bfd79196a69dc819da21a66efc7f767c96083c5e290f11513c69511b75b1f9e9"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "43d5fa67-326e-4331-8f36-8027695d31cc",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "43d5fa67-326e-4331-8f36-8027695d31cc",
+          "observed": 2,
+          "supports": true,
+          "event_id": "76372f2b513b23a4273e7bc3e1e9c1033db871793d2a1c3b65fe318c60ead117"
+        }
+      ],
+      "config_hashes": [
+        "fc10a74ebbff415c5471305d5b292677d4706177191cdf55043a93c75801cdc2",
+        "00eef57cd0c414f33d556475828b616866207bde9dbe7af38588bf379368abf9",
+        "5aff845097bb63683e707bab0bd02dafb4628372fc4ab3d1a237d8880132e51e"
+      ],
+      "condition_hashes": {
+        "control": [
+          "be0d0d860b28b0ee017df3b0122b76305eaf51435c5e280bb46e8455740376ae",
+          "75209dda3fb7bae132daee4462970c995e57babe992afb33684d1dde229ef7fa",
+          "479c63e9a6a9a39d56b6afcdad3cc04a7d337631f93a16528bca29444ce720e9"
+        ],
+        "calibration": [
+          "be0d0d860b28b0ee017df3b0122b76305eaf51435c5e280bb46e8455740376ae",
+          "75209dda3fb7bae132daee4462970c995e57babe992afb33684d1dde229ef7fa",
+          "479c63e9a6a9a39d56b6afcdad3cc04a7d337631f93a16528bca29444ce720e9"
+        ],
+        "holdout": [
+          "be0d0d860b28b0ee017df3b0122b76305eaf51435c5e280bb46e8455740376ae",
+          "75209dda3fb7bae132daee4462970c995e57babe992afb33684d1dde229ef7fa",
+          "479c63e9a6a9a39d56b6afcdad3cc04a7d337631f93a16528bca29444ce720e9"
+        ],
+        "treatment": [
+          "fc10a74ebbff415c5471305d5b292677d4706177191cdf55043a93c75801cdc2",
+          "00eef57cd0c414f33d556475828b616866207bde9dbe7af38588bf379368abf9",
+          "5aff845097bb63683e707bab0bd02dafb4628372fc4ab3d1a237d8880132e51e"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "prompt-p3",
+          "axis": "prompt",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "p3",
+            "retrieval_factors": {},
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "ea61bd9c-31db-4f0c-ac38-e1d54de24265",
+        "calibration": "b0e39117-41d7-4c09-ae2c-1eb22a2b5121",
+        "holdout": "6a484f19-5c35-46bd-94f5-5cb357b3fd3a",
+        "treatment": "93632b47-f71a-4af1-8665-00b59e1d71ca"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "0278b934-8907-44b3-b956-04f4a8f988cb",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "0278b934-8907-44b3-b956-04f4a8f988cb",
+          "observed": 2,
+          "supports": true,
+          "event_id": "0ce3cff6ca2576c53872fecf1080b4bd3b134e37c2f2ceda4c8a11d9b7f16a01"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "47f37c2f-f06e-471d-8736-f5570e504377",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "47f37c2f-f06e-471d-8736-f5570e504377",
+          "observed": 2,
+          "supports": true,
+          "event_id": "38c1a81dc0267b1b7132c3b9afacc5a523118548f70b9cdad5bf38791673a460"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "6718a84d-fce0-4e5c-a57b-2a7b2c06cf91",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "6718a84d-fce0-4e5c-a57b-2a7b2c06cf91",
+          "observed": 2,
+          "supports": true,
+          "event_id": "2b86ab97ec2a729e8f26dc8c04969b44f9889e0a27aba4f3fdf71f75c557a976"
+        }
+      ],
+      "config_hashes": [
+        "40e69c126a09e24f388736997966e0fba00fdeb6b4ad5b33b33fcef42af24a16",
+        "1eafcc8462b022a136ffe69942c90d11b1e5fe8e17ce626009b2a1d0cc16eba5",
+        "bbe0dc13cc7a92c2b7f1d7d7654e7f67831bf4e2ec52083086de2524d1def4e6"
+      ],
+      "condition_hashes": {
+        "control": [
+          "a694723ce8dfdc56066dc1eff270ad8e62f84fcb64e08c456d7e7eecf15ebc60",
+          "e804bf88e37f00ec1b0924de51738dd17c09d096c99403f74f122219cfb3cd1c",
+          "21df8148384a19b9cc76497a2128774ff90da9d5c5de93343577cf939dc34c80"
+        ],
+        "calibration": [
+          "a694723ce8dfdc56066dc1eff270ad8e62f84fcb64e08c456d7e7eecf15ebc60",
+          "e804bf88e37f00ec1b0924de51738dd17c09d096c99403f74f122219cfb3cd1c",
+          "21df8148384a19b9cc76497a2128774ff90da9d5c5de93343577cf939dc34c80"
+        ],
+        "holdout": [
+          "a694723ce8dfdc56066dc1eff270ad8e62f84fcb64e08c456d7e7eecf15ebc60",
+          "e804bf88e37f00ec1b0924de51738dd17c09d096c99403f74f122219cfb3cd1c",
+          "21df8148384a19b9cc76497a2128774ff90da9d5c5de93343577cf939dc34c80"
+        ],
+        "treatment": [
+          "40e69c126a09e24f388736997966e0fba00fdeb6b4ad5b33b33fcef42af24a16",
+          "1eafcc8462b022a136ffe69942c90d11b1e5fe8e17ce626009b2a1d0cc16eba5",
+          "bbe0dc13cc7a92c2b7f1d7d7654e7f67831bf4e2ec52083086de2524d1def4e6"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "retrieval-relevance-0.8",
+          "axis": "retrieval",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {
+              "relevance": 0.8
+            },
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "95419bb5-d6e6-4bf0-9c35-c81ba022bb03",
+        "calibration": "db949349-f2e5-412a-9a4f-2e49614878d3",
+        "holdout": "f767072b-0abf-4977-801e-8c2e0632c3e0",
+        "treatment": "0e22b3c8-412a-4651-bbe2-3e4467ff315a"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "e4bf8800-c0d3-44fd-bbe4-3291003a3ba1",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "e4bf8800-c0d3-44fd-bbe4-3291003a3ba1",
+          "observed": 2,
+          "supports": true,
+          "event_id": "d7684566ae40b5f357e7434b4c6dab4c1bb41c80eea42455bbd898e4dcbe96f8"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "402687fd-cb30-425a-ba21-6df8a83db23a",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "402687fd-cb30-425a-ba21-6df8a83db23a",
+          "observed": 2,
+          "supports": true,
+          "event_id": "6b79e79e8e7b7ff69858f22e3e16c59fbea8d1cda7cbbb3d9d5758113cd404fc"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "b0d9d8f6-f7ca-4f25-8ad5-7807a1304cd1",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "b0d9d8f6-f7ca-4f25-8ad5-7807a1304cd1",
+          "observed": 2,
+          "supports": true,
+          "event_id": "cf0c1b9740f21519b0797494bcfabc6adbe5028a3488ddf7824e584fc69660fc"
+        }
+      ],
+      "config_hashes": [
+        "64bbabaede265b2c4f515cb4ce91afd16c8bc9178b79b9378b1abb79fe3629cb",
+        "9ddf8a214d7a02706d08a91c2a3d7033b4cd71fdc4a9ae1fe172217abe692ec3",
+        "0d5b0d131fcb7fb709adf4bb5fdd67e7e709e5ac2ae0f817290bac674b0b5be8"
+      ],
+      "condition_hashes": {
+        "control": [
+          "e698ff4dd221e94bebe53547f27169732a54f746839fadbfc97b960dedf17f62",
+          "ea86068ba8fdd584133ce85f6984dffd485605bef98030c27292084dddf6ce72",
+          "87638e785c90749e83783d59718a05f3f18e4adde519d9cf74c02b32fa0303ef"
+        ],
+        "calibration": [
+          "e698ff4dd221e94bebe53547f27169732a54f746839fadbfc97b960dedf17f62",
+          "ea86068ba8fdd584133ce85f6984dffd485605bef98030c27292084dddf6ce72",
+          "87638e785c90749e83783d59718a05f3f18e4adde519d9cf74c02b32fa0303ef"
+        ],
+        "holdout": [
+          "e698ff4dd221e94bebe53547f27169732a54f746839fadbfc97b960dedf17f62",
+          "ea86068ba8fdd584133ce85f6984dffd485605bef98030c27292084dddf6ce72",
+          "87638e785c90749e83783d59718a05f3f18e4adde519d9cf74c02b32fa0303ef"
+        ],
+        "treatment": [
+          "64bbabaede265b2c4f515cb4ce91afd16c8bc9178b79b9378b1abb79fe3629cb",
+          "9ddf8a214d7a02706d08a91c2a3d7033b4cd71fdc4a9ae1fe172217abe692ec3",
+          "0d5b0d131fcb7fb709adf4bb5fdd67e7e709e5ac2ae0f817290bac674b0b5be8"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "retrieval-relevance-1.2",
+          "axis": "retrieval",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {
+              "relevance": 1.2
+            },
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "b6aeb891-36c1-4c49-8b43-e6f5afbaf07b",
+        "calibration": "62bba227-265d-4846-bda0-1a42793a7f03",
+        "holdout": "e31ce0d5-7c55-4d91-ad42-ecf54ac6d735",
+        "treatment": "15de691d-8b97-4c0b-9254-0f37aa780603"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "cebcc68e-1182-42f9-9232-f6ab6c998636",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "cebcc68e-1182-42f9-9232-f6ab6c998636",
+          "observed": 2,
+          "supports": true,
+          "event_id": "4516a6fbb0cca27feb4dd5eee48d58d8184c7f6e5d71c567cad12d5fceb47407"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "296051cb-1c6f-4812-9b9e-a70229933eb1",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "296051cb-1c6f-4812-9b9e-a70229933eb1",
+          "observed": 2,
+          "supports": true,
+          "event_id": "e9a2a92127c564f2c9acf45a974f9ede5bbbabe8099c9eee5fdc20feb02d6310"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "4b260ebc-2f54-4a4a-b2d2-1bdf20002ec4",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "4b260ebc-2f54-4a4a-b2d2-1bdf20002ec4",
+          "observed": 2,
+          "supports": true,
+          "event_id": "20893186ae07f990c078c6eab5ddf2048221585639267c36967b926018a43f90"
+        }
+      ],
+      "config_hashes": [
+        "4819604bea737319da2c5962fd89bb739ed5c530e15d4d22ff81bcb5754b88f2",
+        "f99a02cf01679280cbb78c550cc4d51d72b3b7e34cd09f12e446e90063598f9b",
+        "1646b444f8e0b3be092b0b7da7eecdf8056fb02325112837b33b68773c3a1115"
+      ],
+      "condition_hashes": {
+        "control": [
+          "04afa98b449b0de91277c1fdf186a21669ea1a0684afbc3b0a3b3b4b17e3e5d3",
+          "8de07dbdc43e6453a1cb5d214f120a19194800004640f20e865a6de8e0e65c05",
+          "5b663b6b65efbf1eb4b81a99938d1bcd7377a9c1ab6c071ccd503fd85ebb716b"
+        ],
+        "calibration": [
+          "04afa98b449b0de91277c1fdf186a21669ea1a0684afbc3b0a3b3b4b17e3e5d3",
+          "8de07dbdc43e6453a1cb5d214f120a19194800004640f20e865a6de8e0e65c05",
+          "5b663b6b65efbf1eb4b81a99938d1bcd7377a9c1ab6c071ccd503fd85ebb716b"
+        ],
+        "holdout": [
+          "04afa98b449b0de91277c1fdf186a21669ea1a0684afbc3b0a3b3b4b17e3e5d3",
+          "8de07dbdc43e6453a1cb5d214f120a19194800004640f20e865a6de8e0e65c05",
+          "5b663b6b65efbf1eb4b81a99938d1bcd7377a9c1ab6c071ccd503fd85ebb716b"
+        ],
+        "treatment": [
+          "4819604bea737319da2c5962fd89bb739ed5c530e15d4d22ff81bcb5754b88f2",
+          "f99a02cf01679280cbb78c550cc4d51d72b3b7e34cd09f12e446e90063598f9b",
+          "1646b444f8e0b3be092b0b7da7eecdf8056fb02325112837b33b68773c3a1115"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "retrieval-recency-0.8",
+          "axis": "retrieval",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {
+              "recency": 0.8
+            },
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "5a948419-a022-4ca7-aede-ab0d7b669f36",
+        "calibration": "52ca736d-1111-468b-844e-09613741870b",
+        "holdout": "9e5c8f1e-1320-4483-9f5d-8fc402905b29",
+        "treatment": "cfaf391b-7cc5-4d5a-86dc-7a746223cd0d"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "02e854ad-08f7-4ba9-9728-d01f1b69a8e5",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "02e854ad-08f7-4ba9-9728-d01f1b69a8e5",
+          "observed": 2,
+          "supports": true,
+          "event_id": "584ed4d818591b858f7ed61ba8e34c4f95998940fdde1345928e9486b14d39d2"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "1b806498-1a44-49cc-8504-ce5dcaa75140",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "1b806498-1a44-49cc-8504-ce5dcaa75140",
+          "observed": 2,
+          "supports": true,
+          "event_id": "3b37c445503d45e455a0ffcd5e98437ce76d8879815707cf0edc57127c59fc1b"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "e2c1c58d-178b-4ced-bfb5-1bf30e29b80a",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "e2c1c58d-178b-4ced-bfb5-1bf30e29b80a",
+          "observed": 2,
+          "supports": true,
+          "event_id": "42fe37e6c1665c9decc4842839dba9f11dcf6716979ef7ea3c83a97918fec375"
+        }
+      ],
+      "config_hashes": [
+        "ceac9f1afbda88b1959e91145bffcd23b9290c7db4465cc8f214993a6e1c0f6b",
+        "3aee50fdff8144ef449dd3812ddfc3c46c723e95a47ae4f031d018744f14f706",
+        "aff292f88e54e538376f1e4ae761c5f907e3fb9aff8430128f55b77f003fe236"
+      ],
+      "condition_hashes": {
+        "control": [
+          "940d676105ae542251ef858fd850b7e1fed2b5739fc57c5510f2d08d3463f68d",
+          "a6d521a47ee3d01886361e0e70efbddc2c4a31b348a762bef36dc9643729b474",
+          "8d112f68dc6f44ff34da5bbaded2f54c271e6f830b099d0950e084ec6a11d46b"
+        ],
+        "calibration": [
+          "940d676105ae542251ef858fd850b7e1fed2b5739fc57c5510f2d08d3463f68d",
+          "a6d521a47ee3d01886361e0e70efbddc2c4a31b348a762bef36dc9643729b474",
+          "8d112f68dc6f44ff34da5bbaded2f54c271e6f830b099d0950e084ec6a11d46b"
+        ],
+        "holdout": [
+          "940d676105ae542251ef858fd850b7e1fed2b5739fc57c5510f2d08d3463f68d",
+          "a6d521a47ee3d01886361e0e70efbddc2c4a31b348a762bef36dc9643729b474",
+          "8d112f68dc6f44ff34da5bbaded2f54c271e6f830b099d0950e084ec6a11d46b"
+        ],
+        "treatment": [
+          "ceac9f1afbda88b1959e91145bffcd23b9290c7db4465cc8f214993a6e1c0f6b",
+          "3aee50fdff8144ef449dd3812ddfc3c46c723e95a47ae4f031d018744f14f706",
+          "aff292f88e54e538376f1e4ae761c5f907e3fb9aff8430128f55b77f003fe236"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "retrieval-recency-1.2",
+          "axis": "retrieval",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {
+              "recency": 1.2
+            },
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "24bbade5-c73d-47a8-939e-05c951bfc567",
+        "calibration": "49b55179-8fc2-489e-a6a3-38de9030e0ce",
+        "holdout": "257afaf5-b064-42e7-9ea5-2ea6d03a75f9",
+        "treatment": "bd1aa03c-0d00-47f5-b222-0ddf2094d5f0"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "c07c79d0-c74e-4527-94be-a7b28759ebda",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "c07c79d0-c74e-4527-94be-a7b28759ebda",
+          "observed": 2,
+          "supports": true,
+          "event_id": "38d23b5de04e20ca493adea3ca58077c6597fd143885444ab44f2f6432fb0d98"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "17564d54-a334-419e-8350-3c7d57c8e23b",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "17564d54-a334-419e-8350-3c7d57c8e23b",
+          "observed": 2,
+          "supports": true,
+          "event_id": "64b6e12112c652e663d77506bbdf0c2b2b429b80c3253c239adf0822b9f5df3d"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "946051bf-82f4-41da-b046-3ef6bdcabb4f",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "946051bf-82f4-41da-b046-3ef6bdcabb4f",
+          "observed": 2,
+          "supports": true,
+          "event_id": "3c02fe597333da625e74ee5d725404a1e30b511fa5869ac734cd71a865c00ab3"
+        }
+      ],
+      "config_hashes": [
+        "62a25b948956bbf71a7b1cd82be4749233c4b65a11708e365bbd57e2a1e605f7",
+        "7c7376d9210be2daa456e5f1848a3fbb599eb95dcc161ead6fc14fc43e06099a",
+        "228770f7cab39270a2f2f6fe12cbf56488fd75ef88ae6223c370657cd36852c6"
+      ],
+      "condition_hashes": {
+        "control": [
+          "c9d4a5c2e6be7501e6c6c2addd92b5e1616e3d1ebd4c21276388314dcf7b70d8",
+          "b5e437d171cce555e27e6111a94356df3b4534c6612551c1c94bf9abdd590df9",
+          "554ab4dbfd1ecbe30c12628a68521c71c8f92e828ba8c1e663d189bbaecf89e2"
+        ],
+        "calibration": [
+          "c9d4a5c2e6be7501e6c6c2addd92b5e1616e3d1ebd4c21276388314dcf7b70d8",
+          "b5e437d171cce555e27e6111a94356df3b4534c6612551c1c94bf9abdd590df9",
+          "554ab4dbfd1ecbe30c12628a68521c71c8f92e828ba8c1e663d189bbaecf89e2"
+        ],
+        "holdout": [
+          "c9d4a5c2e6be7501e6c6c2addd92b5e1616e3d1ebd4c21276388314dcf7b70d8",
+          "b5e437d171cce555e27e6111a94356df3b4534c6612551c1c94bf9abdd590df9",
+          "554ab4dbfd1ecbe30c12628a68521c71c8f92e828ba8c1e663d189bbaecf89e2"
+        ],
+        "treatment": [
+          "62a25b948956bbf71a7b1cd82be4749233c4b65a11708e365bbd57e2a1e605f7",
+          "7c7376d9210be2daa456e5f1848a3fbb599eb95dcc161ead6fc14fc43e06099a",
+          "228770f7cab39270a2f2f6fe12cbf56488fd75ef88ae6223c370657cd36852c6"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "retrieval-importance-0.8",
+          "axis": "retrieval",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {
+              "importance": 0.8
+            },
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "1f2a1c17-e0fe-42fc-9628-06404f246049",
+        "calibration": "d61b6f25-6b98-47bf-8eb6-8b947c63f2a5",
+        "holdout": "0ed589fd-a434-48f9-8c5d-e47d2fc7de0d",
+        "treatment": "1d25a843-f9fb-4106-b5d3-b3eef8298f09"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "ec075ae9-d262-49e1-b463-908797549c3d",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "ec075ae9-d262-49e1-b463-908797549c3d",
+          "observed": 2,
+          "supports": true,
+          "event_id": "ed6b0be9570a4cb4a4de1c10b6b62093b564176705c2786b2efc21b687fc1b55"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "195e4882-a367-46f6-8a5f-44b1af0d6964",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "195e4882-a367-46f6-8a5f-44b1af0d6964",
+          "observed": 2,
+          "supports": true,
+          "event_id": "86b829c9b15ff00f1e72dd097eca7c0a2c50036e119adb38611b1070c882a314"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "6e82fe4c-97f6-40fe-950b-b072e53b6f96",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "6e82fe4c-97f6-40fe-950b-b072e53b6f96",
+          "observed": 2,
+          "supports": true,
+          "event_id": "9549169cf748f9b3b95e8cdf93a861862c76c0389bfe3603d2a98c778b757fc7"
+        }
+      ],
+      "config_hashes": [
+        "d4bd98427d5c5766d7c8f694d9ea2d6aac11d567e0d88b6ab6a8ec7460c20c97",
+        "15cdcb34b268a01ded347899d4e0e65d2af240581f137e60450a0eccd5f69ed5",
+        "b93d1e8f91050ddc1727b4c792f02c8fc9e988a4c7b9d5c898d7a5f0342eefc3"
+      ],
+      "condition_hashes": {
+        "control": [
+          "2501d171ddabbbb1f3690440ecac7836b166749e4f5cb1e6f4a749bcac6af9ef",
+          "1f3b8ac6bb36c4b9d0d6bb5b674003ff367d6f830da0d262363ccbe4d8f73f04",
+          "8eee1b3bdd792fb69961eb80afb9ddd90a00462afd789a62c8354a673162c000"
+        ],
+        "calibration": [
+          "2501d171ddabbbb1f3690440ecac7836b166749e4f5cb1e6f4a749bcac6af9ef",
+          "1f3b8ac6bb36c4b9d0d6bb5b674003ff367d6f830da0d262363ccbe4d8f73f04",
+          "8eee1b3bdd792fb69961eb80afb9ddd90a00462afd789a62c8354a673162c000"
+        ],
+        "holdout": [
+          "2501d171ddabbbb1f3690440ecac7836b166749e4f5cb1e6f4a749bcac6af9ef",
+          "1f3b8ac6bb36c4b9d0d6bb5b674003ff367d6f830da0d262363ccbe4d8f73f04",
+          "8eee1b3bdd792fb69961eb80afb9ddd90a00462afd789a62c8354a673162c000"
+        ],
+        "treatment": [
+          "d4bd98427d5c5766d7c8f694d9ea2d6aac11d567e0d88b6ab6a8ec7460c20c97",
+          "15cdcb34b268a01ded347899d4e0e65d2af240581f137e60450a0eccd5f69ed5",
+          "b93d1e8f91050ddc1727b4c792f02c8fc9e988a4c7b9d5c898d7a5f0342eefc3"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "retrieval-importance-1.2",
+          "axis": "retrieval",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {
+              "importance": 1.2
+            },
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "49268f33-5d09-43c4-89de-6674c09dc0f2",
+        "calibration": "21b3667d-f477-481f-a8d7-40b1cadb5b06",
+        "holdout": "c7e51efa-e0e8-401a-b609-d80adc90622c",
+        "treatment": "9cd6405d-95ac-43ed-8760-a96fb1ab5e8d"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "b91ce70b-4da1-4948-8da7-3be38a727532",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "b91ce70b-4da1-4948-8da7-3be38a727532",
+          "observed": 2,
+          "supports": true,
+          "event_id": "71ebd1ac5edb5acea4a46b356bb705a83531c86c3103647694a362b7142f8e97"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "7dd17c22-a0d5-428e-b740-162315f28dbe",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "7dd17c22-a0d5-428e-b740-162315f28dbe",
+          "observed": 2,
+          "supports": true,
+          "event_id": "eb061499e3387de5538018d5d64cb29e0e06dba23bcaf22dd977321b4ba3bdfa"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "c6436bf3-42ed-4117-8ecf-7fe051442eb0",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "c6436bf3-42ed-4117-8ecf-7fe051442eb0",
+          "observed": 2,
+          "supports": true,
+          "event_id": "e0e3aa12d841bf83b131c0b87f268c95331fb9bec7a7efe68473cf9ade988911"
+        }
+      ],
+      "config_hashes": [
+        "d22ec74f991cb97fc49cdf54c58305e2641ffcef89e093776761bfe17ae1dae8",
+        "e1ed80c905a7e7135e450c7ab6d197c0aed0bb9e080ca007bca9df55b3d1d60e",
+        "3a4c564a4ebe44b93e26ed9e9e6ebee9829a884e7fed2ace0991c0ad01bfacf2"
+      ],
+      "condition_hashes": {
+        "control": [
+          "8b9c3807dc8c79e39bf29c9d6cde3883e64eca577c3d8e95f487f9d352be8f1b",
+          "41b3180def8553c39ecbf4cb054d8f1a73a929f2c706e7032e957e18de4f6e99",
+          "d476276e3097ee7c513c8e3ea6d8ac5c8cc3b9fe402efe1e139294f7f1f9e689"
+        ],
+        "calibration": [
+          "8b9c3807dc8c79e39bf29c9d6cde3883e64eca577c3d8e95f487f9d352be8f1b",
+          "41b3180def8553c39ecbf4cb054d8f1a73a929f2c706e7032e957e18de4f6e99",
+          "d476276e3097ee7c513c8e3ea6d8ac5c8cc3b9fe402efe1e139294f7f1f9e689"
+        ],
+        "holdout": [
+          "8b9c3807dc8c79e39bf29c9d6cde3883e64eca577c3d8e95f487f9d352be8f1b",
+          "41b3180def8553c39ecbf4cb054d8f1a73a929f2c706e7032e957e18de4f6e99",
+          "d476276e3097ee7c513c8e3ea6d8ac5c8cc3b9fe402efe1e139294f7f1f9e689"
+        ],
+        "treatment": [
+          "d22ec74f991cb97fc49cdf54c58305e2641ffcef89e093776761bfe17ae1dae8",
+          "e1ed80c905a7e7135e450c7ab6d197c0aed0bb9e080ca007bca9df55b3d1d60e",
+          "3a4c564a4ebe44b93e26ed9e9e6ebee9829a884e7fed2ace0991c0ad01bfacf2"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "retrieval-social-0.8",
+          "axis": "retrieval",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {
+              "social": 0.8
+            },
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "96da379c-7b1c-4f30-a764-653277ce252a",
+        "calibration": "f6935533-d720-4af3-9074-ad7881336462",
+        "holdout": "591251ba-65f1-4892-be71-612c628fbfde",
+        "treatment": "3611a6b6-fb82-42dd-a739-db4e0826e919"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "b5ada3c0-e6fe-4faa-860d-017692ac7888",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "b5ada3c0-e6fe-4faa-860d-017692ac7888",
+          "observed": 2,
+          "supports": true,
+          "event_id": "17fb2a990eab40108a2a835b08758c9a97822b3faebb09296f6482dd51bdd662"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "911f639e-d5aa-476b-96b7-4616d93cd43c",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "911f639e-d5aa-476b-96b7-4616d93cd43c",
+          "observed": 2,
+          "supports": true,
+          "event_id": "c211e0aa059f0ba1a3fea2d8c58beabe5f76534d1da4d84d2e45323971a76730"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "184c2999-5852-4200-af24-ab288e221606",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "184c2999-5852-4200-af24-ab288e221606",
+          "observed": 2,
+          "supports": true,
+          "event_id": "97ee6dac87158d9aeb5be764084f0ae94ce17f61dd49a60ab12cfabec5bb6c9a"
+        }
+      ],
+      "config_hashes": [
+        "e5a0db64cb3a68627759f3705661e4f0993607dcb6ee84ad9102be70ab4f4bc6",
+        "78db54b3a535b1e1719964c05fa2dce814a28e82503ac5b18f054aa042145384",
+        "ef35772de55f4c4d5abfb35acc363d2fbe8c2e361edd664ac9cd7ad97c3032d4"
+      ],
+      "condition_hashes": {
+        "control": [
+          "10c6890611ed2f0fe006f29f9db1199b80b5b6365a49677818984b74136d42ea",
+          "4e908c8daea035605ac20bc9937cee81d57a3755c80ab3dbe8ec48430b49de78",
+          "d83641bea5465f0667f00e03acfa255ae605eeca68104b09bb762778dddd34d0"
+        ],
+        "calibration": [
+          "10c6890611ed2f0fe006f29f9db1199b80b5b6365a49677818984b74136d42ea",
+          "4e908c8daea035605ac20bc9937cee81d57a3755c80ab3dbe8ec48430b49de78",
+          "d83641bea5465f0667f00e03acfa255ae605eeca68104b09bb762778dddd34d0"
+        ],
+        "holdout": [
+          "10c6890611ed2f0fe006f29f9db1199b80b5b6365a49677818984b74136d42ea",
+          "4e908c8daea035605ac20bc9937cee81d57a3755c80ab3dbe8ec48430b49de78",
+          "d83641bea5465f0667f00e03acfa255ae605eeca68104b09bb762778dddd34d0"
+        ],
+        "treatment": [
+          "e5a0db64cb3a68627759f3705661e4f0993607dcb6ee84ad9102be70ab4f4bc6",
+          "78db54b3a535b1e1719964c05fa2dce814a28e82503ac5b18f054aa042145384",
+          "ef35772de55f4c4d5abfb35acc363d2fbe8c2e361edd664ac9cd7ad97c3032d4"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "retrieval-social-1.2",
+          "axis": "retrieval",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {
+              "social": 1.2
+            },
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "0c41bb4c-d2be-4537-8001-430a96a035a7",
+        "calibration": "945d5f17-bb30-4c7a-8f7f-289f8b5c12cf",
+        "holdout": "b87d077b-425e-4022-a1f2-0be03ce1f0b5",
+        "treatment": "99f79492-d373-4f26-a97c-6df4a2d52186"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "76e8c357-dbdc-488b-b676-f99e9893da8b",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "76e8c357-dbdc-488b-b676-f99e9893da8b",
+          "observed": 2,
+          "supports": true,
+          "event_id": "43c440b539aafd9f8518ceb0c32d6d9fc3bb74dbe629faf55b0179cc0805b973"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "74c0c740-e8de-405a-876d-7480daa54abc",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "74c0c740-e8de-405a-876d-7480daa54abc",
+          "observed": 2,
+          "supports": true,
+          "event_id": "a8d1030f8e0e8acb78ef92e1289b39d7ae9e4a8923c6057550018a938668a24b"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "e94ecca0-c8dd-40fd-be91-93db6733b5f5",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "e94ecca0-c8dd-40fd-be91-93db6733b5f5",
+          "observed": 2,
+          "supports": true,
+          "event_id": "d018600e88b84f0e146ea875fcdb915568caa65c7a87e4886c698f63c7000128"
+        }
+      ],
+      "config_hashes": [
+        "3b2f31ff88aafa9daa533ec22d90c1521fce20dcc94dac42186d3f784ed8a707",
+        "979a5ab0a64098330b4456df6147e06d5b5d71e140a1b19b01f82827545269db",
+        "ca477187079e262c2790e98e3b2e22366fb12b73fb31685ebee49cd820f4a0eb"
+      ],
+      "condition_hashes": {
+        "control": [
+          "06f36462848bd36310156bb608791b052c8cc56fc11fdc5e86365f77298480f3",
+          "1af8eee6553d5359287434ca1c053093e355fe1f20d114e117df5c6be1373b67",
+          "62f68783df1d200f8bd1d6066a6f56898367a30c61923cbe6a15935887148ddd"
+        ],
+        "calibration": [
+          "06f36462848bd36310156bb608791b052c8cc56fc11fdc5e86365f77298480f3",
+          "1af8eee6553d5359287434ca1c053093e355fe1f20d114e117df5c6be1373b67",
+          "62f68783df1d200f8bd1d6066a6f56898367a30c61923cbe6a15935887148ddd"
+        ],
+        "holdout": [
+          "06f36462848bd36310156bb608791b052c8cc56fc11fdc5e86365f77298480f3",
+          "1af8eee6553d5359287434ca1c053093e355fe1f20d114e117df5c6be1373b67",
+          "62f68783df1d200f8bd1d6066a6f56898367a30c61923cbe6a15935887148ddd"
+        ],
+        "treatment": [
+          "3b2f31ff88aafa9daa533ec22d90c1521fce20dcc94dac42186d3f784ed8a707",
+          "979a5ab0a64098330b4456df6147e06d5b5d71e140a1b19b01f82827545269db",
+          "ca477187079e262c2790e98e3b2e22366fb12b73fb31685ebee49cd820f4a0eb"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "retrieval-redundancy-0.8",
+          "axis": "retrieval",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {
+              "redundancy": 0.8
+            },
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "69acd595-adc6-4cb3-acdf-2226e8107b08",
+        "calibration": "c51ab84e-e278-4928-b12e-e8d2f1622bf3",
+        "holdout": "42f2f0da-2c29-4a09-9fe1-5800fa0bed59",
+        "treatment": "7133efe1-a90a-4f08-9a8a-fa88900e7833"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "f886b1d5-7ebd-4505-9a39-01b3e9fbddf3",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "f886b1d5-7ebd-4505-9a39-01b3e9fbddf3",
+          "observed": 2,
+          "supports": true,
+          "event_id": "c6fc6137fb50cf52f1cb910eb3500f022c07b401c7a2f9a8a6d492ec3a54427c"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "cc78caed-114e-454e-a771-f3df29530ca0",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "cc78caed-114e-454e-a771-f3df29530ca0",
+          "observed": 2,
+          "supports": true,
+          "event_id": "9268e82d4d2111bf73ebd20ae44210fdcca043c9eb14d5dba21d92a8a29a92ac"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "9e69a3f5-4178-4b55-aa0c-a6e1362edc1d",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "9e69a3f5-4178-4b55-aa0c-a6e1362edc1d",
+          "observed": 2,
+          "supports": true,
+          "event_id": "83571d82653823ea9c19e0865c799d62564ef6e70e2a77f1e77aec1e6aeaf55d"
+        }
+      ],
+      "config_hashes": [
+        "e16211ff48be2459289750eecc273d379abf00ffdabdae3c80466e617893599c",
+        "86d4a2d3334258815f8f27e5cc1093b853e68d4112b21a42ea4d1908aca2cdee",
+        "d53cca4f22984c4a84d4a5fafdf5f03e5e62e3199dab63d4a1479dd164697506"
+      ],
+      "condition_hashes": {
+        "control": [
+          "196dc4460c13c23a1071bab21bbea79b29d103e1a46bece282dc310746229b1e",
+          "143a35b00655ccb918098282a83242e2e8567dae3f616a8abea935635a80600e",
+          "757efb6aad7e0686d1eca6a122277a084668ce1cafc48eff6480f029e3f37d63"
+        ],
+        "calibration": [
+          "196dc4460c13c23a1071bab21bbea79b29d103e1a46bece282dc310746229b1e",
+          "143a35b00655ccb918098282a83242e2e8567dae3f616a8abea935635a80600e",
+          "757efb6aad7e0686d1eca6a122277a084668ce1cafc48eff6480f029e3f37d63"
+        ],
+        "holdout": [
+          "196dc4460c13c23a1071bab21bbea79b29d103e1a46bece282dc310746229b1e",
+          "143a35b00655ccb918098282a83242e2e8567dae3f616a8abea935635a80600e",
+          "757efb6aad7e0686d1eca6a122277a084668ce1cafc48eff6480f029e3f37d63"
+        ],
+        "treatment": [
+          "e16211ff48be2459289750eecc273d379abf00ffdabdae3c80466e617893599c",
+          "86d4a2d3334258815f8f27e5cc1093b853e68d4112b21a42ea4d1908aca2cdee",
+          "d53cca4f22984c4a84d4a5fafdf5f03e5e62e3199dab63d4a1479dd164697506"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "retrieval-redundancy-1.2",
+          "axis": "retrieval",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {
+              "redundancy": 1.2
+            },
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "a247497c-3ed2-4391-9288-6c6c89293b98",
+        "calibration": "ddc51317-e22c-46b0-9ce5-ef0871968a44",
+        "holdout": "ca3c4f1c-7f04-47c8-a5a1-d12fb90636e6",
+        "treatment": "b911dbf6-e2c7-4a1e-ae63-e05ce647cbd1"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "7eec89d8-7b7a-434b-a40e-5fa214e8ad8c",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "7eec89d8-7b7a-434b-a40e-5fa214e8ad8c",
+          "observed": 2,
+          "supports": true,
+          "event_id": "0c67e768c79020a4de34962ac2fd7ae284b05cf67fa60d9f3a109ba10d3eed48"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "09e19446-b517-4c3b-b42e-466832738fa8",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "09e19446-b517-4c3b-b42e-466832738fa8",
+          "observed": 2,
+          "supports": true,
+          "event_id": "68972cae741a7294ffe82d47aac07bebe7d1b2d6691d8ec558dab8f958b1bc35"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "8f3b459b-54a6-4301-bf4d-6891b1c80f96",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "8f3b459b-54a6-4301-bf4d-6891b1c80f96",
+          "observed": 2,
+          "supports": true,
+          "event_id": "1f99c19113a5761b05d29664d4e1cbb52e77f8fc03fb477fbba18ebb295a146d"
+        }
+      ],
+      "config_hashes": [
+        "2c1cd87702cc8d3438f1045290fa1b63816d9f62c640423366db445d793d167a",
+        "860c4b0a8078499be3f7e75f3bf5d53d8e7a20dbdc3b59ec1baa8195537f71a0",
+        "aa1b2f3aa652b4a5dfe30f9b20235ef54be6b80696976691870e24d813d7051c"
+      ],
+      "condition_hashes": {
+        "control": [
+          "46127b89a82a78adb6d08b537419359e77d073123285f43983fecf0eeb971a45",
+          "048695c52760b8a191ae61fc22fe9cd3975d8eaab91287c57b6eedcc4b95aba2",
+          "801ac8bab410637c403a8098ab4a6703a6668ffd9f3cd7d0f5a6156ab7b0f55b"
+        ],
+        "calibration": [
+          "46127b89a82a78adb6d08b537419359e77d073123285f43983fecf0eeb971a45",
+          "048695c52760b8a191ae61fc22fe9cd3975d8eaab91287c57b6eedcc4b95aba2",
+          "801ac8bab410637c403a8098ab4a6703a6668ffd9f3cd7d0f5a6156ab7b0f55b"
+        ],
+        "holdout": [
+          "46127b89a82a78adb6d08b537419359e77d073123285f43983fecf0eeb971a45",
+          "048695c52760b8a191ae61fc22fe9cd3975d8eaab91287c57b6eedcc4b95aba2",
+          "801ac8bab410637c403a8098ab4a6703a6668ffd9f3cd7d0f5a6156ab7b0f55b"
+        ],
+        "treatment": [
+          "2c1cd87702cc8d3438f1045290fa1b63816d9f62c640423366db445d793d167a",
+          "860c4b0a8078499be3f7e75f3bf5d53d8e7a20dbdc3b59ec1baa8195537f71a0",
+          "aa1b2f3aa652b4a5dfe30f9b20235ef54be6b80696976691870e24d813d7051c"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "verbosity-tokens",
+          "axis": "verbosity",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {},
+            "output_tokens_cap": 1024,
+            "content_chars_cap": 480
+          }
+        },
+        "control": "a337c817-7818-4e24-ba97-3f54c1c54fd1",
+        "calibration": "2d68366d-d6e7-4e76-92a1-0c55a5c83fb0",
+        "holdout": "a3d65ac7-80b2-4baa-8c45-485a6a9370f5",
+        "treatment": "5564d51a-5807-4994-b948-58cfe3c23929"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "3f395129-4b4f-4118-9a08-bdd35a135861",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "3f395129-4b4f-4118-9a08-bdd35a135861",
+          "observed": 2,
+          "supports": true,
+          "event_id": "f8e1b2d94613e31d297e834395436d43212726bbea7dbfcf01b41235f5168b65"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "903dfd64-822f-449b-a355-e012747ca875",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "903dfd64-822f-449b-a355-e012747ca875",
+          "observed": 2,
+          "supports": true,
+          "event_id": "3e2a2f3fe83188e93a73e6c76e9a1913ca96962fa2acb8999f733b2a5166b677"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "3d064b79-ee3c-45ae-b4e0-44c26ffaea07",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "3d064b79-ee3c-45ae-b4e0-44c26ffaea07",
+          "observed": 2,
+          "supports": true,
+          "event_id": "2e1939d0a9c9b7171ed39825514bdedbf1f48084ed20863e95baf11d180f9de1"
+        }
+      ],
+      "config_hashes": [
+        "5ba8d9e3947c996d150ce58512c3b084f355e7ba1c58db1c5db30b315f25baf2",
+        "4dee1c5b0d36a9b34552f62db193102cd43355a2f70570ec7e295fa36658e1aa",
+        "8a1a5ab4fc61a52fdcd2125390d0fd34c595191a21472ec18cf8fa2d85811ea2"
+      ],
+      "condition_hashes": {
+        "control": [
+          "bcd649c4df7414f510c50b4c23d2b90f9c534caec6db779d072cc85905655be7",
+          "647d98a340fa303b5ac268e3aa0ad80b00514608fda744de1e901cc2f63bb9e7",
+          "23ed6d8f93f400998d35b3c34cae3a6eb9dba89f96ced888c32f435e59814203"
+        ],
+        "calibration": [
+          "bcd649c4df7414f510c50b4c23d2b90f9c534caec6db779d072cc85905655be7",
+          "647d98a340fa303b5ac268e3aa0ad80b00514608fda744de1e901cc2f63bb9e7",
+          "23ed6d8f93f400998d35b3c34cae3a6eb9dba89f96ced888c32f435e59814203"
+        ],
+        "holdout": [
+          "bcd649c4df7414f510c50b4c23d2b90f9c534caec6db779d072cc85905655be7",
+          "647d98a340fa303b5ac268e3aa0ad80b00514608fda744de1e901cc2f63bb9e7",
+          "23ed6d8f93f400998d35b3c34cae3a6eb9dba89f96ced888c32f435e59814203"
+        ],
+        "treatment": [
+          "5ba8d9e3947c996d150ce58512c3b084f355e7ba1c58db1c5db30b315f25baf2",
+          "4dee1c5b0d36a9b34552f62db193102cd43355a2f70570ec7e295fa36658e1aa",
+          "8a1a5ab4fc61a52fdcd2125390d0fd34c595191a21472ec18cf8fa2d85811ea2"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    },
+    {
+      "refs": {
+        "variant": {
+          "name": "verbosity-content",
+          "axis": "verbosity",
+          "scheduler": "round_robin",
+          "controls": {
+            "prompt_variant": "original",
+            "retrieval_factors": {},
+            "output_tokens_cap": 2048,
+            "content_chars_cap": 160
+          }
+        },
+        "control": "0a5585be-50db-4356-989c-29fe3ec715da",
+        "calibration": "1c837806-b450-414a-86d2-44964aeaa668",
+        "holdout": "6ef0e45b-7420-4987-987c-ab03747a2a2e",
+        "treatment": "c82f577c-baa6-4692-9f68-03062f2ac125"
+      },
+      "qualified": true,
+      "issues": [],
+      "divergence_round": 2,
+      "observations": [
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 5,
+          "run_id": "fa240476-4c15-4085-8ec8-91cb02312efa",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 5,
+          "run_id": "fa240476-4c15-4085-8ec8-91cb02312efa",
+          "observed": 2,
+          "supports": true,
+          "event_id": "1080446a537e84d1e0e8201797d34ba16cadf768fb58cc6bc690db64ba51fe89"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 627044715,
+          "run_id": "9a8225a2-0574-4862-8dc5-9bf5a36c49ae",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "9a8225a2-0574-4862-8dc5-9bf5a36c49ae",
+          "observed": 2,
+          "supports": true,
+          "event_id": "5853f1ac537ccd6a42776a80f390574b776004e8c8514092e62c00866f35564e"
+        },
+        {
+          "claim": "The intervention raises the terminal Product price",
+          "seed": 1267047115,
+          "run_id": "91bac483-645c-42c8-bf0d-47492de73363",
+          "observed": "10.00",
+          "supports": true,
+          "event_id": null
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "91bac483-645c-42c8-bf0d-47492de73363",
+          "observed": 2,
+          "supports": true,
+          "event_id": "8cdeaad0fcee1afd8cd311587a41a7dc8c890fb04bd437ff4dd0d800df4467b5"
+        }
+      ],
+      "config_hashes": [
+        "874319d7d70df9aa427956eb1afefd31dff6c276e149e4518f0e513c7cb863b8",
+        "132c73981084e2a872d2657600c42a1b5c1a1819b51254108845dfe172efc927",
+        "34cf78de8b0efc6972173d2dcb0ac7aec55aac52253334d38b94375ffbca29b3"
+      ],
+      "condition_hashes": {
+        "control": [
+          "2874dbcbfb5763f4dbaf66777e4f9d158b5cb7acba0e784e8a5f06e59b96b1c7",
+          "c05efe29b71dcc9a0138e2a3206e04ab2e748b026282e4d5cfb4d8bafc9617d5",
+          "efe83cc88a63f64fa58bdaf819098155711978548fd318cb0153799e13159833"
+        ],
+        "calibration": [
+          "2874dbcbfb5763f4dbaf66777e4f9d158b5cb7acba0e784e8a5f06e59b96b1c7",
+          "c05efe29b71dcc9a0138e2a3206e04ab2e748b026282e4d5cfb4d8bafc9617d5",
+          "efe83cc88a63f64fa58bdaf819098155711978548fd318cb0153799e13159833"
+        ],
+        "holdout": [
+          "2874dbcbfb5763f4dbaf66777e4f9d158b5cb7acba0e784e8a5f06e59b96b1c7",
+          "c05efe29b71dcc9a0138e2a3206e04ab2e748b026282e4d5cfb4d8bafc9617d5",
+          "efe83cc88a63f64fa58bdaf819098155711978548fd318cb0153799e13159833"
+        ],
+        "treatment": [
+          "874319d7d70df9aa427956eb1afefd31dff6c276e149e4518f0e513c7cb863b8",
+          "132c73981084e2a872d2657600c42a1b5c1a1819b51254108845dfe172efc927",
+          "34cf78de8b0efc6972173d2dcb0ac7aec55aac52253334d38b94375ffbca29b3"
+        ]
+      },
+      "execution_modes": [
+        "live"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "claim": "The intervention raises the terminal Product price",
+      "label": "robust",
+      "explanation": "Supported by every seed under every required one-factor setting, within this report's scope.",
+      "counterexamples": []
+    },
+    {
+      "claim": "The first accepted price change occurs in round 2",
+      "label": "artifact",
+      "explanation": "Supported in baseline, but measured counterexamples appear after a nuisance change.",
+      "counterexamples": [
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 627044715,
+          "run_id": "d87fc3fb-fc42-4b8f-aeaf-66b718fab56b",
+          "observed": 4,
+          "supports": false,
+          "event_id": "d6a7ea5d8b046280f758f8014718ef40ddefa9f26decc6f7aa571d1a24b070e8"
+        },
+        {
+          "claim": "The first accepted price change occurs in round 2",
+          "seed": 1267047115,
+          "run_id": "f3284541-bf20-404e-9a5d-6ee1192c27f8",
+          "observed": 4,
+          "supports": false,
+          "event_id": "818107072b7ee2a87198cc063a0152a8b2c504b4ab0669b549eb5ce581907332"
+        }
+      ]
+    }
+  ],
+  "caveat": "Simulated mechanisms do not establish validity for real populations or bridge the micro-to-macro validity gap. Seeds and matching settings do not guarantee deterministic provider responses. Observed ranges are descriptive, not confidence intervals. Labels apply only to the declared backend, scenarios and tested matrix."
+}

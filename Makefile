@@ -153,3 +153,7 @@ eval-memory-ci: ## Phase 8 regression gate: fresh retrieval + frozen judge repla
 
 eval-memory-full: ## Manual full regression run; append measured Markdown/SVG trend history
 	$(UV) run python -m scripts.check_memory_regression --history docs/results/memory-trends.json $(ARGS)
+
+.PHONY: audit
+audit: ## Robustness matrix with scripted decisions; ARGS="--mode live --plan ..." opts into providers
+	$(UV) run python -m scripts.audit $(ARGS)

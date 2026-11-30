@@ -10,6 +10,7 @@ from starlette.responses import Response, StreamingResponse
 
 from app.api.deps import DatabaseDep, LLMDep, RunServiceDep, RunStreamDep
 from app.core.errors import DomainValidationError, NotFoundError
+from app.domain.audit import PersonaControls
 from app.domain.cost import CostRollup
 from app.domain.divergence import DivergenceReport
 from app.domain.experiments import RepeatResults
@@ -119,6 +120,7 @@ class CreateRun(BaseModel):
     paired_with: UUID | None = None
     declared_paths: tuple[str, ...] = ()
     rounds: int = Field(default=15, ge=1, le=10000)
+    persona_controls: PersonaControls = Field(default_factory=PersonaControls)
     carry_memory: bool = False
     convergence: bool = True
     scheduler: SchedulerConfig | None = None
@@ -140,6 +142,7 @@ async def create_run(body: CreateRun, db: DatabaseDep, runs: RunServiceDep) -> R
             run,
             options=RunOptions(
                 carry_memory=body.carry_memory,
+                persona_controls=body.persona_controls,
                 action_risks=body.action_risks,
                 questions=body.questions,
             ),

@@ -1011,6 +1011,7 @@ export interface components {
              * @default 15
              */
             rounds: number;
+            persona_controls?: components["schemas"]["PersonaControls"];
             /**
              * Carry Memory
              * @default false
@@ -1899,6 +1900,29 @@ export interface components {
              * @default []
              */
             rejected: string[];
+        };
+        /** PersonaControls */
+        PersonaControls: {
+            /**
+             * Prompt Variant
+             * @default original
+             * @enum {string}
+             */
+            prompt_variant: "original" | "p1" | "p2" | "p3";
+            /** Retrieval Factors */
+            retrieval_factors?: {
+                [key: string]: number;
+            };
+            /**
+             * Output Tokens Cap
+             * @default 2048
+             */
+            output_tokens_cap: number;
+            /**
+             * Content Chars Cap
+             * @default 480
+             */
+            content_chars_cap: number;
         };
         /** PersonaEdit */
         PersonaEdit: {

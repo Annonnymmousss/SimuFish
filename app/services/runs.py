@@ -504,6 +504,7 @@ class RunService:
                 action_risks=options.action_risks,
                 questions=options.questions,
                 last_action_rounds=history,
+                persona_controls=options.persona_controls,
                 **({"paired_randomness": True} if options.paired_randomness else {}),
             )
         except BudgetExhaustedError:

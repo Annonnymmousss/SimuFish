@@ -5,6 +5,33 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 11 — Robustness and comparison
+- 11.4 adds per-run persona controls and `make audit` for a reproducible
+  18-setting robustness matrix: three schedulers, three prompt paraphrases,
+  individual retrieval coefficients ±20%, and token/content verbosity caps.
+  - Controls are saved in options, effective mechanisms and provenance. Persona
+    generation and structured repair use the selected prompt files; default
+    prompt bytes and legacy replay keys stay unchanged.
+  - Each setting has separate control, calibration, held-out A-vs-A and treatment
+    groups with matched seeds. Initial semantic knowledge is frozen across the
+    entire audit. Inputs and exact intervention declarations are checked before
+    model work. Independent calibration and clean complete receipts are required.
+  - Claims are robust only with every seed across the complete clean matrix.
+    Measured counterexamples yield artifact; missing coverage, unstable baselines,
+    unknown metrics and incomplete runs cannot manufacture that label.
+  - The default scripted audit ran **216 runs × six rounds** on actual Postgres
+    and graphs. Terminal Product price rises by 10.00 in all 54 treatment repeats.
+    The round-2 first-price-change claim is an artifact: two random-policy seeds
+    first change price in round 4. The dated Markdown/JSON exports include the
+    exact plan, reference config, 216 condition hashes and counterexample event IDs.
+    These are controlled mechanism results; live-model robustness is unmeasured.
+  - The CLI supports reviewed live plans, durable cohort journals, resume and
+    read-only analysis without new model calls. Live cohorts are retained;
+    successful scripted probes clean up only their own rows and checkpoints.
+  - Gate: **`make check`: 1,767 passed, no skips** (27 new tests). Strict mypy
+    passes on domain/memory and the audit service; frontend lint/typecheck pass
+    with regenerated API types. No provider calls, commits or pushes. 11.4 is
+    ticked; 11.5 remains next and the live evidence gap remains explicit.
+
 - 11.3 adds calibrated divergence reports at
   `GET /runs/repeats/{group_id}/divergence?baseline_group_id=...`.
   - A separate, complete A-vs-A calibration must share the target's control
