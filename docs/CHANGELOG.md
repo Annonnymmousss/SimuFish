@@ -5,6 +5,27 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 10 — Simulation loop
+- 10.6 adds `GET /api/v1/runs/{run_id}/stream` with the eight PRD event types,
+  durable reconnect backfill, 15-second comment heartbeats and clean teardown.
+  - Migration `0020` stores commit-ordered per-run journal records. World actions,
+    events and metrics share the referee/snapshot transaction; belief changes share
+    their existing private revision transaction; memory completion and execution
+    outcomes publish only with their acknowledgements. Retry keys prevent duplicates.
+  - Run-scoped `Last-Event-ID` cursors reject malformed/foreign/future positions
+    before streaming. Bounded 128-record pages recover history through a fresh
+    service. Terminal cursor reconnects return 204. JSON escaping prevents SSE
+    field injection; responses disable cache/proxy buffering.
+  - An app-scoped bus coalesces wakeups without payload queues or listener tasks.
+    Register-before-read closes the catch-up race; one-second database polling
+    covers other workers or missed notifications. Idle clients release pool slots;
+    disconnect/cancellation/shutdown unregister subscribers.
+  - Three actual native EventSource browser tabs received identical 23-event traces
+    from one two-round run. Subscriptions returned 3 → 0, server tasks 9 → 3, and
+    pool checkouts 0. Probe tabs/server/data were cleaned up. Scripted models only;
+    product-UI latency, interactive control and kill/resume remain unverified.
+  - Gate: **`make check`: 1,668 passed, no skips** (24 new tests). Strict mypy
+    passes on stream contracts, bus, repository and service. Migration `0020` is
+    applied locally. No live provider calls or commits were made; 10.7 is next.
 - 10.5 adds a service executor joining scheduler, deliberation, referee snapshots
   and memory delivery, carrying selection/action history between rounds.
   - Stop on the round limit, three stable metric observations, budget exhaustion

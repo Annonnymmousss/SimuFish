@@ -19,9 +19,11 @@ from app.domain.deliberation import DeliberationBatch
 from app.domain.events import Event
 from app.domain.referee import resolve_round
 from app.domain.scheduling import Schedule
+from app.domain.stream import StreamMessage
 from app.infra.db import Database
 from app.infra.repositories.broadcast import BroadcastRepository, receipt
 from app.infra.repositories.referee import RefereeRepository
+from app.infra.repositories.stream import StreamRepository
 from app.llm.budget import call_context
 from app.memory.write import WriteResult
 from app.services.referee import RoundConflict
@@ -117,6 +119,33 @@ class BroadcastService:
                 )
                 await referee.save(result)
                 await repo.add(snapshot, fingerprint)
+                messages = [
+                    StreamMessage(
+                        key=f"action:{number}:{turn.agent_id}",
+                        kind="action",
+                        round_number=number,
+                        data=turn.model_dump(mode="json"),
+                    )
+                    for turn in batch.turns
+                ]
+                messages.extend(
+                    StreamMessage(
+                        key=f"event:{event.id}",
+                        kind="event",
+                        round_number=number,
+                        data=event.model_dump(mode="json"),
+                    )
+                    for event in result.events
+                )
+                messages.append(
+                    StreamMessage(
+                        key=f"metrics:{number}",
+                        kind="metrics",
+                        round_number=number,
+                        data=snapshot.metrics.model_dump(mode="json"),
+                    )
+                )
+                await StreamRepository(session, run_id).append(messages)
                 await session.commit()
         if not deliver_memory:
             return await self.snapshot(run_id, number)
@@ -165,6 +194,20 @@ class BroadcastService:
                 repo = BroadcastRepository(session, run_id)
                 if not await repo.complete(round_number, token, final, memory_result):
                     raise BroadcastLeaseLost("memory delivery lease was replaced")
+                await StreamRepository(session, run_id).append(
+                    [
+                        StreamMessage(
+                            key=f"round_done:{round_number}",
+                            kind="round_done",
+                            round_number=round_number,
+                            data={
+                                "usage_total": usage.model_dump(mode="json"),
+                                "usage_round": final.usage_round.model_dump(mode="json"),
+                                "memory_result": memory_result.model_dump(mode="json"),
+                            },
+                        )
+                    ]
+                )
                 await session.commit()
             _log.info(
                 "simulation.round_broadcast",

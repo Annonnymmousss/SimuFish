@@ -19,6 +19,7 @@ from app.core.logging import configure_logging, get_logger
 from app.core.middleware import RequestContextMiddleware
 from app.core.tracing import configure_tracing, shutdown_tracing
 from app.infra.db import Database
+from app.infra.event_bus import RunEventBus
 from app.infra.repositories.embedding_cache import PostgresEmbeddingCache
 from app.infra.repositories.llm_cache import PostgresCacheStore
 from app.infra.repositories.llm_ledger import PostgresLedger
@@ -30,6 +31,7 @@ from app.memory.embeddings import build_embedder
 from app.memory.rerank import build_reranker
 from app.services.memory import MemoryService
 from app.services.semantic import SemanticMemoryService
+from app.services.stream import RunStreamService
 from app.services.world_build import WorldBuildService
 
 _log = get_logger("app.main")
@@ -91,6 +93,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.db, app.state.llm, embedder=app.state.embedder
         )
         app.state.memory = MemoryService(app.state.db, app.state.llm, embedder=app.state.embedder)
+        app.state.run_events = RunEventBus()
+        app.state.run_stream = RunStreamService(app.state.db, app.state.run_events)
         _log.info(
             "app.startup",
             env=settings.app_env,
@@ -110,6 +114,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            app.state.run_events.close()
             await resources.aclose()
             await app.state.db.dispose()
             shutdown_tracing()

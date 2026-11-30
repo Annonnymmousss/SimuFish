@@ -521,3 +521,25 @@ class SimulationExecutionRow(Base):
         ForeignKey("referee_runs.run_id", ondelete="CASCADE"), primary_key=True
     )
     record: Mapped[dict] = mapped_column(JSONB, nullable=False)
+
+
+class RunStreamRow(Base):
+    __tablename__ = "run_stream"
+    __table_args__ = (
+        UniqueConstraint("run_id", "key", name="run_stream_key"),
+        CheckConstraint("sequence >= 1", name="stream_sequence_positive"),
+        CheckConstraint("round_number >= 0", name="stream_round_nonnegative"),
+        CheckConstraint(
+            "kind IN ('round_started','action','event','belief_changed',"
+            "'metrics','round_done','run_done','error')",
+            name="stream_kind",
+        ),
+    )
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("referee_runs.run_id", ondelete="CASCADE"), primary_key=True
+    )
+    sequence: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
+    key: Mapped[str] = mapped_column(String(200), nullable=False)
+    kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    round_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    data: Mapped[dict] = mapped_column(JSONB, nullable=False)

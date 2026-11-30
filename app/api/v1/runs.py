@@ -1,13 +1,14 @@
-"""Run endpoints. Phase 1.4 ships the cost rollup; the runs themselves land in Phase 10."""
+"""Run cost rollups and durable inspector event streaming."""
 
 from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel
+from starlette.responses import Response, StreamingResponse
 
-from app.api.deps import LLMDep
+from app.api.deps import LLMDep, RunStreamDep
 from app.domain.cost import CostRollup
 
 router = APIRouter(prefix="/runs", tags=["runs"])
@@ -83,3 +84,16 @@ async def get_run_cost(run_id: UUID, llm: LLMDep) -> CostResponse:
     """
     rollup = CostRollup.of(await llm.router.ledger.entries_for_run(run_id))
     return CostResponse.of(run_id, rollup, ceiling=llm.router.budget.ceiling)
+
+
+@router.get("/{run_id}/stream", response_class=StreamingResponse)
+async def stream_run(run_id: UUID, request: Request, stream: RunStreamDep) -> Response:
+    """Inspector timeline with durable, run-scoped Last-Event-ID replay."""
+    cursor = await stream.validate(run_id, request.headers.get("last-event-id"))
+    if cursor and await stream.terminal_at(run_id, cursor):
+        return Response(status_code=204)
+    return StreamingResponse(
+        stream.frames(run_id, cursor=cursor),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )

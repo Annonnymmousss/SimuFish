@@ -975,7 +975,7 @@ Referee effects and the round snapshot commit together. Audience-based exposure
 counts and metrics update incrementally; committed events are delivered to memory
 through a fenced, retryable pending record. A later round cannot advance until
 that delivery completes. Multi-round composition and halting are implemented in
-10.5; streaming and interactive controls remain 10.6–10.7. These service paths
+10.5; streaming is implemented in 10.6 and interactive controls remain 10.7. These service paths
 remain distinct from the Phase-3 demo loop/API.
 
 ### 10.5 Halting & budget
@@ -996,9 +996,20 @@ scripted models through the actual persona/router and memory-scoring paths.
 Migration `0019` is applied locally. Interactive resume/crash recovery remains 10.7.
 
 ### 10.6 Streaming
-- [ ] In-process event bus → SSE endpoint; event types per PRD §12.3
-- [ ] Reconnect with `Last-Event-ID` backfill from the DB; heartbeat every 15 s; clean teardown
-- [ ] Load check: one run streaming to 3 browser tabs without leaking tasks
+- [x] In-process event bus → SSE endpoint; event types per PRD §12.3
+- [x] Reconnect with `Last-Event-ID` backfill from the DB; heartbeat every 15 s; clean teardown
+- [x] Load check: one run streaming to 3 browser tabs without leaking tasks
+
+Migration `0020` adds a commit-ordered per-run stream journal. The eight PRD event
+types publish at their respective transaction boundaries. SSE uses run-scoped
+`Last-Event-ID` cursors, bounded 128-record backfill, coalesced in-process wakeups,
+one-second cross-worker polling and 15-second comment heartbeats. Terminal cursor
+reconnects return 204; idle/disconnected subscribers retain no database checkout.
+Three real native EventSource browser tabs received identical 23-event traces;
+subscriptions returned 3 → 0 and server tasks 9 → 3. `make check`: **1,668 passed,
+no skips**, with rollback, paging, reconnect, cancellation, restart and task-leak
+checks. Migration `0020` is applied locally. This inspector transport is distinct
+from the agent feed; product UI and interactive run controls remain later work.
 
 ### 10.7 Run control
 - [ ] Expose `carry_memory` at run creation, default off; compose semantic lifecycle and core-memory reader with the round graph (Phase 7 mechanisms)

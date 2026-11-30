@@ -388,3 +388,86 @@ no live free-tier timing, exact provider-invoice cap or restart/resume exit is c
 strict mypy on the new domain/repository/executor and the modified broadcast,
 importance and reconciliation modules. Migration `0019` was applied to the local
 development database. Changes remain uncommitted. 10.6 streaming is next.
+
+## 10.6 — Durable inspector streaming
+
+`GET /api/v1/runs/{run_id}/stream` now serves `text/event-stream`. The route uses
+an app-scoped `RunStreamService` and `RunEventBus`; executors can take that same
+bus through their optional `bus` argument. The bus carries coalesced wakeups,
+not payload queues. Each connection owns one event flag and its response iterator;
+no publisher/background task is created per subscriber. Reading the journal also
+polls once per second, so commits from another process, belief writers, or a worker
+that crashed before notifying still arrive without relying on a local wakeup.
+
+Migration `0020` adds the `run_stream` journal. Its `(run_id, sequence)` cursor is
+allocated while holding the existing referee-run row lock. Every producer uses
+that lock until commit, so sequence order is also commit order. A global database
+identity alone would be wrong: transaction B could commit a larger ID while A's
+smaller ID remained invisible, and reconnecting after B would permanently skip A.
+Stable per-run message keys preserve the first committed record on retries.
+An aborted transaction publishes nothing and leaves no cursor gap.
+
+The eight event names match PRD §12.3:
+
+| Type | Durable publication boundary |
+|---|---|
+| `round_started` | Selected schedule committed before deliberation begins |
+| `action` | Collected typed turn/proposal committed with referee effects and snapshot |
+| `event` | Referee outcome committed in that same world transaction |
+| `belief_changed` | Existing private belief timeline committed with its revision |
+| `metrics` | Incremental metrics committed with the round snapshot |
+| `round_done` | Memory delivery acknowledged complete, including usage and write result |
+| `error` | Controlled budget/error-budget/delivery stop, with safe reason/type codes |
+| `run_done` | Executor returns its stored outcome, including a paused/stopped partial run |
+
+These are inspector records, including private events and belief revisions, not
+an agent perception feed. Deliberation still receives only its scoped feed and
+memory capability. Action records describe committed proposals; successful and
+rejected outcomes are distinguished by referee event data. No successful trade is
+invented for a rejected proposal. Belief changes can precede action resolution
+because the existing persona revises beliefs before proposing its action. Legacy
+memory-only runs without a referee run retain their prior belief timeline without
+creating a stream. Existing pre-0020 histories are not retroactively synthesized.
+
+A reconnect supplies `Last-Event-ID: <run UUID>:<sequence>`. The endpoint validates
+that the cursor belongs to this run and names a committed record before starting
+the response. Unknown runs return 404; malformed, foreign or future cursors return
+422. Backfill reads at most 128 records at a time in increasing sequence order.
+Registration happens before backfill, and the wakeup is cleared before querying,
+closing the gap between catching up and waiting for a new commit. Slow readers
+hold one bounded page, not an ever-growing in-memory queue. Database sessions end
+before yielding frames or waiting; idle subscribers hold no pool checkout.
+
+Frames contain one JSON data line; JSON escaping prevents event text containing
+newlines from injecting SSE fields. Responses disable caching/proxy buffering.
+Comment heartbeats are emitted every 15 seconds, without IDs, so they do not move
+a reconnect cursor. `run_done` ends the response; reconnecting at that acknowledged
+terminal cursor returns HTTP 204 to stop native EventSource retry loops. Clients
+can close their EventSource upon `run_done`. In the current 10.5 executor this
+also marks return after a pause; interactive resume and its stream lifecycle are
+part of 10.7. Cancellation/disconnect releases the subscription through `finally`;
+closing the app's bus wakes waiting readers. There is no session held across idle
+waits, no listener task to orphan, and no simulated outcome from a missing recording.
+
+The focused tests check transaction ordering with overlapping writers, rollback,
+retry deduplication, journal failure rolling back world effects, run isolation,
+261-record pagination, cursor validation, terminal 204, query-to-wait races,
+heartbeats, cancellation/shutdown, a fresh service after disposing its old pool,
+actual executor event order and safe partial-stop markers. Three simultaneous
+subscribers receive identical traces and return to their original asyncio task set.
+
+A real browser check used three background in-app browser tabs, each running
+native `EventSource`, against the real SSE route and a two-round service executor
+with scripted model responses. All three received exactly the same 23 IDs and event
+kinds, ending in `run_done`. Server subscriptions moved 3 → 0, asyncio tasks 9 → 3,
+and checked-out database connections remained 0 after completion. Temporary tabs,
+the probe server and its scoped development-database records were cleaned up.
+This verifies streaming transport and cleanup; it does not claim the Phase-10 live
+16-agent/free-tier or product-UI latency exits. Run creation/control integration
+with semantic/core lifecycle and crash recovery remains 10.7.
+
+10.6 validation: **`make check`: 1,668 passed, no skips** (24 added tests), plus
+strict mypy on stream contracts, the bus, journal repository and stream service.
+Migration `0020` was applied locally. The three-tab native EventSource check passed;
+its server, browser tabs and scoped probe data were cleaned up. Changes remain
+uncommitted. 10.7 run control, lifecycle composition and crash recovery are next.
