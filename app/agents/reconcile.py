@@ -37,7 +37,7 @@ from app.agents.prompts import PromptRegistry
 from app.agents.structured import StructuredCaller, run_structured
 from app.core.logging import get_logger
 from app.domain.memory import Memory
-from app.llm.errors import LLMError
+from app.llm.errors import BudgetExhaustedError, CacheMissError, LLMError
 from app.memory.write import Reconciliation
 
 _log = get_logger("app.agents.reconcile")
@@ -137,6 +137,8 @@ class LLMReconciler:
                 max_output_tokens=600,
                 prompts=self._prompts,
             )
+        except (BudgetExhaustedError, CacheMissError):
+            raise
         except LLMError as exc:
             _log.warning(
                 "reconcile.unavailable",
@@ -145,7 +147,7 @@ class LLMReconciler:
             )
             return Reconciliation(
                 decision="ADD",
-                reason="Stored without reconciling: the run's LLM budget was exhausted.",
+                reason="Stored without reconciling: model reconciliation was unavailable.",
             )
         decision = result.value
         target = (

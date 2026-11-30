@@ -5,6 +5,34 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 10 — Simulation loop
+- 10.5 adds a service executor joining scheduler, deliberation, referee snapshots
+  and memory delivery, carrying selection/action history between rounds.
+  - Stop on the round limit, three stable metric observations, budget exhaustion
+    or strictly more than 20% failed selected turns. Error-budget violations pause
+    for inspection; exactly 20% continues. Convergence checks individual economic
+    state and per-round activity, bounds total window drift and requires whole-roster
+    coverage with no failures, avoiding convergence caused by cooldown-only rounds.
+  - Migration `0019` persists execution policy and stop outcome. JSON reports reuse
+    committed round receipts and include initial/final state, typed turn failures,
+    pending memory delivery and persistent-ledger usage, including zero-round stops.
+    Fresh executors return a stopped report, refuse changed policies and reject a
+    second running executor. Streaming and interactive recovery remain 10.6–10.7.
+  - Importance scoring and reconciliation now propagate budget/recording errors
+    while retaining ordinary provider fallbacks. Budget/error batch signals commit
+    safe outcomes without starting memory calls.
+    Exhaustion during memory scoring preserves committed events and leaves delivery
+    pending. Other delivery failures pause with safe error codes. Missing recordings
+    and cancellation propagate. Already-admitted calls can overshoot the router's
+    recorded-spend threshold; successful round completion checks it again before
+    starting another round. This does not claim an exact provider-token reservation.
+  - Unit and real Postgres tests cover threshold boundaries, convergence drift and
+    roster coverage, history propagation, immutable stop replay, concurrent ownership,
+    cancellation, zero-round traces and tiny budgets through actual persona/router
+    and memory-scoring paths with scripted models.
+  - Gate: **`make check`: 1,644 passed, no skips** (35 new tests). Strict mypy
+    also passes on the halting models, repository, executor, broadcast service and
+    memory scoring/reconciliation. Migration `0019` is applied locally. No live
+    provider call or commit was made; streaming is next in 10.6.
 - 10.4 resolves the collected typed batch and persists its round snapshot in the
   referee's existing transaction: resource effects, events, receipt, active set,
   selection/action history, per-agent outcomes, metrics and directed social exposure

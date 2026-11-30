@@ -513,3 +513,11 @@ class SimulationRoundRow(Base):
     lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     memory_result: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     error_code: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
+
+class SimulationExecutionRow(Base):
+    __tablename__ = "simulation_executions"
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("referee_runs.run_id", ondelete="CASCADE"), primary_key=True
+    )
+    record: Mapped[dict] = mapped_column(JSONB, nullable=False)

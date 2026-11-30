@@ -22,7 +22,7 @@ from app.agents.middleware import LLMPipeline
 from app.agents.prompts import PromptRegistry
 from app.agents.structured import StructuredCaller, StructuredResult, run_structured
 from app.core.logging import get_logger
-from app.llm.errors import LLMError
+from app.llm.errors import BudgetExhaustedError, CacheMissError, LLMError
 from app.memory.write import Scored
 
 _log = get_logger("app.agents.importance")
@@ -152,8 +152,8 @@ def _one_entry_per_observation(count: int) -> object:
 def heuristic(observation: str) -> Scored:
     """What to store when no model will answer: a weak, honest guess.
 
-    Deliberately crude, and deliberately not neutral-for-everything. A run that
-    has exhausted its budget should keep going with memories that are still
+    Deliberately crude, and deliberately not neutral-for-everything. A run whose
+    scoring model is unavailable should keep going with memories that are still
     *ordered* — retrieval ranks on importance, and giving every memory a 5
     removes that signal entirely. The three features used here are the ones
     available without understanding the sentence: whether the actor did it
@@ -172,7 +172,7 @@ def heuristic(observation: str) -> Scored:
         score += 1
     return Scored(
         score=max(MIN_HEURISTIC, min(MAX_HEURISTIC, score)),
-        reason="Scored by heuristic, not by a model: the run's LLM budget was exhausted.",
+        reason="Scored by heuristic: model scoring was unavailable or invalid.",
     )
 
 
@@ -183,8 +183,9 @@ MAX_HEURISTIC = 8
 class BatchImportanceScorer:
     """`ImportanceScorer` for the write path: one call per `(round, archetype)`.
 
-    Falls back to `heuristic` for the whole batch when the call cannot be made at
-    all — an exhausted budget, a daily quota, no configured provider. That is a
+    Falls back to `heuristic` for ordinary provider failures, such as a daily
+    quota or no configured provider. Budget and recording errors propagate to
+    the executor, which can preserve a pending delivery and stop. That is a
     different failure from a model that answered badly, which `run_structured`
     already repairs and then degrades on its own.
     """
@@ -232,6 +233,8 @@ class BatchImportanceScorer:
                 max_output_tokens=400 + 80 * len(observations),
                 prompts=self._prompts,
             )
+        except (BudgetExhaustedError, CacheMissError):
+            raise
         except LLMError as exc:
             _log.warning(
                 "importance.unavailable",
