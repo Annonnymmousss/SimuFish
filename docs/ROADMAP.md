@@ -1112,11 +1112,30 @@ These are scripted mechanism findings, not real-model or population validation.
 - [~] Live-model conclusions surviving the nuisance matrix remain unmeasured;
   use `make audit ARGS="--mode live --plan /tmp/reviewed-audit-plan.json --output /tmp/robustness-live.md"`
   after reviewing the scenario, claims and provider quotas. Full procedure and
-  read-only/resume commands are in the phase note. 11.5 is next.
+  read-only/resume commands are in the phase note. 11.5 extends this below.
 
 ### 11.5 Sensitivity sweep
-- [ ] Sweep one lever (e.g. price) over 4 values × 2 repeats → response curve
-- [ ] Sweep retrieval weights → show how memory configuration changes macro outcomes (a genuinely interesting result for the writeup)
+- [x] Sweep one lever (e.g. price) over 4 values × 2 repeats → response curve
+- [x] Sweep retrieval weights → show how memory configuration changes macro outcomes
+
+`make sweep` exports two four-value/two-repeat curves with frozen knowledge,
+matched seeds, exact lever-only config validation and fixed four-round horizons.
+Initial Product prices **5/10/15/20** produce terminal seller balances
+**110/120/100/100**. Relevance factors **0.8/1.0/1.1/1.2** produce
+**120/120/120/100**: actual scoped hybrid/composite retrieval selects an AVOID
+memory at 1.2, so the fixed decision rule stops buying. Both repeats agree;
+zero observed spread is descriptive and does not measure provider variability.
+Artifacts: `docs/results/sensitivity-2026-11-30.md`, JSON/plan JSON, and SVG
+response curves. Stored action/event/memory witnesses connect ranking to outcomes.
+These are constructed mechanism controls, not empirical model or market findings.
+`make check`: **1,788 passed, no skips**; strict mypy and frontend lint/typecheck
+pass. Probe groups/rows/checkpoints were removed; the SVG was visually checked.
+
+Implementation checkpoints 11.0–11.5 are complete. The phase index remains `[~]`
+because the live-model robustness check above is unverified; the controlled exits
+below do not close that evidence gap. To measure a reviewed live sensitivity plan:
+`make sweep ARGS="--mode live --plan /tmp/reviewed-sweep-plan.json --output /tmp/sensitivity-live.md"`.
+Next is **12.0 Learn**, which the user completes before implementation of 12.1.
 
 **Exit criteria**
 - [x] A-vs-A produces no divergence; noise bands published per metric
@@ -1131,7 +1150,7 @@ These are scripted mechanism findings, not real-model or population validation.
   (`docs/results/robustness-2026-11-30.md`: first accepted price-change timing;
   controlled scheduler artifact, with seed/run/event witnesses.)
 - [x] Every report carries the micro-to-macro validity caveat automatically
-  (repeat, divergence and robustness report contracts; retained in JSON/Markdown.)
+  (repeat, divergence, robustness and sensitivity report contracts; retained in JSON/Markdown and plot caveats.)
 
 **Note:** `docs/notes/11-robustness-and-ab-design.md`
 **Pitfalls:** declaring victory from one run pair · changing two variables at once · seeds that don't actually control the scheduler · comparing runs built on different world versions.
