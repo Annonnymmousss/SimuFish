@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import Field
 
 from app.domain.actions import ActionTerms, Money
+from app.domain.audit import PersonaControls
 from app.domain.broadcast import Value
 from app.domain.events import Event
 from app.domain.halting import ExecutionReport
@@ -19,6 +20,7 @@ Risk = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
 
 
 class RunOptions(Value):
+    persona_controls: PersonaControls = Field(default_factory=PersonaControls)
     paired_randomness: bool = False
     carry_memory: bool = False
     semantic_seed: tuple[SemanticBatch, ...] | None = None

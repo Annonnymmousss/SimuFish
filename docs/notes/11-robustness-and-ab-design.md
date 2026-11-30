@@ -238,3 +238,86 @@ including 13 new tests. Strict mypy passes on the detector contract/service;
 frontend lint/typecheck pass after OpenAPI regeneration. The export's onset,
 confirmation, held-out A-vs-A result and evidence count are checked. The database
 was stopped after verification. No commit or live provider call was made.
+
+## 11.4 — One-factor robustness audit
+
+A comparison can pass config validation and still depend on a nuisance choice.
+The audit fixes the reviewed world, setup, intervention, seeds and initial semantic
+knowledge while changing one nuisance factor. Its 18 settings are the original
+configuration, salience/random scheduling, three paraphrases of persona and
+formatting/repair instructions, each of five retrieval coefficients multiplied by
+0.8 and 1.2 separately, a 1,024-token cap, and a 160-character content cap.
+Trait-derived lower caps still apply. Both conditions receive the same setting;
+changing prompt wording preserves the action contract and abstention instructions.
+The controls are persisted per run and appear in config hashes and effective
+persona mechanisms. Process-wide defaults and the old default prompt bytes remain
+unchanged, preserving existing replay recordings.
+
+Each setting has four separate groups: control A, independent A-vs-A calibration,
+held-out A-vs-A, and declared treatment B. Three matched seeds and six rounds make
+216 runs and 1,296 committed rounds for the default matrix. Later settings reuse
+the first setting's frozen semantic snapshot, including when carry is currently
+disabled. Newly distilled knowledge cannot silently enter later cohorts.
+Intervention declarations are validated before allocating groups, then rechecked
+by the repeat layer after the semantic snapshot is frozen.
+
+The held-out baseline must remain inside its independently calibrated bands.
+Failed/incomplete runs, incompatible inputs, unknown metrics or unstable controls
+cannot establish an artifact. They leave the setting unqualified or reject the
+input. A robust label requires baseline support and every declared seed under
+all 18 clean settings. A measured counterexample to a baseline-supported claim
+is an artifact even if other settings remain unmeasured. Otherwise the label is
+inconclusive. This third label is necessary: infrastructure failure and missing
+coverage cannot honestly establish either robustness or an artifact.
+
+`make audit` uses **scripted decisions**, actual Postgres, graph execution,
+scheduling, referee resolution, memory delivery, ledger accounting, provenance
+and the comparison engine. It spends no provider quota. Its terminal price claim
+holds in every setting; its claim that the first accepted price change occurs in
+round 2 fails for two random-scheduler seeds, where that event first appears in
+round 4. Both conditions have fresh independent calibration at every setting.
+The Markdown/JSON exports contain the plan, reference config, all condition hashes,
+per-seed observations and counterexample event IDs. Scripted probe data and
+checkpoints are removed after successful export unless `--keep-runs` is supplied.
+These labels concern the controlled mechanism. Scripted decisions cannot show
+that real model conclusions survive prompt, retrieval or verbosity changes.
+Separate persona tests exercise those controls on actual persona requests,
+including repair prompts, retrieval coefficients and enforced output limits.
+
+To generate the controlled report after starting/migrating Postgres:
+
+```bash
+make up
+make migrate
+make audit
+```
+
+For an actual reviewed scenario, save an `AuditPlan` JSON with explicit claims,
+control/treatment options and exact changed JSON Pointer paths, then run:
+
+```bash
+make audit ARGS="--mode live --plan /tmp/reviewed-audit-plan.json --output /tmp/robustness-live.md"
+```
+
+This opts into live provider work (216 runs by default); review the plan, quotas
+and run budgets first. Live cohorts are retained. A `.refs.json` journal is written
+before executing each cohort and can be supplied with `--manifest` to resume with
+the same source/runtime configuration. A process interrupted during group
+registration can leave unexecuted draft groups; the journal guarantees recovery
+of fully registered cohorts, not an atomic transaction over the entire matrix.
+Changing the plan hash or resuming under another backend is rejected.
+Use the same plan and manifest with `--mode recorded` to classify the persisted
+receipts without new model calls. Recorded analysis preserves the original backend
+scope, so reading scripted data through the production service never relabels it
+as live evidence. The generated `.plan.json` is the exact reviewed plan used.
+
+Live-model robustness and external population validity remain unmeasured. These
+reports describe simulation mechanisms; they do not bridge the micro-to-macro gap.
+
+Measured 11.4 gate: **1,767 passed, no skips**, 123.36 seconds (`make check`),
+including 23 new unit and four new integration tests. Strict mypy on domain,
+memory and the audit service and frontend lint/typecheck pass. The full controlled
+matrix qualified all 18 settings and exported 216 configuration hashes. The
+terminal B−A price delta was 10.00 in all 54 treatment repeats; the timing claim
+had two round-4 counterexamples. Scripted rows/checkpoints were removed. No live
+provider calls, commits or pushes were made. 11.5 remains the next subphase.

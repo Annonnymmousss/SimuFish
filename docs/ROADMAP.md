@@ -1095,10 +1095,24 @@ a price-intervention onset at 2 confirmed at 3, and both-sided event/action evid
 Models/proposals are scripted; live variability and turn-order robustness remain open.
 
 ### 11.4 Robustness audit
-- [ ] Turn-order randomization across repeats (3 scheduler policies)
-- [ ] Prompt paraphrase set (3 paraphrases of each persona/system prompt) — conclusions must survive
-- [ ] Retrieval weights ±20%; verbosity caps on agent outputs
-- [ ] `make audit` produces `docs/results/robustness-<date>.md` labelling each conclusion **robust** or **artifact**
+- [x] Turn-order randomization across repeats (3 scheduler policies)
+- [x] Prompt paraphrase set (3 paraphrases of each persona/system prompt); test conclusion survival and identify counterexamples
+- [x] Retrieval weights ±20%; verbosity caps on agent outputs
+- [x] `make audit` produces `docs/results/robustness-<date>.md` labelling conclusions **robust**, **artifact**, or **inconclusive** when evidence is insufficient
+
+Verified with the 18-setting one-factor matrix: 216 scripted runs × six rounds,
+fresh calibration and held-out A-vs-A per setting, three paired seeds and frozen
+initial knowledge. All settings qualified. Terminal price rises by 10.00 in all
+54 treatment repeats; the round-2 timing claim is an artifact (two random-policy
+seeds first change price in round 4). Export: `docs/results/robustness-2026-11-30.md`
+and JSON with the plan, reference config, all condition hashes and event witnesses.
+Actual persona tests cover paraphrases/repair, coefficient changes and output caps.
+`make check`: **1,767 passed, no skips**; strict mypy and frontend lint/typecheck pass.
+These are scripted mechanism findings, not real-model or population validation.
+- [~] Live-model conclusions surviving the nuisance matrix remain unmeasured;
+  use `make audit ARGS="--mode live --plan /tmp/reviewed-audit-plan.json --output /tmp/robustness-live.md"`
+  after reviewing the scenario, claims and provider quotas. Full procedure and
+  read-only/resume commands are in the phase note. 11.5 is next.
 
 ### 11.5 Sensitivity sweep
 - [ ] Sweep one lever (e.g. price) over 4 values × 2 repeats → response curve
@@ -1109,9 +1123,15 @@ Models/proposals are scripted; live variability and turn-order robustness remain
   (`uv run pytest tests/integration/test_divergence.py -k held_out_aa`; separate
   scripted calibration/held-out groups; 165 bands in `docs/results/divergence-scripted.json`.
   This verifies the controlled regression, not a live-model false-positive rate.)
-- [ ] An A-vs-B divergence reproduces across 3 seeds and survives turn-order randomization
-- [ ] Robustness report exists and honestly labels at least one finding an artifact
-- [ ] Every report carries the micro-to-macro validity caveat automatically
+- [x] An A-vs-B divergence reproduces across 3 seeds and survives turn-order randomization
+  (controlled price intervention, three paired seeds under all three scheduler
+  policies; `make audit`, scoped scripted report above. Live-model survival is
+  explicitly unmeasured.)
+- [x] Robustness report exists and honestly labels at least one finding an artifact
+  (`docs/results/robustness-2026-11-30.md`: first accepted price-change timing;
+  controlled scheduler artifact, with seed/run/event witnesses.)
+- [x] Every report carries the micro-to-macro validity caveat automatically
+  (repeat, divergence and robustness report contracts; retained in JSON/Markdown.)
 
 **Note:** `docs/notes/11-robustness-and-ab-design.md`
 **Pitfalls:** declaring victory from one run pair · changing two variables at once · seeds that don't actually control the scheduler · comparing runs built on different world versions.

@@ -218,6 +218,8 @@ async def run_structured[T: BaseModel](
     seed: int | None = None,
     max_output_tokens: int | None = None,
     prompts: PromptRegistry | None = None,
+    system_prompt: str = "system.json_only",
+    repair_prompt: str = "system.repair",
     contract: str | None = None,
     on_rejection: Callable[[str, Sequence[str], int], None] | None = None,
 ) -> StructuredResult[T]:
@@ -232,7 +234,7 @@ async def run_structured[T: BaseModel](
     """
     prompts = prompts or PromptRegistry()
     contract = contract if contract is not None else output_contract(output)
-    instruction = prompts.render("system.json_only", contract=contract)
+    instruction = prompts.render(system_prompt, contract=contract)
 
     history: list[ChatMessage] = [
         ChatMessage(role="system", content=instruction.text),
@@ -277,7 +279,7 @@ async def run_structured[T: BaseModel](
         if attempt > max_repairs:
             break
         repair = prompts.render(
-            "system.repair", contract=contract, errors="\n".join(f"- {p}" for p in problems)
+            repair_prompt, contract=contract, errors="\n".join(f"- {p}" for p in problems)
         )
         history += [
             ChatMessage(role="assistant", content=response.text),

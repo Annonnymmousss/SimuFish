@@ -1,0 +1,605 @@
+{
+  "run": {
+    "run_id": "00000000-0000-0000-0000-000000000384",
+    "seed": 5,
+    "world": {
+      "id": "00000000-0000-0000-0000-000000000385",
+      "scenario_id": "00000000-0000-0000-0000-000000000386",
+      "version": 1,
+      "entities": [
+        {
+          "name": "Vendor",
+          "type": "company",
+          "summary": "A simulation entity",
+          "confidence": 1.0,
+          "evidence": "A reviewed simulation entity",
+          "aliases": [],
+          "provenance": []
+        },
+        {
+          "name": "Rival",
+          "type": "company",
+          "summary": "A simulation entity",
+          "confidence": 1.0,
+          "evidence": "A reviewed simulation entity",
+          "aliases": [],
+          "provenance": []
+        },
+        {
+          "name": "Product",
+          "type": "product",
+          "summary": "A simulation entity",
+          "confidence": 1.0,
+          "evidence": "A reviewed simulation entity",
+          "aliases": [],
+          "provenance": []
+        }
+      ],
+      "relationships": [],
+      "rules": [],
+      "agent_profiles": [
+        {
+          "agent_id": "buyer_a",
+          "archetype": "customer_smb",
+          "name": "buyer_a",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "traits": {},
+          "initial_beliefs": [],
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "buy",
+            "churn",
+            "dm",
+            "post",
+            "reply",
+            "trial",
+            "wait"
+          ],
+          "trust": {}
+        },
+        {
+          "agent_id": "buyer_b",
+          "archetype": "customer_enterprise",
+          "name": "buyer_b",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "traits": {},
+          "initial_beliefs": [],
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "buy",
+            "churn",
+            "dm",
+            "escalate_to_legal",
+            "post",
+            "reply",
+            "request_rfp",
+            "trial",
+            "wait"
+          ],
+          "trust": {}
+        },
+        {
+          "agent_id": "seller",
+          "archetype": "startup",
+          "name": "seller",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "traits": {},
+          "initial_beliefs": [],
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "campaign",
+            "hire",
+            "launch",
+            "price_change",
+            "respond",
+            "wait"
+          ],
+          "trust": {}
+        },
+        {
+          "agent_id": "investor",
+          "archetype": "investor",
+          "name": "investor",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "traits": {},
+          "initial_beliefs": [],
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "invest",
+            "pass",
+            "pressure_founder",
+            "publish_memo",
+            "wait"
+          ],
+          "trust": {}
+        },
+        {
+          "agent_id": "regulator",
+          "archetype": "regulator",
+          "name": "regulator",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "traits": {},
+          "initial_beliefs": [],
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "fine",
+            "inquiry",
+            "no_action",
+            "wait",
+            "warning"
+          ],
+          "trust": {}
+        },
+        {
+          "agent_id": "incumbent",
+          "archetype": "incumbent",
+          "name": "incumbent",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "traits": {},
+          "initial_beliefs": [],
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "fud_post",
+            "launch_feature",
+            "poach",
+            "price_change",
+            "wait"
+          ],
+          "trust": {}
+        },
+        {
+          "agent_id": "voice",
+          "archetype": "influencer",
+          "name": "voice",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "traits": {},
+          "initial_beliefs": [],
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "amplify",
+            "criticise",
+            "post",
+            "review",
+            "wait"
+          ],
+          "trust": {}
+        },
+        {
+          "agent_id": "press",
+          "archetype": "journalist",
+          "name": "press",
+          "goals": [
+            "Pursue sustainable growth"
+          ],
+          "traits": {},
+          "initial_beliefs": [],
+          "resources": {
+            "budget": 100.0,
+            "attention": 20.0,
+            "headcount": 3.0
+          },
+          "action_set": [
+            "interview",
+            "publish_story",
+            "wait"
+          ],
+          "trust": {}
+        }
+      ],
+      "approved_by_human": true
+    },
+    "ownership": {
+      "Vendor": "seller",
+      "Product": "seller",
+      "Rival": "incumbent"
+    },
+    "terms": {
+      "buyer_a": {
+        "buy": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "churn": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "dm": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "post": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "reply": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "trial": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "wait": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        }
+      },
+      "buyer_b": {
+        "buy": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "churn": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "dm": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "escalate_to_legal": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "post": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "reply": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "request_rfp": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "trial": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "wait": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        }
+      },
+      "seller": {
+        "campaign": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "hire": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "launch": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "price_change": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "respond": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "wait": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        }
+      },
+      "investor": {
+        "invest": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "pass": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "pressure_founder": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "publish_memo": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "wait": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        }
+      },
+      "regulator": {
+        "fine": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "inquiry": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "no_action": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "wait": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "warning": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        }
+      },
+      "incumbent": {
+        "fud_post": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "launch_feature": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "poach": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "price_change": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "wait": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        }
+      },
+      "voice": {
+        "amplify": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "criticise": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "post": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "review": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "wait": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        }
+      },
+      "press": {
+        "interview": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "publish_story": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        },
+        "wait": {
+          "fixed": {
+            "attention": "1"
+          },
+          "per_unit": {}
+        }
+      }
+    },
+    "rules": [],
+    "holdings": {
+      "seller": {
+        "Product": 2
+      }
+    },
+    "prices": {
+      "Product": "10.00",
+      "Vendor": "10.00"
+    },
+    "launched": [
+      "Product"
+    ],
+    "initial_events": [
+      {
+        "id": "news",
+        "round": 0,
+        "actor_id": "seller",
+        "type": "action",
+        "visibility": "public",
+        "recipients": [],
+        "summary": "A public launch.",
+        "payload": {}
+      }
+    ]
+  },
+  "control": {
+    "persona_controls": {
+      "prompt_variant": "original",
+      "retrieval_factors": {},
+      "output_tokens_cap": 2048,
+      "content_chars_cap": 480
+    },
+    "paired_randomness": false,
+    "carry_memory": false,
+    "semantic_seed": null,
+    "action_risks": {},
+    "questions": {}
+  },
+  "treatment": {
+    "persona_controls": {
+      "prompt_variant": "original",
+      "retrieval_factors": {},
+      "output_tokens_cap": 2048,
+      "content_chars_cap": 480
+    },
+    "paired_randomness": false,
+    "carry_memory": false,
+    "semantic_seed": null,
+    "action_risks": {},
+    "questions": {
+      "seller": "Raise the product price"
+    }
+  },
+  "declared_paths": [
+    "/options/questions/seller"
+  ],
+  "halting": {
+    "max_rounds": 6,
+    "convergence": false,
+    "tolerance": "0"
+  },
+  "repeats": 3,
+  "claims": [
+    {
+      "name": "The intervention raises the terminal Product price",
+      "kind": "terminal_delta_positive",
+      "metric": "price:Product",
+      "action": "wait",
+      "expected_round": 2
+    },
+    {
+      "name": "The first accepted price change occurs in round 2",
+      "kind": "first_action_round",
+      "metric": "",
+      "action": "price_change",
+      "expected_round": 2
+    }
+  ]
+}
