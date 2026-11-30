@@ -912,6 +912,9 @@ class MemoryRepository(SQLAlchemyRepository):
         return _to_belief(row) if row else None
 
     async def record_belief_event(self, event: Event) -> None:
+        from app.domain.stream import StreamMessage
+        from app.infra.repositories.stream import StreamRepository
+
         if event.actor_id != self._scope.agent_id or event.visibility != "private":
             raise ValueError("belief events must be private to this repository's agent")
         previous = (
@@ -940,6 +943,16 @@ class MemoryRepository(SQLAlchemyRepository):
                 event=event.model_dump(mode="json"),
             )
             .on_conflict_do_nothing(index_elements=["id"])
+        )
+        await StreamRepository(self._session, self._scope.run_id).append(
+            [
+                StreamMessage(
+                    key=f"belief:{event.id}",
+                    kind="belief_changed",
+                    round_number=event.round,
+                    data=event.model_dump(mode="json"),
+                )
+            ]
         )
 
     async def belief_events(self, *, as_of_round: int) -> list[Event]:

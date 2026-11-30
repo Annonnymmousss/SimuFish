@@ -1,4 +1,4 @@
-"""Service-level round executor. Streaming and interactive resume belong to 10.6/10.7."""
+"""Round execution with durable stream publication. Interactive resume remains 10.7."""
 
 from collections.abc import Mapping
 from typing import Literal
@@ -15,10 +15,13 @@ from app.domain.halting import (
 )
 from app.domain.referee import RefereeConfig, initial_state
 from app.domain.scheduling import Scheduler, SchedulerAgent, SchedulerConfig
+from app.domain.stream import StreamMessage
 from app.domain.world import ActionName
 from app.infra.db import Database
+from app.infra.event_bus import RunEventBus
 from app.infra.repositories.execution import ExecutionRepository
 from app.infra.repositories.referee import RefereeRepository
+from app.infra.repositories.stream import StreamRepository
 from app.llm.errors import BudgetExhaustedError, CacheMissError
 from app.services.broadcast import BroadcastService
 from app.services.deliberation import DeliberationService
@@ -36,9 +39,12 @@ class ExecutionService:
         pipeline: LLMPipeline,
         deliberation: DeliberationService,
         broadcast: BroadcastService,
+        *,
+        bus: RunEventBus | None = None,
     ) -> None:
         self._db, self._pipeline = db, pipeline
         self._deliberation, self._broadcast = deliberation, broadcast
+        self._bus = bus
 
     async def report(self, run_id: UUID) -> ExecutionReport:
         async with self._db.session() as session:
@@ -111,6 +117,19 @@ class ExecutionService:
                 ],
                 round_number=state.round_number + 1,
             )
+            async with self._db.session() as session:
+                await StreamRepository(session, run.run_id).append(
+                    [
+                        StreamMessage(
+                            key=f"round_started:{schedule.round_number}",
+                            kind="round_started",
+                            round_number=schedule.round_number,
+                            data=schedule.model_dump(mode="json"),
+                        )
+                    ]
+                )
+                await session.commit()
+            self._notify(run.run_id)
             try:
                 batch = await self._deliberation.deliberate(
                     run,
@@ -127,6 +146,7 @@ class ExecutionService:
             receipt = await self._broadcast.resolve_and_broadcast(
                 batch, schedule, deliver_memory=False
             )
+            self._notify(run.run_id)
             snapshots = (*snapshots[-2:], receipt.snapshot)
             reason = stop_reason(
                 snapshots,
@@ -146,6 +166,7 @@ class ExecutionService:
                 raise
             except Exception as error:
                 return await self._finish(record, "delivery_error", type(error).__name__)
+            self._notify(run.run_id)
             snapshots = (*snapshots[:-1], receipt.snapshot)
             # Already-admitted concurrent calls can exceed the threshold. Stop at
             # this boundary even if the last successful response crossed it.
@@ -176,6 +197,31 @@ class ExecutionService:
             update={"status": status, "reason": reason, "error_code": error_code}
         )
         async with self._db.session() as session:
+            _, state = await RefereeRepository(session, record.run_id).load(lock=True)
             await ExecutionRepository(session, record.run_id).finish(stopped)
+            messages = []
+            if reason in {"budget_exhausted", "error_budget", "delivery_error"}:
+                messages.append(
+                    StreamMessage(
+                        key="stop_error",
+                        kind="error",
+                        round_number=state.round_number,
+                        data={"reason": reason, "code": error_code, "status": status},
+                    )
+                )
+            messages.append(
+                StreamMessage(
+                    key="run_done",
+                    kind="run_done",
+                    round_number=state.round_number,
+                    data=stopped.model_dump(mode="json"),
+                )
+            )
+            await StreamRepository(session, record.run_id).append(messages)
             await session.commit()
+        self._notify(record.run_id)
         return await self.report(record.run_id)
+
+    def _notify(self, run_id: UUID) -> None:
+        if self._bus is not None:
+            self._bus.notify(run_id)

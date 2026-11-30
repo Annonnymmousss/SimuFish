@@ -17,6 +17,7 @@ from app.infra.repositories.worlds import WorldRepository
 from app.llm.pool import ProviderPool
 from app.memory.embeddings import Embedder
 from app.services.scenarios import ScenarioService
+from app.services.stream import RunStreamService
 from app.services.world_build import WorldBuildService
 from app.services.worlds import WorldService
 
@@ -113,3 +114,13 @@ def get_world_service(
 
 WorldServiceDep = Annotated[WorldService, Depends(get_world_service)]
 WorldBuildServiceDep = Annotated[WorldBuildService, Depends(get_world_build_service)]
+
+
+def get_run_stream_service(request: Request) -> RunStreamService:
+    service = getattr(request.app.state, "run_stream", None)
+    if not isinstance(service, RunStreamService):
+        raise DependencyUnavailableError("Run streaming is not initialised.")
+    return service
+
+
+RunStreamDep = Annotated[RunStreamService, Depends(get_run_stream_service)]
