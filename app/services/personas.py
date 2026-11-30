@@ -27,7 +27,7 @@ class ScopedPersonaMemory:
         self,
         db: Database,
         pipeline: LLMPipeline,
-        embedder: Embedder,
+        embedder: Embedder | None,
         scope: MemoryScope,
         *,
         reranker: Reranker | None = None,
@@ -72,6 +72,16 @@ class ScopedPersonaMemory:
         weights: RetrievalWeights,
         trust: Mapping[str, float],
     ) -> list[Retrieved]:
+        if self._embedder is None:
+            # Explicit degraded retrieval, without inventing dense vectors.
+            async with self._db.session() as session:
+                memories = await MemoryRepository(session, self.scope).as_of(
+                    request.as_of_round, limit=request.limit
+                )
+            return [
+                Retrieved(memory=m, score=1 / (i + 1), components={"degraded_recency": 1 / (i + 1)})
+                for i, m in enumerate(memories)
+            ]
         candidates: Retriever = HybridRetriever(self, self._embedder)
         if self._reranker is not None:
             candidates = RerankingRetriever(candidates, self._reranker)

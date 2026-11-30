@@ -5,6 +5,33 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 10 — Simulation loop
+- 10.7 wires managed run creation, inspection and pause/resume/cancel endpoints
+  to the application pipeline, scoped persona memory and durable round graph.
+  `carry_memory` defaults off and is frozen with run options in migration `0021`.
+  - Synchronous checkpoints persist typed proposals before resolution; committed
+    snapshots and delivery receipts make node replay safe. Pause uses LangGraph
+    interrupts at safe gates, resume uses `Command`, and cancellation cleans up
+    active work while preserving committed partial traces. Pauses keep SSE open.
+  - A dedicated session advisory lock enforces one worker per managed run without
+    consuming the application pool. Lock loss cancels its owner; managed writes
+    require that capability. A fresh owner can reclaim an orphaned memory delivery
+    immediately. Cross-worker resume handoffs cannot lose a control request.
+  - Existing semantic prepare/finish hooks and core-memory reads are composed with
+    the actual persona path. Imports remain private, cited and opt-in. Missing
+    embeddings explicitly degrade to scoped recency retrieval. A finalization
+    seal prevents late cancellation from invalidating published learning provenance.
+  - Real `SIGKILL` tests cover round 7 after delivery acknowledgement and after
+    memory commit before acknowledgement. Recovery matches an uninterrupted
+    15-round run at event-ID/payload, balance and memory-dedupe level. Ownership
+    backend termination, concurrent persona runs under a contended priority queue,
+    API controls, cancellation, carry-over and finalization recovery are checked.
+    Models are scripted; live 16-agent/free-tier and product-UI timing exits remain
+    unverified. No live provider call or commit was made.
+  - Gate: **`make check`: 1,692 passed, no skips** (24 new tests). Strict mypy
+    passes on control contracts, graph, ownership, repository, manager and persona
+    memory. Migration `0021` is applied locally. The database was stopped after
+    verification. 10.7 and the ID-level kill/resume exit are ticked; Phase 10 keeps
+    its partial status for the live/free-tier and product-UI timing exits.
 - 10.6 adds `GET /api/v1/runs/{run_id}/stream` with the eight PRD event types,
   durable reconnect backfill, 15-second comment heartbeats and clean teardown.
   - Migration `0020` stores commit-ordered per-run journal records. World actions,

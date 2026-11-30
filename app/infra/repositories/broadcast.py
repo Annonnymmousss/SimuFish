@@ -117,3 +117,24 @@ class BroadcastRepository:
         return (
             await self.session.execute(stmt.returning(SimulationRoundRow.run_id))
         ).scalar_one_or_none() is not None
+
+    async def recover_owned_delivery(self, round_number: int) -> None:
+        """Only after acquiring exclusive managed-worker ownership after a crash."""
+        from app.infra.run_lock import owns_run
+
+        if not owns_run(self.run_id):
+            raise ValueError("delivery recovery requires exclusive run ownership")
+        await self.session.execute(
+            update(SimulationRoundRow)
+            .where(
+                SimulationRoundRow.run_id == self.run_id,
+                SimulationRoundRow.round_number == round_number,
+                SimulationRoundRow.memory_status == "delivering",
+            )
+            .values(
+                memory_status="pending",
+                lease_token=None,
+                lease_until=None,
+                error_code="WorkerRecovered",
+            )
+        )

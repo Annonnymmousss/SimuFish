@@ -993,7 +993,7 @@ The existing router uses recorded spend, so already-admitted concurrent calls ca
 overshoot the threshold; this is not an exact provider-token reservation.
 Verified with `make check`: **1,644 passed, no skips**, including real Postgres and
 scripted models through the actual persona/router and memory-scoring paths.
-Migration `0019` is applied locally. Interactive resume/crash recovery remains 10.7.
+Migration `0019` is applied locally. Managed resume/crash recovery is implemented in 10.7.
 
 ### 10.6 Streaming
 - [x] In-process event bus → SSE endpoint; event types per PRD §12.3
@@ -1009,18 +1009,38 @@ Three real native EventSource browser tabs received identical 23-event traces;
 subscriptions returned 3 → 0 and server tasks 9 → 3. `make check`: **1,668 passed,
 no skips**, with rollback, paging, reconnect, cancellation, restart and task-leak
 checks. Migration `0020` is applied locally. This inspector transport is distinct
-from the agent feed; product UI and interactive run controls remain later work.
+from the agent feed; managed controls are implemented in 10.7 and the product UI
+remains later work.
 
 ### 10.7 Run control
-- [ ] Expose `carry_memory` at run creation, default off; compose semantic lifecycle and core-memory reader with the round graph (Phase 7 mechanisms)
-- [ ] `pause` (interrupt) / `resume` (`Command`) / `cancel` (cooperative, with cleanup)
-- [ ] Crash test: `kill -9` at round 7 → resume → run completes, no duplicate events or memories
-- [ ] Concurrency: two runs in parallel without bucket starvation (priority queue proves itself here)
+- [x] Expose `carry_memory` at run creation, default off; compose semantic lifecycle and core-memory reader with the round graph (Phase 7 mechanisms)
+- [x] `pause` (interrupt) / `resume` (`Command`) / `cancel` (cooperative, with cleanup)
+- [x] Crash test: `kill -9` at round 7 → resume → run completes, no duplicate events or memories
+- [x] Concurrency: two runs in parallel without bucket starvation (priority queue proves itself here)
+
+Managed runs now enter through `POST /runs` and expose status plus asynchronous
+pause/resume/cancel controls. The graph checkpoints typed proposals before effects,
+uses safe interrupts and `Command`, and composes private semantic carry-over and
+per-turn core reads. Default `carry_memory` is off. A dedicated worker lock and
+owned-write checks prevent parallel advancement; a fresh owner can recover an
+orphaned delivery immediately. Pauses keep SSE connected, and final semantic
+publication is sealed against late cancellation. Migration `0021` is applied.
+Real round-7 `SIGKILL` tests before and after acknowledgement match an uninterrupted
+15-round run at event-ID/payload, balance and observation-dedupe level. Separate
+checks cover lost ownership, resume handoff and two actual persona graphs sharing
+a contended priority queue. `make check`: **1,692 passed, no skips**.
 
 **Exit criteria**
-- [ ] 16 agents × 15 rounds completes on free tiers: ≤500k tokens, ≤20 min wall clock, recorded in the ledger
-- [ ] First round visible in the UI in <20 s
-- [ ] Kill-and-resume at round 7 yields an identical event log afterwards (ID-level diff)
+- [~] 16 agents × 15 rounds completes on free tiers: ≤500k tokens, ≤20 min wall clock, recorded in the ledger
+  (not yet measured live; start `SIMUFISH_LLM_MODE=live make api`, create the reviewed
+  16-agent run with convergence off, time `curl -N --max-time 1200 <run-stream-URL>`,
+  then inspect its status and `/cost`; full procedure in the phase note)
+- [~] First round visible in the UI in <20 s
+  (product run view is still later work; after it lands, `make dev` and measure
+  browser start-to-first-visible-round latency; SSE transport checks are separate)
+- [x] Kill-and-resume at round 7 yields an identical event log afterwards (ID-level diff)
+  (`uv run pytest tests/integration/test_run_controls.py -k sigkill`; actual hard
+  kills at both delivery boundaries, eight agents × 15 rounds, scripted models)
 - [x] Budget ceiling test: set a tiny ceiling → graceful partial run with a usable trace
   (`uv run pytest tests/integration/test_execution.py -k "tiny_actual_budget or actual_memory_budget"`;
   one-token guard, actual router/Postgres with scripted models; in-flight overshoot

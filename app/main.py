@@ -29,7 +29,11 @@ from app.llm.pool import ProviderPool
 from app.llm.router import ModelRouter
 from app.memory.embeddings import build_embedder
 from app.memory.rerank import build_reranker
+from app.services.broadcast import BroadcastService
+from app.services.deliberation import DeliberationService
 from app.services.memory import MemoryService
+from app.services.personas import ScopedPersonaMemory
+from app.services.runs import RunService
 from app.services.semantic import SemanticMemoryService
 from app.services.stream import RunStreamService
 from app.services.world_build import WorldBuildService
@@ -95,6 +99,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.memory = MemoryService(app.state.db, app.state.llm, embedder=app.state.embedder)
         app.state.run_events = RunEventBus()
         app.state.run_stream = RunStreamService(app.state.db, app.state.run_events)
+        app.state.runs = RunService(
+            app.state.db,
+            app.state.llm,
+            DeliberationService(
+                app.state.llm,
+                lambda scope: ScopedPersonaMemory(
+                    app.state.db,
+                    app.state.llm,
+                    app.state.embedder,
+                    scope,
+                    reranker=app.state.reranker,
+                ),
+            ),
+            BroadcastService(app.state.db, app.state.llm, app.state.memory),
+            app.state.checkpointer,
+            bus=app.state.run_events,
+            semantic=app.state.semantic_memory,
+        )
         _log.info(
             "app.startup",
             env=settings.app_env,
@@ -114,6 +136,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
+            await app.state.runs.close()
             app.state.run_events.close()
             await resources.aclose()
             await app.state.db.dispose()

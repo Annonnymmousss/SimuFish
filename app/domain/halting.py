@@ -11,7 +11,14 @@ from app.domain.referee import RefereeConfig, RefereeState
 from app.domain.scheduling import SchedulerConfig
 
 StopReason = Literal[
-    "max_rounds", "convergence", "budget_exhausted", "error_budget", "delivery_error"
+    "max_rounds",
+    "convergence",
+    "budget_exhausted",
+    "error_budget",
+    "delivery_error",
+    "user_pause",
+    "cancelled",
+    "execution_error",
 ]
 
 
@@ -25,7 +32,10 @@ class ExecutionRecord(Value):
     run_id: UUID
     halting: HaltingConfig
     scheduler: SchedulerConfig
-    status: Literal["running", "completed", "stopped", "paused"] = "running"
+    status: Literal["running", "finalizing", "completed", "stopped", "paused", "cancelled"] = (
+        "running"
+    )
+    carry_memory: bool = False
     reason: StopReason | None = None
     error_code: str | None = Field(default=None, max_length=100)
 

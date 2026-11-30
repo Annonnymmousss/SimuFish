@@ -1,0 +1,527 @@
+"""Managed, checkpointed runs with cooperative controls and scoped memory lifecycle."""
+
+import asyncio
+from typing import Any
+from uuid import UUID
+
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.types import Command
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.agents.graph.execution import ExecutionState, build_execution_graph
+from app.agents.middleware import LLMPipeline
+from app.core.errors import ConflictError, NotFoundError
+from app.core.logging import get_logger
+from app.domain.deliberation import DeliberationBatch
+from app.domain.halting import (
+    ExecutionRecord,
+    ExecutionReport,
+    HaltingConfig,
+    error_budget_exceeded,
+    stop_reason,
+)
+from app.domain.referee import RefereeConfig
+from app.domain.run_control import ControlIntent, ManagedRunReport, RunOptions
+from app.domain.scheduling import Schedule, Scheduler, SchedulerAgent, SchedulerConfig
+from app.domain.stream import StreamMessage
+from app.infra.db import Database
+from app.infra.event_bus import RunEventBus
+from app.infra.models import ManagedRunRow
+from app.infra.repositories.broadcast import BroadcastRepository
+from app.infra.repositories.execution import ExecutionRepository
+from app.infra.repositories.referee import RefereeRepository
+from app.infra.repositories.run_control import RunControlRepository
+from app.infra.repositories.stream import StreamRepository
+from app.infra.run_lock import owns_run, run_lock
+from app.llm.errors import BudgetExhaustedError, CacheMissError
+from app.memory.semantic import SemanticMemoryLifecycle
+from app.services.broadcast import BroadcastService
+from app.services.deliberation import DeliberationService
+from app.services.execution import ExecutionService
+
+_log = get_logger("app.services.runs")
+TERMINAL = {"completed", "stopped", "cancelled"}
+
+
+class RunService:
+    def __init__(
+        self,
+        db: Database,
+        pipeline: LLMPipeline,
+        deliberation: DeliberationService,
+        broadcast: BroadcastService,
+        checkpointer: BaseCheckpointSaver[Any],
+        *,
+        bus: RunEventBus,
+        semantic: SemanticMemoryLifecycle | None = None,
+    ) -> None:
+        self.db, self.pipeline, self.deliberation, self.broadcast = (
+            db,
+            pipeline,
+            deliberation,
+            broadcast,
+        )
+        self.bus, self.semantic = bus, semantic
+        self._reporter = ExecutionService(db, pipeline, deliberation, broadcast)
+        self._tasks: dict[UUID, asyncio.Task[ExecutionReport]] = {}
+        self._closed = False
+        self.graph = build_execution_graph(
+            {
+                "prepare": self._prepare,
+                "plan": self._plan,
+                "propose": self._propose,
+                "resolve": self._resolve,
+                "deliver": self._deliver,
+                "finish": self._finish,
+            },
+            self._control,
+            checkpointer,
+        )
+
+    async def register(
+        self,
+        run: RefereeConfig,
+        *,
+        options: RunOptions | None = None,
+        halting: HaltingConfig | None = None,
+        scheduler: SchedulerConfig | None = None,
+    ) -> UUID:
+        if self._closed:
+            raise ConflictError("Run workers are shutting down.")
+        run = RefereeConfig.model_validate_json(run.model_dump_json())
+        options = RunOptions.model_validate_json((options or RunOptions()).model_dump_json())
+        record = ExecutionRecord(
+            run_id=run.run_id,
+            halting=halting or HaltingConfig(),
+            scheduler=scheduler or SchedulerConfig(seed=run.seed),
+            carry_memory=options.carry_memory,
+        )
+        if record.scheduler.seed != run.seed:
+            raise ValueError("scheduler seed must match run seed")
+        if (set(options.action_risks) | set(options.questions)) - set(run.world.agent_ids):
+            raise ValueError("run options name an unknown agent")
+        if options.carry_memory and self.semantic is None:
+            raise ValueError("carry_memory requires the semantic lifecycle")
+        Scheduler(record.scheduler).select(
+            [SchedulerAgent.from_profile(p) for p in run.world.agent_profiles], round_number=1
+        )
+        async with self.db.session() as session:
+            await RefereeRepository(session, run.run_id).initialize(run)
+            _, existing_state = await RefereeRepository(session, run.run_id).load(lock=True)
+            control = RunControlRepository(session, run.run_id)
+            existing = await control.get()
+            if existing is not None:
+                previous = await ExecutionRepository(session, run.run_id).get()
+                if (
+                    existing.options != options.model_dump(mode="json")
+                    or previous is None
+                    or previous.halting != record.halting
+                    or previous.scheduler != record.scheduler
+                ):
+                    raise ConflictError("Run configuration is immutable.")
+                return run.run_id
+            if existing_state.round_number:
+                raise ConflictError("Managed execution requires a fresh run.")
+            if not await ExecutionRepository(session, run.run_id).start(record):
+                raise ConflictError("Run already uses another execution lifecycle.")
+            await control.add(options)
+            await session.commit()
+        return run.run_id
+
+    async def report(self, run_id: UUID) -> ExecutionReport:
+        await self._load(run_id)
+        return await self._reporter.report(run_id)
+
+    async def inspect(self, run_id: UUID) -> ManagedRunReport:
+        _, _, row = await self._load(run_id)
+        report = await self.report(run_id)
+        return ManagedRunReport(**report.model_dump(), run_id=run_id, requested_action=row.intent)
+
+    async def request(self, run_id: UUID, intent: ControlIntent) -> ExecutionReport:
+        if self._closed:
+            raise ConflictError("Run workers are shutting down.")
+        async with self.db.session() as session:
+            _run, record, row = await self._load(run_id, session=session, lock=True)
+            if row.sealed and intent != "running":
+                raise ConflictError(
+                    "All rounds finished; semantic publication can only be resumed."
+                )
+            if record.status in TERMINAL and not (
+                intent == "cancelled" and record.status == "cancelled"
+            ):
+                raise ConflictError("Terminal runs cannot be resumed or changed.")
+            if row.intent != intent:
+                row.intent = intent
+                row.revision += 1
+            await session.commit()
+        current = self._tasks.get(run_id)
+        if intent == "running" and current is not None and not current.done():
+            current.add_done_callback(lambda _: self.launch(run_id) if not self._closed else None)
+        self.launch(run_id)
+        return await self.report(run_id)
+
+    def launch(self, run_id: UUID) -> None:
+        if self._closed:
+            raise ConflictError("Run workers are shutting down.")
+        current = self._tasks.get(run_id)
+        if current is not None and not current.done():
+            return
+        task = asyncio.create_task(self._drive(run_id), name=f"simulation:{run_id}")
+        self._tasks[run_id] = task
+
+        def done(finished: asyncio.Task[ExecutionReport]) -> None:
+            if self._tasks.get(run_id) is finished:
+                del self._tasks[run_id]
+            if not finished.cancelled() and (error := finished.exception()) is not None:
+                _log.warning("run.worker_failed", run_id=str(run_id), error=type(error).__name__)
+
+        task.add_done_callback(done)
+
+    async def _drive(self, run_id: UUID) -> ExecutionReport:
+        # A control request may arrive while another process is releasing a
+        # just-interrupted worker. Do not lose that resume/cancel wakeup.
+        while True:
+            try:
+                return await self.work(run_id)
+            except ConflictError:
+                _, record, row = await self._load(run_id)
+                if record.status not in TERMINAL and (
+                    row.intent == "cancelled"
+                    or (record.status == "paused" and row.intent == "running")
+                ):
+                    await asyncio.sleep(0.1)
+                    continue
+                return await self.report(run_id)
+
+    async def close(self) -> None:
+        self._closed = True
+        tasks = list(self._tasks.values())
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        self._tasks.clear()
+
+    async def work(self, run_id: UUID) -> ExecutionReport:
+        async with run_lock(self.db, run_id) as owned:
+            if not owned:
+                raise ConflictError("Another worker owns this run.")
+            _, record, row = await self._load(run_id)
+            if record.status in TERMINAL:
+                return await self.report(run_id)
+            async with self.db.session() as session:
+                _, world_state = await RefereeRepository(session, run_id).load(lock=True)
+                await BroadcastRepository(session, run_id).recover_owned_delivery(
+                    world_state.round_number
+                )
+                await session.commit()
+            if row.intent == "cancelled":
+                await self._complete(run_id, "cancelled")
+                return await self.report(run_id)
+            if row.intent == "paused" and record.status == "paused":
+                return await self.report(run_id)
+            config = {
+                "configurable": {"thread_id": f"simulation:{run_id}"},
+                "recursion_limit": record.halting.max_rounds * 8 + 100,
+            }
+            snapshot = await self.graph.aget_state(config)
+            interrupted = any(t.interrupts for t in snapshot.tasks)
+            if interrupted and row.intent == "paused":
+                return await self.report(run_id)
+            value: Any = (
+                {"run_id": str(run_id), "next_stage": "plan", "reason": None, "pause_reason": None}
+                if not snapshot.values
+                else (Command(resume=True) if interrupted else None)
+            )
+            current = asyncio.current_task()
+            assert current is not None
+            watcher = asyncio.create_task(
+                self._watch_cancel(run_id, current), name=f"cancel-watch:{run_id}"
+            )
+            try:
+                while True:
+                    await self.graph.ainvoke(value, config, durability="sync")
+                    _, latest_record, latest_row = await self._load(run_id)
+                    latest_graph = await self.graph.aget_state(config)
+                    if (
+                        latest_row.intent == "running"
+                        and latest_record.status == "paused"
+                        and any(t.interrupts for t in latest_graph.tasks)
+                    ):
+                        value = Command(resume=True)
+                        continue
+                    break
+            except asyncio.CancelledError:
+                if not owns_run(run_id):
+                    raise
+                _, _, latest = await self._load(run_id)
+                if latest.intent == "cancelled":
+                    await self._complete(run_id, "cancelled")
+                else:
+                    raise
+            except Exception as error:
+                if not owns_run(run_id):
+                    raise ConflictError("Run worker ownership was lost.") from error
+                _, _, latest = await self._load(run_id)
+                if latest.intent == "cancelled":
+                    await self._complete(run_id, "cancelled")
+                else:
+                    await self._pause_error(run_id, type(error).__name__)
+                    raise
+            finally:
+                watcher.cancel()
+                await asyncio.gather(watcher, return_exceptions=True)
+            return await self.report(run_id)
+
+    async def _watch_cancel(self, run_id: UUID, worker: asyncio.Task[Any]) -> None:
+        while True:
+            await asyncio.sleep(0.1)
+            async with self.db.session() as session:
+                row = await RunControlRepository(session, run_id).get()
+            if row is not None and row.intent == "cancelled":
+                worker.cancel()
+                return
+
+    async def _load(
+        self, run_id: UUID, *, session: AsyncSession | None = None, lock: bool = False
+    ) -> tuple[RefereeConfig, ExecutionRecord, ManagedRunRow]:
+        if session is None:
+            async with self.db.session() as local:
+                return await self._load(run_id, session=local, lock=lock)
+        try:
+            run, _ = await RefereeRepository(session, run_id).load(lock=lock)
+        except ValueError as error:
+            raise NotFoundError("Managed run not found.") from error
+        row = await RunControlRepository(session, run_id).get()
+        if row is None:
+            raise NotFoundError("Managed run not found.")
+        record = await ExecutionRepository(session, run_id).get()
+        assert record is not None
+        return run, record, row
+
+    async def _prepare(self, state: ExecutionState) -> dict[str, Any]:
+        run, _, row = await self._load(UUID(state["run_id"]))
+        if self.semantic is not None:
+            await self.semantic.prepare_run(
+                run_id=run.run_id,
+                world_id=run.world.id,
+                agents=run.world.agent_ids,
+                carry_memory=RunOptions.model_validate(row.options).carry_memory,
+            )
+        return {"next_stage": "plan"}
+
+    async def _control(self, state: ExecutionState, resumed: bool) -> str:
+        run_id = UUID(state["run_id"])
+        async with self.db.session() as session:
+            _, record, row = await self._load(run_id, session=session, lock=True)
+            if row.intent == "cancelled":
+                return "cancelled"
+            pause = (
+                not resumed and (state.get("pause_reason") or record.status == "paused")
+            ) or row.intent == "paused"
+            if pause:
+                reason = state.get("pause_reason") or record.reason or "user_pause"
+                if record.status != "paused":
+                    if row.intent != "paused":
+                        row.intent = "paused"
+                        row.revision += 1
+                    await RunControlRepository(session, run_id).save_record(
+                        record.model_copy(update={"status": "paused", "reason": reason})
+                    )
+                    if reason in {"error_budget", "delivery_error"}:
+                        _, current = await RefereeRepository(session, run_id).load()
+                        await StreamRepository(session, run_id).append(
+                            [
+                                StreamMessage(
+                                    key=f"pause-error:{row.revision}",
+                                    kind="error",
+                                    round_number=current.round_number,
+                                    data={"reason": reason, "status": "paused"},
+                                )
+                            ]
+                        )
+                await session.commit()
+                self.bus.notify(run_id)
+                return "paused"
+            if state.get("reason") in {"max_rounds", "convergence"}:
+                # Seal the finished simulation under the same lock as controls.
+                # Learning publication may be retried after a crash, but cancel
+                # cannot turn an already published source into a cancelled run.
+                row.sealed = True
+                await RunControlRepository(session, run_id).save_record(
+                    record.model_copy(update={"status": "finalizing", "reason": state["reason"]})
+                )
+            elif record.status != "running" or record.reason is not None:
+                await RunControlRepository(session, run_id).save_record(
+                    record.model_copy(
+                        update={"status": "running", "reason": None, "error_code": None}
+                    )
+                )
+            await session.commit()
+        return "running"
+
+    async def _plan(self, state: ExecutionState) -> dict[str, Any]:
+        run_id = UUID(state["run_id"])
+        run, record, _ = await self._load(run_id)
+        report = await self.report(run_id)
+        prior = report.trace[-1].snapshot if report.trace else None
+        history = prior.last_selected_rounds if prior else {}
+        schedule = Scheduler(record.scheduler).select(
+            [
+                SchedulerAgent.from_profile(p, last_selected_round=history.get(p.agent_id))
+                for p in run.world.agent_profiles
+            ],
+            round_number=report.final_state.round_number + 1,
+        )
+        async with self.db.session() as session:
+            await StreamRepository(session, run_id).append(
+                [
+                    StreamMessage(
+                        key=f"round_started:{schedule.round_number}",
+                        kind="round_started",
+                        round_number=schedule.round_number,
+                        data=schedule.model_dump(mode="json"),
+                    )
+                ]
+            )
+            await session.commit()
+        self.bus.notify(run_id)
+        return {"schedule": schedule.model_dump(mode="json"), "batch": {}, "reason": None}
+
+    async def _propose(self, state: ExecutionState) -> dict[str, Any]:
+        run_id = UUID(state["run_id"])
+        run, _, row = await self._load(run_id)
+        report = await self.report(run_id)
+        options = RunOptions.model_validate(row.options)
+        history = report.trace[-1].snapshot.last_action_rounds if report.trace else {}
+        try:
+            batch = await self.deliberation.deliberate(
+                run,
+                report.final_state,
+                Schedule.model_validate(state["schedule"]),
+                action_risks=options.action_risks,
+                questions=options.questions,
+                last_action_rounds=history,
+            )
+        except BudgetExhaustedError:
+            return {"reason": "budget_exhausted", "batch": {}}
+        return {"batch": batch.model_dump(mode="json")}
+
+    async def _resolve(self, state: ExecutionState) -> dict[str, Any]:
+        if state.get("reason"):
+            return {"next_stage": "deliver"}
+        batch = DeliberationBatch.model_validate(state["batch"])
+        await self.broadcast.resolve_and_broadcast(
+            batch, Schedule.model_validate(state["schedule"]), deliver_memory=False
+        )
+        self.bus.notify(batch.request.run_id)
+        return {
+            "next_stage": "deliver",
+            "reason": "budget_exhausted" if batch.budget_exhausted else None,
+            "pause_reason": "error_budget"
+            if not batch.budget_exhausted
+            and error_budget_exceeded(batch.failed_turns, len(batch.turns))
+            else None,
+        }
+
+    async def _deliver(self, state: ExecutionState) -> dict[str, Any]:
+        run_id = UUID(state["run_id"])
+        number = Schedule.model_validate(state["schedule"]).round_number
+        try:
+            await self.broadcast.retry_memory(run_id, number)
+        except BudgetExhaustedError:
+            return {"reason": "budget_exhausted"}
+        except CacheMissError:
+            raise
+        except Exception:
+            return {"pause_reason": "delivery_error", "next_stage": "deliver"}
+        self.bus.notify(run_id)
+        run, record, _ = await self._load(run_id)
+        report = await self.report(run_id)
+        snapshots = tuple(r.snapshot for r in report.trace[-3:])
+        # A resumed failed round was explicitly inspected; do not pause it again
+        # after retrying delivery. The next round gets a fresh error-budget check.
+        reason = stop_reason(
+            snapshots,
+            config=record.halting,
+            roster=run.world.agent_ids,
+            budget_exhausted=await self.pipeline.router.budget.remaining(run_id) == 0,
+        )
+        if reason == "error_budget":
+            reason = "max_rounds" if number >= record.halting.max_rounds else None
+        return {"reason": reason, "pause_reason": None, "next_stage": "plan"}
+
+    async def _finish(self, state: ExecutionState) -> dict[str, Any]:
+        run_id = UUID(state["run_id"])
+        reason = state.get("reason")
+        assert reason is not None
+        if reason in {"max_rounds", "convergence"} and self.semantic is not None:
+            run, _, _ = await self._load(run_id)
+            report = await self.report(run_id)
+            await self.semantic.finish_run(
+                run_id=run_id,
+                world_id=run.world.id,
+                agents=run.world.agent_ids,
+                final_round=report.final_state.round_number,
+            )
+        await self._complete(run_id, reason)
+        return {}
+
+    async def _complete(self, run_id: UUID, reason: str) -> None:
+        status = (
+            "cancelled"
+            if reason == "cancelled"
+            else ("stopped" if reason == "budget_exhausted" else "completed")
+        )
+        async with self.db.session() as session:
+            _, record, _ = await self._load(run_id, session=session, lock=True)
+            report = await ExecutionRepository(session, run_id).trace()
+            number = report[-1].snapshot.result.round_number if report else 0
+            completed = record.model_copy(
+                update={"status": status, "reason": reason, "error_code": None}
+            )
+            await RunControlRepository(session, run_id).save_record(completed)
+            messages = []
+            if reason == "budget_exhausted":
+                messages.append(
+                    StreamMessage(
+                        key="stop_error",
+                        kind="error",
+                        round_number=number,
+                        data={"reason": reason, "status": status},
+                    )
+                )
+            messages.append(
+                StreamMessage(
+                    key="run_done",
+                    kind="run_done",
+                    round_number=number,
+                    data=completed.model_dump(mode="json"),
+                )
+            )
+            await StreamRepository(session, run_id).append(messages)
+            await session.commit()
+        self.bus.notify(run_id)
+
+    async def _pause_error(self, run_id: UUID, code: str) -> None:
+        async with self.db.session() as session:
+            _, record, row = await self._load(run_id, session=session, lock=True)
+            row.intent = "paused"
+            row.revision += 1
+            await RunControlRepository(session, run_id).save_record(
+                record.model_copy(
+                    update={"status": "paused", "reason": "execution_error", "error_code": code}
+                )
+            )
+            _, world_state = await RefereeRepository(session, run_id).load()
+            await StreamRepository(session, run_id).append(
+                [
+                    StreamMessage(
+                        key=f"control-error:{row.revision}",
+                        kind="error",
+                        round_number=world_state.round_number,
+                        data={"reason": "execution_error", "code": code, "status": "paused"},
+                    )
+                ]
+            )
+            await session.commit()
+        self.bus.notify(run_id)
