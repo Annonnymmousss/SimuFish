@@ -1,0 +1,2726 @@
+{
+  "checkpoint": "11.3",
+  "date": "2026-11-30",
+  "model_backend": "scripted",
+  "description": "Real managed graphs, referee, Postgres receipts and persistent ledger. Synthetic proposals and scripted model responses; no live provider calls. Scientific robustness and turn-order survival remain unmeasured.",
+  "reproduce": "uv run pytest tests/integration/test_divergence.py",
+  "calibration_noise_bands": [
+    {
+      "round_number": 1,
+      "metric": "action:wait:True",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_a:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_a:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_a:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_a:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_a:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_b:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_b:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_b:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_b:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_b:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:incumbent:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:incumbent:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:incumbent:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:incumbent:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:incumbent:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:investor:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:investor:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:investor:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:investor:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:investor:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:press:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:press:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:press:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:press:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:press:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:regulator:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:regulator:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:regulator:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:regulator:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:regulator:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:seller:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:seller:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:seller:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:seller:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:seller:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:voice:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:voice:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:voice:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:voice:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:voice:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "external_exposures",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "failed",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "holding:seller:Product",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "launch:Product",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:cumulative_accepted",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:cumulative_actions",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:cumulative_events",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:cumulative_rejected",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:round_accepted",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:round_actions",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:round_failed_turns",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:round_rejected",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "price:Product",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "price:Vendor",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "action:wait:True",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_a:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_a:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_a:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_a:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_a:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_b:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_b:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_b:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_b:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_b:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:incumbent:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:incumbent:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:incumbent:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:incumbent:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:incumbent:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:investor:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:investor:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:investor:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:investor:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:investor:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:press:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:press:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:press:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:press:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:press:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:regulator:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:regulator:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:regulator:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:regulator:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:regulator:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:seller:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:seller:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:seller:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:seller:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:seller:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:voice:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:voice:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:voice:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:voice:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:voice:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "external_exposures",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "failed",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "holding:seller:Product",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "launch:Product",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:cumulative_accepted",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:cumulative_actions",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:cumulative_events",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:cumulative_rejected",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:round_accepted",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:round_actions",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:round_failed_turns",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:round_rejected",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "price:Product",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "price:Vendor",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "action:wait:True",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:buyer_a:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:buyer_a:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:buyer_a:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:buyer_a:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:buyer_a:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:buyer_b:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:buyer_b:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:buyer_b:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:buyer_b:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:buyer_b:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:incumbent:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:incumbent:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:incumbent:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:incumbent:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:incumbent:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:investor:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:investor:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:investor:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:investor:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:investor:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:press:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:press:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:press:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:press:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:press:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:regulator:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:regulator:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:regulator:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:regulator:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:regulator:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:seller:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:seller:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:seller:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:seller:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:seller:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:voice:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:voice:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:voice:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:voice:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "balance:voice:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "external_exposures",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "failed",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "holding:seller:Product",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "launch:Product",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "metric:cumulative_accepted",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "metric:cumulative_actions",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "metric:cumulative_events",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "metric:cumulative_rejected",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "metric:round_accepted",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "metric:round_actions",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "metric:round_failed_turns",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "metric:round_rejected",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "price:Product",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 3,
+      "metric": "price:Vendor",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    }
+  ],
+  "held_out_aa": {
+    "group_id": "f323c23e-4112-4f2b-bd7e-d76c974f35a0",
+    "control_group_id": "af3cdbb7-71f4-4a8e-a863-e13e6045fef7",
+    "baseline_group_id": "0b217b6e-180a-48ff-a6af-47d6a9813295",
+    "algorithm": "coordinate_band_v1",
+    "distance_metric": "Euclidean; scale=max(abs(control mean), noise half-width, 1)",
+    "rule": "Same metric and direction strictly outside inclusive bands for two consecutive rounds.",
+    "interpretation": "within_observed_noise",
+    "detection": {
+      "first_round": null,
+      "confirmed_round": null,
+      "sustained_metrics": [],
+      "rounds": [
+        {
+          "round_number": 1,
+          "distance": "0",
+          "noise_radius": "0",
+          "excess_distance": "0",
+          "breaches": []
+        },
+        {
+          "round_number": 2,
+          "distance": "0",
+          "noise_radius": "0",
+          "excess_distance": "0",
+          "breaches": []
+        },
+        {
+          "round_number": 3,
+          "distance": "0",
+          "noise_radius": "0",
+          "excess_distance": "0",
+          "breaches": []
+        }
+      ]
+    },
+    "evidence": [],
+    "config_hashes": {
+      "control": [
+        "a2cd4bb79edbab3372698304219d9d82d6b82a908ee9a3500d9264c982c20431",
+        "f6a3c060fc0fe31022efadf4cb76dd0f010d40011348bb4df4d6af8faa2a4515",
+        "598fac69cffd966c209cf7a567e6ac2476f06d8eedd77135726cabece7a67d8e"
+      ],
+      "treatment": [
+        "a2cd4bb79edbab3372698304219d9d82d6b82a908ee9a3500d9264c982c20431",
+        "f6a3c060fc0fe31022efadf4cb76dd0f010d40011348bb4df4d6af8faa2a4515",
+        "598fac69cffd966c209cf7a567e6ac2476f06d8eedd77135726cabece7a67d8e"
+      ],
+      "calibration": [
+        "a2cd4bb79edbab3372698304219d9d82d6b82a908ee9a3500d9264c982c20431",
+        "f6a3c060fc0fe31022efadf4cb76dd0f010d40011348bb4df4d6af8faa2a4515",
+        "598fac69cffd966c209cf7a567e6ac2476f06d8eedd77135726cabece7a67d8e"
+      ]
+    },
+    "execution_modes": [
+      "live"
+    ],
+    "caveat": "Simulated mechanisms do not establish validity for real populations or bridge the micro-to-macro validity gap. Seeds and matching settings do not guarantee deterministic provider responses. Observed ranges are descriptive, not confidence intervals. Onset events/actions provide context, not proof of causation. A same-config breach indicates baseline instability. Cache replays do not measure fresh provider variability."
+  },
+  "price_intervention_ab": {
+    "group_id": "0448fd05-dee5-4989-b1f6-84e37a0c144e",
+    "control_group_id": "af3cdbb7-71f4-4a8e-a863-e13e6045fef7",
+    "baseline_group_id": "0b217b6e-180a-48ff-a6af-47d6a9813295",
+    "algorithm": "coordinate_band_v1",
+    "distance_metric": "Euclidean; scale=max(abs(control mean), noise half-width, 1)",
+    "rule": "Same metric and direction strictly outside inclusive bands for two consecutive rounds.",
+    "interpretation": "intervention_divergence",
+    "detection": {
+      "first_round": 2,
+      "confirmed_round": 3,
+      "sustained_metrics": [
+        "balance:seller:attention",
+        "price:Product"
+      ],
+      "rounds": [
+        {
+          "round_number": 1,
+          "distance": "0",
+          "noise_radius": "0",
+          "excess_distance": "0",
+          "breaches": []
+        },
+        {
+          "round_number": 2,
+          "distance": "7.145977889694313908652924478",
+          "noise_radius": "0",
+          "excess_distance": "7.145977889694313908652924478",
+          "breaches": [
+            {
+              "metric": "action:price_change:True",
+              "delta": "1",
+              "lower": "0",
+              "upper": "0",
+              "direction": "increase"
+            },
+            {
+              "metric": "action:wait:True",
+              "delta": "-1",
+              "lower": "0",
+              "upper": "0",
+              "direction": "decrease"
+            },
+            {
+              "metric": "balance:seller:attention",
+              "delta": "-1.00",
+              "lower": "0.00",
+              "upper": "0.00",
+              "direction": "decrease"
+            },
+            {
+              "metric": "external_exposures",
+              "delta": "7",
+              "lower": "0",
+              "upper": "0",
+              "direction": "increase"
+            },
+            {
+              "metric": "price:Product",
+              "delta": "10.00",
+              "lower": "0.00",
+              "upper": "0.00",
+              "direction": "increase"
+            }
+          ]
+        },
+        {
+          "round_number": 3,
+          "distance": "1.001249219725039286384860607",
+          "noise_radius": "0",
+          "excess_distance": "1.001249219725039286384860607",
+          "breaches": [
+            {
+              "metric": "balance:seller:attention",
+              "delta": "-1.00",
+              "lower": "0.00",
+              "upper": "0.00",
+              "direction": "decrease"
+            },
+            {
+              "metric": "price:Product",
+              "delta": "10.00",
+              "lower": "0.00",
+              "upper": "0.00",
+              "direction": "increase"
+            }
+          ]
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "condition": "control",
+        "run_id": "263ee523-3ac2-44d7-b9bf-d295fc69bf6c",
+        "seed": 5,
+        "round_number": 2,
+        "events": [
+          {
+            "id": "f36a9265a571f481613581db255ce2c7eb819a5fcab77a51f0c4961effc96681",
+            "round": 2,
+            "actor_id": "voice",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "voice resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "4ad5923fb1c99b3e235c4d2100dae3e6c04b48e375ad1abdba7265ac90fa4c53",
+            "round": 2,
+            "actor_id": "press",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "press resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "5d2d992217e9fcbd48fa563a7822513fd16b49eb09214de0c0328f27a4497c91",
+            "round": 2,
+            "actor_id": "regulator",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "regulator resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "4c9ce45ef9bb2ad00700d21b8e49c0a6a708f948677317d8d36ac56f990e7f18",
+            "round": 2,
+            "actor_id": "seller",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "seller resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "agent_id": "voice",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "f36a9265a571f481613581db255ce2c7eb819a5fcab77a51f0c4961effc96681",
+              "round": 2,
+              "actor_id": "voice",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "voice resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "189dca0ff034c25356a260461cbcb1a6b09a5321e33e3f78f021f406bf0296a7"
+          },
+          {
+            "agent_id": "press",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "4ad5923fb1c99b3e235c4d2100dae3e6c04b48e375ad1abdba7265ac90fa4c53",
+              "round": 2,
+              "actor_id": "press",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "press resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "20d884f6edcb576c1161a1d8333b0ffcb11766fd8d6a8f7ab07bf9ed1f0306ec"
+          },
+          {
+            "agent_id": "regulator",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "5d2d992217e9fcbd48fa563a7822513fd16b49eb09214de0c0328f27a4497c91",
+              "round": 2,
+              "actor_id": "regulator",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "regulator resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "8fd1c694c1f5b6f7c5e9a9c66bf00c928b230e41d0bcb6d7828404aa7b3a8111"
+          },
+          {
+            "agent_id": "seller",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "4c9ce45ef9bb2ad00700d21b8e49c0a6a708f948677317d8d36ac56f990e7f18",
+              "round": 2,
+              "actor_id": "seller",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "seller resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "dbbbda21bdc6d21de464bff767a761f28023395a518c828f8c85ddcdce2e2f51"
+          }
+        ]
+      },
+      {
+        "condition": "control",
+        "run_id": "263ee523-3ac2-44d7-b9bf-d295fc69bf6c",
+        "seed": 5,
+        "round_number": 3,
+        "events": [],
+        "actions": []
+      },
+      {
+        "condition": "control",
+        "run_id": "51b69d85-393f-4530-a0dc-27c42795f1fd",
+        "seed": 627044715,
+        "round_number": 2,
+        "events": [
+          {
+            "id": "cc07d4bf3b181b562a74f2a8d67c01f57870eb9ad198fcfb9d6d7600334bf456",
+            "round": 2,
+            "actor_id": "voice",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "voice resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "ed504247db1c5920031b697b248d5efe790adf074523a922ce45f03ca9eb7b71",
+            "round": 2,
+            "actor_id": "seller",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "seller resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "a42f8152c645f4a60de918a494e98cad427a9330d39cc86ca95f4742e65e8e8c",
+            "round": 2,
+            "actor_id": "regulator",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "regulator resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "0022f45abb69800107195b179a6995ec8ea0e47b94ddf1a02fd10e36518f26d4",
+            "round": 2,
+            "actor_id": "press",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "press resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "agent_id": "voice",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "cc07d4bf3b181b562a74f2a8d67c01f57870eb9ad198fcfb9d6d7600334bf456",
+              "round": 2,
+              "actor_id": "voice",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "voice resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "26ab29bf160de23329d4a7134e4ca060b9034c10c7cd0d78e615bb709f6faf34"
+          },
+          {
+            "agent_id": "seller",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "ed504247db1c5920031b697b248d5efe790adf074523a922ce45f03ca9eb7b71",
+              "round": 2,
+              "actor_id": "seller",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "seller resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "2cbfc4ad10c8726e56090c5d343bca53357983469c7b68c1bf9a02b1473f077f"
+          },
+          {
+            "agent_id": "regulator",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "a42f8152c645f4a60de918a494e98cad427a9330d39cc86ca95f4742e65e8e8c",
+              "round": 2,
+              "actor_id": "regulator",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "regulator resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "cf3685628f788d158d77f731957ac71d85cf3f944bca1cf48715c7bc02783220"
+          },
+          {
+            "agent_id": "press",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "0022f45abb69800107195b179a6995ec8ea0e47b94ddf1a02fd10e36518f26d4",
+              "round": 2,
+              "actor_id": "press",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "press resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "def7479583fcf06e6eb4a8c58cb33255d2e39340880e81473440431169c637e4"
+          }
+        ]
+      },
+      {
+        "condition": "control",
+        "run_id": "51b69d85-393f-4530-a0dc-27c42795f1fd",
+        "seed": 627044715,
+        "round_number": 3,
+        "events": [],
+        "actions": []
+      },
+      {
+        "condition": "control",
+        "run_id": "4e276478-630a-4398-83d1-74c9c3489de2",
+        "seed": 1267047115,
+        "round_number": 2,
+        "events": [
+          {
+            "id": "5787b9a14b2693e317cb380c05c4b38201f66540dd4e9765c7a0f80bcf644ff8",
+            "round": 2,
+            "actor_id": "voice",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "voice resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "cd985ab27a95c704de9551fce05b301b2d2332f0a497bd0543f35255d316aaa3",
+            "round": 2,
+            "actor_id": "seller",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "seller resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "89f0e46e320466beb2504c6264246febe1fd41940ae72ea564cc656e7929810c",
+            "round": 2,
+            "actor_id": "regulator",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "regulator resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "0c3cc0d6b7dcb0ff6c95e4d07db0577f1e85d79e242e5cb5a22abc9afe3b5180",
+            "round": 2,
+            "actor_id": "press",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "press resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "agent_id": "voice",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "5787b9a14b2693e317cb380c05c4b38201f66540dd4e9765c7a0f80bcf644ff8",
+              "round": 2,
+              "actor_id": "voice",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "voice resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "3154173e69221ebb20d519987703890056e26352423645f559a72c427dc4ee4b"
+          },
+          {
+            "agent_id": "seller",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "cd985ab27a95c704de9551fce05b301b2d2332f0a497bd0543f35255d316aaa3",
+              "round": 2,
+              "actor_id": "seller",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "seller resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "5ee3cc82989458b58590f3a19ad247278ec107657beb5e2fd35115e5b42ccc5f"
+          },
+          {
+            "agent_id": "regulator",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "89f0e46e320466beb2504c6264246febe1fd41940ae72ea564cc656e7929810c",
+              "round": 2,
+              "actor_id": "regulator",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "regulator resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "a8f21a3d2e695c201aff8aae671d12d01ffa4dc5285bd0fcc3fb42ecdcf45454"
+          },
+          {
+            "agent_id": "press",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "0c3cc0d6b7dcb0ff6c95e4d07db0577f1e85d79e242e5cb5a22abc9afe3b5180",
+              "round": 2,
+              "actor_id": "press",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "press resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "d4b8c6242f1289e53294a9879794d24c7a157119ed9cf234ed7af619695f8277"
+          }
+        ]
+      },
+      {
+        "condition": "control",
+        "run_id": "4e276478-630a-4398-83d1-74c9c3489de2",
+        "seed": 1267047115,
+        "round_number": 3,
+        "events": [],
+        "actions": []
+      },
+      {
+        "condition": "treatment",
+        "run_id": "d08a2f29-e28f-46e9-977a-a11c7a0a924f",
+        "seed": 5,
+        "round_number": 2,
+        "events": [
+          {
+            "id": "ad2f6784091b4cb34f116a726b65b775ff1ac8c85ee7cc4acc44ec2a05db3ae2",
+            "round": 2,
+            "actor_id": "seller",
+            "type": "action",
+            "visibility": "public",
+            "recipients": [],
+            "summary": "seller resolved price_change for Product at price 20.00",
+            "payload": {
+              "action": "price_change",
+              "target": {
+                "id": "Product",
+                "kind": "entity"
+              },
+              "content": "",
+              "new_price": "20",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "b1a6e5700f54220fcca04a75efb458536e1000a9f06eb421913b6c0925941354",
+            "round": 2,
+            "actor_id": "voice",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "voice resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "29dfbd7ee8354a37cca132dca72912f4084d08318c1eee1ecff487be5d00464f",
+            "round": 2,
+            "actor_id": "press",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "press resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "43004d4e4f65880fc6c6db15a768709d07f30af2c18e4da86a17009aba4c1a85",
+            "round": 2,
+            "actor_id": "regulator",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "regulator resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "agent_id": "seller",
+            "action": {
+              "reason": "Reviewed price intervention",
+              "content": "",
+              "citations": [],
+              "action": "price_change",
+              "target": {
+                "kind": "entity",
+                "id": "Product"
+              },
+              "new_price": "20"
+            },
+            "accepted": true,
+            "event": {
+              "id": "ad2f6784091b4cb34f116a726b65b775ff1ac8c85ee7cc4acc44ec2a05db3ae2",
+              "round": 2,
+              "actor_id": "seller",
+              "type": "action",
+              "visibility": "public",
+              "recipients": [],
+              "summary": "seller resolved price_change for Product at price 20.00",
+              "payload": {
+                "action": "price_change",
+                "target": {
+                  "id": "Product",
+                  "kind": "entity"
+                },
+                "content": "",
+                "new_price": "20",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {
+              "budget": "0",
+              "attention": "1",
+              "headcount": "0"
+            },
+            "transfers": [],
+            "entries": [
+              {
+                "agent_id": "seller",
+                "resource": "attention",
+                "before": "20.00",
+                "after": "19.00",
+                "delta": "-1.00",
+                "event_id": "ad2f6784091b4cb34f116a726b65b775ff1ac8c85ee7cc4acc44ec2a05db3ae2"
+              }
+            ],
+            "priority": 1,
+            "tie_break": "dbbbda21bdc6d21de464bff767a761f28023395a518c828f8c85ddcdce2e2f51"
+          },
+          {
+            "agent_id": "voice",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "b1a6e5700f54220fcca04a75efb458536e1000a9f06eb421913b6c0925941354",
+              "round": 2,
+              "actor_id": "voice",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "voice resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "189dca0ff034c25356a260461cbcb1a6b09a5321e33e3f78f021f406bf0296a7"
+          },
+          {
+            "agent_id": "press",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "29dfbd7ee8354a37cca132dca72912f4084d08318c1eee1ecff487be5d00464f",
+              "round": 2,
+              "actor_id": "press",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "press resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "20d884f6edcb576c1161a1d8333b0ffcb11766fd8d6a8f7ab07bf9ed1f0306ec"
+          },
+          {
+            "agent_id": "regulator",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "43004d4e4f65880fc6c6db15a768709d07f30af2c18e4da86a17009aba4c1a85",
+              "round": 2,
+              "actor_id": "regulator",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "regulator resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "8fd1c694c1f5b6f7c5e9a9c66bf00c928b230e41d0bcb6d7828404aa7b3a8111"
+          }
+        ]
+      },
+      {
+        "condition": "treatment",
+        "run_id": "d08a2f29-e28f-46e9-977a-a11c7a0a924f",
+        "seed": 5,
+        "round_number": 3,
+        "events": [],
+        "actions": []
+      },
+      {
+        "condition": "treatment",
+        "run_id": "646f99e2-0cb0-4f9d-be0e-366e16f84cad",
+        "seed": 627044715,
+        "round_number": 2,
+        "events": [
+          {
+            "id": "6f43f17ffe40eec78f2bfcd18ffd8c01e7bb4d92c3734aa49a1298a6ad4bb02a",
+            "round": 2,
+            "actor_id": "seller",
+            "type": "action",
+            "visibility": "public",
+            "recipients": [],
+            "summary": "seller resolved price_change for Product at price 20.00",
+            "payload": {
+              "action": "price_change",
+              "target": {
+                "id": "Product",
+                "kind": "entity"
+              },
+              "content": "",
+              "new_price": "20",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "997a20b4c3c028edcd8d0e830c4c505d3b96621fc56eb5409fc1b73d0457f0d9",
+            "round": 2,
+            "actor_id": "voice",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "voice resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "f24f5199dac42c3575427354dee321df9a8c5ab1625d0412d5d7894b5b1e0afb",
+            "round": 2,
+            "actor_id": "regulator",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "regulator resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "3e13ce304d9b233564dd49b974d4fa98167c73d310dd609a8443b528ac87eb60",
+            "round": 2,
+            "actor_id": "press",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "press resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "agent_id": "seller",
+            "action": {
+              "reason": "Reviewed price intervention",
+              "content": "",
+              "citations": [],
+              "action": "price_change",
+              "target": {
+                "kind": "entity",
+                "id": "Product"
+              },
+              "new_price": "20"
+            },
+            "accepted": true,
+            "event": {
+              "id": "6f43f17ffe40eec78f2bfcd18ffd8c01e7bb4d92c3734aa49a1298a6ad4bb02a",
+              "round": 2,
+              "actor_id": "seller",
+              "type": "action",
+              "visibility": "public",
+              "recipients": [],
+              "summary": "seller resolved price_change for Product at price 20.00",
+              "payload": {
+                "action": "price_change",
+                "target": {
+                  "id": "Product",
+                  "kind": "entity"
+                },
+                "content": "",
+                "new_price": "20",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {
+              "budget": "0",
+              "attention": "1",
+              "headcount": "0"
+            },
+            "transfers": [],
+            "entries": [
+              {
+                "agent_id": "seller",
+                "resource": "attention",
+                "before": "20.00",
+                "after": "19.00",
+                "delta": "-1.00",
+                "event_id": "6f43f17ffe40eec78f2bfcd18ffd8c01e7bb4d92c3734aa49a1298a6ad4bb02a"
+              }
+            ],
+            "priority": 1,
+            "tie_break": "2cbfc4ad10c8726e56090c5d343bca53357983469c7b68c1bf9a02b1473f077f"
+          },
+          {
+            "agent_id": "voice",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "997a20b4c3c028edcd8d0e830c4c505d3b96621fc56eb5409fc1b73d0457f0d9",
+              "round": 2,
+              "actor_id": "voice",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "voice resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "26ab29bf160de23329d4a7134e4ca060b9034c10c7cd0d78e615bb709f6faf34"
+          },
+          {
+            "agent_id": "regulator",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "f24f5199dac42c3575427354dee321df9a8c5ab1625d0412d5d7894b5b1e0afb",
+              "round": 2,
+              "actor_id": "regulator",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "regulator resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "cf3685628f788d158d77f731957ac71d85cf3f944bca1cf48715c7bc02783220"
+          },
+          {
+            "agent_id": "press",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "3e13ce304d9b233564dd49b974d4fa98167c73d310dd609a8443b528ac87eb60",
+              "round": 2,
+              "actor_id": "press",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "press resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "def7479583fcf06e6eb4a8c58cb33255d2e39340880e81473440431169c637e4"
+          }
+        ]
+      },
+      {
+        "condition": "treatment",
+        "run_id": "646f99e2-0cb0-4f9d-be0e-366e16f84cad",
+        "seed": 627044715,
+        "round_number": 3,
+        "events": [],
+        "actions": []
+      },
+      {
+        "condition": "treatment",
+        "run_id": "3ab01567-7464-4c74-9245-1227cab25530",
+        "seed": 1267047115,
+        "round_number": 2,
+        "events": [
+          {
+            "id": "cf348ce1ce1612cb56c7283c71ae006065efdb2b70b4432fb566388e50268edd",
+            "round": 2,
+            "actor_id": "seller",
+            "type": "action",
+            "visibility": "public",
+            "recipients": [],
+            "summary": "seller resolved price_change for Product at price 20.00",
+            "payload": {
+              "action": "price_change",
+              "target": {
+                "id": "Product",
+                "kind": "entity"
+              },
+              "content": "",
+              "new_price": "20",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "ef8f9404225d594e59d83225208097e901e582280a66de321aeef3386894ac90",
+            "round": 2,
+            "actor_id": "voice",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "voice resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "0d912763e162e5c9b7d7ce157cd82b42da8d47eca236a47455927bf9e8579475",
+            "round": 2,
+            "actor_id": "regulator",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "regulator resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          },
+          {
+            "id": "5a4a367bf8f20808ce4a4713cbe9e713489d02d46a23dc10ca2902e00ebdcc1c",
+            "round": 2,
+            "actor_id": "press",
+            "type": "action",
+            "visibility": "private",
+            "recipients": [],
+            "summary": "press resolved wait",
+            "payload": {
+              "action": "wait",
+              "content": "",
+              "event_type": "resolved_action"
+            }
+          }
+        ],
+        "actions": [
+          {
+            "agent_id": "seller",
+            "action": {
+              "reason": "Reviewed price intervention",
+              "content": "",
+              "citations": [],
+              "action": "price_change",
+              "target": {
+                "kind": "entity",
+                "id": "Product"
+              },
+              "new_price": "20"
+            },
+            "accepted": true,
+            "event": {
+              "id": "cf348ce1ce1612cb56c7283c71ae006065efdb2b70b4432fb566388e50268edd",
+              "round": 2,
+              "actor_id": "seller",
+              "type": "action",
+              "visibility": "public",
+              "recipients": [],
+              "summary": "seller resolved price_change for Product at price 20.00",
+              "payload": {
+                "action": "price_change",
+                "target": {
+                  "id": "Product",
+                  "kind": "entity"
+                },
+                "content": "",
+                "new_price": "20",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {
+              "budget": "0",
+              "attention": "1",
+              "headcount": "0"
+            },
+            "transfers": [],
+            "entries": [
+              {
+                "agent_id": "seller",
+                "resource": "attention",
+                "before": "20.00",
+                "after": "19.00",
+                "delta": "-1.00",
+                "event_id": "cf348ce1ce1612cb56c7283c71ae006065efdb2b70b4432fb566388e50268edd"
+              }
+            ],
+            "priority": 1,
+            "tie_break": "5ee3cc82989458b58590f3a19ad247278ec107657beb5e2fd35115e5b42ccc5f"
+          },
+          {
+            "agent_id": "voice",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "ef8f9404225d594e59d83225208097e901e582280a66de321aeef3386894ac90",
+              "round": 2,
+              "actor_id": "voice",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "voice resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "3154173e69221ebb20d519987703890056e26352423645f559a72c427dc4ee4b"
+          },
+          {
+            "agent_id": "regulator",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "0d912763e162e5c9b7d7ce157cd82b42da8d47eca236a47455927bf9e8579475",
+              "round": 2,
+              "actor_id": "regulator",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "regulator resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "a8f21a3d2e695c201aff8aae671d12d01ffa4dc5285bd0fcc3fb42ecdcf45454"
+          },
+          {
+            "agent_id": "press",
+            "action": {
+              "reason": "Watching",
+              "content": "",
+              "citations": [],
+              "action": "wait"
+            },
+            "accepted": true,
+            "event": {
+              "id": "5a4a367bf8f20808ce4a4713cbe9e713489d02d46a23dc10ca2902e00ebdcc1c",
+              "round": 2,
+              "actor_id": "press",
+              "type": "action",
+              "visibility": "private",
+              "recipients": [],
+              "summary": "press resolved wait",
+              "payload": {
+                "action": "wait",
+                "content": "",
+                "event_type": "resolved_action"
+              }
+            },
+            "costs": {},
+            "transfers": [],
+            "entries": [],
+            "priority": 9,
+            "tie_break": "d4b8c6242f1289e53294a9879794d24c7a157119ed9cf234ed7af619695f8277"
+          }
+        ]
+      },
+      {
+        "condition": "treatment",
+        "run_id": "3ab01567-7464-4c74-9245-1227cab25530",
+        "seed": 1267047115,
+        "round_number": 3,
+        "events": [],
+        "actions": []
+      }
+    ],
+    "config_hashes": {
+      "control": [
+        "a2cd4bb79edbab3372698304219d9d82d6b82a908ee9a3500d9264c982c20431",
+        "f6a3c060fc0fe31022efadf4cb76dd0f010d40011348bb4df4d6af8faa2a4515",
+        "598fac69cffd966c209cf7a567e6ac2476f06d8eedd77135726cabece7a67d8e"
+      ],
+      "treatment": [
+        "056ae0d9bc8b13714b9e2ced92b6fba723706ebe7c5b7754fac0cd9fbff50755",
+        "87fc7c0d6a3b1191b735973b0ecb7d87e6000641e68fc138762640e453926322",
+        "3094fdb3ecdc7cfe944d2fcd6ea4662d15be20065e892e9d728717cc53df9fa7"
+      ],
+      "calibration": [
+        "a2cd4bb79edbab3372698304219d9d82d6b82a908ee9a3500d9264c982c20431",
+        "f6a3c060fc0fe31022efadf4cb76dd0f010d40011348bb4df4d6af8faa2a4515",
+        "598fac69cffd966c209cf7a567e6ac2476f06d8eedd77135726cabece7a67d8e"
+      ]
+    },
+    "execution_modes": [
+      "live"
+    ],
+    "caveat": "Simulated mechanisms do not establish validity for real populations or bridge the micro-to-macro validity gap. Seeds and matching settings do not guarantee deterministic provider responses. Observed ranges are descriptive, not confidence intervals. Onset events/actions provide context, not proof of causation. A same-config breach indicates baseline instability. Cache replays do not measure fresh provider variability."
+  }
+}

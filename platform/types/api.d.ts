@@ -451,7 +451,7 @@ export interface paths {
         put?: never;
         /**
          * Compare Config
-         * @description Validate configuration compatibility only; repeat execution arrives in 11.2.
+         * @description Validate configuration compatibility; execution uses paired repeat groups.
          */
         post: operations["compare_config_api_v1_runs__run_id__compare__other_id__post"];
         delete?: never;
@@ -469,6 +469,23 @@ export interface paths {
         };
         /** Get Repeat Results */
         get: operations["get_repeat_results_api_v1_runs_repeats__group_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/repeats/{group_id}/divergence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Divergence */
+        get: operations["get_divergence_api_v1_runs_repeats__group_id__divergence_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1053,6 +1070,17 @@ export interface components {
             action: "dm";
             target: components["schemas"]["AgentTarget"];
         };
+        /** Detection */
+        Detection: {
+            /** First Round */
+            first_round: number | null;
+            /** Confirmed Round */
+            confirmed_round: number | null;
+            /** Sustained Metrics */
+            sustained_metrics: string[];
+            /** Rounds */
+            rounds: components["schemas"]["RoundDistance"][];
+        };
         /** DiffusionRule */
         DiffusionRule: {
             /**
@@ -1074,6 +1102,59 @@ export interface components {
             max_public_events_per_round?: number | null;
             /** Max Audience */
             max_audience?: number | null;
+        };
+        /** DivergenceReport */
+        DivergenceReport: {
+            /**
+             * Group Id
+             * Format: uuid
+             */
+            group_id: string;
+            /**
+             * Control Group Id
+             * Format: uuid
+             */
+            control_group_id: string;
+            /**
+             * Baseline Group Id
+             * Format: uuid
+             */
+            baseline_group_id: string;
+            /**
+             * Algorithm
+             * @default coordinate_band_v1
+             * @constant
+             */
+            algorithm: "coordinate_band_v1";
+            /**
+             * Distance Metric
+             * @default Euclidean; scale=max(abs(control mean), noise half-width, 1)
+             */
+            distance_metric: string;
+            /**
+             * Rule
+             * @default Same metric and direction strictly outside inclusive bands for two consecutive rounds.
+             */
+            rule: string;
+            /**
+             * Interpretation
+             * @enum {string}
+             */
+            interpretation: "within_observed_noise" | "intervention_divergence" | "baseline_instability";
+            detection: components["schemas"]["Detection"];
+            /** Evidence */
+            evidence: components["schemas"]["RoundEvidence"][];
+            /** Config Hashes */
+            config_hashes: {
+                [key: string]: string[];
+            };
+            /** Execution Modes */
+            execution_modes: string[];
+            /**
+             * Caveat
+             * @default Simulated mechanisms do not establish validity for real populations or bridge the micro-to-macro validity gap. Seeds and matching settings do not guarantee deterministic provider responses. Observed ranges are descriptive, not confidence intervals. Onset events/actions provide context, not proof of causation. A same-config breach indicates baseline instability. Cache replays do not measure fresh provider variability.
+             */
+            caveat: string;
         };
         /** DiversityReport */
         DiversityReport: {
@@ -1676,6 +1757,22 @@ export interface components {
             rule: "normalised" | "embedded";
             /** Similarity */
             similarity?: number | null;
+        };
+        /** MetricBreach */
+        MetricBreach: {
+            /** Metric */
+            metric: string;
+            /** Delta */
+            delta: string;
+            /** Lower */
+            lower: string;
+            /** Upper */
+            upper: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "increase" | "decrease";
         };
         /** MetricRound */
         MetricRound: {
@@ -2499,6 +2596,40 @@ export interface components {
              */
             by: string;
             edits: components["schemas"]["ReviewEdits"];
+        };
+        /** RoundDistance */
+        RoundDistance: {
+            /** Round Number */
+            round_number: number;
+            /** Distance */
+            distance: string;
+            /** Noise Radius */
+            noise_radius: string;
+            /** Excess Distance */
+            excess_distance: string;
+            /** Breaches */
+            breaches: components["schemas"]["MetricBreach"][];
+        };
+        /** RoundEvidence */
+        RoundEvidence: {
+            /**
+             * Condition
+             * @enum {string}
+             */
+            condition: "control" | "treatment";
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Seed */
+            seed: number;
+            /** Round Number */
+            round_number: number;
+            /** Events */
+            events: components["schemas"]["Event"][];
+            /** Actions */
+            actions: components["schemas"]["Resolution"][];
         };
         /** RoundMetrics */
         RoundMetrics: {
@@ -4006,6 +4137,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RepeatResults"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_divergence_api_v1_runs_repeats__group_id__divergence_get: {
+        parameters: {
+            query: {
+                baseline_group_id: string;
+            };
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DivergenceReport"];
                 };
             };
             /** @description Validation Error */
