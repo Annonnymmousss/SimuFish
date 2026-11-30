@@ -321,3 +321,106 @@ matrix qualified all 18 settings and exported 216 configuration hashes. The
 terminal B−A price delta was 10.00 in all 54 treatment repeats; the timing claim
 had two round-4 counterexamples. Scripted rows/checkpoints were removed. No live
 provider calls, commits or pushes were made. 11.5 remains the next subphase.
+
+## 11.5 — Paired sensitivity response curves
+
+The audit asks whether a particular conclusion survives nuisance changes. A sweep
+asks how the measured outcome changes over a declared lever. `SweepPlan` supports
+an initial entity price or one persona retrieval coefficient factor. Four unique,
+increasing values must include the reviewed configuration's baseline; two repeats
+are the default. Values must fit money precision/bounds or the existing 0.8–1.2
+retrieval control range. Duplicate metrics, mismatched scheduler seeds and early
+convergence are rejected before allocation.
+
+`SensitivityService` registers the baseline first and pairs each other point with
+it. All points receive the same seeds and initial semantic snapshot. Explicit
+initial-memory snapshots are respected. The only permissible config differences
+are the selected initial price, or the selected retrieval factor together with
+its effective persona coefficient and saved policy. World, other options, prompts,
+models and runtime identities must agree across paired conditions. Analysis checks
+the manifest's plan hash and each member's saved config hash, seed and intended
+inputs. Historical analysis uses saved runtime identities; it does not require
+restarting the original runtime merely to read committed outcomes. Actual work
+still obeys the existing source/runtime drift guard.
+
+Each point exports all samples, terminal metric means, sample standard deviations,
+observed ranges, and paired differences from the baseline. These are descriptive
+statistics, not calibrated significance tests or confidence intervals. Baseline
+self-deltas are zero by construction; they are not an independent A-vs-A band.
+Both pairs must finish cleanly at the declared horizon before a point receives a
+summary. Missing rounds are never zeros. A missing holding coordinate in an
+observed round can be a structural zero; a misspelled metric cannot. Bad or
+incomplete points retain their issues and samples without fabricated summaries.
+
+The controlled harness uses the actual managed graph, Postgres, scoped hybrid
+retrieval, composite scoring, and referee. It supplies three fixed round-0 memories
+per buyer with deterministic synthetic vectors. A trusted, important BUY memory
+competes with a more query-relevant, low-importance AVOID memory and a background
+candidate. The buyer profiles, trust, embeddings and initial memories are fixed
+across settings. The fixed decision rule buys once if the top-ranked memory says
+BUY and current price is at most 12. It never branches on the weight setting.
+Non-buyers wait. Actual persona generation and credibility gates are not exercised
+by this fixture, so these are not full-persona or real-model response curves.
+
+The two four-round/two-repeat sweeps measured:
+
+| Lever | Values | Terminal seller balance | Total buyer holdings |
+| --- | --- | --- | --- |
+| Initial Product price | 5 / 10 / 15 / 20 | 110 / 120 / 100 / 100 | 2 / 2 / 0 / 0 |
+| Relevance factor | 0.8 / 1.0 / 1.1 / 1.2 | 120 / 120 / 120 / 100 | 2 / 2 / 2 / 0 |
+
+At relevance 1.2 the actual composite ranking selects AVOID rather than BUY.
+Stored proposal reasons and evidence IDs record that selection; accepted purchase
+or wait events and final holdings/balances record the downstream mechanism. Each
+point has two identical controlled outcomes. The zero sample spread is expected
+under this constructed fixture; it does not establish live-provider determinism.
+The price response follows the deliberately imposed affordability threshold. It
+is not a discovered market demand curve or a general recommendation about weights.
+
+Reproduce the 16-run/64-round controlled export and optional SVG plot:
+
+```bash
+make up
+make migrate
+make sweep
+uv run --with matplotlib python -m scripts.plot_sensitivity docs/results/sensitivity-2026-11-30.json
+```
+
+The optional plotting dependency uses an isolated `uv` environment and is not an
+application requirement. Dashed lines join tested points without fitting a model;
+whiskers show observed ranges. Incomplete points break the curve. The standalone
+plot and Markdown/JSON automatically state the validity limitations.
+
+For a reviewed scenario, supply one `SweepPlan` JSON or a list of plans:
+
+```bash
+make sweep ARGS="--mode live --plan /tmp/reviewed-sweep-plan.json --output /tmp/sensitivity-live.md"
+make sweep ARGS="--mode recorded --plan /tmp/reviewed-sweep-plan.json --manifest /tmp/sensitivity-live.refs.json --output /tmp/sensitivity-recorded.md"
+```
+
+Live execution opts into provider work and retains its groups. `--manifest` also
+resumes already registered groups; matching plan hashes, backend and source/runtime
+configuration are required before executing more rounds. Controlled resumes also
+check the fixture source hash. A journal is saved after registering all four
+points and before executing them. Registration is atomic per group, not across
+an entire sweep; a crash before journaling can leave unexecuted draft groups.
+`--keep-runs` retains scripted cohorts and their journal for inspection. Otherwise
+successful controlled runs remove only their own rows and checkpoints, deleting
+children before their baseline regardless of value ordering. Recorded analysis
+makes no new model calls and preserves the original backend label.
+
+The exports are `docs/results/sensitivity-2026-11-30.md`, `.json`, `.plan.json`
+and `.svg`. All Phase 11 implementation checkpoints are finished. Its index stays
+partial because live-model robustness remains unmeasured; earlier phases' open
+empirical exits also remain explicit. Phase 12.0 is the user's learning checkpoint.
+
+Measured 11.5 gate: **1,788 passed, no skips** in 131.16 seconds (`make check`),
+including 17 unit and four integration regressions. Strict mypy on domain/memory
+and the sensitivity service and frontend lint/typecheck pass. Verification covers
+both measured curves, paired deltas, complete seed/horizon coverage, saved input
+and fixture hashes, event/action witnesses, historical reload without new model
+calls, missing/incomplete-data rejection and preservation of unrelated experiments.
+The export consistency checks pass and every artifact is below 512 KiB. The SVG
+was visually checked. Cleanup checks found none of the eight probe groups, 16 run
+rows, memories, ledger entries or checkpoint threads. No live provider calls,
+commits or pushes were made; Postgres was stopped after verification.

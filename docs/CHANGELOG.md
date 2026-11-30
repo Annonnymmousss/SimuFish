@@ -5,6 +5,36 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 11 — Robustness and comparison
+- 11.5 adds `make sweep` and saved one-lever sensitivity plans, with four ordered
+  values and two paired repeats by default. Plans require the baseline value,
+  finite bounded inputs and a fixed horizon. Registration rejects unintended
+  config differences; groups share seeds and frozen initial semantic knowledge.
+  - Reports retain all samples/config hashes, means, observed ranges, sample SD,
+    matched baseline deltas and action/event/memory witnesses. Incomplete or failed
+    runs, missing metrics and mismatched plans cannot produce qualified curves.
+    A structural zero is allowed only within an actually observed round.
+  - The controlled price curve measures seller balances 110/120/100/100 at
+    prices 5/10/15/20. Relevance factors 0.8/1.0/1.1/1.2 yield 120/120/120/100.
+    Actual scoped hybrid retrieval and composite scoring change the top memory
+    from BUY to AVOID at 1.2; a fixed decision rule maps that ranking to purchases.
+    Synthetic embeddings, fixed memories and scripted decisions are explicit.
+    This is a mechanism demonstration, not live-model or population evidence.
+  - Markdown/JSON/plan exports and a matplotlib SVG publish 16 runs × four rounds.
+    The plotting helper uses an optional isolated dependency; the app dependency
+    set is unchanged. The CLI supports reviewed live plans, durable cohort
+    journals, resume, and recorded analysis with the original backend scope.
+  - Successful scripted probes delete only their own groups/rows/checkpoints;
+    children are removed before the baseline even when it is not the first point.
+    Live cohorts remain inspectable. The phase note documents reproduction and
+    limits. All implementation checkpoints in Phase 11 are complete; its index
+    stays partial for the explicitly unmeasured live robustness check. 12.0 Learn
+    is next. Nothing is committed or pushed.
+  - Gate: **`make check`: 1,788 passed, no skips** (21 new tests). Strict mypy
+    on domain/memory and the sensitivity service and frontend lint/typecheck pass.
+    Export means, paired deltas, seed coverage, config/fixture hashes, Markdown
+    and artifact sizes are verified; all eight probe groups and 16 run threads
+    are removed. The SVG was rendered and visually checked.
+
 - 11.4 adds per-run persona controls and `make audit` for a reproducible
   18-setting robustness matrix: three schedulers, three prompt paraphrases,
   individual retrieval coefficients ±20%, and token/content verbosity caps.

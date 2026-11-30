@@ -157,3 +157,7 @@ eval-memory-full: ## Manual full regression run; append measured Markdown/SVG tr
 .PHONY: audit
 audit: ## Robustness matrix with scripted decisions; ARGS="--mode live --plan ..." opts into providers
 	$(UV) run python -m scripts.audit $(ARGS)
+
+.PHONY: sweep
+sweep: ## Four-value/two-repeat sensitivity curves; scripted controls unless ARGS opts into live
+	$(UV) run python -m scripts.sweep $(ARGS)
