@@ -1,8 +1,8 @@
 # 10 — Simulation loop and streaming
 
 10.0 learning was marked complete on the user's instruction on 28 November 2026.
-This note currently covers **10.1–10.3: scheduling, perception and deliberation**.
-Resolution/broadcast, halting, streaming and run controls remain later subphases. Phase 9's two unverified exits
+This note currently covers **10.1–10.4: scheduling through resolve/broadcast**.
+Halting, streaming and run controls remain later subphases. Phase 9's two unverified exits
 remain explicit in the roadmap; starting this phase does not establish them.
 
 Activating all 16 agents every round multiplies retrieval, generation and repair
@@ -226,3 +226,98 @@ strict mypy on the graph/service/result models and persona runtime. The stress
 test clock yields to concurrent tasks and advances past floating-point precision;
 log capture is independent of previously cached suite loggers. The database was
 stopped after verification. No commit was created; 10.4 resolve/broadcast is next.
+
+## 10.4 — Resolve and broadcast
+
+`BroadcastService.resolve_and_broadcast` consumes the typed deliberation batch
+and its scheduler record. Under the existing referee run lock, the pure referee
+resolves the batch and the service stores both its receipt/resource effects and
+a new `RoundSnapshot` in one SQL transaction. Snapshot failure rolls the entire
+round back. No model/provider call occurs while that world-state lock is held.
+The snapshot contains dynamic world state and committed events, active-set reasons,
+selection/action histories, per-agent deliberation outcomes, metrics, audience
+receipts, social exposure and token usage. Static reviewed world data remains in the run's immutable referee manifest.
+This is backend storage; a model still receives only its scoped perception.
+
+A fingerprint binds the proposals, per-turn outcome metadata and schedule. Merely
+reordering an equivalent action batch is harmless; changing the scheduler or any
+outcome metadata conflicts with an existing snapshot. Once complete, replay returns
+the persisted receipt without resolving, recounting reach or writing memory again.
+The old raw referee service refuses new rounds for a run already using snapshots,
+so it cannot bypass delivery ordering. A legacy run that has already committed
+rounds through the raw referee cannot be silently adopted without its missing
+snapshots; start this path from an initialized run.
+
+Metrics are code, not model output. Accepted/rejected counts, attempted action-type
+counts and visibility counts increment from this round's resolutions. Resource
+aggregates apply the referee's audited decimal deltas to prior totals; the first
+round starts from the initial resource ledger. Full historical events are not
+rescanned to count activity. Cumulative event counts cover broadcast outcomes,
+including private rejection records and waits, rather than round-zero setup.
+Model/branch failures are counted separately from referee-rejected actions.
+
+The dynamic L3 representation is a directed `observer → actor` exposure graph.
+For each committed outcome, the same audience rule used by perception and memory
+produces a sorted receipt of entitled viewers. Non-self, in-roster edges count
+exposures; an actor's reach is its number of distinct external observers. Repeated
+public posts increment exposure counts without inflating distinct reach. Private
+observations have zero external reach, and a purchase DM reaches only buyer and
+seller. These are audience eligibility records, not proof of model attention or
+human readership. They do not rewrite reviewed trust, create follows edges, or
+mutate the static world-entity graph. A rejected purchase yields only its private
+rejection outcome, never a successful trade event or another agent's memory.
+
+Memory work deliberately happens after the world transaction commits. Migration
+`0018` adds a durable pending-delivery record alongside the snapshot. A worker
+claims a database-clock lease (300 seconds by default, configurable 30–3600), then
+passes only that receipt's resolved events and trusted roster to the existing
+memory writer. Model scoring/embedding run outside the referee transaction. A
+completed delivery stores its write result and clears the lease. Failure leaves
+an error code and a retryable pending record; cooperative cancellation releases
+its lease when the database is available. The next round is refused until the
+previous round's delivery is complete. `retry_memory(run_id, round)` works after
+restart without regenerating proposals or applying resource changes again.
+
+A competing worker receives `BroadcastInProgress` while a lease is live. An expired
+lease can be reclaimed after a crash; finalization and cleanup compare the lease
+UUID, so a stale worker cannot overwrite or reset a newer worker's receipt. There
+is no heartbeat yet: a delivery exceeding its lease may be retried concurrently.
+Delivery is at least once, not exactly-once provider execution. In particular,
+a crash after memory commit but before acknowledgement may repeat scoring. The
+existing source-event/text dedupe key prevents duplicate observation rows and
+reapplying closures to duplicate inserts. The stored memory result describes the
+successful delivery attempt (which can report skipped duplicates), not a lifetime
+count of observations. This recovery boundary is tested explicitly.
+
+Usage totals come from the shared pipeline ledger. Pending snapshots contain a
+provisional cut; completion includes deliberation, repairs and memory-delivery
+attempts through that cut. Per-round usage is the difference from the preceding
+completed snapshot, not an invented estimate per active agent. Cache-hit token
+usage is retained but not billable; estimated calls are marked. The application
+already uses `PostgresLedger`, so a restarted worker retains the full history.
+A ledger missing prior totals cannot advance the next round. Completed snapshots
+remain frozen even when later work adds ledger entries. Costs incurred by a stale
+worker after a winning delivery completes remain in the run ledger and can enter
+a later usage cut; this is not an exactly-once billing or provider-invoice claim.
+
+Last-selection history advances for every scheduled turn, including failed waits.
+Last-action history advances for model/repair/validation-fallback/provider-error
+turns that reached the persona path. Early branch/budget failures and `not_due`
+leave it unchanged, so a later perception does not silently discard unseen input.
+The multi-round executor must consume these histories; it is not implemented here.
+The Phase-3 demonstration graph/API is still distinct. Streaming delivery and
+run halting/control policies remain 10.5–10.7.
+
+Tests compare incremental metrics with independent full-state resource sums over
+100 generated action batches. Real Postgres verifies atomic snapshot rollback,
+private/DM/public audiences, replay and restart, blocked future rounds, lost memory
+acknowledgement, concurrent delivery ownership, expired lease fencing, cancellation,
+lease constraints, idle rounds and missing ledger history. A complete service-level
+path retrieves real scoped evidence, proposes a cited purchase, resolves it, writes
+observations, and gives the next perception only the entitled outcome. Model calls
+are scripted through the real pipeline; no live behavioral/free-tier exit is claimed.
+
+10.4 validation: **`make check`: 1,609 passed, no skips** (26 added tests), plus
+strict mypy on snapshot models, repository and broadcast/referee services. Migration
+`0018` was applied to the local development database. The database was stopped
+after verification. No commit was created; 10.5 halting/budget is next.

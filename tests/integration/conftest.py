@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLES = (
+    "simulation_rounds",
     "referee_entries",
     "referee_rounds",
     "referee_balances",

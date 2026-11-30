@@ -967,9 +967,15 @@ Budget exhaustion is collected as an explicit batch signal; strict replay misses
 and cancellation propagate rather than masquerading as agent decisions.
 
 ### 10.4 Resolve & broadcast
-- [ ] Referee resolves the action batch → events; metrics recomputed in code
-- [ ] L3 social graph updated (who saw what, reach); memory write path invoked for new events
-- [ ] Round snapshot persisted (world state + metrics + active set + token usage)
+- [x] Referee resolves the action batch → events; metrics recomputed in code
+- [x] L3 social graph updated (who saw what, reach); memory write path invoked for new events
+- [x] Round snapshot persisted (world state + metrics + active set + token usage)
+
+Referee effects and the round snapshot commit together. Audience-based exposure
+counts and metrics update incrementally; committed events are delivered to memory
+through a fenced, retryable pending record. A later round cannot advance until
+that delivery completes. Streaming and the multi-round run controller remain later
+subphases; these services do not yet replace the Phase-3 demo loop/API.
 
 ### 10.5 Halting & budget
 - [ ] Halt on: max rounds · convergence (metric vector stable for 3 rounds) · `BudgetExhausted` · error budget exceeded
