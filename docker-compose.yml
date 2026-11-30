@@ -1,5 +1,5 @@
-# Local development stack. Phase 0: Postgres + pgvector only.
-# Phase 1 adds a Langfuse service; both stay free and local.
+# Local app stack: database, API and web. `docker compose up --build` starts all three.
+# Langfuse remains optional in the separate observability compose project.
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -26,5 +26,59 @@ services:
       retries: 20
     restart: unless-stopped
 
+  backend:
+    build:
+      context: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SIMUFISH_DATABASE_URL: postgresql+asyncpg://simufish:simufish@db:5432/simufish
+      SIMUFISH_TEST_DATABASE_URL: postgresql+asyncpg://simufish:simufish@db:5432/simufish_test
+      ALEMBIC_DATABASE_URL: postgresql+asyncpg://simufish:simufish@db:5432/simufish
+      SIMUFISH_OLLAMA_BASE_URL: ${SIMUFISH_DOCKER_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      SIMUFISH_LANGFUSE_HOST: ${SIMUFISH_DOCKER_LANGFUSE_HOST:-http://host.docker.internal:3001}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+    volumes:
+      - simufish-models:/cache
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # Missing provider credentials should be visible in the UI, not prevent
+      # the UI from starting. /readyz remains the full dependency status probe.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      start_period: 300s
+      retries: 12
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./platform
+      args:
+        # This URL runs in the user's browser, outside the Compose network.
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r => {if (!r.ok) process.exit(1)}).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 6s
+      start_period: 30s
+      retries: 12
+    restart: unless-stopped
+
 volumes:
   simufish-pgdata:
+  simufish-models:

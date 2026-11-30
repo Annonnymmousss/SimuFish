@@ -4,6 +4,28 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
+### Local development — complete Docker stack
+- `docker compose up --build` now builds and connects Postgres, FastAPI and
+  Next.js. `make up` starts the same complete stack and waits for health checks;
+  `make db` retains the database-only workflow for host development and tests.
+- The API waits for healthy Postgres and applies Alembic and checkpoint migrations
+  before serving. Container database URLs use `db:5432`; browser API requests use
+  `localhost:8000`. Backend credentials stay out of frontend images/build context.
+  Model files persist in their own cache volume, and host Ollama/Langfuse addresses
+  are mapped separately from ordinary host-development settings.
+- Added locked backend/frontend images with non-root runtimes and Next standalone
+  output. A run-config route loading boundary fixes its production prerender
+  failure. Empty environment values now put comments on separate lines so Compose
+  and the host dotenv parser agree. Existing populated local `.env` values are
+  preserved. README and developer commands document both workflows.
+- Verified both Docker image builds and all three container health checks, frontend
+  HTTP delivery, browser-origin CORS, internal frontend-to-API networking and a
+  temporary API/database create/read/delete round-trip. Probe data was removed.
+  `make check`: **1,788 passed, no skips**; frontend lint/typecheck and changed-file
+  hooks pass. The verification API/web containers were stopped afterward; the
+  pre-existing database was left running. Nothing committed or pushed.
+
+
 ### Phase 11 — Robustness and comparison
 - 11.5 adds `make sweep` and saved one-lever sensitivity plans, with four ordered
   values and two paired repeats by default. Plans require the baseline value,

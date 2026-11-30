@@ -37,7 +37,8 @@ Then say what you think the next task is before doing it.
 
 ```bash
 make check             # lint + mypy + import contracts + tests. The gate.
-make up / down         # Postgres+pgvector on :5433 (local Postgres owns 5432)
+make up / down         # Full Docker stack: web :3000, API :8000, Postgres :5433
+make db                # Database only for host development/tests
 make migrate           # Alembic, then LangGraph's own checkpoint tables
 make test-unit         # no database needed
 make eval              # replay committed fixtures; zero provider calls

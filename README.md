@@ -25,19 +25,42 @@ see the roadmap for measured shortfalls and downstream integration tasks.
 
 ## Quickstart
 
-```bash
-# prerequisites: Docker, Node 20+, uv (https://astral.sh/uv)
-cp .env.example .env
-cp platform/.env.local.example platform/.env.local
+Docker can run the complete app without a local Python or Node installation:
 
-make install          # uv sync + npm install
-make up               # Postgres 16 + pgvector on :5433
-make migrate          # apply migrations
-make seed             # two demo scenarios
-make dev              # API on :8000, web on :3000
+```bash
+cp .env.example .env   # add Gemini/Groq credentials for model-backed features
+docker compose up --build -d
+# or: make up
 ```
 
-Then open <http://localhost:3000>. API docs live at <http://localhost:8000/docs>.
+Open <http://localhost:3000>; API docs are at <http://localhost:8000/docs>.
+Compose waits for Postgres, applies Alembic and LangGraph checkpoint migrations,
+then starts the API and frontend. Existing database data is retained. The first
+API boot may download the local embedding/reranking models; their cache is kept
+in a separate named volume. `docker compose logs -f` shows startup progress.
+
+Provider keys are read from `.env` by the backend only. The frontend's public API
+URL defaults to `http://localhost:8000` because requests run in your browser;
+`backend:8000` is an internal Docker address. To use another browser-visible API
+host, set `NEXT_PUBLIC_API_BASE_URL` in the root `.env`, configure
+`SIMUFISH_CORS_ORIGINS`, and rebuild the frontend. The health check permits the UI
+to start without provider keys; `/readyz` and the UI show missing configuration.
+`make down` stops the stack without deleting database/model volumes.
+
+For hot-reload development on the host (Docker, Node 20.9+, and uv required):
+
+```bash
+cp platform/.env.local.example platform/.env.local
+make install          # uv sync + npm install
+make db               # database only, on :5433
+make migrate
+make seed             # optional: two demo scenarios
+make dev              # host API on :8000 and web on :3000
+```
+
+Use one app runtime at a time: `docker compose stop frontend backend` before
+switching to `make dev`. Container-only users can seed the same examples with
+`docker compose exec backend python -m scripts.seed`.
 
 ```bash
 make check            # everything CI runs: lint, types, import contracts, tests

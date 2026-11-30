@@ -9,7 +9,7 @@ LANGFUSE_COMPOSE_URL ?= https://raw.githubusercontent.com/langfuse/langfuse/main
 OBS_COMPOSE := docker compose -p simufish-obs -f docker-compose.langfuse.yml -f docker-compose.observability.yml
 WEB_PORT ?= 3000
 
-.PHONY: help install up down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability bench-embeddings bench-index load-test reembed llm-smoke record types eval eval-agent eval-retrieval eval-memory eval-memory-judge eval-memory-ci eval-memory-full ablate clean
+.PHONY: help install up db down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability bench-embeddings bench-index load-test reembed llm-smoke record types eval eval-agent eval-retrieval eval-memory eval-memory-judge eval-memory-ci eval-memory-full ablate clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -18,15 +18,17 @@ install: ## Install backend + frontend dependencies
 	$(UV) sync --all-groups
 	cd platform && npm install
 
-up: ## Start Postgres (pgvector) in the background
-	docker compose up -d db
-	@echo "waiting for postgres..." && until docker compose exec -T db pg_isready -U simufish -d simufish >/dev/null 2>&1; do sleep 1; done && echo "db ready on localhost:5433"
+up: ## Build and start database, backend and frontend; wait for health checks
+	docker compose up -d --build --wait --wait-timeout 600
+
+db: ## Start only Postgres for host development, tests and benchmarks
+	docker compose up -d --wait db
 
 down: ## Stop the local stack
 	docker compose down
 
-logs: ## Tail database logs
-	docker compose logs -f db
+logs: ## Tail the full local stack
+	docker compose logs -f
 
 obs-up: ## Start self-hosted Langfuse on :3001 (6 containers; only needed for tracing)
 	@test -f docker-compose.langfuse.yml || curl -fsSL $(LANGFUSE_COMPOSE_URL) -o docker-compose.langfuse.yml
