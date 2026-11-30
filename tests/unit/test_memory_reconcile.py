@@ -104,7 +104,7 @@ async def test_an_empty_round_asks_nothing() -> None:
 
 
 def test_the_heuristic_keeps_memories_ordered_rather_than_all_equal() -> None:
-    """A run whose budget is gone should still produce memory that retrieval can
+    """A run whose scoring model is unavailable should produce memory that retrieval can
     rank. Giving everything a 5 would remove the signal entirely."""
     own = heuristic("I did this: cut the price to 900 INR")
     dull = heuristic("The weather was mild")
@@ -219,3 +219,44 @@ async def test_decisions_that_replace_nothing_resolve_to_no_target(decision: str
     )
 
     assert (await reconciler.decide("Beta charges 900 INR.", [(held, 0.08)])).target_id is None
+
+
+@pytest.mark.parametrize("component", ["importance", "reconcile"])
+@pytest.mark.parametrize("kind", ["budget", "recording", "provider"])
+async def test_memory_decisions_preserve_control_errors_and_degrade_provider_failures(
+    monkeypatch, component, kind
+):
+    from app.llm.errors import BudgetExhaustedError, CacheMissError, ProviderUnavailableError
+
+    error = {
+        "budget": BudgetExhaustedError("stop"),
+        "recording": CacheMissError("missing"),
+        "provider": ProviderUnavailableError("offline"),
+    }[kind]
+
+    async def fail(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(
+        f"app.agents.{'importance' if component == 'importance' else 'reconcile'}.run_structured",
+        fail,
+    )
+    call: Any
+    if component == "importance":
+        call = BatchImportanceScorer(pipeline_for([])).score(
+            "smb_buyer", ["Observed a price change."]
+        )
+    else:
+        call = LLMReconciler(pipeline_for([])).decide(
+            "Observed a price change.", [(memory("Old price."), 0.1)]
+        )
+    if kind == "provider":
+        result = await call
+        if component == "importance":
+            assert len(result) == 1 and "heuristic" in result[0].reason
+        else:
+            assert result.decision == "ADD"
+    else:
+        with pytest.raises(type(error)) as caught:
+            await call
+        assert caught.value is error

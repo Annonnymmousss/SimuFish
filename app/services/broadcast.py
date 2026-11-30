@@ -73,7 +73,7 @@ class BroadcastService:
             return receipt(row)
 
     async def resolve_and_broadcast(
-        self, batch: DeliberationBatch, schedule: Schedule
+        self, batch: DeliberationBatch, schedule: Schedule, *, deliver_memory: bool = True
     ) -> BroadcastReceipt:
         batch = DeliberationBatch.model_validate_json(batch.model_dump_json())
         schedule = Schedule.model_validate_json(schedule.model_dump_json())
@@ -118,6 +118,8 @@ class BroadcastService:
                 await referee.save(result)
                 await repo.add(snapshot, fingerprint)
                 await session.commit()
+        if not deliver_memory:
+            return await self.snapshot(run_id, number)
         return await self.retry_memory(run_id, number)
 
     async def retry_memory(self, run_id: UUID, round_number: int) -> BroadcastReceipt:

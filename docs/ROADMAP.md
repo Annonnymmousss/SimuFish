@@ -974,13 +974,26 @@ and cancellation propagate rather than masquerading as agent decisions.
 Referee effects and the round snapshot commit together. Audience-based exposure
 counts and metrics update incrementally; committed events are delivered to memory
 through a fenced, retryable pending record. A later round cannot advance until
-that delivery completes. Streaming and the multi-round run controller remain later
-subphases; these services do not yet replace the Phase-3 demo loop/API.
+that delivery completes. Multi-round composition and halting are implemented in
+10.5; streaming and interactive controls remain 10.6–10.7. These service paths
+remain distinct from the Phase-3 demo loop/API.
 
 ### 10.5 Halting & budget
-- [ ] Halt on: max rounds · convergence (metric vector stable for 3 rounds) · `BudgetExhausted` · error budget exceeded
-- [ ] Graceful stop always produces a partial-but-valid run with a report-able trace
-- [ ] Error budget: >20% failed agent turns in a round → pause the run for inspection, not silent continuation
+- [x] Halt on: max rounds · convergence (metric vector stable for 3 rounds) · `BudgetExhausted` · error budget exceeded
+- [x] Graceful stop always produces a partial-but-valid run with a report-able trace
+- [x] Error budget: >20% failed agent turns in a round → pause the run for inspection, not silent continuation
+
+`ExecutionService` persists policy/stop status and exports ordered round receipts,
+initial/final state and ledger usage, including zero-round and pending-delivery
+stops. Error-budget violations pause without starting memory work. Convergence
+uses a three-observation total-range check with whole-roster coverage and no
+failed turns; individual economic state and round activity form the vector.
+Budget/recording errors propagate through memory scoring and reconciliation.
+The existing router uses recorded spend, so already-admitted concurrent calls can
+overshoot the threshold; this is not an exact provider-token reservation.
+Verified with `make check`: **1,644 passed, no skips**, including real Postgres and
+scripted models through the actual persona/router and memory-scoring paths.
+Migration `0019` is applied locally. Interactive resume/crash recovery remains 10.7.
 
 ### 10.6 Streaming
 - [ ] In-process event bus → SSE endpoint; event types per PRD §12.3
@@ -997,7 +1010,10 @@ subphases; these services do not yet replace the Phase-3 demo loop/API.
 - [ ] 16 agents × 15 rounds completes on free tiers: ≤500k tokens, ≤20 min wall clock, recorded in the ledger
 - [ ] First round visible in the UI in <20 s
 - [ ] Kill-and-resume at round 7 yields an identical event log afterwards (ID-level diff)
-- [ ] Budget ceiling test: set a tiny ceiling → graceful partial run with a usable trace
+- [x] Budget ceiling test: set a tiny ceiling → graceful partial run with a usable trace
+  (`uv run pytest tests/integration/test_execution.py -k "tiny_actual_budget or actual_memory_budget"`;
+  one-token guard, actual router/Postgres with scripted models; in-flight overshoot
+  is explicitly accounted for, not a hard invoice-cap claim)
 
 **Note:** `docs/notes/10-simulation-loop-and-streaming.md`
 **Pitfalls:** fan-out ignoring rate limits (the #1 way to lose an afternoon) · scheduler bias nobody notices · SSE handlers that leak asyncio tasks · recomputing all metrics from scratch each round (make them incremental) · writing memories before the referee resolves (agents then remember events that never happened).

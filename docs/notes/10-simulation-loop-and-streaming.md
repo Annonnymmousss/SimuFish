@@ -321,3 +321,70 @@ are scripted through the real pipeline; no live behavioral/free-tier exit is cla
 strict mypy on snapshot models, repository and broadcast/referee services. Migration
 `0018` was applied to the local development database. The database was stopped
 after verification. No commit was created; 10.5 halting/budget is next.
+
+## 10.5 — Round boundaries, halting and partial reports
+
+`ExecutionService.execute` now composes the scheduler, isolated deliberation,
+atomic referee/snapshot commit and post-commit memory delivery. It consumes the
+persisted last-selection and last-action histories each round. This is a service
+entry point; the Phase-3 demo/API is still distinct. Streaming and interactive
+pause/resume integration remain 10.6 and 10.7.
+
+The policy checks budget exhaustion first, then the error budget, then the round
+limit, then convergence. More than 20% failed selected turns pauses execution;
+1/5 continues, 1/4 pauses, and an empty active set has no failures. A deliberate
+model `wait` is successful. Typed failures retain their sources and safe error
+codes in the snapshot. Valid sibling proposals and failed waits resolve together
+before a collected budget/error stop; the pending memory receipt makes the
+unfinished delivery explicit. No memory model call follows such a batch signal.
+
+Convergence means three consecutive round observations whose metric coordinates
+have a total range no greater than the configured tolerance (zero by default).
+The vector includes individual resource balances, product holdings and prices,
+launches/features/trials, per-round accepted/rejected action counts by type, failed
+turn count and entitled external exposures. Lifetime event counts and token spend
+are excluded because they grow even in a stable state. Individual balances avoid
+mistaking a conserved transfer for no change. Comparing the whole window avoids
+small adjacent changes concealing larger drift. Every roster member must have
+been selected in that window and every turn must have succeeded. This conservative
+coverage rule prevents three cooldown-only rounds from looking like convergence;
+large or patient rosters may reach the round limit instead. These numerical proxies
+do not establish semantic or scientific equilibrium. Convergence can be disabled.
+
+Migration `0019` stores the execution policy and outcome separately from the
+existing authoritative round snapshots. A report contains the initial run/state,
+ordered receipts, current persistent-ledger usage and a typed stop reason/status.
+It round-trips through JSON, including zero completed rounds. Reopening a stopped
+execution returns its report without restarting it; changing its policy is refused.
+A second executor is rejected while one owns the running record. A fresh service
+can inspect a paused or budget-stopped execution without regenerating proposals.
+
+Importance scoring and reconciliation previously caught every LLM error and
+substituted heuristic scores or ADD decisions. They now propagate budget and
+missing-recording errors; ordinary provider failures keep the prior fallbacks.
+This prevents a delivery from silently completing after a control error.
+
+Budget exhaustion during memory work leaves the already committed resource/events
+intact, releases the delivery lease back to pending, and returns a partial report.
+Ordinary memory-delivery failure pauses with an exception class as its reason code.
+Missing recordings and cancellation propagate rather than becoming fabricated
+outcomes. Cancellation/crash can leave an execution marked running, with its durable
+receipts still inspectable; cooperative controls and crash recovery are 10.7.
+There is no automatic lease takeover for the executor in this subphase.
+
+The existing router budget is an admission threshold based on recorded billable
+usage, not a hard provider-token reservation. Calls already admitted concurrently
+can overshoot the ceiling. The executor also checks recorded spend after successful
+memory delivery, so a response that crosses the threshold cannot start another
+round. Cache replay still precedes provider budget checks. A one-token guard test
+uses the actual persona graph, router and Postgres ledger: an already-exhausted run
+makes zero provider calls; a fresh run can admit up to its four active calls before
+usage is recorded, then stops after round one. Wait-only delivery can finish without
+another model call. A separate real-router test exhausts memory scoring and checks
+that public events remain committed with pending delivery. Models are scripted;
+no live free-tier timing, exact provider-invoice cap or restart/resume exit is claimed.
+
+10.5 validation: **`make check`: 1,644 passed, no skips** (35 added tests), plus
+strict mypy on the new domain/repository/executor and the modified broadcast,
+importance and reconciliation modules. Migration `0019` was applied to the local
+development database. Changes remain uncommitted. 10.6 streaming is next.
