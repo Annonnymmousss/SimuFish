@@ -56,6 +56,7 @@ class DeliberationService:
         action_risks: Mapping[str, Mapping[ActionName, float]],
         last_action_rounds: Mapping[str, int] | None = None,
         questions: Mapping[str, str] | None = None,
+        paired_randomness: bool = False,
     ) -> DeliberationBatch:
         # Clone before awaiting: callers and sibling branches own no shared mutable
         # profiles, resources, feed payloads, questions or risk dictionaries.
@@ -89,7 +90,9 @@ class DeliberationService:
                 > schedule.round_number
             ):
                 raise ValueError("scheduled agent is still in patience cooldown")
-        policy = self._policy.model_copy(update={"seed": run.seed})
+        policy = self._policy.model_copy(
+            update={"seed": run.seed, "paired_randomness": paired_randomness}
+        )
 
         async def turn(state: BranchInput) -> AgentDeliberation:
             branch_run = RefereeConfig.model_validate_json(run_json)

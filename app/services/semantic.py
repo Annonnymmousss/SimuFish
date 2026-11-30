@@ -54,9 +54,25 @@ class SemanticMemoryService:
         self._embedder = embedder
 
     async def prepare_run(
-        self, *, run_id: UUID, world_id: UUID, agents: Sequence[str], carry_memory: bool = False
+        self,
+        *,
+        run_id: UUID,
+        world_id: UUID,
+        agents: Sequence[str],
+        carry_memory: bool = False,
+        semantic_seed: Sequence[SemanticBatch] | None = None,
     ) -> int:
         roster = _roster(agents)
+        if semantic_seed is not None:
+            if not carry_memory or any(
+                batch.world_id != world_id
+                or batch.agent_id not in roster
+                or batch.source_run_id == run_id
+                for batch in semantic_seed
+            ):
+                raise ValueError("invalid frozen semantic seed")
+            if len({batch.id for batch in semantic_seed}) != len(semantic_seed):
+                raise ValueError("duplicate frozen semantic batch")
         async with self._db.session() as session:
             await _lock(session, run_id)
             seed = await session.get(RunMemorySeedRow, run_id)
@@ -64,6 +80,10 @@ class SemanticMemoryService:
                 _matches(seed, world_id, roster)
                 if seed.carry_memory != carry_memory:
                     raise ValueError("carry_memory cannot change after a run starts")
+                if semantic_seed is not None and sorted(seed.batch_ids) != sorted(
+                    str(batch.id) for batch in semantic_seed
+                ):
+                    raise ValueError("frozen semantic batches cannot change after preparation")
                 return 0
             if await session.get(WorldRow, world_id) is None:
                 raise ValueError("semantic memory requires an approved world")
@@ -79,9 +99,13 @@ class SemanticMemoryService:
                     raise ValueError("prepare memory before writing any run memories")
                 if not carry_memory:
                     continue
-                batches = await WorldSemanticRepository(
-                    session, world_id=world_id, agent_id=agent_id
-                ).recent(excluding_run=run_id)
+                batches = (
+                    [batch for batch in semantic_seed if batch.agent_id == agent_id]
+                    if semantic_seed is not None
+                    else await WorldSemanticRepository(
+                        session, world_id=world_id, agent_id=agent_id
+                    ).recent(excluding_run=run_id)
+                )
                 memories: list[Memory] = []
                 for batch in batches:
                     batch_ids.append(str(batch.id))

@@ -11,6 +11,7 @@ from app.domain.events import Event
 from app.domain.halting import ExecutionReport
 from app.domain.referee import Units
 from app.domain.rules import RuleBinding
+from app.domain.semantic import SemanticBatch
 from app.domain.world import ActionName
 
 ControlIntent = Literal["running", "paused", "cancelled"]
@@ -18,7 +19,9 @@ Risk = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
 
 
 class RunOptions(Value):
+    paired_randomness: bool = False
     carry_memory: bool = False
+    semantic_seed: tuple[SemanticBatch, ...] | None = None
     action_risks: dict[str, dict[ActionName, Risk]] = Field(default_factory=dict)
     questions: dict[str, str] = Field(default_factory=dict)
 
@@ -37,3 +40,8 @@ class RunSetup(Value):
     prices: dict[str, Money] = Field(default_factory=dict)
     launched: tuple[str, ...] = ()
     initial_events: tuple[Event, ...] = ()
+
+
+class RunLaunch(ManagedRunReport):
+    repeat_group_id: UUID
+    run_ids: tuple[UUID, ...]

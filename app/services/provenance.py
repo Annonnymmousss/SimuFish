@@ -30,6 +30,7 @@ def capture_config(
     policy = (
         deliberation.policy if isinstance(deliberation, DeliberationService) else RouterPolicy()
     )
+    policy = policy.model_copy(update={"paired_randomness": options.paired_randomness})
     prompts = PromptRegistry()
     # Conservative code identity covers defaults and mechanisms without maintaining
     # a second, drifting list of every internal tuning constant. No Git required.
@@ -74,6 +75,10 @@ def capture_config(
             else None,
             "deliberation": f"{type(deliberation).__module__}.{type(deliberation).__qualname__}",
             "token_ceiling": pipeline.router.budget.ceiling,
-            "persona_seed_scheme": "sha256(seed:MemoryScope(run_id,agent_id):round)[:4] mod 2**31",
+            "persona_seed_scheme": (
+                "persona-v2: sha256(seed:length-framed-agent:round)[:4] mod 2**31"
+                if options.paired_randomness
+                else "scoped-v1: sha256(seed:MemoryScope(run_id,agent_id):round)[:4] mod 2**31"
+            ),
         },
     )

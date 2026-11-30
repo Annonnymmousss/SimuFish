@@ -565,3 +565,13 @@ class ManagedRunRow(Base):
     sealed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     config: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True), nullable=True)
     config_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+
+class RepeatGroupRow(Base):
+    __tablename__ = "repeat_groups"
+    __table_args__ = (CheckConstraint("id != paired_with", name="not_self_paired"),)
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    paired_with: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("repeat_groups.id", ondelete="RESTRICT"), nullable=True
+    )
+    plan: Mapped[dict] = mapped_column(JSONB, nullable=False)

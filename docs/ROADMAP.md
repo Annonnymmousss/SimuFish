@@ -1073,9 +1073,15 @@ checks. `make check`: **1,711 passed, no skips**; frontend lint/typecheck pass.
 Runtime drift pauses before model work; historical provenance remains explicitly unknown.
 
 ### 11.2 Paired runs & repeats
-- [ ] `POST /runs` accepts `repeats` (default 3) → paired seeds across conditions
-- [ ] Aggregation: mean ± spread per metric per round
-- [ ] **A-vs-A baseline**: same config twice → noise band per metric (this is the yardstick)
+- [x] `POST /runs` accepts `repeats` (default 3) → paired seeds across conditions
+- [x] Aggregation: mean ± spread per metric per round
+- [x] **A-vs-A baseline**: same config twice → noise band per metric (this is the yardstick)
+
+Verified with migration `0023`, default-three API and atomic group registration,
+actual persona-request seed pairing, frozen carry imports, and per-round paired
+aggregation. `make check`: **1,727 passed, no skips**; frontend lint/typecheck pass.
+`docs/results/repeats-aa-scripted.json` publishes a six-run/two-round mechanism
+baseline (110 zero bands, scripted responses only; live-provider noise is unmeasured).
 
 ### 11.3 Divergence detection
 - [ ] Metric-vector distance per round; earliest round where B leaves A's noise band for ≥2 consecutive rounds

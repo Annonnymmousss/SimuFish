@@ -1,0 +1,2690 @@
+{
+  "checkpoint": "11.2",
+  "date": "2026-11-30",
+  "model_backend": "scripted",
+  "description": "Actual managed graphs, Postgres receipts and persistent ledger; no live provider calls. Synthetic Wait proposals. Descriptive mechanism check, not a scientific robustness result.",
+  "seeds": [
+    5,
+    627044715,
+    1267047115
+  ],
+  "left_config_hashes": [
+    "576cffa8ef878e718c0598f02a4f15aa551b92a10e05f96d90cef19b1706bfb6",
+    "36af144035556d68210cb552a939e895b03e97f2e5dfca19ff13098b435ddebd",
+    "ba30b583cd94cc15b73c977ae4592293ff799a1845ec6c2f90565f38bce13c14"
+  ],
+  "right_config_hashes": [
+    "576cffa8ef878e718c0598f02a4f15aa551b92a10e05f96d90cef19b1706bfb6",
+    "36af144035556d68210cb552a939e895b03e97f2e5dfca19ff13098b435ddebd",
+    "ba30b583cd94cc15b73c977ae4592293ff799a1845ec6c2f90565f38bce13c14"
+  ],
+  "comparison_ready": true,
+  "rounds": [
+    {
+      "round_number": 1,
+      "metrics": {
+        "action:wait:True": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "4",
+          "sample_stddev": "0",
+          "minimum": "4",
+          "maximum": "4"
+        },
+        "balance:buyer_a:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:buyer_a:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:buyer_a:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:buyer_a:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:buyer_a:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_b:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:buyer_b:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:buyer_b:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:buyer_b:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:buyer_b:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:incumbent:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:incumbent:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:incumbent:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:incumbent:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:incumbent:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:investor:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:investor:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:investor:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:investor:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:investor:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:press:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:press:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:press:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:press:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:press:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:regulator:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:regulator:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:regulator:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:regulator:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:regulator:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:seller:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:seller:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:seller:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:seller:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:seller:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "2.00",
+          "sample_stddev": "0",
+          "minimum": "2.00",
+          "maximum": "2.00"
+        },
+        "balance:voice:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:voice:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:voice:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:voice:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:voice:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "external_exposures": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "failed": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "holding:seller:Product": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "2",
+          "sample_stddev": "0",
+          "minimum": "2",
+          "maximum": "2"
+        },
+        "launch:Product": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "1",
+          "sample_stddev": "0",
+          "minimum": "1",
+          "maximum": "1"
+        },
+        "metric:cumulative_accepted": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "4",
+          "sample_stddev": "0",
+          "minimum": "4",
+          "maximum": "4"
+        },
+        "metric:cumulative_actions": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "4",
+          "sample_stddev": "0",
+          "minimum": "4",
+          "maximum": "4"
+        },
+        "metric:cumulative_events": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "4",
+          "sample_stddev": "0",
+          "minimum": "4",
+          "maximum": "4"
+        },
+        "metric:cumulative_rejected": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:round_accepted": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "4",
+          "sample_stddev": "0",
+          "minimum": "4",
+          "maximum": "4"
+        },
+        "metric:round_actions": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "4",
+          "sample_stddev": "0",
+          "minimum": "4",
+          "maximum": "4"
+        },
+        "metric:round_failed_turns": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:round_rejected": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "price:Product": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "10.00",
+          "sample_stddev": "0",
+          "minimum": "10.00",
+          "maximum": "10.00"
+        },
+        "price:Vendor": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "10.00",
+          "sample_stddev": "0",
+          "minimum": "10.00",
+          "maximum": "10.00"
+        }
+      }
+    },
+    {
+      "round_number": 2,
+      "metrics": {
+        "action:wait:True": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "4",
+          "sample_stddev": "0",
+          "minimum": "4",
+          "maximum": "4"
+        },
+        "balance:buyer_a:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:buyer_a:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:buyer_a:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:buyer_a:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:buyer_a:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_b:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:buyer_b:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:buyer_b:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:buyer_b:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:buyer_b:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:incumbent:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:incumbent:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:incumbent:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:incumbent:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:incumbent:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:investor:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:investor:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:investor:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:investor:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:investor:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:press:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:press:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:press:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:press:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:press:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:regulator:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:regulator:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:regulator:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:regulator:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:regulator:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:seller:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:seller:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:seller:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:seller:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:seller:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "2.00",
+          "sample_stddev": "0",
+          "minimum": "2.00",
+          "maximum": "2.00"
+        },
+        "balance:voice:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "20.00",
+          "sample_stddev": "0",
+          "minimum": "20.00",
+          "maximum": "20.00"
+        },
+        "balance:voice:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "100.00",
+          "sample_stddev": "0",
+          "minimum": "100.00",
+          "maximum": "100.00"
+        },
+        "balance:voice:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.50",
+          "sample_stddev": "0",
+          "minimum": "0.50",
+          "maximum": "0.50"
+        },
+        "balance:voice:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "3.00",
+          "sample_stddev": "0",
+          "minimum": "3.00",
+          "maximum": "3.00"
+        },
+        "balance:voice:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "external_exposures": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "failed": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "holding:seller:Product": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "2",
+          "sample_stddev": "0",
+          "minimum": "2",
+          "maximum": "2"
+        },
+        "launch:Product": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "1",
+          "sample_stddev": "0",
+          "minimum": "1",
+          "maximum": "1"
+        },
+        "metric:cumulative_accepted": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "8",
+          "sample_stddev": "0",
+          "minimum": "8",
+          "maximum": "8"
+        },
+        "metric:cumulative_actions": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "8",
+          "sample_stddev": "0",
+          "minimum": "8",
+          "maximum": "8"
+        },
+        "metric:cumulative_events": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "8",
+          "sample_stddev": "0",
+          "minimum": "8",
+          "maximum": "8"
+        },
+        "metric:cumulative_rejected": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:round_accepted": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "4",
+          "sample_stddev": "0",
+          "minimum": "4",
+          "maximum": "4"
+        },
+        "metric:round_actions": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "4",
+          "sample_stddev": "0",
+          "minimum": "4",
+          "maximum": "4"
+        },
+        "metric:round_failed_turns": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:round_rejected": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "price:Product": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "10.00",
+          "sample_stddev": "0",
+          "minimum": "10.00",
+          "maximum": "10.00"
+        },
+        "price:Vendor": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "10.00",
+          "sample_stddev": "0",
+          "minimum": "10.00",
+          "maximum": "10.00"
+        }
+      }
+    }
+  ],
+  "paired_deltas": [
+    {
+      "round_number": 1,
+      "metrics": {
+        "action:wait:True": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "balance:buyer_a:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_a:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_a:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_a:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_a:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_b:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_b:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_b:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_b:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_b:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:incumbent:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:incumbent:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:incumbent:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:incumbent:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:incumbent:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:investor:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:investor:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:investor:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:investor:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:investor:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:press:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:press:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:press:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:press:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:press:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:regulator:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:regulator:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:regulator:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:regulator:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:regulator:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:seller:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:seller:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:seller:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:seller:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:seller:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:voice:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:voice:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:voice:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:voice:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:voice:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "external_exposures": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "failed": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "holding:seller:Product": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "launch:Product": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:cumulative_accepted": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:cumulative_actions": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:cumulative_events": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:cumulative_rejected": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:round_accepted": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:round_actions": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:round_failed_turns": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:round_rejected": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "price:Product": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "price:Vendor": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        }
+      }
+    },
+    {
+      "round_number": 2,
+      "metrics": {
+        "action:wait:True": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "balance:buyer_a:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_a:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_a:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_a:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_a:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_b:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_b:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_b:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_b:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:buyer_b:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:incumbent:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:incumbent:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:incumbent:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:incumbent:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:incumbent:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:investor:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:investor:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:investor:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:investor:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:investor:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:press:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:press:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:press:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:press:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:press:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:regulator:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:regulator:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:regulator:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:regulator:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:regulator:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:seller:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:seller:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:seller:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:seller:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:seller:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:voice:attention": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:voice:budget": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:voice:credibility": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:voice:headcount": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "balance:voice:inventory": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "external_exposures": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "failed": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "holding:seller:Product": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "launch:Product": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:cumulative_accepted": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:cumulative_actions": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:cumulative_events": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:cumulative_rejected": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:round_accepted": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:round_actions": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:round_failed_turns": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "metric:round_rejected": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0",
+          "sample_stddev": "0",
+          "minimum": "0",
+          "maximum": "0"
+        },
+        "price:Product": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        },
+        "price:Vendor": {
+          "samples": 3,
+          "expected": 3,
+          "mean": "0.00",
+          "sample_stddev": "0",
+          "minimum": "0.00",
+          "maximum": "0.00"
+        }
+      }
+    }
+  ],
+  "noise_bands": [
+    {
+      "round_number": 1,
+      "metric": "action:wait:True",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_a:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_a:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_a:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_a:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_a:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_b:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_b:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_b:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_b:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:buyer_b:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:incumbent:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:incumbent:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:incumbent:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:incumbent:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:incumbent:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:investor:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:investor:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:investor:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:investor:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:investor:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:press:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:press:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:press:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:press:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:press:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:regulator:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:regulator:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:regulator:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:regulator:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:regulator:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:seller:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:seller:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:seller:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:seller:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:seller:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:voice:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:voice:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:voice:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:voice:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "balance:voice:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "external_exposures",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "failed",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "holding:seller:Product",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "launch:Product",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:cumulative_accepted",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:cumulative_actions",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:cumulative_events",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:cumulative_rejected",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:round_accepted",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:round_actions",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:round_failed_turns",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "metric:round_rejected",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "price:Product",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 1,
+      "metric": "price:Vendor",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "action:wait:True",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_a:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_a:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_a:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_a:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_a:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_b:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_b:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_b:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_b:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:buyer_b:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:incumbent:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:incumbent:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:incumbent:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:incumbent:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:incumbent:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:investor:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:investor:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:investor:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:investor:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:investor:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:press:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:press:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:press:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:press:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:press:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:regulator:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:regulator:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:regulator:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:regulator:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:regulator:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:seller:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:seller:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:seller:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:seller:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:seller:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:voice:attention",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:voice:budget",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:voice:credibility",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:voice:headcount",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "balance:voice:inventory",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "external_exposures",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "failed",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "holding:seller:Product",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "launch:Product",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:cumulative_accepted",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:cumulative_actions",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:cumulative_events",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:cumulative_rejected",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:round_accepted",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:round_actions",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:round_failed_turns",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "metric:round_rejected",
+      "samples": 3,
+      "lower": "0",
+      "upper": "0",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "price:Product",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    },
+    {
+      "round_number": 2,
+      "metric": "price:Vendor",
+      "samples": 3,
+      "lower": "0.00",
+      "upper": "0.00",
+      "method": "observed_max_absolute_paired_delta"
+    }
+  ],
+  "caveat": "Simulated mechanisms do not establish validity for real populations or bridge the micro-to-macro validity gap. Seeds and matching settings do not guarantee deterministic provider responses. Observed ranges are descriptive, not confidence intervals. Cache replays do not measure fresh provider variability.",
+  "reproduce": "uv run pytest tests/integration/test_repeat_groups.py -k three_repeat_aa_baseline"
+}
