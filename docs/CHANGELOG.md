@@ -5,6 +5,27 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 11 — Robustness and comparison
+- 11.3 adds calibrated divergence reports at
+  `GET /runs/repeats/{group_id}/divergence?baseline_group_id=...`.
+  - A separate, complete A-vs-A calibration must share the target's control
+    group. Existing provenance, intervention and memory-manifest checks remain
+    authoritative. Self-calibration, incomplete/failed data and unrelated controls
+    reject. Missing rounds are not zeros.
+  - Reports include scaled vector distance, per-coordinate bounds/breaches, and
+    the earliest onset confirmed by the same metric/direction for two consecutive
+    rounds. Inclusive boundaries, isolated spikes and direction reversals do not fire.
+  - Actual actions/events from both sides and every seed at onset/confirmation
+    supply trace context, with run-qualified IDs and config hashes. Responses
+    carry the validity caveat; this is descriptive evidence, not a causal claim.
+  - A held-out A-vs-A regression produces no divergence. A referee-resolved price
+    intervention starts at round 2 and confirms at 3. The 12-run scripted export
+    in `docs/results/divergence-scripted.json` includes 165 calibration bands
+    and 12 evidence records. No live provider call was made; probe data was removed.
+  - Gate: **`make check`: 1,740 passed, no skips** (13 new tests). Strict mypy
+    passes on the detector contract and service; frontend lint/typecheck pass with
+    regenerated OpenAPI types. Export consistency is checked. Temporary probe
+    rows/checkpoints were removed and the database stopped. 11.3 and the scoped
+    A-vs-A exit are ticked; 11.4 is next. No live provider calls or commits.
 - 11.2 adds durable repeat groups to `POST /runs` (default three, bounded 1–10),
   returning the first run report, group ID and every member ID. `paired_with`
   reuses a condition's seeds and validates exact intervention declarations.

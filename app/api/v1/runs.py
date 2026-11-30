@@ -11,6 +11,7 @@ from starlette.responses import Response, StreamingResponse
 from app.api.deps import DatabaseDep, LLMDep, RunServiceDep, RunStreamDep
 from app.core.errors import DomainValidationError, NotFoundError
 from app.domain.cost import CostRollup
+from app.domain.divergence import DivergenceReport
 from app.domain.experiments import RepeatResults
 from app.domain.halting import HaltingConfig
 from app.domain.provenance import ConfigComparison, RunProvenance
@@ -19,6 +20,7 @@ from app.domain.run_control import ManagedRunReport, RunLaunch, RunOptions, RunS
 from app.domain.scheduling import SchedulerConfig
 from app.domain.world import ActionName
 from app.infra.repositories.worlds import WorldRepository
+from app.services.divergence import DivergenceService
 from app.services.repeats import RepeatService
 
 router = APIRouter(prefix="/runs", tags=["runs"])
@@ -200,10 +202,17 @@ class CompareRuns(BaseModel):
 async def compare_config(
     run_id: UUID, other_id: UUID, body: CompareRuns, runs: RunServiceDep
 ) -> ConfigComparison:
-    """Validate configuration compatibility only; repeat execution arrives in 11.2."""
+    """Validate configuration compatibility; execution uses paired repeat groups."""
     return await runs.compare(run_id, other_id, body.declared_paths)
 
 
 @router.get("/repeats/{group_id}", response_model=RepeatResults)
 async def get_repeat_results(group_id: UUID, runs: RunServiceDep) -> RepeatResults:
     return await RepeatService(runs).results(group_id)
+
+
+@router.get("/repeats/{group_id}/divergence", response_model=DivergenceReport)
+async def get_divergence(
+    group_id: UUID, baseline_group_id: UUID, runs: RunServiceDep
+) -> DivergenceReport:
+    return await DivergenceService(runs).report(group_id, baseline_group_id)

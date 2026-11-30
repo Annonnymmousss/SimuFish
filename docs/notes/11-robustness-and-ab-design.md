@@ -166,3 +166,75 @@ passes, as do frontend lint/typecheck after regenerating OpenAPI types. Migratio
 0023 is applied locally. The database was stopped after verification. No commit
 or live provider call was made. Event/memory identifiers remain run-scoped for
 isolation; paired seeds do not promise byte-identical prompts or responses.
+
+
+## 11.3 — Calibrated divergence and trace evidence
+
+`GET /api/v1/runs/repeats/{group_id}/divergence?baseline_group_id={calibration_id}`
+compares a paired target condition with a **separate A-vs-A calibration condition**.
+Both must reference the same control group and have complete, clean, matched
+repeats under the existing provenance and carry-manifest guards. Self-calibration,
+unpaired targets, non-A-vs-A calibrations, unrelated controls and incomplete or
+failed groups reject with 409. Unknown groups return 404. No model call or new
+execution is needed; the report is derived from committed receipts.
+
+The `coordinate_band_v1` detector uses each round's mean paired B−A metric vector.
+For each coordinate, its inclusive noise bounds are the symmetric maximum
+absolute paired delta observed in the separate calibration. Matching the boundary
+is within noise. A divergence requires the **same coordinate and direction** to
+exceed its bounds for two consecutive rounds. The reported onset is the first of
+those two rounds, with the confirmation round recorded separately. This conservative
+rule rejects isolated spikes, alternating coordinates and direction reversals.
+Missing whole rounds, unequal horizons, partial samples and non-finite values
+reject rather than silently shrinking the calibration. Sparse coordinates absent
+from complete observed vectors are structural zeros, as in 11.2; this permits a
+new action/feature coordinate in B to be detected against its observed absence in A.
+
+Every round also reports scaled Euclidean vector distance, the coordinate box's
+circumscribed noise radius, and distance outside that box. Coordinate scales are
+`max(abs(control mean), noise half-width, 1)`, avoiding a raw money balance
+swamping action counts. The radius is diagnostic: **distance > radius is not the
+trigger**. Coordinates are correlated and these are descriptive finite-sample
+bands, not statistical significance tests or population confidence intervals.
+
+At onset and confirmation, the report attaches the actual typed resolutions and
+events for **every seed on both sides**, each qualified by run ID, seed and round.
+Those are inspectable context, not a causal explanation invented by a model.
+Config hashes for control/target/calibration, the algorithm version and cache modes
+retain lineage. Every response includes the micro-to-macro validity caveat and
+warns that cache replay cannot measure fresh provider variability.
+
+The A-vs-A regression is a held-out condition with different run IDs from the
+calibration, not a comparison against its own fitted bands. Group kind never
+forces detection off: a genuine same-config breach would be reported as
+`baseline_instability`, not an intervention effect. The guard passing on the
+controlled fixture does not establish a universal false-positive rate for live models.
+
+### Measured detector check
+
+`docs/results/divergence-scripted.json` records 12 actual managed runs: one control,
+one calibration, one held-out A-vs-A condition and one price intervention, each
+with three seeds and three rounds. The separate calibration publishes 165
+metric/round bands. Held-out A-vs-A reports no divergence. Raising Product's price
+from 10 to 20 in the referee-resolved round 2 produces onset **2**, confirmation
+**3**, with 12 evidence records (three seeds, two conditions, two rounds).
+
+Proposals/model responses are scripted; **no live provider call** was made. This
+checks detection, rejection and grounding mechanisms. Live variability, turn-order
+robustness and scientific validity remain unmeasured; the corresponding phase
+exits stay open. Reproduce with:
+
+`uv run pytest tests/integration/test_divergence.py`
+
+Unit cases cover inclusive boundaries, onset versus confirmation, decreases,
+zero noise, sparse new coordinates, scaling, spikes, reversals, alternating
+coordinates, missing/duplicate rounds, partial samples and non-finite values.
+Postgres tests check independent calibration, held-out A-vs-A, actual accepted
+price actions/events, service reload, API serialization and rejection paths.
+Temporary probe rows and checkpoints were removed after export.
+
+Measured 11.3 gate: **1,740 passed, no skips** in 105.33 seconds (`make check`),
+including 13 new tests. Strict mypy passes on the detector contract/service;
+frontend lint/typecheck pass after OpenAPI regeneration. The export's onset,
+confirmation, held-out A-vs-A result and evidence count are checked. The database
+was stopped after verification. No commit or live provider call was made.

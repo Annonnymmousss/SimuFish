@@ -1084,9 +1084,15 @@ aggregation. `make check`: **1,727 passed, no skips**; frontend lint/typecheck p
 baseline (110 zero bands, scripted responses only; live-provider noise is unmeasured).
 
 ### 11.3 Divergence detection
-- [ ] Metric-vector distance per round; earliest round where B leaves A's noise band for ≥2 consecutive rounds
-- [ ] Attach the events and actions at that round as the explanation
-- [ ] Guard: the detector must **not** fire on A-vs-A (regression test)
+- [x] Metric-vector distance per round; earliest round where B leaves A's noise band for ≥2 consecutive rounds
+- [x] Attach the events and actions at that round as the explanation
+- [x] Guard: the detector must **not** fire on A-vs-A (regression test)
+
+Verified with independent calibration and held-out A-vs-A Postgres runs.
+`make check`: **1,740 passed, no skips**; frontend lint/typecheck pass.
+`docs/results/divergence-scripted.json` records no held-out A-vs-A divergence,
+a price-intervention onset at 2 confirmed at 3, and both-sided event/action evidence.
+Models/proposals are scripted; live variability and turn-order robustness remain open.
 
 ### 11.4 Robustness audit
 - [ ] Turn-order randomization across repeats (3 scheduler policies)
@@ -1099,7 +1105,10 @@ baseline (110 zero bands, scripted responses only; live-provider noise is unmeas
 - [ ] Sweep retrieval weights → show how memory configuration changes macro outcomes (a genuinely interesting result for the writeup)
 
 **Exit criteria**
-- [ ] A-vs-A produces no divergence; noise bands published per metric
+- [x] A-vs-A produces no divergence; noise bands published per metric
+  (`uv run pytest tests/integration/test_divergence.py -k held_out_aa`; separate
+  scripted calibration/held-out groups; 165 bands in `docs/results/divergence-scripted.json`.
+  This verifies the controlled regression, not a live-model false-positive rate.)
 - [ ] An A-vs-B divergence reproduces across 3 seeds and survives turn-order randomization
 - [ ] Robustness report exists and honestly labels at least one finding an artifact
 - [ ] Every report carries the micro-to-macro validity caveat automatically
