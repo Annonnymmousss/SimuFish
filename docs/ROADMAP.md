@@ -57,7 +57,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | 9 | Persona agents & action system | Personas as mechanisms, rule engines | 4–5 | [~] |
 | 10 | Simulation loop | Orchestration under hard rate limits, streaming | 5–6 | [~] |
 | 11 | Robustness, determinism & comparison | Defensible claims, sensitivity analysis | 4–5 | [~] |
-| 12 | Analyst, Critic & interrogation | Grounding and anti-hallucination contracts | 4–5 | [ ] |
+| 12 | Analyst, Critic & interrogation | Grounding and anti-hallucination contracts | 4–5 | [~] |
 | 13 | Frontend assembly (time-boxed) | — (assembly only) | 5–6 | [ ] |
 | 14 | Hardening, deploy & showcase | Ops, docs, demo | 4–5 | [ ] |
 | 15 | *Optional:* rent vs build comparison | Build-vs-buy judgment | 3–4 | [ ] |
@@ -1135,7 +1135,7 @@ Implementation checkpoints 11.0–11.5 are complete. The phase index remains `[~
 because the live-model robustness check above is unverified; the controlled exits
 below do not close that evidence gap. To measure a reviewed live sensitivity plan:
 `make sweep ARGS="--mode live --plan /tmp/reviewed-sweep-plan.json --output /tmp/sensitivity-live.md"`.
-Next is **12.0 Learn**, which the user completes before implementation of 12.1.
+Phase 12 learning and Analyst tools are now complete; next is **12.2 Report contract**.
 
 **Exit criteria**
 - [x] A-vs-A produces no divergence; noise bands published per metric
@@ -1164,14 +1164,26 @@ agent refuse to answer what it doesn't know.
 **Depends on:** 10, 11. **Sessions:** 4–5.
 
 ### 12.0 Learn
-- [ ] Read: citation/grounding patterns (claim → evidence IDs, verify programmatically); Ragas faithfulness & context precision
-- [ ] Read: abstention/refusal design and why it's measurable
-- [ ] Answer in note: what's the difference between a citation that exists and a citation that *supports*? How do you verify the second cheaply?
+- [x] Read: citation/grounding patterns (claim → evidence IDs, verify programmatically); Ragas faithfulness & context precision
+- [x] Read: abstention/refusal design and why it's measurable
+- [x] Answer in note: what's the difference between a citation that exists and a citation that *supports*? How do you verify the second cheaply?
+
+User confirmed completion on 2026-12-01. The distinction and implementation
+boundaries are recorded in `docs/notes/12-grounding-and-abstention.md`.
 
 ### 12.1 Analyst tools over the run log
-- [ ] Tools: `query_events(filters)`, `get_metric_series`, `get_agent_actions`, `search_memories(agent)`, `get_divergence`
-- [ ] Analyst is an agent with tools (not a giant prompt dump); tool budget per section
-- [ ] Map-reduce via `Send`: one branch per report section, fan-in to assemble
+- [x] Tools: `query_events(filters)`, `get_metric_series`, `get_agent_actions`, `search_memories(agent)`, `get_divergence`
+- [x] Analyst is an agent with tools (not a giant prompt dump); tool budget per section
+- [x] Map-reduce via `Send`: one branch per report section, fan-in to assemble
+
+`AnalystService.draft` pins a run and observed horizon, then dispatches independent
+section evidence loops with bounded pages and tool/model budgets. Results retain
+tool transcripts and are explicitly **unverified drafts**. Memory inspection is
+scoped and read-only; divergence requires a configured comparison containing the
+run and cannot expose later evidence at a historical horizon. `make check`:
+**1,812 passed, no skips** (24 new tests, including real Postgres receipts, memory
+scope/time filters and both-sided calibrated divergence witnesses). Controlled
+model replies verify the mechanism; live groundedness remains 12.5. Next: **12.2**.
 
 ### 12.2 Report contract
 - [ ] JSON schema: sections[] → claims[] → `{text, citations:[event_id], confidence, kind: fact|inference|speculation}`
