@@ -303,6 +303,31 @@ class MemoryRepository(SQLAlchemyRepository):
         )
         return [_to_memory(row) for row in (await self._session.execute(statement)).scalars().all()]
 
+    async def search_text(
+        self, query: str, *, as_of_round: int, from_round: int = 0, offset: int = 0, limit: int = 20
+    ) -> list[Memory]:
+        """Read-only literal substring search, including memories without embeddings.
+
+        Analyst inspection must neither record an access nor change salience. The
+        same bi-temporal bounds as as_of apply before pagination and text matching.
+        """
+        if not 0 <= offset <= 100_000 or not 1 <= limit <= 51 or not 0 <= from_round <= as_of_round:
+            raise ValueError("invalid memory search bounds")
+        statement = (
+            self._scoped(select(MemoryRow))
+            .where(
+                MemoryRow.round <= as_of_round,
+                MemoryRow.round >= from_round,
+                MemoryRow.valid_from <= as_of_round,
+                (MemoryRow.valid_to.is_(None)) | (MemoryRow.valid_to > as_of_round),
+                MemoryRow.text.icontains(query, autoescape=True),
+            )
+            .order_by(MemoryRow.round.desc(), MemoryRow.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        return [_to_memory(row) for row in (await self._session.execute(statement)).scalars().all()]
+
     async def count(self) -> int:
         statement = self._scoped(select(MemoryRow)).with_only_columns(func.count())
         return int((await self._session.execute(statement)).scalar_one())

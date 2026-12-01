@@ -4,6 +4,28 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
+### Phase 12 — Analyst, Critic and interrogation
+- 12.0 is complete by the user's confirmation. The phase note records citation
+  existence versus support, cheap validation before semantic judgment, and
+  measurable abstention without rewarding blanket refusal.
+- 12.1 adds a read-only Analyst service with five typed tools over committed
+  events, metric series, action receipts, scoped memory text search and calibrated
+  divergence. The caller fixes the run and observed horizon; comparison membership
+  is checked and historical reads cannot expose a future cohort result.
+- LangGraph `Send` dispatches independent report-section evidence loops, with
+  deferred fan-in preserving section order. Each section has its own hard tool
+  budget and bounded model requests; paginated results retain IDs and provenance.
+  Memory inspection does not mutate retrieval bookkeeping. Invalid outputs,
+  truncation and exhaustion remain visible; cache misses propagate.
+- Results are explicitly unverified drafts. The final claim contract, Critic,
+  renderer, interrogation and live grounding evaluation remain later checkpoints.
+- Gate: `make check` **1,812 passed, no skips** (24 new tests), with lint,
+  ordinary/strict mypy and import contracts green. Real Postgres checks cover
+  committed receipts, pagination, memory scope/time/literal-search behavior,
+  non-mutating inspection and calibrated divergence witnesses from both sides.
+  Controlled model replies exercise adaptive tools, parallel fan-out, independent
+  budgets and explicit degraded outcomes. No live groundedness claim is made.
+
 ### Local development — complete Docker stack
 - `docker compose up --build` now builds and connects Postgres, FastAPI and
   Next.js. `make up` starts the same complete stack and waits for health checks;
