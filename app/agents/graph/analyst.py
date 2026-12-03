@@ -33,7 +33,11 @@ class SectionState(TypedDict):
 
 
 def build_analyst_graph(
-    caller: StructuredCaller, read: ReadTool, budget: AnalystBudget | None = None
+    caller: StructuredCaller,
+    read: ReadTool,
+    budget: AnalystBudget | None = None,
+    *,
+    structured: bool = False,
 ) -> Any:
     """No shared sessions or mutable counters between parallel section branches."""
     limits = budget or AnalystBudget()
@@ -55,7 +59,16 @@ def build_analyst_graph(
 
     async def section(state: SectionState) -> dict[str, Any]:
         history: list[dict[str, Any]] = []
+        content: dict[str, Any] = {}
         draft, status = "", "budget_exhausted"
+
+        def mode_check(value: AnalystDecision) -> list[str]:
+            if structured and value.draft:
+                return ["Return a structured section, not prose draft."]
+            if not structured and value.section is not None:
+                return ["Return a prose draft, not a structured section."]
+            return []
+
         for step in range(limits.tool_calls + 1):
             remaining = limits.tool_calls - step
             try:
@@ -64,22 +77,37 @@ def build_analyst_graph(
                         caller,
                         task="report",
                         prompt=prompts.render(
-                            "analyst.section",
+                            "analyst.report_section" if structured else "analyst.section",
                             section=state["section"],
                             as_of_round=state["as_of_round"],
                             remaining=remaining,
-                            evidence=json.dumps(history, ensure_ascii=False),
+                            # The registry unescapes doubled template braces after
+                            # substitution. Quote data braces so nested JSON and
+                            # literal braces in untrusted evidence survive intact.
+                            evidence=json.dumps(history, ensure_ascii=False)
+                            .replace("{", "{{")
+                            .replace("}", "}}"),
                         ),
                         output=AnalystDecision,
+                        checks=(mode_check,),
                         # No repairs: a section has at most budget+1 model requests.
                         max_repairs=0,
                         max_output_tokens=limits.output_tokens,
                         temperature=0,
                         seed=0,
                         contract=(
-                            '{"query": {"tool": "query_events", "limit": 20}, "draft": ""}'
+                            '{"query": {"tool": "query_events", "limit": 20}} OR '
+                            '{"section": {"claims": [{"text": "Observed change", '
+                            '"citations": ["actual-event-id"], "confidence": 0.8, '
+                            '"kind": "fact", "round": 1, "actor_id": "seller"}], '
+                            '"abstention": ""}} OR '
+                            '{"section": {"claims": [], "abstention": "Missing evidence"}}'
+                            if structured
+                            else '{"query": {"tool": "query_events", "limit": 20}, "draft": ""}'
                             ' OR {"query": null, "draft": "Evidence-based draft or abstention"}'
-                        ),
+                        )
+                        .replace("{", "{{")
+                        .replace("}", "}}"),
                     )
             except CacheMissError:
                 raise
@@ -91,6 +119,8 @@ def build_analyst_graph(
                 break
             if result.value.query is None:
                 draft, status = result.value.draft, "draft"
+                if result.value.section is not None:
+                    content = result.value.section.model_dump(mode="json")
                 break
             if not remaining:
                 break
@@ -105,6 +135,16 @@ def build_analyst_graph(
                     "verified": False,
                     "tool_calls": len(history),
                     "evidence": history,
+                    **(
+                        {
+                            "claims": content.get("claims", []),
+                            "abstention": content.get(
+                                "abstention", "Insufficient evidence to draft this section."
+                            ),
+                        }
+                        if structured
+                        else {}
+                    ),
                 }
             ]
         }

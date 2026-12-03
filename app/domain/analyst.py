@@ -4,10 +4,12 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.domain.reports import SECTIONS as SECTIONS
+from app.domain.reports import SectionContent
+
 ToolName = Literal[
     "query_events", "get_metric_series", "get_agent_actions", "search_memories", "get_divergence"
 ]
-SECTIONS = ("summary", "what_happened", "why", "counterfactual", "risks", "confidence_limits")
 
 
 class AnalystQuery(BaseModel):
@@ -47,9 +49,10 @@ class AnalystDecision(BaseModel):
 
     query: AnalystQuery | None = None
     draft: str = Field(default="", max_length=6000)
+    section: SectionContent | None = None
 
     @model_validator(mode="after")
     def one_action(self) -> "AnalystDecision":
-        if (self.query is not None) == bool(self.draft.strip()):
-            raise ValueError("supply either a query or a nonempty draft")
+        if sum((self.query is not None, bool(self.draft.strip()), self.section is not None)) != 1:
+            raise ValueError("supply exactly one query, prose draft or structured section")
         return self

@@ -278,6 +278,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Report */
+        post: operations["generate_report_api_v1_runs__run_id__report_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/event": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Event */
+        get: operations["get_event_api_v1_runs__run_id__event_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}/cost": {
         parameters: {
             query?: never;
@@ -636,6 +670,52 @@ export interface components {
              */
             action: "amplify";
             target: components["schemas"]["EventTarget"];
+        };
+        /** AnalystBudget */
+        AnalystBudget: {
+            /**
+             * Tool Calls
+             * @default 4
+             */
+            tool_calls: number;
+            /**
+             * Output Tokens
+             * @default 1600
+             */
+            output_tokens: number;
+        };
+        /** AnalystReport */
+        AnalystReport: {
+            /**
+             * Format Version
+             * @default 1
+             * @constant
+             */
+            format_version: "1";
+            /** Run Ids */
+            run_ids: string[];
+            /** As Of Round */
+            as_of_round: number;
+            /** Sections */
+            sections: components["schemas"]["ReportSection"][];
+            /**
+             * Citation Sources
+             * @default []
+             */
+            citation_sources: components["schemas"]["EventReference"][];
+            /**
+             * Verified
+             * @default false
+             * @constant
+             */
+            verified: false;
+            /** Groundedness Score */
+            groundedness_score?: null;
+            /**
+             * Caveat
+             * @default Simulated mechanisms do not establish validity for real populations or bridge the micro-to-macro validity gap. Seeds and matching settings do not guarantee deterministic provider responses. Observed ranges are descriptive, not confidence intervals.
+             */
+            caveat: string;
         };
         /** AudienceReceipt */
         AudienceReceipt: {
@@ -1299,6 +1379,16 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** EventReference */
+        EventReference: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Event Id */
+            event_id: string;
+        };
         /** EventTarget */
         EventTarget: {
             /**
@@ -1419,6 +1509,16 @@ export interface components {
              */
             action: "fud_post";
             target: components["schemas"]["EntityTarget"];
+        };
+        /** GenerateReport */
+        GenerateReport: {
+            /** As Of Round */
+            as_of_round?: number | null;
+            budget?: components["schemas"]["AnalystBudget"];
+            /** Comparison Group Id */
+            comparison_group_id?: string | null;
+            /** Calibration Group Id */
+            calibration_group_id?: string | null;
         };
         /**
          * GraphFinding
@@ -2316,6 +2416,12 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** RenderedReport */
+        RenderedReport: {
+            report: components["schemas"]["AnalystReport"];
+            /** Markdown */
+            markdown: string;
+        };
         /** RepeatGroup */
         RepeatGroup: {
             /**
@@ -2422,6 +2528,46 @@ export interface components {
              */
             action: "reply";
             target: components["schemas"]["EventTarget"];
+        };
+        /** ReportClaim */
+        ReportClaim: {
+            /** Text */
+            text: string;
+            /** Citations */
+            citations: string[];
+            /** Confidence */
+            confidence: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fact" | "inference" | "speculation";
+            /** Round */
+            round: number;
+            /** Actor Id */
+            actor_id?: string | null;
+        };
+        /** ReportSection */
+        ReportSection: {
+            /**
+             * Claims
+             * @default []
+             */
+            claims: components["schemas"]["ReportClaim"][];
+            /**
+             * Abstention
+             * @default
+             */
+            abstention: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "summary" | "what_happened" | "why" | "counterfactual" | "risks" | "confidence_limits";
+            /** Status */
+            status: string;
+            /** Tool Calls */
+            tool_calls: number;
         };
         /** RequestRFP */
         RequestRFP: {
@@ -3814,6 +3960,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorldVersionsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_report_api_v1_runs__run_id__report_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateReport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenderedReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_event_api_v1_runs__run_id__event_get: {
+        parameters: {
+            query: {
+                event_id: string;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Event"];
                 };
             };
             /** @description Validation Error */

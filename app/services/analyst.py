@@ -11,6 +11,7 @@ from app.domain.analyst import SECTIONS, AnalystBudget, AnalystQuery
 from app.domain.divergence import DivergenceReport
 from app.domain.halting import ExecutionReport, metric_vector
 from app.domain.memory import MemoryScope
+from app.domain.reports import AnalystReport, EventReference, ReportSection
 from app.infra.db import Database
 from app.infra.repositories.memories import MemoryRepository
 from app.services.divergence import DivergenceService
@@ -167,6 +168,7 @@ class AnalystService:
         sections: tuple[str, ...] = SECTIONS,
         budget: AnalystBudget | None = None,
         comparison: tuple[UUID, UUID] | None = None,
+        structured: bool = False,
     ) -> dict[str, Any]:
         report = await self.runs.report(run_id)
         divergence = None
@@ -180,7 +182,7 @@ class AnalystService:
                 raise ConflictError("Comparison does not include the Analyst run.")
             divergence = await DivergenceService(self.runs).report(*comparison)
         tools = AnalystTools(self.runs.db, report, as_of_round=as_of_round, divergence=divergence)
-        graph = build_analyst_graph(self.caller, tools.read, budget)
+        graph = build_analyst_graph(self.caller, tools.read, budget, structured=structured)
         result = await graph.ainvoke(
             AnalystState(
                 run_id=str(run_id),
@@ -197,3 +199,64 @@ class AnalystService:
             "verified": False,
             "sections": result["assembled"],
         }
+
+    async def report(
+        self,
+        run_id: UUID,
+        *,
+        as_of_round: int | None = None,
+        budget: AnalystBudget | None = None,
+        comparison: tuple[UUID, UUID] | None = None,
+    ) -> AnalystReport:
+        """Six typed sections; link provenance comes from tools, not model URLs.
+
+        Unknown citations remain visible and unresolved until verification in
+        12.3. No existence or support verdict is inferred from schema validity.
+        """
+        raw = await self.draft(
+            run_id,
+            as_of_round=as_of_round,
+            budget=budget,
+            comparison=comparison,
+            structured=True,
+        )
+        sections = tuple(
+            ReportSection.model_validate(
+                {
+                    key: value
+                    for key, value in section.items()
+                    if key in {"claims", "abstention", "status", "tool_calls"}
+                }
+                | {"name": section["section"]}
+            )
+            for section in raw["sections"]
+        )
+        cited = {
+            event_id
+            for section in sections
+            for claim in section.claims
+            for event_id in claim.citations
+        }
+        sources: dict[tuple[UUID, str], EventReference] = {}
+        for section in raw["sections"]:
+            for entry in section["evidence"]:
+                result, tool = entry["result"], entry["query"]["tool"]
+                for item in result.get("items", []):
+                    source_run = result.get("run_id")
+                    event_id = None
+                    if tool == "query_events":
+                        event_id = item.get("id")
+                    elif tool == "get_agent_actions":
+                        event_id = item.get("event_id")
+                    elif tool == "get_divergence" and item.get("kind") == "evidence":
+                        source_run = item.get("run_id")
+                        event_id = item["event"].get("id")
+                    if source_run is not None and event_id in cited:
+                        ref = EventReference(run_id=UUID(source_run), event_id=event_id)
+                        sources[(ref.run_id, ref.event_id)] = ref
+        return AnalystReport(
+            run_ids=tuple(dict.fromkeys([run_id, *(ref.run_id for ref in sources.values())])),
+            as_of_round=raw["as_of_round"],
+            sections=sections,
+            citation_sources=tuple(sources.values()),
+        )
