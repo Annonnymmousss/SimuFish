@@ -1226,9 +1226,18 @@ or a measured grounding benchmark. Owned probe rows/reports/checkpoints were
 removed and verification services stopped. Next: **12.4**.
 
 ### 12.4 Agent interrogation
-- [ ] Chat endpoint per agent: retrieval restricted to that agent's namespace and `as_of_round`
-- [ ] Mandatory abstention rule in the prompt + a post-check that rejects answers citing memories the agent doesn't own
-- [ ] Answers carry `[m:id]` citations; UI renders them via assistant-ui
+- [x] Chat endpoint per agent: retrieval restricted to that agent's namespace and `as_of_round`
+- [x] Mandatory abstention rule in the prompt + a post-check that rejects answers citing memories the agent doesn't own
+- [x] Answers carry `[m:id]` citations; UI renders them via assistant-ui
+
+Completed 2026-12-03. `make check`: **1,874 passed, no skips** (12 new
+real-Postgres/API checks). Frontend lint/typecheck, production webpack build and
+changed-file hooks pass. Browser checks verified an answer, its original memory
+citation and historical abstention. A single live Gemini attempt returned HTTP
+503 and safely abstained; this is recorded as a failure control, not semantic
+validation. Owned probe rows/checkpoints were removed and verification services
+stopped. Unreceived-DM semantic probes and quality thresholds remain **12.5**.
+Next: **12.5 Report & chat evals**.
 
 ### 12.5 Report & chat evals
 - [ ] 20 report claims hand-checked → groundedness ≥ 0.95, zero fabricated IDs

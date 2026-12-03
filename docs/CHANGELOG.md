@@ -5,6 +5,28 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 12 — Analyst, Critic and interrogation
+- 12.4 adds per-agent historical interviews and a scoped memory-citation API.
+  The server validates roster membership and observed round bounds, then retrieves
+  only that run/agent namespace with creation and validity time filters. Hybrid
+  retrieval reuses the memory pipeline; disabled embeddings explicitly use recent
+  memories. Reads do not revise beliefs or update memory access counts.
+- A bounded structured answer uses the existing `report` model route and shared
+  LLM pipeline, with no world context or conversation history as evidence.
+  Answers must cite retrieved, owned, historically available memory IDs using
+  matching `[m:UUID]` markers. Forged, missing or mismatched citations, malformed
+  output and truncation produce abstention; replay cache misses remain explicit.
+- The assistant-ui interview page selects a fixed historical round, resets when
+  its scope changes, and opens cited original memories inline. Run configuration
+  links to its agents. Provider calls stay on the backend.
+- A single live Gemini control returned HTTP 503 and safely abstained; its failure
+  outcome is recorded in `docs/results/interrogation-live-control.json`. This
+  verifies safe failure, not live semantic answer quality or the 12.5 benchmark.
+
+- Gate: `make check` **1,874 passed, no skips** (12 new real-Postgres/API
+  checks); frontend lint/typecheck, production webpack build, changed-file hooks
+  and browser answer/citation/historical-abstention checks pass. Owned fixture
+  rows/checkpoints were removed and verification API/web/database stopped.
+
 - 12.3 adds authoritative citation checks before semantic judgment: run-scoped
   event IDs, observed/claim time bounds, actor and named-subject consistency, and
   actual control/treatment membership for counterfactual claims. Invalid claims
