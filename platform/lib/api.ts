@@ -12,6 +12,9 @@ export const API_BASE_URL =
 
 type Json = Record<string, unknown>;
 
+export type RunEvent =
+  paths["/api/v1/runs/{run_id}/event"]["get"]["responses"]["200"]["content"]["application/json"];
+
 export type Scenario =
   paths["/api/v1/scenarios/{scenario_id}"]["get"]["responses"]["200"]["content"]["application/json"];
 export type ScenarioPage =
@@ -82,6 +85,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  getRunEvent: (id: string, eventId: string) =>
+    request<RunEvent>(`/api/v1/runs/${encodeURIComponent(id)}/event?event_id=${encodeURIComponent(eventId)}`),
   getRunConfig: (id: string) => request<RunProvenance>(`/api/v1/runs/${encodeURIComponent(id)}/config`),
   diffRunConfig: (id: string, other: string) =>
     request<ConfigComparison>(`/api/v1/runs/${encodeURIComponent(id)}/config/diff/${encodeURIComponent(other)}`),

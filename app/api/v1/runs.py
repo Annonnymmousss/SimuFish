@@ -4,27 +4,76 @@ from __future__ import annotations
 
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Request
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi import APIRouter, Query, Request
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from starlette.responses import Response, StreamingResponse
 
+from app.agents.reporting import render_report
 from app.api.deps import DatabaseDep, LLMDep, RunServiceDep, RunStreamDep
 from app.core.errors import DomainValidationError, NotFoundError
+from app.domain.analyst import AnalystBudget
 from app.domain.audit import PersonaControls
 from app.domain.cost import CostRollup
 from app.domain.divergence import DivergenceReport
+from app.domain.events import Event
 from app.domain.experiments import RepeatResults
 from app.domain.halting import HaltingConfig
 from app.domain.provenance import ConfigComparison, RunProvenance
 from app.domain.referee import RefereeConfig
+from app.domain.reports import RenderedReport
 from app.domain.run_control import ManagedRunReport, RunLaunch, RunOptions, RunSetup
 from app.domain.scheduling import SchedulerConfig
 from app.domain.world import ActionName
 from app.infra.repositories.worlds import WorldRepository
+from app.services.analyst import AnalystService
 from app.services.divergence import DivergenceService
 from app.services.repeats import RepeatService
 
 router = APIRouter(prefix="/runs", tags=["runs"])
+
+
+class GenerateReport(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    as_of_round: int | None = Field(default=None, ge=0)
+    budget: AnalystBudget = Field(default_factory=AnalystBudget)
+    comparison_group_id: UUID | None = None
+    calibration_group_id: UUID | None = None
+
+    @model_validator(mode="after")
+    def paired_comparison(self) -> GenerateReport:
+        if (self.comparison_group_id is None) != (self.calibration_group_id is None):
+            raise ValueError("comparison and calibration group IDs are required together")
+        return self
+
+
+@router.post("/{run_id}/report", response_model=RenderedReport)
+async def generate_report(
+    run_id: UUID, body: GenerateReport, runs: RunServiceDep
+) -> RenderedReport:
+    comparison = (
+        (body.comparison_group_id, body.calibration_group_id)
+        if body.comparison_group_id is not None and body.calibration_group_id is not None
+        else None
+    )
+    try:
+        report = await AnalystService(runs).report(
+            run_id, as_of_round=body.as_of_round, budget=body.budget, comparison=comparison
+        )
+    except ValueError as error:
+        raise DomainValidationError(str(error)) from error
+    return RenderedReport(report=report, markdown=render_report(report))
+
+
+@router.get("/{run_id}/event", response_model=Event)
+async def get_event(
+    run_id: UUID, runs: RunServiceDep, event_id: str = Query(min_length=1, max_length=64)
+) -> Event:
+    report = await runs.report(run_id)
+    for receipt in report.trace:
+        for event in receipt.snapshot.result.events:
+            if event.id == event_id:
+                return event
+    raise NotFoundError("Event not found in this run.")
 
 
 class BudgetStatus(BaseModel):

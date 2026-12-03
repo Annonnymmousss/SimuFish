@@ -1135,7 +1135,8 @@ Implementation checkpoints 11.0–11.5 are complete. The phase index remains `[~
 because the live-model robustness check above is unverified; the controlled exits
 below do not close that evidence gap. To measure a reviewed live sensitivity plan:
 `make sweep ARGS="--mode live --plan /tmp/reviewed-sweep-plan.json --output /tmp/sensitivity-live.md"`.
-Phase 12 learning and Analyst tools are now complete; next is **12.2 Report contract**.
+Phase 12 learning, Analyst tools and report contract are complete;
+next is **12.3 Verification & Critic**.
 
 **Exit criteria**
 - [x] A-vs-A produces no divergence; noise bands published per metric
@@ -1183,12 +1184,25 @@ scoped and read-only; divergence requires a configured comparison containing the
 run and cannot expose later evidence at a historical horizon. `make check`:
 **1,812 passed, no skips** (24 new tests, including real Postgres receipts, memory
 scope/time filters and both-sided calibrated divergence witnesses). Controlled
-model replies verify the mechanism; live groundedness remains 12.5. Next: **12.2**.
+model replies verify the mechanism; live groundedness remains 12.5.
 
 ### 12.2 Report contract
-- [ ] JSON schema: sections[] → claims[] → `{text, citations:[event_id], confidence, kind: fact|inference|speculation}`
-- [ ] Section set per PRD §10 (summary, what happened, why, counterfactual, risks, confidence & limits)
-- [ ] Renderer: markdown with clickable `[e:123]` citations resolving in the UI
+- [x] JSON schema: sections[] → claims[] → `{text, citations:[event_id], confidence, kind: fact|inference|speculation}`
+- [x] Section set per PRD §10 (summary, what happened, why, counterfactual, risks, confidence & limits)
+- [x] Renderer: markdown with clickable `[e:123]` citations resolving in the UI
+
+`AnalystService.report` and `POST /api/v1/runs/{run_id}/report` return typed JSON
+and deterministic Markdown. Claims retain round/actor metadata; empty sections
+abstain. Reports remain explicitly unverified, with no groundedness score.
+Citation provenance comes from tool evidence and retains both-sided run IDs;
+unresolved/ambiguous IDs stay unlinked. The citation page loads the exact committed
+event in its run, verified in a browser with real Postgres data and a missing-ID
+probe. It provides an event-detail destination; timeline scrolling/full report UI
+remain later work, so the corresponding phase exit below stays unchecked.
+`make check`: **1,840 passed, no skips** (28 new tests). Changed-file hooks,
+frontend lint/typecheck and production build with `--webpack` pass. The default
+Turbopack build hits this environment's port-binding restriction; no build default
+was changed. Owned browser probe data/checkpoints were removed. Next: **12.3**.
 
 ### 12.3 Verification & Critic
 - [ ] Programmatic checks: IDs exist · cited event's round ≤ claim's round · actor/subject consistency · counterfactual claims cite **both** runs

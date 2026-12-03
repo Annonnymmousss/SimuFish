@@ -5,6 +5,29 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 12 — Analyst, Critic and interrogation
+- 12.2 adds a versioned, typed report with all six PRD sections. Every claim has
+  text, event citations, finite confidence, kind, round and optional actor metadata.
+  Empty sections require an explicit abstention. JSON validation does not assert
+  citation support: reports remain unverified with no groundedness score.
+- `AnalystService.report` uses the bounded section graph with a structured-output
+  prompt while preserving the 12.1 prose-draft interface. Tool evidence supplies
+  run/event link provenance; model-generated URLs are never used. A regression
+  check fixes nested evidence JSON and output examples being collapsed by
+  template brace unescaping.
+- Deterministic Markdown labels facts, inferences and speculation, escapes model
+  text, and links only uniquely resolved observed event IDs. Missing or ambiguous
+  sources stay visibly unresolved. The API returns typed JSON and Markdown; a
+  small frontend citation page fetches the committed event in the referenced run,
+  with loading, missing-event and error states. Generated OpenAPI types are updated.
+- Verification and the Critic remain 12.3; full report-page assembly remains Phase
+  13. No groundedness or live-model evaluation claim is made by this checkpoint.
+- Gate: `make check` **1,840 passed, no skips** (28 new tests); changed-file hooks
+  pass, including the pinned Ruff hook. Frontend lint/typecheck and production
+  build with `--webpack` pass. Turbopack cannot bind its build port in this
+  environment; the project build default is unchanged. Browser verification
+  displayed the exact committed event and the missing-event error. The owned
+  probe group/run/checkpoints were removed, and verification services stopped.
+
 - 12.0 is complete by the user's confirmation. The phase note records citation
   existence versus support, cheap validation before semantic judgment, and
   measurable abstention without rewarding blanket refusal.
