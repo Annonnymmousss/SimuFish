@@ -48,7 +48,7 @@ from opentelemetry.trace import get_current_span
 
 from app.core.logging import get_logger
 from app.llm.base import ChatMessage, ChatRequest, ChatResponse, approx_tokens
-from app.llm.errors import RequestTooLargeError
+from app.llm.errors import ModelNotAvailableError, RequestTooLargeError
 from app.llm.limits import estimate_tokens
 from app.llm.registry import ModelSpec, Task
 from app.llm.router import ModelRouter
@@ -279,7 +279,10 @@ class LLMPipeline:
     async def complete(
         self, task: Task, request: ChatRequest, *, priority: int | None = None
     ) -> ChatResponse:
-        context = MiddlewareContext(task=task, spec=self._router.candidates(task)[0], notes={})
+        candidates = self._router.candidates(task, excluded_families=request.excluded_families)
+        if not candidates:
+            raise ModelNotAvailableError("No model satisfies the required family separation.")
+        context = MiddlewareContext(task=task, spec=candidates[0], notes={})
 
         async def terminal(final: ChatRequest) -> ChatResponse:
             return await self._router.complete(task, final, priority=priority)
@@ -292,7 +295,10 @@ class LLMPipeline:
 
     def estimated_tokens(self, task: Task, request: ChatRequest) -> int:
         """What this request is expected to cost, for callers that budget ahead."""
-        return estimate_tokens(request, self._router.candidates(task)[0])
+        candidates = self._router.candidates(task, excluded_families=request.excluded_families)
+        if not candidates:
+            raise ModelNotAvailableError("No model satisfies the required family separation.")
+        return estimate_tokens(request, candidates[0])
 
 
 def _bind(middleware: Middleware, context: MiddlewareContext, call_next: Next) -> Next:

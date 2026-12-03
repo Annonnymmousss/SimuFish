@@ -222,6 +222,7 @@ async def run_structured[T: BaseModel](
     repair_prompt: str = "system.repair",
     contract: str | None = None,
     on_rejection: Callable[[str, Sequence[str], int], None] | None = None,
+    excluded_families: tuple[str, ...] = (),
 ) -> StructuredResult[T]:
     """Ask for `output`, repairing up to `max_repairs` times, then degrade or raise.
 
@@ -251,6 +252,7 @@ async def run_structured[T: BaseModel](
             # The semantic prompt is the one worth attributing spend to; the
             # repair template is fixed infrastructure.
             prompt_version=prompt.version,
+            excluded_families=excluded_families,
         )
         # Tagging the attempt is what makes first-pass rate computable from the ledger.
         with call_context(structured_attempt=attempt):

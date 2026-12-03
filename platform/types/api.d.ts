@@ -295,6 +295,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Report */
+        get: operations["get_report_api_v1_runs__run_id__reports__report_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}/event": {
         parameters: {
             query?: never;
@@ -703,14 +720,28 @@ export interface components {
              * @default []
              */
             citation_sources: components["schemas"]["EventReference"][];
+            /** Id */
+            id?: string | null;
+            /** Created At */
+            created_at?: string | null;
             /**
              * Verified
              * @default false
-             * @constant
              */
-            verified: false;
+            verified: boolean;
+            /**
+             * Verification Status
+             * @default unverified
+             * @enum {string}
+             */
+            verification_status: "unverified" | "complete" | "incomplete" | "empty";
             /** Groundedness Score */
-            groundedness_score?: null;
+            groundedness_score?: number | null;
+            /**
+             * Reviews
+             * @default []
+             */
+            reviews: components["schemas"]["ClaimReview"][];
             /**
              * Caveat
              * @default Simulated mechanisms do not establish validity for real populations or bridge the micro-to-macro validity gap. Seeds and matching settings do not guarantee deterministic provider responses. Observed ranges are descriptive, not confidence intervals.
@@ -974,6 +1005,58 @@ export interface components {
              */
             action: "churn";
             target: components["schemas"]["EntityTarget"];
+        };
+        /** CitationEvidence */
+        CitationEvidence: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Event Id */
+            event_id: string;
+            event: components["schemas"]["Event"];
+            /** Condition */
+            condition?: ("control" | "treatment") | null;
+        };
+        /** ClaimReview */
+        ClaimReview: {
+            /**
+             * Section
+             * @enum {string}
+             */
+            section: "summary" | "what_happened" | "why" | "counterfactual" | "risks" | "confidence_limits";
+            /** Index */
+            index: number;
+            original: components["schemas"]["ReportClaim"];
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "supported" | "partially" | "unsupported" | "unreviewed";
+            /** Reason */
+            reason: string;
+            /**
+             * Disposition
+             * @enum {string}
+             */
+            disposition: "kept" | "demoted" | "dropped";
+            /**
+             * Errors
+             * @default []
+             */
+            errors: string[];
+            /**
+             * Evidence
+             * @default []
+             */
+            evidence: components["schemas"]["CitationEvidence"][];
+            /** Critic Model */
+            critic_model?: string | null;
+            /** Critic Family */
+            critic_family?: string | null;
+            /** Prompt Version */
+            prompt_version?: string | null;
         };
         /** CompareRuns */
         CompareRuns: {
@@ -1519,6 +1602,11 @@ export interface components {
             comparison_group_id?: string | null;
             /** Calibration Group Id */
             calibration_group_id?: string | null;
+            /**
+             * Draft Only
+             * @default false
+             */
+            draft_only: boolean;
         };
         /**
          * GraphFinding
@@ -2568,6 +2656,11 @@ export interface components {
             status: string;
             /** Tool Calls */
             tool_calls: number;
+            /**
+             * Generator Models
+             * @default []
+             */
+            generator_models: string[];
         };
         /** RequestRFP */
         RequestRFP: {
@@ -3987,6 +4080,38 @@ export interface operations {
                 "application/json": components["schemas"]["GenerateReport"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenderedReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_report_api_v1_runs__run_id__reports__report_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

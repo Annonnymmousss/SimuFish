@@ -5,6 +5,35 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 12 — Analyst, Critic and interrogation
+- 12.3 adds authoritative citation checks before semantic judgment: run-scoped
+  event IDs, observed/claim time bounds, actor and named-subject consistency, and
+  actual control/treatment membership for counterfactual claims. Invalid claims
+  are dropped before any Critic call.
+- The Critic has its own task (existing Groq GPT-OSS model; the Analyst defaults
+  to Gemini). Actual generator models are recorded per section. Their families
+  are excluded before candidate cache lookup, middleware and failover, and the
+  returned Critic family is checked again. Missing provenance, unavailable models,
+  malformed/truncated output and same-family replies cannot become approvals.
+- Supported claims stay; partial claims become visibly badged speculation;
+  unsupported or unreviewed claims are omitted from published sections. Every
+  original claim, receipt snapshot, verdict, reason and disposition remains in the
+  audit. Groundedness uses supported / all submitted claims, including dropped
+  claims; incomplete and empty reports have no numerical score.
+- Migration 0024 and an insert-only repository persist original drafts, filtered
+  reports and scores. Re-verifying a filtered result or storing an audit missing
+  original claims is rejected. Report generation verifies/stores by default;
+  `draft_only` preserves the unverified path. Stored reports reload without model
+  calls and have a small UI with score, speculation badges, audit and citations.
+- One live Groq Critic call classified a constructed inference over a scripted
+  wait receipt as `partially`, explaining that waiting does not establish weaker
+  investment appetite (`docs/results/report-critic-live-control.json`). This is
+  one smoke control, not a live-simulation evaluation or a groundedness benchmark.
+- Gate: `make check` **1,862 passed, no skips** (22 new tests); changed-file hooks
+  and frontend lint/typecheck pass. The production webpack build and browser
+  score/badge/audit/citation checks pass. Owned probe rows, reports and checkpoints
+  were removed, and API/web/database started for verification were stopped.
+  Full live-simulation and hand-checked evaluation exits remain explicitly open.
+
 - 12.2 adds a versioned, typed report with all six PRD sections. Every claim has
   text, event citations, finite confidence, kind, round and optional actor metadata.
   Empty sections require an explicit abstention. JSON validation does not assert

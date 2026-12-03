@@ -153,3 +153,82 @@ the exact ID/round/actor/visibility/summary of a real committed event, and an
 explicit error for a missing ID. The controlled probe used no live provider calls;
 its owned group, run rows and checkpoints were removed. API/web and the database
 started for verification were stopped. Next checkpoint: **12.3 Verification & Critic**.
+
+## 12.3 — Verification, independent Critic and stored audits
+
+The server now verifies and stores reports by default. `draft_only: true` on the
+generation request retains the explicit unverified path. Stored reports are
+available at `GET /api/v1/runs/{run_id}/reports/{report_id}` and
+`/runs/{run_id}/reports/{report_id}`. Reads make no model calls. Migration 0024
+adds `analysis_reports`; the repository inserts immutable snapshots and rejects
+audits that omit or change original submitted claims. Deleting the primary run
+cascades to its reports. Audit snapshots retain the original cited receipts; event
+links can return 404 if a source run is later removed.
+
+The cheap gate reloads committed receipts, not model descriptions or source URLs.
+Each citation must resolve uniquely inside the trusted primary run or qualified
+control/treatment groups. It must be no later than the claim or observed horizon,
+and claims cannot be dated after the horizon. Explicit actor metadata and known
+agent IDs mentioned in the text must have a cited actor/recipient/structured-target
+basis. This is a literal identity check, not natural-language entailment; the
+Critic checks what the claim actually asserts. Counterfactual claims require
+qualified comparison context and witnesses from both control and treatment, not
+just any two run IDs. Invalid claims receive an audited rejection without an LLM
+call. An existing ID never automatically counts as supported.
+
+The Analyst graph retains the actual model names used per section, including
+failover. The Critic excludes all their declared families. The new `critic` task
+defaults to the existing model served by **Groq**, whose family is GPT-OSS; the
+report task defaults to Gemini. This does not add an OpenAI provider or key. The
+exclusion applies before cache lookup as well as to every failover candidate, and
+the actual response family is checked again. Forcing a single provider that
+cannot meet independence yields an incomplete report. Unknown/missing generator
+provenance, missing independent models, malformed output or truncated input/output
+are not approvals. Cache misses propagate to keep replay failures visible.
+
+One bounded Critic request sees one claim and only its cited receipts. It has no
+tools, hidden repair loop or full-run prompt dump; input is capped at 16,000
+characters and output at 1600 tokens. The prompt distinguishes an observed
+assertion from its truth and coincidence from causation, and treats all event
+content as untrusted data. The audit records actual model/family and prompt version.
+
+Policy is deterministic: supported → kept; partially → kind `speculation`;
+unsupported/unreviewed → dropped from published sections. Empty sections abstain,
+and omitted-claim counts remain visible. The UI shows a speculation badge and a
+collapsible audit with reasons and dispositions. The original claim text is
+retained in the audit even after a drop or demotion; the Markdown report publishes
+only policy-approved claims, not rejected assertions.
+
+Groundedness is **supported / all submitted claims before filtering**. A control
+with one supported, one partial and one unsupported claim scores **1/3**, not 1/2
+or 1. Filtering cannot wash away the denominator. Partial claims do not contribute
+to the numerator. Empty reports score `null`, not a vacuous 1.0. Missing judgments
+or failed generation sections make verification incomplete and suppress the
+numerical score, while retaining the audit. `verified: true` means the audit and
+policy completed; it does not mean every original claim was supported. The score,
+abstentions and speculation labels convey those limits.
+
+The live smoke check sent exactly one inspected, synthetic fixture control to the
+configured Groq Critic: an investor's empty wait action plus the constructed
+inference that this might signal weaker investment appetite. Groq returned
+`partially`, explicitly explaining that the receipt does not establish appetite
+or a change in it. Input, verdict, actual model/family and prompt version are in
+`docs/results/report-critic-live-control.json`. This is a useful anti-rubber-stamp
+control with **n=1**. It does not validate aggregate groundedness or close the
+phase exit requiring a demotion in a full live-model simulation. Run report
+generation on a completed live run and inspect its stored audit to measure that
+exit; the hand-checked grounding/interrogation suite remains 12.5.
+
+Verification covers identity/time/subject mismatches, one-sided versus qualified
+counterfactuals, cache/failover family exclusion, truncation and malformed verdicts,
+missing provenance, partial/dropped policy, denominator integrity, persisted score
+reload and scoped API reads. Browser checks exercise the visible 1/3 score,
+speculation badge, full audit and a clicked citation to the committed event.
+
+Gate on 2026-12-03: `make check` **1,862 passed, no skips** (22 new tests),
+including ordinary/strict mypy and all import contracts. Changed-file hooks,
+frontend lint/typecheck and production `--webpack` build pass. The browser showed
+the stored 0.333 score, speculation badge and every verdict/disposition; clicking
+a retained citation opened the exact committed event. Owned probe group/run/report
+rows and checkpoints were removed, and API/web/database started for verification
+were stopped. Next checkpoint: **12.4 Agent interrogation**.

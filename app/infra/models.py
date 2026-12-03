@@ -575,3 +575,15 @@ class RepeatGroupRow(Base):
         ForeignKey("repeat_groups.id", ondelete="RESTRICT"), nullable=True
     )
     plan: Mapped[dict] = mapped_column(JSONB, nullable=False)
+
+
+class AnalysisReportRow(Base):
+    __tablename__ = "analysis_reports"
+    __table_args__ = (CheckConstraint("groundedness_score BETWEEN 0 AND 1", name="score_bounds"),)
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    run_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("referee_runs.run_id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    draft: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    result: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    groundedness_score: Mapped[float | None] = mapped_column(Float, nullable=True)

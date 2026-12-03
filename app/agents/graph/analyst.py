@@ -60,6 +60,7 @@ def build_analyst_graph(
     async def section(state: SectionState) -> dict[str, Any]:
         history: list[dict[str, Any]] = []
         content: dict[str, Any] = {}
+        generator_models: set[str] = set()
         draft, status = "", "budget_exhausted"
 
         def mode_check(value: AnalystDecision) -> list[str]:
@@ -117,6 +118,8 @@ def build_analyst_graph(
             if result.response is not None and result.response.truncated:
                 status = "truncated"
                 break
+            if result.response is not None:
+                generator_models.add(result.response.model)
             if result.value.query is None:
                 draft, status = result.value.draft, "draft"
                 if result.value.section is not None:
@@ -135,6 +138,7 @@ def build_analyst_graph(
                     "verified": False,
                     "tool_calls": len(history),
                     "evidence": history,
+                    "generator_models": sorted(generator_models),
                     **(
                         {
                             "claims": content.get("claims", []),
