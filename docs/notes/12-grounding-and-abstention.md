@@ -232,3 +232,47 @@ the stored 0.333 score, speculation badge and every verdict/disposition; clickin
 a retained citation opened the exact committed event. Owned probe group/run/report
 rows and checkpoints were removed, and API/web/database started for verification
 were stopped. Next checkpoint: **12.4 Agent interrogation**.
+
+
+### 12.4 — Interviewing an agent at a historical round
+
+The interview boundary is `(run_id, agent_id, as_of_round)`. Agent membership and
+an observed horizon are checked before retrieval. The same scoped memory
+repository used by persona recall filters both validity and creation round, so a
+later summary cannot appear in an earlier interview even when its `valid_from`
+is backdated. Retrieval is hybrid when embeddings are available and explicitly
+`degraded_recency` otherwise. At most eight memories enter the answer prompt.
+Current core memory, current beliefs, the world prompt and other agents' receipts
+are not added. Interview reads do not reinforce salience or mutate the simulation.
+
+The answer uses the shared pipeline and existing `report` task routing, bounded
+to one structured attempt with 1,600 output tokens. Each question stands alone;
+the visible browser conversation is not sent back as authoritative history.
+The prompt requires abstention for insufficient evidence and treats questions and
+memory text as untrusted data. Structured answers have text, an abstention flag
+and memory IDs. A factual answer needs matching `[m:UUID]` markers and IDs, all
+from the actual retrieved set. The service re-reads citations through the scoped
+repository and checks historical availability again. Invalid or truncated output
+cannot escape as a factual answer. Cache misses in replay mode still raise, so
+missing recordings cannot silently become plausible fixture results.
+
+The assistant-ui local runtime calls the backend; model credentials never reach
+the browser. Its citation buttons fetch original memories through the same scope
+and horizon check. Changing the historical round starts a separate interview.
+The browser check used an owned synthetic AMBER-code memory: it rendered the
+answer, opened the exact memory, then abstained at round zero before that memory
+existed. The verification API used a controlled response, not a live model.
+
+One bounded live call using only the inspected synthetic fixture reached Gemini
+and returned HTTP 503. The endpoint abstained with zero citations. The committed
+control records the provider failure explicitly; no live semantic success or
+abstention rate is claimed. The hand-checked 12.5 evaluation and full live-run
+phase exits remain open.
+
+Gate on 2026-12-03: `make check` **1,874 passed, no skips** (12 new
+real-Postgres/API tests), including ordinary/strict mypy and import contracts.
+Checks cover namespace and temporal boundaries, backdated future memories,
+forged/unknown/mismatched citations, malformed/truncated answers, read-only memory
+access and scoped API destinations. Frontend lint/typecheck, production webpack
+build, changed-file hooks and browser checks pass. Owned probe rows/checkpoints
+were removed, and verification API/web/database stopped. Next: **12.5**.

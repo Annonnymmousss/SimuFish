@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from starlette.responses import Response, StreamingResponse
 
 from app.agents.reporting import render_report
-from app.api.deps import DatabaseDep, LLMDep, RunServiceDep, RunStreamDep
+from app.api.deps import DatabaseDep, EmbedderDep, LLMDep, RunServiceDep, RunStreamDep
 from app.core.errors import DomainValidationError, NotFoundError
 from app.domain.analyst import AnalystBudget
 from app.domain.audit import PersonaControls
@@ -18,6 +18,8 @@ from app.domain.divergence import DivergenceReport
 from app.domain.events import Event
 from app.domain.experiments import RepeatResults
 from app.domain.halting import HaltingConfig
+from app.domain.interrogation import AgentQuestion, InterrogationReply
+from app.domain.memory import Memory
 from app.domain.provenance import ConfigComparison, RunProvenance
 from app.domain.referee import RefereeConfig
 from app.domain.reports import RenderedReport
@@ -27,10 +29,33 @@ from app.domain.world import ActionName
 from app.infra.repositories.worlds import WorldRepository
 from app.services.analyst import AnalystService
 from app.services.divergence import DivergenceService
+from app.services.interrogation import InterrogationService
 from app.services.repeats import RepeatService
 from app.services.report_verification import ReportVerificationService
 
 router = APIRouter(prefix="/runs", tags=["runs"])
+
+
+@router.post("/{run_id}/agents/{agent_id}/chat", response_model=InterrogationReply)
+async def interrogate_agent(
+    run_id: UUID,
+    agent_id: str,
+    body: AgentQuestion,
+    runs: RunServiceDep,
+    embedder: EmbedderDep,
+) -> InterrogationReply:
+    return await InterrogationService(runs, embedder).ask(run_id, agent_id, body)
+
+
+@router.get("/{run_id}/agents/{agent_id}/memories/{memory_id}", response_model=Memory)
+async def interrogation_memory(
+    run_id: UUID,
+    agent_id: str,
+    memory_id: UUID,
+    runs: RunServiceDep,
+    as_of_round: int = Query(ge=0),
+) -> Memory:
+    return await InterrogationService(runs).memory(run_id, agent_id, memory_id, as_of_round)
 
 
 class GenerateReport(BaseModel):

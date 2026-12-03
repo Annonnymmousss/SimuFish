@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { use, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -33,6 +34,13 @@ function RunConfigView({ id }: { id: string }) {
       {config.error ? <p role="alert">{config.error.message}</p> : null}
       {config.data ? (
         <section className="space-y-3">
+          <h2 className="font-medium">Interview an agent</h2>
+          <div className="flex flex-wrap gap-3">
+            {Array.isArray(config.data.config.world.agent_profiles) && config.data.config.world.agent_profiles.map((profile) => {
+              if (!profile || typeof profile !== "object" || Array.isArray(profile) || typeof profile.agent_id !== "string") return null;
+              return <Link className="underline" key={profile.agent_id} href={`/runs/${encodeURIComponent(id)}/agents/${encodeURIComponent(profile.agent_id)}`}>{profile.agent_id}</Link>;
+            })}
+          </div>
           <p className="break-all font-mono text-sm">SHA-256: {config.data.config_hash}</p>
           <p className="text-muted-foreground text-sm">
             Saved when this run was created. Matching settings do not guarantee identical model responses.

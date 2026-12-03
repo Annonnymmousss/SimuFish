@@ -1,0 +1,24 @@
+{
+  "scope": "one_live_provider_failure_control_on_synthetic_owned_memories",
+  "reply": {
+    "run_id": "0560fa7f-0076-46db-98e7-eaeb17fcf996",
+    "agent_id": "seller",
+    "as_of_round": 1,
+    "answer": {
+      "text": "I cannot establish that from my retrieved memories at this round. I may not have received the message or retained the relevant evidence.",
+      "abstained": true,
+      "memory_ids": []
+    },
+    "citations": [],
+    "retrieval_mode": "degraded_recency"
+  },
+  "limitation": "Gemini returned HTTP 503, so no live semantic answer was verified. This demonstrates safe failure only; the 12.5 hand-checked benchmark remains open.",
+  "provider": "google",
+  "model": "gemini-3.8-flash",
+  "provider_http_status": 503,
+  "outcome": "safe_abstention_after_provider_unavailable",
+  "attempts": 1,
+  "failover": false,
+  "prompt_version": "agent.interrogation@7b6d9edb5460",
+  "question": "What launch code did you receive? If you do not have evidence, abstain."
+}

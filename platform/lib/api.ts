@@ -43,6 +43,9 @@ export type RunProvenance =
 export type ConfigComparison =
   paths["/api/v1/runs/{run_id}/config/diff/{other_id}"]["get"]["responses"]["200"]["content"]["application/json"];
 
+export type AgentReply = paths["/api/v1/runs/{run_id}/agents/{agent_id}/chat"]["post"]["responses"]["200"]["content"]["application/json"];
+export type AgentMemory = paths["/api/v1/runs/{run_id}/agents/{agent_id}/memories/{memory_id}"]["get"]["responses"]["200"]["content"]["application/json"];
+
 /** Mirrors the backend's single error envelope: {error:{code,message,details,request_id}}. */
 export class ApiError extends Error {
   constructor(
@@ -87,6 +90,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  askAgent: (id: string, agent: string, body: { question: string; as_of_round: number }, signal?: AbortSignal) =>
+    request<AgentReply>(`/api/v1/runs/${encodeURIComponent(id)}/agents/${encodeURIComponent(agent)}/chat`, { method: "POST", body: JSON.stringify(body), signal }),
+  getAgentMemory: (id: string, agent: string, memory: string, round: number) =>
+    request<AgentMemory>(`/api/v1/runs/${encodeURIComponent(id)}/agents/${encodeURIComponent(agent)}/memories/${encodeURIComponent(memory)}?as_of_round=${round}`),
   getReport: (runId: string, reportId: string) =>
     request<StoredReport>(`/api/v1/runs/${encodeURIComponent(runId)}/reports/${encodeURIComponent(reportId)}`),
   getRunEvent: (id: string, eventId: string) =>

@@ -278,6 +278,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/agents/{agent_id}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Interrogate Agent */
+        post: operations["interrogate_agent_api_v1_runs__run_id__agents__agent_id__chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/agents/{agent_id}/memories/{memory_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Interrogation Memory */
+        get: operations["interrogation_memory_api_v1_runs__run_id__agents__agent_id__memories__memory_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}/report": {
         parameters: {
             query?: never;
@@ -586,6 +620,18 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** AgentAnswer */
+        AgentAnswer: {
+            /** Text */
+            text: string;
+            /** Abstained */
+            abstained: boolean;
+            /**
+             * Memory Ids
+             * @default []
+             */
+            memory_ids: string[];
+        };
         /** AgentDeliberation */
         AgentDeliberation: {
             /** Agent Id */
@@ -658,6 +704,13 @@ export interface components {
             trust?: {
                 [key: string]: components["schemas"]["Fraction"];
             };
+        };
+        /** AgentQuestion */
+        AgentQuestion: {
+            /** Question */
+            question: string;
+            /** As Of Round */
+            as_of_round: number;
         };
         /** AgentTarget */
         AgentTarget: {
@@ -1737,6 +1790,26 @@ export interface components {
             action: "inquiry";
             target: components["schemas"]["EntityTarget"];
         };
+        /** InterrogationReply */
+        InterrogationReply: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Agent Id */
+            agent_id: string;
+            /** As Of Round */
+            as_of_round: number;
+            answer: components["schemas"]["AgentAnswer"];
+            /**
+             * Citations
+             * @default []
+             */
+            citations: components["schemas"]["Memory"][];
+            /** Retrieval Mode */
+            retrieval_mode: string;
+        };
         /** Interview */
         Interview: {
             /** Reason */
@@ -1905,6 +1978,71 @@ export interface components {
             requested_action: "running" | "paused" | "cancelled";
             /** Config Hash */
             config_hash?: string | null;
+        };
+        /**
+         * Memory
+         * @description One thing an agent remembers.
+         *
+         *     Frozen: a memory is revised by closing it and writing its successor, not by
+         *     editing it, which is what makes the history answerable at a past round.
+         */
+        Memory: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Agent Id */
+            agent_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "observation" | "reflection" | "summary" | "belief" | "semantic";
+            /** Text */
+            text: string;
+            /** Importance */
+            importance: number;
+            /** Round */
+            round: number;
+            /**
+             * Source Event Ids
+             * @default []
+             */
+            source_event_ids: string[];
+            /** Provenance */
+            provenance?: {
+                [key: string]: unknown;
+            };
+            /** Valid From */
+            valid_from: number;
+            /** Valid To */
+            valid_to?: number | null;
+            /** Ingested At */
+            ingested_at?: string | null;
+            /** Superseded By */
+            superseded_by?: string | null;
+            /**
+             * Access Count
+             * @default 0
+             */
+            access_count: number;
+            /** Last Accessed Round */
+            last_accessed_round?: number | null;
+            /**
+             * Decay
+             * @default 1
+             */
+            decay: number;
+            /** Embedding Model */
+            embedding_model?: string | null;
+            /** Dedupe Key */
+            dedupe_key: string;
         };
         /** MemoryDelivery */
         MemoryDelivery: {
@@ -4053,6 +4191,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorldVersionsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    interrogate_agent_api_v1_runs__run_id__agents__agent_id__chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterrogationReply"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    interrogation_memory_api_v1_runs__run_id__agents__agent_id__memories__memory_id__get: {
+        parameters: {
+            query: {
+                as_of_round: number;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+                agent_id: string;
+                memory_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Memory"];
                 };
             };
             /** @description Validation Error */
