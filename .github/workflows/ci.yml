@@ -86,6 +86,19 @@ jobs:
       - name: Evals (replay only)
         run: uv run pytest tests/evals -q -s
 
+      - name: Report and interrogation gate (replay only)
+        run: make eval-grounding
+        env:
+          SIMUFISH_GROUNDING_OUTPUT: /tmp/grounding-results.json
+
+      - name: Upload report and interrogation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grounding-regression
+          path: /tmp/grounding-results*.json
+          if-no-files-found: warn
+
       - name: Memory regression gate (fresh retrieval, frozen semantic sample)
         run: make eval-memory-ci ARGS="--output /tmp/memory-regression"
 

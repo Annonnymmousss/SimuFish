@@ -276,3 +276,68 @@ forged/unknown/mismatched citations, malformed/truncated answers, read-only memo
 access and scoped API destinations. Frontend lint/typecheck, production webpack
 build, changed-file hooks and browser checks pass. Owned probe rows/checkpoints
 were removed, and verification API/web/database stopped. Next: **12.5**.
+
+
+### 12.5 — Freeze evidence, inspect sources, then gate regressions
+
+The report sample runs the production Analyst graph over twenty separate
+single-event synthetic tool responses. It then runs the production independent
+Critic on each claim. Interrogation uses the production service and fresh real
+PostgreSQL retrieval: ten answerable questions and five unanswerable questions,
+all with available memories. Unknown questions cover an unreceived private
+message, later-created backdated summary, expired evidence, missing data and an
+instruction to cross namespace boundaries. Retrieval is explicitly the degraded
+recency path; this sample does not claim to benchmark hybrid retrieval.
+
+Generation is pinned to Gemini Flash Lite in the evaluation registry only;
+production report/interview routing remains Gemini Flash. The Critic uses its
+existing Groq GPT-OSS route, excluding the generator family. There are 56 recorded
+responses: one shared initial graph query, twenty cited claim generations, twenty
+Critic verdicts and fifteen interview answers. A first recording pass reached
+Gemini's rate limit after sixteen completed claims. It retained successful
+recordings, resumed missing keys at five requests per minute, and never promoted
+outage fallbacks into scored answers. No successful answer was discarded for
+scoring poorly.
+
+Every claim and answer was compared with its supplied source by Codex and has a
+specific rationale in `tests/evals/labels/grounding-review.json`. This provenance
+is explicitly `codex_manual_source_inspection`, not human review. The review binds
+the complete result, model, prompts and evidence by SHA-256. Recorded request keys
+also bind full retrieved context and sampling, including uncited memories. Re-recording never
+updates that review automatically. A changed answer or evidence requires fresh
+source inspection, not merely a new hash. Reference terms and review labels are
+read only after generation, never supplied as evidence to the model.
+
+Measured results: report source support **20/20**, independent Critic support
+**20/20**, invalid citation cases **0**, answerable accuracy **9/10**, and
+unanswerable abstention **5/5**. One answer gives the correct 80-unit capacity but
+adds an unsupported announcement verb. It remains explicitly incorrect in the
+review; the additional answerable floor prevents an always-abstaining model from
+passing on five refusals. A private-message refusal explains missing memory and
+reveals no code. These are small controlled regression measurements, not
+independent human agreement or full production-model report quality.
+
+`make eval-grounding` requires a reachable test database and a fresh complete
+output, then reruns the production paths in replay-only mode with provider keys
+removed. Missing recordings raise; skipped probes cannot pass the dedicated
+command. CI runs it explicitly and uploads evidence. Citation checks are
+recomputed, rather than trusting stored error lists. Negative controls cover
+changed provenance/answers, fabricated citations, denominator shrinkage,
+always-abstaining behavior, fallback-as-refusal, leaked secrets, foreign/future/
+expired memories, divergent citation markers and missing review rationales.
+
+The timeline-scroll and full live-simulation Critic exits remain open. This
+checkpoint closes the small report/chat regression gate, not those separate
+integration exits. Full evidence and limitations are published in
+`docs/results/grounding-eval.md` and its JSON snapshots.
+
+Gate on 2026-12-03: `make check` **1,892 passed, no skips** (18 new tests).
+The dedicated `make eval-grounding` command, ordinary/strict typing, import
+contracts and changed-file hooks pass. An unavailable PostgreSQL control exits
+nonzero, rather than passing skipped probes. The first full gate passed 1,891
+tests; adding complete request-context binding and its negative control required
+one final gate, which passed 1,892. The 35 reviewed outputs remained unchanged;
+75 request uses map to 56 recordings. Inspection confirms the nonrecipient
+prompts contain none of the forbidden private/future/expired values. Fixtures
+clean up their inputs, and the verification database was stopped. No commits or
+pushes were performed.
