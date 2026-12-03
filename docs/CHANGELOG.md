@@ -5,6 +5,33 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 12 — Analyst, Critic and interrogation
+- 12.5 adds a replay-only report/chat quality gate: twenty generated report
+  claims through the production Analyst graph and independent Groq Critic, plus
+  fifteen production-service interviews using fresh PostgreSQL memory retrieval.
+  All five unanswerable probes have available distractor memories; provider
+  failures and parser/safety fallbacks cannot count as successful model refusals.
+- Codex manually inspected all 35 outputs against their sources, with explicit
+  provenance and individual rationales bound to exact evidence/model/prompt/output
+  fingerprints. This is not independent human review. Results: report support
+  20/20, Critic support 20/20, invalid citation cases 0, answerable accuracy 9/10
+  and abstention 5/5. One unsupported announcement verb stays labelled incorrect.
+- The evaluation pins generation to Gemini Flash Lite without changing production
+  routing. Fifty-six successful responses are recorded; rate-limited recording
+  resumed missing keys conservatively without discarding successful answers.
+  `make record-grounding` never refreshes reviews automatically.
+- `make eval-grounding` fails on missing infrastructure, skipped probes, absent
+  recordings, stale reviews, citation violations or failed quality floors. CI runs
+  it explicitly and uploads evidence. Negative controls prevent denominator
+  washing, blanket abstention, fallback inflation, leaked answers and stale labels.
+  The full live-simulation Critic and timeline navigation exits remain open.
+
+- Gate: `make check` **1,892 passed, no skips** (18 new tests);
+  `make eval-grounding`, ordinary/strict typing, import contracts and changed-file
+  hooks pass. An unavailable-database control exits nonzero. Test fixtures clean
+  up inputs, and the database started for verification was stopped. The recorded
+  nonrecipient refusal closes the DM-abstention exit; the remaining two phase
+  exits stay explicitly open.
+
 - 12.4 adds per-agent historical interviews and a scoped memory-citation API.
   The server validates roster membership and observed round bounds, then retrieves
   only that run/agent namespace with creation and validity time filters. Hybrid

@@ -1,0 +1,9 @@
+{
+  "groundedness": 1.0,
+  "critic_supported_rate": 1.0,
+  "invalid_report_citation_cases": 0,
+  "answerable_accuracy": 0.9,
+  "unanswerable_abstention": 1.0,
+  "reviewer_kind": "codex_manual_source_inspection",
+  "passed": true
+}

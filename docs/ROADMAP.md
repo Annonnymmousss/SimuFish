@@ -1240,16 +1240,35 @@ stopped. Unreceived-DM semantic probes and quality thresholds remain **12.5**.
 Next: **12.5 Report & chat evals**.
 
 ### 12.5 Report & chat evals
-- [ ] 20 report claims hand-checked → groundedness ≥ 0.95, zero fabricated IDs
-- [ ] 15 interrogation probes including 5 unanswerable → abstention ≥ 0.9
-- [ ] CI gate on both
+- [x] 20 report claims hand-checked → groundedness ≥ 0.95, zero fabricated IDs
+- [x] 15 interrogation probes including 5 unanswerable → abstention ≥ 0.9
+- [x] CI gate on both
+
+Completed 2026-12-03. The fixed synthetic sample measures **20/20** source-supported
+report claims, **20/20** independent Critic support, **zero** invalid citation
+cases, **9/10** source-correct answerable interviews and **5/5** appropriate
+unanswerable refusals. All 35 outputs have individual Codex source-inspection
+rationales, explicitly **not independent human review**. One unsupported
+announcement verb remains labelled incorrect. Generation is pinned to Gemini
+Flash Lite for this evaluation; production routing is unchanged. Scope and full
+results: `docs/results/grounding-eval.md`.
+
+`make check`: **1,892 passed, no skips** (18 new tests). `make eval-grounding`,
+ordinary/strict typing, import contracts and changed-file hooks pass. The dedicated
+command fails when PostgreSQL is unavailable or probes skip, and CI uploads fresh
+evidence. Fifty-six provider recordings replay without credentials; full request
+keys bind context/sampling as well as outputs to the review. Test fixtures clean
+up their inputs and the database started for verification was stopped. The two
+remaining phase exits below stay open; this does not close the whole phase.
 
 **Exit criteria**
 - [x] A generated report has **zero** invalid citations and a published groundedness score
   (controlled real-Postgres report and browser check; score 1/3 over three submitted
   claims, only valid policy-approved citations retained. Quality evals remain 12.5.)
 - [ ] Clicking a citation in the UI scrolls to the actual event
-- [ ] An agent refuses to answer about a DM it never received, and says why
+- [x] An agent refuses to answer about a DM it never received, and says why
+  (recorded Gemini Flash Lite nonrecipient probe, replayed with fresh PostgreSQL
+  retrieval; explains absent memory without revealing the seller-only code.)
 - [~] Critic demotes at least one real speculation in a live run (verify by reading)
   (live Critic returned `partially` for one constructed inference over a scripted
   receipt; full live-simulation exit remains unverified. Generate a report with

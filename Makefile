@@ -163,3 +163,10 @@ audit: ## Robustness matrix with scripted decisions; ARGS="--mode live --plan ..
 .PHONY: sweep
 sweep: ## Four-value/two-repeat sensitivity curves; scripted controls unless ARGS opts into live
 	$(UV) run python -m scripts.sweep $(ARGS)
+
+.PHONY: eval-grounding record-grounding
+eval-grounding: ## Phase 12 report/chat gate: real Postgres, replay only, no provider credentials
+	$(UV) run python -m scripts.check_grounding
+
+record-grounding: ## Resume synthetic report/chat recordings (spends Gemini/Groq quota; never refreshes review labels)
+	SIMUFISH_GROUNDING_MODE=cache_first SIMUFISH_GROUNDING_OUTPUT=/tmp/simufish-grounding-review.json $(UV) run pytest tests/integration/test_grounding_evals.py -q -s
