@@ -1135,8 +1135,8 @@ Implementation checkpoints 11.0–11.5 are complete. The phase index remains `[~
 because the live-model robustness check above is unverified; the controlled exits
 below do not close that evidence gap. To measure a reviewed live sensitivity plan:
 `make sweep ARGS="--mode live --plan /tmp/reviewed-sweep-plan.json --output /tmp/sensitivity-live.md"`.
-Phase 12 learning, Analyst tools and report contract are complete;
-next is **12.3 Verification & Critic**.
+Phase 12 learning, Analyst tools, report contract and verification are complete;
+next is **12.4 Agent interrogation**.
 
 **Exit criteria**
 - [x] A-vs-A produces no divergence; noise bands published per metric
@@ -1202,13 +1202,28 @@ remain later work, so the corresponding phase exit below stays unchecked.
 `make check`: **1,840 passed, no skips** (28 new tests). Changed-file hooks,
 frontend lint/typecheck and production build with `--webpack` pass. The default
 Turbopack build hits this environment's port-binding restriction; no build default
-was changed. Owned browser probe data/checkpoints were removed. Next: **12.3**.
+was changed. Owned browser probe data/checkpoints were removed.
 
 ### 12.3 Verification & Critic
-- [ ] Programmatic checks: IDs exist · cited event's round ≤ claim's round · actor/subject consistency · counterfactual claims cite **both** runs
-- [ ] Critic agent: per-claim `supported | partially | unsupported` with a reason (different model family)
-- [ ] Policy: unsupported → dropped; partial → demoted to `speculation` with a UI badge
-- [ ] `groundedness_score` computed and stored on the report
+- [x] Programmatic checks: IDs exist · cited event's round ≤ claim's round · actor/subject consistency · counterfactual claims cite **both** runs
+- [x] Critic agent: per-claim `supported | partially | unsupported` with a reason (different model family)
+- [x] Policy: unsupported → dropped; partial → demoted to `speculation` with a UI badge
+- [x] `groundedness_score` computed and stored on the report
+
+The server verifies and persists by default (`draft_only` retains an unverified
+path). Migration 0024 stores original drafts, filtered results and full claim
+audits. Actual generator families are excluded before cache lookup and failover;
+the returned Critic family is checked again. Unsupported/unreviewed claims are
+omitted, partial claims carry a speculation badge, and unknown/missing judgments
+remain incomplete. Groundedness is supported / **all submitted claims**, including
+drops; no submitted claims or incomplete verification yields no score.
+`make check`: **1,862 passed, no skips** (22 new tests), with changed-file hooks,
+frontend lint/typecheck and production `--webpack` build green. Browser checks
+verified the stored 1/3 score, badge, audit and a clicked event citation. One live
+Groq Critic control returned `partially`; its scope and limitation are recorded in
+`docs/results/report-critic-live-control.json`. This is not the full live-run exit
+or a measured grounding benchmark. Owned probe rows/reports/checkpoints were
+removed and verification services stopped. Next: **12.4**.
 
 ### 12.4 Agent interrogation
 - [ ] Chat endpoint per agent: retrieval restricted to that agent's namespace and `as_of_round`
@@ -1221,10 +1236,15 @@ was changed. Owned browser probe data/checkpoints were removed. Next: **12.3**.
 - [ ] CI gate on both
 
 **Exit criteria**
-- [ ] A generated report has **zero** invalid citations and a published groundedness score
+- [x] A generated report has **zero** invalid citations and a published groundedness score
+  (controlled real-Postgres report and browser check; score 1/3 over three submitted
+  claims, only valid policy-approved citations retained. Quality evals remain 12.5.)
 - [ ] Clicking a citation in the UI scrolls to the actual event
 - [ ] An agent refuses to answer about a DM it never received, and says why
-- [ ] Critic demotes at least one real speculation in a live run (verify by reading)
+- [~] Critic demotes at least one real speculation in a live run (verify by reading)
+  (live Critic returned `partially` for one constructed inference over a scripted
+  receipt; full live-simulation exit remains unverified. Generate a report with
+  `POST /api/v1/runs/{live_run_id}/report` and inspect its stored UI audit.)
 
 **Note:** `docs/notes/12-grounding-and-abstention.md`
 **Pitfalls:** citations to rounds after the claim · analyst summarizing the *prompt* rather than the data · critics that rubber-stamp (test with a deliberately false claim) · interrogation leaking other agents' memories through the shared world context.

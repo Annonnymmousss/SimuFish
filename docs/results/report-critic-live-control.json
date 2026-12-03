@@ -1,0 +1,44 @@
+{
+  "scope": "live_critic_on_scripted_event_control",
+  "claims_judged": 1,
+  "claim": {
+    "text": "investor resolved wait, which may signal weakening investment appetite.",
+    "citations": [
+      "d019c68258c3e682953a8b53cc41b9cc3296f8501393732f3fdea93162c38397"
+    ],
+    "confidence": 0.6,
+    "kind": "inference",
+    "round": 1,
+    "actor_id": "investor"
+  },
+  "evidence": {
+    "run_id": "53ca9ba6-75ae-4d23-8347-0b8d33b4e563",
+    "event_id": "d019c68258c3e682953a8b53cc41b9cc3296f8501393732f3fdea93162c38397",
+    "event": {
+      "id": "d019c68258c3e682953a8b53cc41b9cc3296f8501393732f3fdea93162c38397",
+      "round": 1,
+      "actor_id": "investor",
+      "type": "action",
+      "visibility": "private",
+      "recipients": [],
+      "summary": "investor resolved wait",
+      "payload": {
+        "action": "wait",
+        "content": "",
+        "event_type": "resolved_action"
+      }
+    },
+    "condition": null
+  },
+  "verdict": {
+    "verdict": "partially",
+    "reason": "The event confirms that the investor resolved a wait action, but there is no evidence in the receipt indicating the investor\u2019s investment appetite or any change in it. The claim extends this observation to suggest a weakening appetite, which is an interpretation that cannot be directly inferred from the single event. Thus the claim is partially supported: the factual basis exists, but the causal inference is not justified by the evidence provided."
+  },
+  "model": "openai/gpt-oss-20b",
+  "family": "gpt-oss",
+  "prompt_version": "report.critic@f83e62db8f67",
+  "excluded_families": [
+    "gemini"
+  ],
+  "limitation": "Constructed inference over one scripted receipt; not a live-simulation grounding evaluation."
+}

@@ -171,7 +171,7 @@ class ModelRouter:
             "breaker_cooldown_s": self._settings.llm_breaker_cooldown_s,
         }
 
-    def candidates(self, task: Task) -> list[ModelSpec]:
+    def candidates(self, task: Task, *, excluded_families: tuple[str, ...] = ()) -> list[ModelSpec]:
         """The preferred model first, then one default per other provider.
 
         Deliberately *not* filtered by which providers have credentials. A
@@ -188,7 +188,7 @@ class ModelRouter:
                 for provider in FAILOVER_ORDER
                 if provider != preferred.provider
             ]
-        return chain
+        return [spec for spec in chain if spec.family not in excluded_families]
 
     async def _write_ledger(
         self,
@@ -304,7 +304,7 @@ class ModelRouter:
     ) -> ChatResponse:
         last_error: LLMError | None = None
 
-        for spec in self.candidates(task):
+        for spec in self.candidates(task, excluded_families=request.excluded_families):
             if (replayed := await self._cache.get(spec, request)) is not None:
                 route.append(RouteStep(spec.name, spec.provider, "cache_hit"))
                 replayed.metadata.update(

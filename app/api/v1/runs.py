@@ -28,6 +28,7 @@ from app.infra.repositories.worlds import WorldRepository
 from app.services.analyst import AnalystService
 from app.services.divergence import DivergenceService
 from app.services.repeats import RepeatService
+from app.services.report_verification import ReportVerificationService
 
 router = APIRouter(prefix="/runs", tags=["runs"])
 
@@ -38,6 +39,7 @@ class GenerateReport(BaseModel):
     budget: AnalystBudget = Field(default_factory=AnalystBudget)
     comparison_group_id: UUID | None = None
     calibration_group_id: UUID | None = None
+    draft_only: bool = False
 
     @model_validator(mode="after")
     def paired_comparison(self) -> GenerateReport:
@@ -59,8 +61,16 @@ async def generate_report(
         report = await AnalystService(runs).report(
             run_id, as_of_round=body.as_of_round, budget=body.budget, comparison=comparison
         )
+        if not body.draft_only:
+            report = await ReportVerificationService(runs).verify(report, comparison=comparison)
     except ValueError as error:
         raise DomainValidationError(str(error)) from error
+    return RenderedReport(report=report, markdown=render_report(report))
+
+
+@router.get("/{run_id}/reports/{report_id}", response_model=RenderedReport)
+async def get_report(run_id: UUID, report_id: UUID, runs: RunServiceDep) -> RenderedReport:
+    report = await ReportVerificationService(runs).get(run_id, report_id)
     return RenderedReport(report=report, markdown=render_report(report))
 
 

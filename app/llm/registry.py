@@ -26,6 +26,7 @@ Task = Literal[
     "reflection",
     "narration",
     "report",
+    "critic",
     "judge",
 ]
 
@@ -158,6 +159,7 @@ TASK_MODELS: dict[Task, str] = {
     "reconcile": "gemini-3.5-flash-lite",
     "reflection": "gemini-3.5-flash-lite",
     "report": "gemini-3.8-flash",
+    "critic": "openai/gpt-oss-20b",
     "judge": "gemini-3.5-flash-lite",
 }
 
@@ -175,6 +177,7 @@ TASK_PRIORITY: dict[Task, int] = {
     "reflection": 40,
     "judge": 50,
     "report": 60,
+    "critic": 60,
 }
 
 #: Failover order when the preferred model cannot serve a request. Hosted free
@@ -208,6 +211,8 @@ class ModelRegistry:
                 raise ValueError(f"provider {provider!r} defaults to another provider's model")
         if self.for_task("judge").family == self.for_task("persona_turn").family:
             raise ValueError("the judge must come from a different family than persona turns")
+        if self.for_task("critic").family == self.for_task("report").family:
+            raise ValueError("the report Critic must differ from the report model family")
         if missing := set(TASK_MODELS) - set(TASK_PRIORITY):
             raise ValueError(f"tasks without an admission priority: {sorted(missing)}")
         for spec in self._specs.values():

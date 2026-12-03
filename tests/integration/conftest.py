@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLES = (
+    "analysis_reports",
     "repeat_groups",
     "managed_runs",
     "run_stream",

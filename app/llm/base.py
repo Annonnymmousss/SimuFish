@@ -69,6 +69,8 @@ class ChatRequest:
     #: Hash of the prompt template that produced these messages (Phase 2.1).
     #: Part of the cache key, so editing a prompt invalidates its recordings.
     prompt_version: str | None = None
+    #: Policy constraint, applied before cache lookup and provider admission.
+    excluded_families: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.messages:

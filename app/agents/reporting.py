@@ -17,7 +17,14 @@ def render_report(report: AnalystReport) -> str:
     lines = [
         "# Simulation report",
         "",
-        "**Unverified draft — citation support has not been checked by the Critic.**",
+        (
+            f"**Verification complete. Groundedness: {report.groundedness_score:.3f} "
+            f"({sum(r.verdict == 'supported' for r in report.reviews)}/{len(report.reviews)} "
+            "submitted claims supported).**"
+            if report.verified and report.groundedness_score is not None
+            else f"**Unverified draft — verification status: {report.verification_status}. "
+            "No groundedness score.**"
+        ),
         "",
         f"Observed through round {report.as_of_round}. Confidence values are model estimates, "
         "not groundedness scores.",

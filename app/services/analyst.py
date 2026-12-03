@@ -225,7 +225,7 @@ class AnalystService:
                 {
                     key: value
                     for key, value in section.items()
-                    if key in {"claims", "abstention", "status", "tool_calls"}
+                    if key in {"claims", "abstention", "status", "tool_calls", "generator_models"}
                 }
                 | {"name": section["section"]}
             )
