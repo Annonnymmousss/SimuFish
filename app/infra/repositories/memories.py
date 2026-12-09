@@ -332,6 +332,31 @@ class MemoryRepository(SQLAlchemyRepository):
         statement = self._scoped(select(MemoryRow)).with_only_columns(func.count())
         return int((await self._session.execute(statement)).scalar_one())
 
+    async def page(
+        self, *, offset: int = 0, limit: int = 25, kind: str | None = None
+    ) -> tuple[list[Memory], int]:
+        """Every memory this agent wrote, closed ones included, newest round first.
+
+        For the inspector, which shows the lifecycle (validity, supersession,
+        decay) rather than what was true at one round. Read-only: it records no
+        access, so browsing cannot change what retrieval ranks next.
+        """
+        if not 0 <= offset <= 100_000 or not 1 <= limit <= 100:
+            raise ValueError("invalid memory page bounds")
+        base = self._scoped(select(MemoryRow))
+        if kind is not None:
+            base = base.where(MemoryRow.kind == kind)
+        total = int(
+            (await self._session.execute(base.with_only_columns(func.count()))).scalar_one()
+        )
+        statement = (
+            base.order_by(MemoryRow.round.desc(), MemoryRow.importance.desc(), MemoryRow.id)
+            .offset(offset)
+            .limit(limit)
+        )
+        rows = (await self._session.execute(statement)).scalars().all()
+        return [_to_memory(row) for row in rows], total
+
     async def source_events(self, memory_id: UUID) -> tuple[str, ...]:
         """Follow scoped evidence links; a reflection need not copy event ids."""
         pending = [memory_id]

@@ -579,6 +579,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/agents/{agent_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect Agent */
+        get: operations["inspect_agent_api_v1_runs__run_id__agents__agent_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/agents/{agent_id}/memories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Memories */
+        get: operations["list_memories_api_v1_runs__run_id__agents__agent_id__memories_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/agents/{agent_id}/retrieval-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Retrieval
+         * @description Re-run this agent's retrieval with chosen weights. Read-only: no access is
+         *     recorded and nothing decays, so previews never change the run.
+         */
+        post: operations["preview_retrieval_api_v1_runs__run_id__agents__agent_id__retrieval_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -652,12 +707,43 @@ export interface components {
              */
             evidence_ids: string[];
             /**
+             * Retrieved
+             * @default []
+             */
+            retrieved: components["schemas"]["RetrievedEvidence"][];
+            /**
              * Rejections
              * @default []
              */
             rejections: components["schemas"]["Event"][];
             /** Error Code */
             error_code?: string | null;
+        };
+        /**
+         * AgentInspection
+         * @description One agent's profile and its current memory state.
+         *
+         *     Core memory and beliefs are stored as their latest revision only, so this is
+         *     the state at the end of what has run, not at an arbitrary past round.
+         */
+        AgentInspection: {
+            profile: components["schemas"]["AgentProfile"];
+            core: components["schemas"]["CoreMemory"];
+            /** Beliefs */
+            beliefs: components["schemas"]["Belief"][];
+            /** Memory Count */
+            memory_count: number;
+            /** Final Round */
+            final_round: number;
+            /** Weights */
+            weights: {
+                [key: string]: number;
+            };
+            /**
+             * Retrieval
+             * @enum {string}
+             */
+            retrieval: "hybrid" | "degraded_recency";
         };
         /**
          * AgentProfile
@@ -809,6 +895,44 @@ export interface components {
             actor_id: string;
             /** Viewers */
             viewers: string[];
+        };
+        /**
+         * Belief
+         * @description What an agent holds to be true, as a revisable triple (PRD 5.1).
+         *
+         *     A triple rather than a sentence because revision needs to find the *same*
+         *     belief again: "Beta Payroll / will_match / a price cut" is one belief whose
+         *     confidence moves, and finding it by subject and predicate is what makes that
+         *     an update instead of a second opinion.
+         */
+        Belief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Agent Id */
+            agent_id: string;
+            /** Subject */
+            subject: string;
+            /** Predicate */
+            predicate: string;
+            /** Object */
+            object: string;
+            /** Confidence */
+            confidence: number;
+            /**
+             * Evidence Memory Ids
+             * @default []
+             */
+            evidence_memory_ids: string[];
+            /** Updated Round */
+            updated_round: number;
         };
         /** BroadcastReceipt */
         BroadcastReceipt: {
@@ -1152,6 +1276,33 @@ export interface components {
              * @default true
              */
             right_present: boolean;
+        };
+        /**
+         * CoreMemory
+         * @description The one block that is always in an agent's context.
+         *
+         *     Bounded, and the bound is the point: this is a context budget rather than a
+         *     storage one, so it is editable by the agent and capped by the schema. Letta's
+         *     core tier, with the size written down instead of assumed.
+         */
+        CoreMemory: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Agent Id */
+            agent_id: string;
+            /**
+             * Block
+             * @default
+             */
+            block: string;
+            /**
+             * Updated Round
+             * @default 0
+             */
+            updated_round: number;
         };
         /** CostResponse */
         CostResponse: {
@@ -2059,6 +2210,17 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** MemoryPage */
+        MemoryPage: {
+            /** Items */
+            items: components["schemas"]["Memory"][];
+            /** Total */
+            total: number;
+            /** Offset */
+            offset: number;
+            /** Limit */
+            limit: number;
+        };
         /**
          * MergeRecord
          * @description One resolution decision, with everything needed to undo it.
@@ -2353,6 +2515,29 @@ export interface components {
              */
             action: "pressure_founder";
             target: components["schemas"]["AgentTarget"];
+        };
+        /** PreviewHit */
+        PreviewHit: {
+            memory: components["schemas"]["Memory"];
+            /** Score */
+            score: number;
+            /** Components */
+            components: {
+                [key: string]: number;
+            };
+        };
+        /** PreviewRequest */
+        PreviewRequest: {
+            /** Query */
+            query: string;
+            /** As Of Round */
+            as_of_round: number;
+            weights?: components["schemas"]["RetrievalWeights"];
+            /**
+             * Limit
+             * @default 8
+             */
+            limit: number;
         };
         /** PriceChange */
         PriceChange: {
@@ -2862,6 +3047,88 @@ export interface components {
              */
             action: "respond";
             target: components["schemas"]["EventTarget"];
+        };
+        /**
+         * RetrievalPreview
+         * @description What the agent's retrieval would return for a query under given weights.
+         */
+        RetrievalPreview: {
+            /** As Of Round */
+            as_of_round: number;
+            /**
+             * Retrieval
+             * @enum {string}
+             */
+            retrieval: "hybrid" | "degraded_recency";
+            /** Hits */
+            hits: components["schemas"]["PreviewHit"][];
+        };
+        /**
+         * RetrievalWeights
+         * @description The five weights, validated, with PRD §7.3's defaults.
+         *
+         *     Validated because these are exposed as UI sliders (PRD §7.3) and arrive from
+         *     agent traits in Phase 9: a negative weight would invert a term silently, and
+         *     an all-zero set would rank every memory identically while looking like a
+         *     configuration rather than a bug.
+         *
+         *     Deliberately **not** required to sum to 1. The additive terms are each in
+         *     [0, 1] so the total is bounded by the sum of the weights, and nothing
+         *     downstream compares scores across weight settings — 6.7's ablation compares
+         *     *rankings*. Forcing normalisation would mean turning one term off silently
+         *     reweighted the others, which would make an ablation uninterpretable.
+         */
+        RetrievalWeights: {
+            /**
+             * Relevance
+             * @default 0.35
+             */
+            relevance: number;
+            /**
+             * Recency
+             * @default 0.2
+             */
+            recency: number;
+            /**
+             * Importance
+             * @default 0.2
+             */
+            importance: number;
+            /**
+             * Social
+             * @default 0.15
+             */
+            social: number;
+            /**
+             * Redundancy
+             * @default 0.1
+             */
+            redundancy: number;
+        };
+        /**
+         * RetrievedEvidence
+         * @description One memory retrieval returned for a turn, in rank order, and why.
+         *
+         *     Kept so a decision can be inspected after the fact: `evidence_ids` holds only
+         *     what the model cited, which says nothing about what it was shown and passed
+         *     over. `components` are the retriever's own score parts; `citable` says the
+         *     memory survived packing and the persona's evidence threshold, so it was
+         *     offered to the model as something it could cite.
+         */
+        RetrievedEvidence: {
+            /** Memory Id */
+            memory_id: string;
+            /** Score */
+            score: number;
+            /** Components */
+            components?: {
+                [key: string]: number;
+            };
+            /**
+             * Citable
+             * @default false
+             */
+            citable: boolean;
         };
         /** Review */
         Review: {
@@ -4774,6 +5041,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DivergenceReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inspect_agent_api_v1_runs__run_id__agents__agent_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentInspection"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_memories_api_v1_runs__run_id__agents__agent_id__memories_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+                kind?: ("observation" | "reflection" | "belief" | "semantic" | "summary") | null;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_retrieval_api_v1_runs__run_id__agents__agent_id__retrieval_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetrievalPreview"];
                 };
             };
             /** @description Validation Error */

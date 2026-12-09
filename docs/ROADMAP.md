@@ -1351,9 +1351,40 @@ The two `[~]` items:
   viewer open; expect `reconnecting` → `live` with no duplicated rows.
 
 ### 13.3 Inspectors
-- [ ] Agent drawer: profile, core memory block, beliefs table, memories table (shadcn data-table, server-side paging)
-- [ ] Decision inspector: action → rationale → the exact retrieved memory IDs
-- [ ] Retrieval-weight sliders that re-run a retrieval preview (the "see the memory system work" feature)
+- [x] Agent drawer: profile, core memory block, beliefs table, memories table (shadcn data-table, server-side paging)
+- [x] Decision inspector: action → rationale → the exact retrieved memory IDs
+- [x] Retrieval-weight sliders that re-run a retrieval preview (the "see the memory system work" feature)
+
+Completed 2026-12-09. The retrieved set was not persisted before this subphase:
+`evidence_ids` held only what the model cited. Each deliberation now records
+`retrieved`, every memory retrieval returned for that turn in rank order. Each
+entry carries the memory ID, its score, the retriever's score components, and
+whether it was citable (it passed packing and the persona's evidence threshold).
+The record rides the existing stream and checkpoints; older runs say it was not
+recorded.
+
+Three read-only endpoints back the drawers: an agent snapshot, paged memories,
+and a retrieval preview. The preview calls the agents' own
+`ScopedPersonaMemory.recall`, with real embeddings and reranking, and its
+sliders start at the agent's own weights, including the run's persona controls.
+TanStack Table is pinned to v8, the version shadcn's data-table pattern targets.
+
+Browser-verified on the real app, database, deliberation, broadcast and memory
+services, with the local embedder and reranker and stubbed model providers (no
+quota):
+- a decision showing **cited**, **offered, not cited** and **below evidence
+  threshold** memories with their score parts;
+- populated and empty core memory and beliefs;
+- 16 memories paged 10 + 6 through two server requests;
+- sliders re-ranking with ▲/▼ shifts against the agent's defaults;
+- as-of filtering in the preview;
+- memory access counts, last-accessed rounds and decay byte-identical after 22
+  preview requests.
+
+A decision opened mid-round shows "readable once round N resolves". That message
+is verified by mechanism only: the endpoint answers 422 past the committed
+horizon. Stub rounds finish too fast to catch live; to check it, open a decision
+on a live provider run while its round is in flight.
 
 ### 13.4 Comparison, report & chat
 - [ ] Compare page: side-by-side feeds, metric deltas with noise bands, divergence callout

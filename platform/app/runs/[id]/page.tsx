@@ -4,12 +4,13 @@
  * The live run viewer: one stream, three views (feed, metrics, timeline), plus
  * controls. Keyed by run ID so switching runs starts a fresh stream and state.
  */
-import { use } from "react";
+import { use, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ApiError, api } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { ApiError, api, type Deliberation } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 import { RunFeed } from "@/features/runs/run-feed";
 import { RunMetricsChart, RunTimelineChart } from "@/features/runs/run-charts";
@@ -19,6 +20,8 @@ import {
   useRunReport,
 } from "@/features/runs/run-controls";
 import { useRunStream } from "@/features/runs/use-run-stream";
+import { AgentDrawer } from "@/features/inspectors/agent-drawer";
+import { DecisionDrawer } from "@/features/inspectors/decision-drawer";
 
 export default function RunPage({ params, searchParams }: PageProps<"/runs/[id]">) {
   const { id } = use(params);
@@ -29,6 +32,13 @@ export default function RunPage({ params, searchParams }: PageProps<"/runs/[id]"
 function RunViewer({ id, group }: { id: string; group?: string }) {
   const { records, status } = useRunStream(id);
   const report = useRunReport(id, records);
+  // One drawer at a time: opening an agent from a decision replaces it.
+  const [agent, setAgent] = useState<string | null>(null);
+  const [decision, setDecision] = useState<Deliberation | null>(null);
+  const openAgent = (name: string) => {
+    setDecision(null);
+    setAgent(name);
+  };
 
   if (report.isPending) return <Skeleton className="h-96 w-full" />;
   if (report.error) {
@@ -62,6 +72,14 @@ function RunViewer({ id, group }: { id: string; group?: string }) {
       {run.execution.carry_memory ? <InheritedMemoryWarning /> : null}
       <RunControls runId={id} report={run} records={records} stream={status} />
       {group ? <Repeats groupId={group} current={id} /> : null}
+      <nav className="flex flex-wrap items-center gap-1.5 text-sm" aria-label="Agents">
+        <span className="text-muted-foreground mr-1">Agents:</span>
+        {run.run.world.agent_profiles.map((profile) => (
+          <Button key={profile.agent_id} size="xs" variant="outline" onClick={() => openAgent(profile.agent_id)}>
+            {profile.agent_id}
+          </Button>
+        ))}
+      </nav>
 
       <Tabs defaultValue="feed">
         <TabsList>
@@ -70,7 +88,7 @@ function RunViewer({ id, group }: { id: string; group?: string }) {
           <TabsTrigger value="timeline">Timeline</TabsTrigger>
         </TabsList>
         <TabsContent value="feed">
-          <RunFeed runId={id} records={records} />
+          <RunFeed runId={id} records={records} onAgent={openAgent} onDecision={setDecision} />
         </TabsContent>
         <TabsContent value="metrics">
           <RunMetricsChart records={records} />
@@ -79,6 +97,13 @@ function RunViewer({ id, group }: { id: string; group?: string }) {
           <RunTimelineChart records={records} />
         </TabsContent>
       </Tabs>
+      <AgentDrawer runId={id} agent={agent} onClose={() => setAgent(null)} />
+      <DecisionDrawer
+        runId={id}
+        decision={decision}
+        onClose={() => setDecision(null)}
+        onAgent={openAgent}
+      />
     </div>
   );
 }

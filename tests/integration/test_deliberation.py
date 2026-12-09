@@ -89,6 +89,15 @@ async def test_real_scoped_memories_feed_deliberation_without_resolving_world(
             assert f"FEED_ONLY_{actor}" in prompt and f"GOAL_ONLY_{actor}" in prompt
             assert all(f"MEMORY_ONLY_{other}" not in prompt for other in evidence if other != actor)
             assert "NEVER_INSPECTOR" not in prompt
+        # Each turn records the memories its own retrieval returned, scoped to it.
+        for turn in result.turns:
+            assert str(evidence[turn.agent_id].id) in {r.memory_id for r in turn.retrieved}
+            assert all(
+                r.memory_id != str(evidence[other].id)
+                for r in turn.retrieved
+                for other in evidence
+                if other != turn.agent_id
+            )
         if buy_proposal:
             assert result.request.actions[0].action.action == "buy"
             assert result.turns[0].evidence_ids == (str(evidence["buyer_a"].id),)

@@ -150,6 +150,7 @@ class DeliberationService:
                 source=result.source,
                 next_due_round=result.next_due_round,
                 evidence_ids=result.evidence_ids,
+                retrieved=result.retrieved,
                 rejections=result.rejections,
                 error_code=result.provider_failure
                 or (result.source if result.source in {"fallback", "not_due"} else None),

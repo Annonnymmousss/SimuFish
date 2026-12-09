@@ -30,6 +30,7 @@ from app.domain.actions import (
     validate_action,
 )
 from app.domain.audit import PersonaControls
+from app.domain.deliberation import RetrievedEvidence
 from app.domain.events import Event
 from app.domain.experiments import persona_seed
 from app.domain.perception import PerceptionSlice
@@ -125,6 +126,7 @@ class PersonaTurn:
     source: Literal["model", "repair", "fallback", "not_due", "provider_error"]
     next_due_round: int
     evidence_ids: tuple[str, ...] = ()
+    retrieved: tuple[RetrievedEvidence, ...] = ()
     belief_changes: tuple[BeliefChange, ...] = ()
     violations: tuple[str, ...] = ()
     rejections: tuple[Event, ...] = ()
@@ -281,6 +283,16 @@ class PersonaAgent:
                 and context.action_risks[action] <= mechanism.risk_tolerance
             )
         )
+        citable = {str(memory.id) for memory in credible.values()}
+        retrieved = tuple(
+            RetrievedEvidence(
+                memory_id=str(item.memory.id),
+                score=item.score,
+                components=dict(item.components),
+                citable=str(item.memory.id) in citable,
+            )
+            for item in recalled
+        )
         changes = tuple(
             await self._memory.revise(
                 list(credible.values()),
@@ -432,6 +444,7 @@ class PersonaAgent:
                 _wait("Model provider unavailable."),
                 "provider_error",
                 self.next_due_round,
+                retrieved=retrieved,
                 belief_changes=changes,
                 violations=(error.code,),
                 rejections=tuple(rejections),
@@ -443,6 +456,7 @@ class PersonaAgent:
             source,
             self.next_due_round,
             tuple(str(credible[tag].id) for tag in proposal.citations),
+            retrieved,
             changes,
             violations,
             tuple(rejections),

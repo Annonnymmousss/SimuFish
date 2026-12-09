@@ -71,6 +71,21 @@ export type StreamPayloads = {
   error: { reason: string; status: string; code?: string | null };
 };
 
+type AgentPath = "/api/v1/runs/{run_id}/agents/{agent_id}";
+export type AgentInspection =
+  paths[AgentPath]["get"]["responses"]["200"]["content"]["application/json"];
+export type MemoryPage =
+  paths[`${AgentPath}/memories`]["get"]["responses"]["200"]["content"]["application/json"];
+export type MemoryKind = NonNullable<
+  NonNullable<paths[`${AgentPath}/memories`]["get"]["parameters"]["query"]>["kind"]
+>;
+export type PreviewRequest =
+  paths[`${AgentPath}/retrieval-preview`]["post"]["requestBody"]["content"]["application/json"];
+export type RetrievalPreview =
+  paths[`${AgentPath}/retrieval-preview`]["post"]["responses"]["200"]["content"]["application/json"];
+export type RetrievalWeights = Schemas["RetrievalWeights"];
+export type Deliberation = Schemas["AgentDeliberation"];
+
 export type AgentReply = paths["/api/v1/runs/{run_id}/agents/{agent_id}/chat"]["post"]["responses"]["200"]["content"]["application/json"];
 export type AgentMemory = paths["/api/v1/runs/{run_id}/agents/{agent_id}/memories/{memory_id}"]["get"]["responses"]["200"]["content"]["application/json"];
 
@@ -131,6 +146,23 @@ export const api = {
   /** For `EventSource`, which reconnects with `Last-Event-ID` on its own. */
   runStreamUrl: (id: string) => `${API_BASE_URL}${runPath(id)}/stream`,
 
+  inspectAgent: (id: string, agent: string) =>
+    request<AgentInspection>(`${runPath(id)}/agents/${encodeURIComponent(agent)}`),
+  listAgentMemories: (
+    id: string,
+    agent: string,
+    params: { offset: number; limit: number; kind?: MemoryKind },
+  ) => {
+    const query = new URLSearchParams({ offset: String(params.offset), limit: String(params.limit) });
+    if (params.kind) query.set("kind", params.kind);
+    return request<MemoryPage>(`${runPath(id)}/agents/${encodeURIComponent(agent)}/memories?${query}`);
+  },
+  previewRetrieval: (id: string, agent: string, body: PreviewRequest, signal?: AbortSignal) =>
+    request<RetrievalPreview>(`${runPath(id)}/agents/${encodeURIComponent(agent)}/retrieval-preview`, {
+      method: "POST",
+      body: JSON.stringify(body),
+      signal,
+    }),
   askAgent: (id: string, agent: string, body: { question: string; as_of_round: number }, signal?: AbortSignal) =>
     request<AgentReply>(`/api/v1/runs/${encodeURIComponent(id)}/agents/${encodeURIComponent(agent)}/chat`, { method: "POST", body: JSON.stringify(body), signal }),
   getAgentMemory: (id: string, agent: string, memory: string, round: number) =>

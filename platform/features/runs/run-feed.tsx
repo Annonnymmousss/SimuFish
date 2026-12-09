@@ -10,10 +10,21 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { GroupedVirtuoso } from "react-virtuoso";
 import { Badge } from "@/components/ui/badge";
-import type { StreamRecord } from "@/lib/api";
+import type { Deliberation, StreamRecord } from "@/lib/api";
 import { feed, is, isRejection, payload } from "./stream-model";
 
-export function RunFeed({ runId, records }: { runId: string; records: readonly StreamRecord[] }) {
+/** Inspector entry points: an agent's name, and an action's "decision" link. */
+export type FeedHandlers = {
+  onAgent?: (agent: string) => void;
+  onDecision?: (decision: Deliberation) => void;
+};
+
+export function RunFeed({
+  runId,
+  records,
+  onAgent,
+  onDecision,
+}: { runId: string; records: readonly StreamRecord[] } & FeedHandlers) {
   const { rows, groups } = useMemo(() => feed(records), [records]);
   // GroupedVirtuoso keys its flat list, where each group header precedes its rows;
   // `itemContent`'s index, by contrast, counts rows only.
@@ -58,32 +69,55 @@ export function RunFeed({ runId, records }: { runId: string; records: readonly S
             </div>
           );
         }}
-        itemContent={(index) => <FeedRow runId={runId} record={rows[index]} />}
+        itemContent={(index) => (
+          <FeedRow runId={runId} record={rows[index]} onAgent={onAgent} onDecision={onDecision} />
+        )}
         computeItemKey={(index) => keys[index] ?? index}
       />
     </div>
   );
 }
 
-function FeedRow({ runId, record }: { runId: string; record: StreamRecord }) {
+type RowProps = { runId: string; record: StreamRecord } & FeedHandlers;
+
+function FeedRow(props: RowProps) {
   return (
     <div className="border-b px-4 py-2 text-sm last:border-b-0">
-      <RowBody runId={runId} record={record} />
+      <RowBody {...props} />
     </div>
   );
 }
 
-function RowBody({ runId, record }: { runId: string; record: StreamRecord }) {
+function RowBody({ runId, record, onAgent, onDecision }: RowProps) {
   if (is(record, "action")) {
     const turn = payload(record);
     return (
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium">{turn.agent_id}</span>
+          {onAgent ? (
+            <button
+              type="button"
+              className="font-medium underline-offset-2 hover:underline"
+              onClick={() => onAgent(turn.agent_id)}
+            >
+              {turn.agent_id}
+            </button>
+          ) : (
+            <span className="font-medium">{turn.agent_id}</span>
+          )}
           <Badge variant="outline">{turn.proposal.action}</Badge>
           {turn.source !== "model" ? <Badge variant="secondary">{turn.source}</Badge> : null}
           {turn.rejections.length > 0 ? (
             <Badge variant="destructive">{turn.rejections.length} rejected</Badge>
+          ) : null}
+          {onDecision ? (
+            <button
+              type="button"
+              className="text-muted-foreground ml-auto text-xs underline"
+              onClick={() => onDecision(turn)}
+            >
+              decision
+            </button>
           ) : null}
         </div>
         {turn.proposal.reason ? (

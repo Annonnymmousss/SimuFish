@@ -423,3 +423,24 @@ async def test_retaining_an_untrusted_second_source_cannot_satisfy_corroboration
     )
     result = await agent.turn(context())
     assert result.proposal.action == "wait"
+
+
+async def test_turn_records_everything_retrieved_and_what_was_citable() -> None:
+    # 13.3's decision inspector needs what retrieval returned, not only what the
+    # model cited: a passed-over memory is part of why the agent chose as it did.
+    rumour = MEMORY.model_copy(
+        update={
+            "id": UUID("87654321-0000-0000-0000-000000000002"),
+            "importance": 1,
+            "text": "A rumour about pricing.",
+            "dedupe_key": "rumour",
+        }
+    )
+    creator, _ = factory(INVEST)
+    agent = creator.create(profile(), MemoryHandle([MEMORY, rumour]))
+    result = await agent.turn(context())
+    assert result.evidence_ids == (str(MEMORY.id),)
+    assert [item.memory_id for item in result.retrieved] == [str(MEMORY.id), str(rumour.id)]
+    # Below the evidence threshold, so retrieved and shown nothing citable.
+    assert [item.citable for item in result.retrieved] == [True, False]
+    assert [item.score for item in result.retrieved] == [1.0, 1.0]

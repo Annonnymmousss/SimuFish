@@ -16,6 +16,7 @@ from app.infra.repositories.scenarios import ScenarioRepository
 from app.infra.repositories.worlds import WorldRepository
 from app.llm.pool import ProviderPool
 from app.memory.embeddings import Embedder
+from app.memory.rerank import Reranker
 from app.services.runs import RunService
 from app.services.scenarios import ScenarioService
 from app.services.stream import RunStreamService
@@ -71,6 +72,12 @@ def get_embedder(request: Request) -> Embedder | None:
     return embedder if isinstance(embedder, Embedder) else None
 
 
+def get_reranker(request: Request) -> Reranker | None:
+    """The cross-encoder, or `None` when it failed to load (retrieval keeps the
+    order its cheap stage produced, as the agents themselves do)."""
+    return getattr(request.app.state, "reranker", None)
+
+
 async def get_session(
     db: Annotated[Database, Depends(get_db)],
 ) -> AsyncIterator[AsyncSession]:
@@ -84,6 +91,7 @@ DatabaseDep = Annotated[Database, Depends(get_db)]
 LLMPoolDep = Annotated[ProviderPool, Depends(get_llm_pool)]
 LLMDep = Annotated[LLMPipeline, Depends(get_llm)]
 EmbedderDep = Annotated[Embedder | None, Depends(get_embedder)]
+RerankerDep = Annotated[Reranker | None, Depends(get_reranker)]
 
 
 def get_world_build_service(request: Request) -> WorldBuildService:
