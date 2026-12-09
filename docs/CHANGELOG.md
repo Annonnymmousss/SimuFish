@@ -4,7 +4,44 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
-### Phase 12 — Analyst, Critic and interrogation
+### Phase 13 — Frontend assembly
+- 13.0 is marked complete by the user. Its setup gaps were closed together with
+  13.1. `make types` now generates the frontend types from the app factory's
+  OpenAPI schema (`scripts/export_openapi.py`), with no running API or database.
+  The output is byte-identical to the live `/openapi.json` types. The export keeps
+  FastAPI's key order, because sorting reorders every generated type.
+  `make types-check` fails when `platform/types/api.d.ts` is stale.
+- Assembled from shadcn: `sidebar` (with its sheet/tooltip/separator primitives
+  and `use-mobile` hook) and `chart` (recharts, for 13.2). The CLI's unused
+  `dropdown-menu` was deleted. The generated `use-mobile` hook was rewritten with
+  `useSyncExternalStore` to satisfy the React lint rule. TanStack Table waits for
+  13.3's server-paged tables. Stock theme variables, dark by default plus a toggle.
+  Geist now defines `--font-sans`, the variable the theme reads; the cyclic mapping
+  had left every page in a serif fallback.
+- 13.1 wraps every page in a collapsible sidebar shell with route-aware active
+  state. The pathname is read inside `<Suspense>`, since Next 16 refuses to
+  prerender `usePathname()` outside one. A new `/scenarios/{id}` page lists
+  approved world versions and starts builds; scenario titles link to it, and world
+  pages link back. A read-only React Flow graph, laid out by dagre left to right,
+  appears on the draft-review and world pages. Edge width follows strength;
+  relationships with a missing endpoint are counted, never drawn. Phase 4's tables,
+  inline edit and Approve are unchanged. Added `@xyflow/react` and `@dagrejs/dagre`.
+- Finding: Tailwind is wired only as a Turbopack loader. The `--webpack` fallback
+  build used in this sandbox (Turbopack cannot bind its build port here) compiles
+  but ships unprocessed Tailwind CSS. Earlier "production webpack build" gates prove
+  compilation, not styling. Visual checks used the Turbopack dev server; Docker's
+  `npm run build` uses Turbopack. No build configuration was changed.
+- The new export test first failed an unrelated router logging test in the full
+  suite. `create_app()` reconfigured structlog with logger caching, and loggers
+  cached under it escape `capture_logs`. The test now restores structlog's prior
+  configuration.
+- Gate: `make check` **1,894 passed, no skips** (2 new tests); `make types-check`,
+  frontend lint/typecheck, production `--webpack` build and changed-file hooks
+  pass. Browser checks against the existing dev database: shell, active nav,
+  scenario → world versions, world and draft graphs, editable review tables, and
+  the light/dark toggle. No data was created. The verification API/web servers,
+  database and Docker were stopped. Next: **13.2 Run viewer**.
+
 - 12.5 adds a replay-only report/chat quality gate: twenty generated report
   claims through the production Analyst graph and independent Groq Critic, plus
   fifteen production-service interviews using fresh PostgreSQL memory retrieval.

@@ -21,6 +21,9 @@ platform/.next/
 platform/out/
 platform/.turbo/
 platform/next-env.d.ts
+# scratch outputs of `make types` / `make types-check`
+platform/.openapi.json
+platform/.api.check.d.ts
 
 # fetched on demand by `make obs-up`
 docker-compose.langfuse.yml

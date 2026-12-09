@@ -112,6 +112,7 @@ export const api = {
     });
     return request<ScenarioPage>(`/api/v1/scenarios?${query}`);
   },
+  getScenario: (id: string) => request<Scenario>(`/api/v1/scenarios/${encodeURIComponent(id)}`),
   createScenario: (body: ScenarioCreate) =>
     request<Scenario>("/api/v1/scenarios", { method: "POST", body: JSON.stringify(body) }),
   deleteScenario: (id: string) =>

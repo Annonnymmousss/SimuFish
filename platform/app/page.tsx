@@ -8,8 +8,9 @@ export default function HomePage() {
       <section className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">Scenarios</h1>
         <p className="text-muted-foreground text-sm">
-          A scenario is the raw input a world is built from. Phase 4 turns these into
-          entities, relationships, rules and agent profiles.
+          A scenario is the raw input a world is built from: building one extracts
+          entities, relationships, rules and personas for you to review. Open a scenario
+          to see the worlds already approved from it.
         </p>
       </section>
       <SystemStatus />

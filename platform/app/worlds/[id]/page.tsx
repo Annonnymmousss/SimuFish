@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api";
 import { WorldTables, hasEdits, toEdits, useDraftEdits } from "@/features/worlds/world-tables";
 import { useReviseWorld, useWorld, useWorldVersions } from "@/features/worlds/use-worlds";
+import { WorldGraph } from "@/features/worlds/world-graph";
 
 export default function WorldPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -38,6 +39,12 @@ export default function WorldPage({ params }: { params: Promise<{ id: string }> 
   return (
     <div className="space-y-6">
       <section className="space-y-1">
+        <Link
+          href={`/scenarios/${world.data.scenario_id}`}
+          className="text-muted-foreground text-sm hover:underline"
+        >
+          ← Scenario
+        </Link>
         <h1 className="text-2xl font-semibold tracking-tight">
           World <Badge>v{world.data.version}</Badge>
         </h1>
@@ -60,6 +67,8 @@ export default function WorldPage({ params }: { params: Promise<{ id: string }> 
           ))}
         </nav>
       ) : null}
+
+      <WorldGraph world={world.data} />
 
       <WorldTables world={world.data} editor={editor} />
 
