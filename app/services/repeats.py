@@ -129,6 +129,29 @@ class RepeatService:
             await session.commit()
         return group
 
+    async def pair(self, parent_id: UUID, *, questions: dict[str, str]) -> RepeatGroup:
+        """Re-create a control group's configuration, changing only questions asked.
+
+        The request is the declaration: each question that differs from the
+        control's is declared at its JSON Pointer, and `create` still compares the
+        full captured configuration, so nothing else can change unannounced. No
+        questions makes an A-vs-A calibration group.
+        """
+        parent = await self.get(parent_id)
+        if parent.paired_with is not None:
+            raise ConflictError("Pair new conditions with the control group, not a paired one.")
+        run, record, options = await self.runs.blueprint(parent.members[0].run_id)
+        changed = sorted(a for a, text in questions.items() if options.questions.get(a) != text)
+        return await self.create(
+            run,
+            options=options.model_copy(update={"questions": {**options.questions, **questions}}),
+            halting=record.halting,
+            scheduler=record.scheduler,
+            repeats=len(parent.members),
+            paired_with=parent.id,
+            declared_paths=tuple(f"/options/questions/{_pointer(a)}" for a in changed),
+        )
+
     def launch(self, group: RepeatGroup) -> None:
         for member in group.members:
             self.runs.launch(member.run_id)
@@ -221,3 +244,8 @@ class RepeatService:
             noise_bands=bands,
             execution_modes=tuple(sorted(modes)),
         )
+
+
+def _pointer(token: str) -> str:
+    """RFC 6901 escaping for one JSON Pointer reference token."""
+    return token.replace("~", "~0").replace("/", "~1")

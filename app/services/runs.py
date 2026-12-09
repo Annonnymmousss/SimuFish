@@ -169,6 +169,11 @@ class RunService:
         _, _, row = await self._load(run_id)
         return RunOptions.model_validate(row.options)
 
+    async def blueprint(self, run_id: UUID) -> tuple[RefereeConfig, ExecutionRecord, RunOptions]:
+        """Everything a run was registered with, to register its exact twin."""
+        run, record, row = await self._load(run_id)
+        return run, record, RunOptions.model_validate(row.options)
+
     async def inspect(self, run_id: UUID) -> ManagedRunReport:
         _, _, row = await self._load(run_id)
         report = await self.report(run_id)

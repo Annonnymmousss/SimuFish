@@ -317,6 +317,45 @@ async def get_repeat_results(group_id: UUID, runs: RunServiceDep) -> RepeatResul
     return await RepeatService(runs).results(group_id)
 
 
+class PairCondition(BaseModel):
+    """Questions to ask on top of the control's; none makes an A-vs-A calibration."""
+
+    model_config = ConfigDict(extra="forbid")
+    questions: dict[str, str] = Field(default_factory=dict, max_length=20)
+
+    @model_validator(mode="after")
+    def bounded(self) -> PairCondition:
+        if any(not 1 <= len(text) <= 2000 for text in self.questions.values()):
+            raise ValueError("each question must be 1..2000 characters")
+        return self
+
+
+class PairedLaunch(BaseModel):
+    group_id: UUID
+    paired_with: UUID
+    kind: str
+    declared_paths: tuple[str, ...]
+    run_ids: tuple[UUID, ...]
+
+
+@router.post("/repeats/{group_id}/pair", response_model=PairedLaunch, status_code=201)
+async def pair_condition(group_id: UUID, body: PairCondition, runs: RunServiceDep) -> PairedLaunch:
+    """Launch a treatment or calibration group with the control's exact configuration."""
+    repeats = RepeatService(runs)
+    try:
+        group = await repeats.pair(group_id, questions=body.questions)
+    except ValueError as error:
+        raise DomainValidationError(str(error)) from error
+    repeats.launch(group)
+    return PairedLaunch(
+        group_id=group.id,
+        paired_with=group_id,
+        kind=group.kind,
+        declared_paths=group.declared_paths,
+        run_ids=tuple(member.run_id for member in group.members),
+    )
+
+
 @router.get("/repeats/{group_id}/divergence", response_model=DivergenceReport)
 async def get_divergence(
     group_id: UUID, baseline_group_id: UUID, runs: RunServiceDep

@@ -1,6 +1,6 @@
 """Calibrate, hold out A-vs-A and detect a real referee-resolved price intervention."""
 
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 import pytest
@@ -166,3 +166,38 @@ async def test_incomplete_target_and_unrelated_calibration_are_rejected(env):
         await DivergenceService(service).report(b.id, unrelated_calibration.id)
     with pytest.raises(ConflictError, match="A-vs-A"):
         await DivergenceService(service).report(b.id, a.id)
+
+
+async def test_pair_route_clones_the_control_and_declares_only_its_questions(env, monkeypatch):
+    service = manager(env, PriceTurns())
+    a = await condition(RepeatService(service))
+    launched = []
+    monkeypatch.setattr(RepeatService, "launch", lambda self, group: launched.append(group.id))
+    app = FastAPI()
+    app.state.runs = service
+    register_exception_handlers(app)
+    app.include_router(router, prefix="/api/v1")
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        path = f"/api/v1/runs/repeats/{a.id}/pair"
+        calibration = (await client.post(path, json={})).json()
+        treatment = (
+            await client.post(path, json={"questions": {"seller": "Raise the product price"}})
+        ).json()
+        assert (calibration["kind"], calibration["declared_paths"]) == ("baseline", [])
+        assert treatment["kind"] == "intervention"
+        assert treatment["declared_paths"] == ["/options/questions/seller"]
+        assert launched == [UUID(calibration["group_id"]), UUID(treatment["group_id"])]
+        unknown = await client.post(path, json={"questions": {"ghost": "Hello"}})
+        assert unknown.status_code == 422
+        nested = f"/api/v1/runs/repeats/{treatment['group_id']}/pair"
+        assert (await client.post(nested, json={})).status_code == 409
+        assert (await client.post(path, json={"questions": {"seller": ""}})).status_code == 422
+    repeats = RepeatService(service)
+    calibration_group = await repeats.get(UUID(calibration["group_id"]))
+    treatment_group = await repeats.get(UUID(treatment["group_id"]))
+    await run_all(service, a, calibration_group, treatment_group)
+    report = await DivergenceService(service).report(treatment_group.id, calibration_group.id)
+    assert report.interpretation == "intervention_divergence"
+    assert "price:Product" in report.detection.sustained_metrics

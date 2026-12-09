@@ -562,6 +562,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/repeats/{group_id}/pair": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pair Condition
+         * @description Launch a treatment or calibration group with the control's exact configuration.
+         */
+        post: operations["pair_condition_api_v1_runs_repeats__group_id__pair_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/repeats/{group_id}/divergence": {
         parameters: {
             query?: never;
@@ -2325,6 +2345,35 @@ export interface components {
              * @constant
              */
             method: "observed_max_absolute_paired_delta";
+        };
+        /**
+         * PairCondition
+         * @description Questions to ask on top of the control's; none makes an A-vs-A calibration.
+         */
+        PairCondition: {
+            /** Questions */
+            questions?: {
+                [key: string]: string;
+            };
+        };
+        /** PairedLaunch */
+        PairedLaunch: {
+            /**
+             * Group Id
+             * Format: uuid
+             */
+            group_id: string;
+            /**
+             * Paired With
+             * Format: uuid
+             */
+            paired_with: string;
+            /** Kind */
+            kind: string;
+            /** Declared Paths */
+            declared_paths: string[];
+            /** Run Ids */
+            run_ids: string[];
         };
         /** Pass */
         Pass: {
@@ -5008,6 +5057,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RepeatResults"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pair_condition_api_v1_runs_repeats__group_id__pair_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PairCondition"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PairedLaunch"];
                 };
             };
             /** @description Validation Error */

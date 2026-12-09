@@ -58,7 +58,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | 10 | Simulation loop | Orchestration under hard rate limits, streaming | 5–6 | [~] |
 | 11 | Robustness, determinism & comparison | Defensible claims, sensitivity analysis | 4–5 | [~] |
 | 12 | Analyst, Critic & interrogation | Grounding and anti-hallucination contracts | 4–5 | [~] |
-| 13 | Frontend assembly (time-boxed) | — (assembly only) | 5–6 | [ ] |
+| 13 | Frontend assembly (time-boxed) | — (assembly only) | 5–6 | [~] |
 | 14 | Hardening, deploy & showcase | Ops, docs, demo | 4–5 | [ ] |
 | 15 | *Optional:* rent vs build comparison | Build-vs-buy judgment | 3–4 | [ ] |
 
@@ -1387,15 +1387,53 @@ horizon. Stub rounds finish too fast to catch live; to check it, open a decision
 on a live provider run while its round is in flight.
 
 ### 13.4 Comparison, report & chat
-- [ ] Compare page: side-by-side feeds, metric deltas with noise bands, divergence callout
-- [ ] Report page: markdown render, citation links, groundedness badge, speculation badges
-- [ ] Agent chat via **assistant-ui**, with `[m:id]` citation rendering
+- [x] Compare page: side-by-side feeds, metric deltas with noise bands, divergence callout
+- [x] Report page: markdown render, citation links, groundedness badge, speculation badges
+- [x] Agent chat via **assistant-ui**, with `[m:id]` citation rendering
+
+Completed 2026-12-09, session 4 of the 5–6 cap. The backend could compare paired
+groups but nothing could launch them from a browser. Hand-building a create-run
+body that differs from the control in exactly the declared paths is fragile. A new
+`POST /runs/repeats/{group_id}/pair` re-registers the control's exact
+configuration and changes only the questions asked. The request is the
+declaration, and creation still diffs the full captured config. No questions
+makes the A-vs-A calibration.
+
+`/compare` launches the treatment and calibration together, then shows:
+- the three groups' progress;
+- the detector's verdict (onset, confirmation, sustained metrics, breaches,
+  receipts);
+- per-metric paired deltas against the calibration's noise band (recharts through
+  shadcn `chart`);
+- one seed's control and treatment feeds side by side, one `EventSource` per run.
+
+The report page renders the server's Markdown with react-markdown: citation links
+navigate in-app, and claim kinds become badges. A groundedness badge sits beside
+claims and audit tabs. Each claim links to an interview with its actor at its
+round. The interview page keeps assistant-ui and gains a round default, citation
+badges that open the memory from the reply itself, and an abstention badge.
 
 **Exit criteria**
-- [ ] The whole demo path is clickable: scenario → world → run → compare → report → chat
-- [ ] Zero custom chart, virtualization, or chat implementations in the codebase
-- [ ] Lighthouse/typecheck/build pass; no console errors during a live run
-- [ ] Frontend effort stayed within the cap (log actual sessions in the note)
+- [x] The whole demo path is clickable: scenario → world → run → compare → report → chat
+- [x] Zero custom chart, virtualization, or chat implementations in the codebase
+- [~] Lighthouse/typecheck/build pass; no console errors during a live run
+- [x] Frontend effort stayed within the cap (log actual sessions in the note)
+
+Demo path: scenario → world → run was browser-verified in 13.1–13.2. Run → compare
+→ report → chat was clicked through today with stub providers:
+- launch treatment and calibration from a run;
+- a sustained divergence (onset round 5, confirmed round 6);
+- generate a verified report, groundedness 0.42;
+- follow a citation to its event;
+- open the claim's actor at round 1;
+- get a cited answer and an abstention.
+
+The codebase check found no custom drawing, windowing or chat: charts are recharts,
+the feed is react-virtuoso, chat is assistant-ui. Typecheck, lint and the
+production build pass. A page following a 40-round run live logged no console
+errors. **Lighthouse was not run** (no Lighthouse install here). To verify, run
+`cd platform && npm run build -- --webpack && npm start`, then
+`npx lighthouse http://localhost:3000/compare --view`.
 
 **Note:** `docs/notes/13-frontend-assembly.md` (short — list what was assembled and what was cut)
 **Pitfalls:** rebuilding a chart because the block "didn't quite fit" · multiple `EventSource` instances · unvirtualized feed at 300 events · yak-shaving the theme.

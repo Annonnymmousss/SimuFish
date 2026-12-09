@@ -22,6 +22,8 @@ import {
 import { useRunStream } from "@/features/runs/use-run-stream";
 import { AgentDrawer } from "@/features/inspectors/agent-drawer";
 import { DecisionDrawer } from "@/features/inspectors/decision-drawer";
+import { compareHref } from "@/features/compare/compare-view";
+import { GenerateReportButton } from "@/features/reports/generate-report";
 
 export default function RunPage({ params, searchParams }: PageProps<"/runs/[id]">) {
   const { id } = use(params);
@@ -72,6 +74,14 @@ function RunViewer({ id, group }: { id: string; group?: string }) {
       {run.execution.carry_memory ? <InheritedMemoryWarning /> : null}
       <RunControls runId={id} report={run} records={records} stream={status} />
       {group ? <Repeats groupId={group} current={id} /> : null}
+      {run.execution.status === "completed" ? (
+        <details className="text-sm">
+          <summary className="cursor-pointer">Report on this run</summary>
+          <div className="pt-2">
+            <GenerateReportButton runId={id} />
+          </div>
+        </details>
+      ) : null}
       <nav className="flex flex-wrap items-center gap-1.5 text-sm" aria-label="Agents">
         <span className="text-muted-foreground mr-1">Agents:</span>
         {run.run.world.agent_profiles.map((profile) => (
@@ -115,20 +125,24 @@ function Repeats({ groupId, current }: { groupId: string; current: string }) {
     queryFn: () => api.getRepeats(groupId),
   });
   if (!repeats.data) return null;
-  const members = repeats.data.group.members;
-  if (members.length < 2) return null;
+  const { members, paired_with: control } = repeats.data.group;
   return (
     <nav className="flex flex-wrap items-center gap-3 text-sm" aria-label="Paired repeats">
-      <span className="text-muted-foreground">Paired repeats:</span>
-      {members.map((member, index) => (
-        <Link
-          key={member.run_id}
-          href={`/runs/${encodeURIComponent(member.run_id)}?group=${encodeURIComponent(groupId)}`}
-          className={member.run_id === current ? "font-semibold underline" : "underline"}
-        >
-          #{index + 1} (seed {member.seed})
-        </Link>
-      ))}
+      {members.length > 1 ? <span className="text-muted-foreground">Paired repeats:</span> : null}
+      {members.length > 1
+        ? members.map((member, index) => (
+            <Link
+              key={member.run_id}
+              href={`/runs/${encodeURIComponent(member.run_id)}?group=${encodeURIComponent(groupId)}`}
+              className={member.run_id === current ? "font-semibold underline" : "underline"}
+            >
+              #{index + 1} (seed {member.seed})
+            </Link>
+          ))
+        : null}
+      <Link className="font-medium underline" href={compareHref({ control: control ?? groupId })}>
+        Compare conditions →
+      </Link>
     </nav>
   );
 }
