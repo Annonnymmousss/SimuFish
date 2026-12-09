@@ -88,17 +88,17 @@ class RefereeRepository:
             )
         )
         await self.session.flush()
-        for actor, balances in result.state.balances.items():
-            for resource, amount in balances.items():
-                await self.session.execute(
-                    update(RefereeBalanceRow)
-                    .where(
-                        RefereeBalanceRow.run_id == self.run_id,
-                        RefereeBalanceRow.agent_id == actor,
-                        RefereeBalanceRow.resource == resource,
-                    )
-                    .values(amount=amount)
-                )
+        # ORM bulk UPDATE by primary key: one executemany, not one round trip per
+        # (agent, resource). Eight agents with five resources made this forty
+        # statements every round.
+        await self.session.execute(
+            update(RefereeBalanceRow),
+            [
+                {"run_id": self.run_id, "agent_id": actor, "resource": resource, "amount": amount}
+                for actor, held in result.state.balances.items()
+                for resource, amount in held.items()
+            ],
+        )
         await self.session.execute(
             update(RefereeRunRow)
             .where(RefereeRunRow.run_id == self.run_id)

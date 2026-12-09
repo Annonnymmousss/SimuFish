@@ -17,6 +17,7 @@ from typing import Protocol
 from uuid import UUID
 
 from app.core.logging import get_logger
+from app.domain.broadcast import TokenUsage
 from app.domain.cost import CostRollup, LedgerEntry
 from app.llm.base import ChatResponse
 from app.llm.registry import ModelSpec, Task
@@ -111,6 +112,10 @@ class LedgerSink(Protocol):
 
     async def billable_tokens_for_run(self, run_id: UUID) -> int: ...
 
+    async def usage_for_run(self, run_id: UUID) -> TokenUsage:
+        """The run's usage totals, without loading every entry (called every round)."""
+        ...
+
 
 class InMemoryLedger:
     """Default sink: used by tests, and by any call made outside a run."""
@@ -134,3 +139,6 @@ class InMemoryLedger:
 
     async def billable_tokens_for_run(self, run_id: UUID) -> int:
         return sum(e.billable_tokens for e in self.entries if e.run_id == run_id)
+
+    async def usage_for_run(self, run_id: UUID) -> TokenUsage:
+        return TokenUsage.of(await self.entries_for_run(run_id))

@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from uuid import uuid4
 
 import pytest
 from app.core.config import Settings
+from app.domain.broadcast import TokenUsage
 from app.domain.cost import LedgerEntry
 from app.infra.db import Database
 from app.infra.repositories.llm_ledger import PostgresLedger
@@ -97,6 +99,23 @@ async def test_billable_total_is_summed_by_the_database(ledger: PostgresLedger) 
 
     assert await ledger.billable_tokens_for_run(run) == 300
     assert await ledger.billable_tokens_for_run(uuid4()) == 0
+
+
+async def test_usage_totals_summed_in_sql_match_the_python_rollup(
+    ledger: PostgresLedger,
+) -> None:
+    """`usage_for_run` replaced loading every entry twice a round; it must agree."""
+    run = uuid4()
+    await ledger.record(entry(run, tokens=300))
+    await ledger.record(entry(run, tokens=900, cache_hit=True))
+    await ledger.record(replace(entry(run, tokens=40), output_tokens=7, estimated_usage=True))
+    await ledger.record(entry(uuid4(), tokens=5_000))
+
+    usage = await ledger.usage_for_run(run)
+    assert usage == TokenUsage.of(await ledger.entries_for_run(run))
+    assert (usage.calls, usage.billable_tokens, usage.cache_hits) == (3, 347, 1)
+    assert usage.estimated_calls == 1
+    assert await ledger.usage_for_run(uuid4()) == TokenUsage()
 
 
 async def test_a_restarted_budget_guard_picks_up_the_spend(ledger: PostgresLedger) -> None:

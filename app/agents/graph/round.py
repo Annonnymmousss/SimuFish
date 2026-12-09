@@ -55,7 +55,6 @@ from app.agents.middleware import LLMPipeline
 from app.agents.prompts import PromptRegistry
 from app.agents.structured import run_structured
 from app.core.logging import get_logger
-from app.domain.cost import CostRollup
 from app.llm.budget import call_context
 from app.memory.core import CoreMemoryReader
 from app.memory.packing import pack
@@ -258,8 +257,7 @@ def build_nodes(
 
 async def _billable(pipeline: LLMPipeline, run_id: str) -> int:
     """What this run has actually spent, from the ledger rather than from arithmetic."""
-    entries = await pipeline.router.ledger.entries_for_run(UUID(run_id))
-    return CostRollup.of(entries).billable_tokens
+    return await pipeline.router.ledger.billable_tokens_for_run(UUID(run_id))
 
 
 # --------------------------------------------------------------- the fan-out edge

@@ -4,6 +4,56 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 
 ## [Unreleased]
 
+### Phase 14 — Hardening, deploy & showcase
+- 14.0 marked complete by the user.
+- 14.1 performance pass. New `make profile-run` (`scripts/profile_run.py`)
+  profiles one full managed run where everything is real except the language
+  models (in-process stubs: no quota, and provider waits would hide our own
+  cost). The persona stub posts on credible evidence, so retrieval searches a
+  growing memory. It records:
+  - round latency (p50, p95, series);
+  - every SQL statement through the app engine, grouped by shape, per round;
+  - event-loop stalls from a 10 ms heartbeat, with `--debug-asyncio` to name
+    them;
+  - GC pauses and RSS;
+  - `EXPLAIN (ANALYZE, BUFFERS)` after `ANALYZE` for the costliest SELECTs,
+    re-planned with `enable_seqscan = off` to ask whether an index would serve
+    them at scale.
+- Fixed, all found by the profile:
+  - **Every round re-read the run's whole history, three times.** The `plan`,
+    `propose` and `deliver` nodes each called `RunService.report()`, which
+    loads and validates every past round's snapshot. They need the last one to
+    three. `ExecutionRepository.recent(limit)` reads only the tail. Before, a
+    60-round run's last ten rounds averaged 2× its first ten.
+  - **The ledger was summed in Python twice a round** (`TokenUsage.of(entries_for_run(...))`,
+    every row of a ledger that grows each round). `LedgerSink.usage_for_run`
+    sums in one aggregate query. The halting spend check uses the existing
+    `billable_tokens_for_run`.
+  - **Balances were written one row per statement**: 40 UPDATEs a round, now
+    one ORM bulk UPDATE by primary key.
+- Result at 60 rounds:
+  - p95 round latency 307 → 187 ms; wall time 12.8 → 7.7 s;
+  - statements per round 195 → 131; SQL time 5.07 → 3.07 s;
+  - the first-to-last-ten-rounds growth fell from 2.0× to 1.25×.
+
+  At 150 rounds the mean levels off at about 150–170 ms and RSS ends below its
+  start. Python heap growth over 40 rounds is 1.2 MB in tracemalloc; the RSS
+  steps are native (onnxruntime and the allocator).
+- Checked and left alone:
+  - **Indexes.** No index was missing: every hot shape has a usable index once
+    sequential scans are disabled, and executes in microseconds. What remains
+    is round trips.
+  - **Event loop.** Embedding and rerank were already in `asyncio.to_thread`.
+    Over 150 rounds, 2 of 3,139 heartbeats were over 50 ms, one coinciding with
+    a 52 ms gen-2 GC.
+  - **`gc.freeze()`.** Tried and rejected: it shortened GC pauses but not the
+    stalls, and raised peak RSS to 681 MB.
+  - **Repeated run and ownership loads** (about 15 primary-key reads a round).
+    Kept deliberately for pause, resume and cancel safety.
+- Results: `docs/results/performance-2026-12-10.md` plus three raw JSON files.
+- New tests: `usage_for_run` matches the Python rollup (calls, billable, cache
+  hits, estimated); `recent(n)` equals the tail of the full trace.
+
 ### Phase 13 — Frontend assembly
 - 13.4 completes the demo path: run → compare → report → chat. The comparison
   backend (paired groups, A-vs-A noise bands, divergence detection) existed, but

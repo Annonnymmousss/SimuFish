@@ -16,6 +16,7 @@ from app.domain.semantic import SemanticBatch, SemanticFact
 from app.infra.db import Database
 from app.infra.event_bus import RunEventBus
 from app.infra.models import RunMemorySeedRow, WorldRow
+from app.infra.repositories.execution import ExecutionRepository
 from app.infra.repositories.memories import MemoryRepository
 from app.infra.repositories.semantic import WorldSemanticRepository
 from app.infra.repositories.stream import StreamRepository
@@ -105,6 +106,19 @@ async def test_managed_graph_completes_and_replays_without_new_world_or_memory_w
     assert await service.work(RUN_ID) == report
     assert await journal(env[0]) == before
     assert not service._tasks
+    await service.close()
+
+
+async def test_recent_receipts_are_the_tail_of_the_trace(env):
+    """Graph nodes read only the last rounds; that tail must equal the full trace's."""
+    service = manager(env)
+    await service.register(config(), halting=HaltingConfig(max_rounds=4, convergence=False))
+    report = await service.work(RUN_ID)
+    async with env[0].session() as session:
+        repo = ExecutionRepository(session, RUN_ID)
+        assert await repo.recent(3) == report.trace[-3:]
+        assert await repo.recent(1) == report.trace[-1:]
+        assert await repo.recent(10) == report.trace
     await service.close()
 
 

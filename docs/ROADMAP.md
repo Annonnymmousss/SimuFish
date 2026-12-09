@@ -59,7 +59,7 @@ The frontend is deliberately *not* a learning corner and is assembled from off-t
 | 11 | Robustness, determinism & comparison | Defensible claims, sensitivity analysis | 4–5 | [~] |
 | 12 | Analyst, Critic & interrogation | Grounding and anti-hallucination contracts | 4–5 | [~] |
 | 13 | Frontend assembly (time-boxed) | — (assembly only) | 5–6 | [~] |
-| 14 | Hardening, deploy & showcase | Ops, docs, demo | 4–5 | [ ] |
+| 14 | Hardening, deploy & showcase | Ops, docs, demo | 4–5 | [~] |
 | 15 | *Optional:* rent vs build comparison | Build-vs-buy judgment | 3–4 | [ ] |
 
 **Total:** ~65–80 sessions for Phases 0–14. First end-to-end demo lands at Phase 10.
@@ -1446,10 +1446,33 @@ errors. **Lighthouse was not run** (no Lighthouse install here). To verify, run
 sells the work in 90 seconds.
 **Depends on:** 13. **Sessions:** 4–5.
 
+### 14.0 Learn
+- [x] Shipping: ops hygiene, docs for a stranger, a 90-second demo (the learning corner above)
+
+Marked complete by the user on 2026-12-10. This phase's roadmap had no separate
+reading list; the learning corner is the scope.
+
 ### 14.1 Performance pass
-- [ ] Query review: `EXPLAIN` the hot paths, fix N+1s, add missing indexes, `ANALYZE`
-- [ ] Async hygiene: no blocking calls in the event loop (embedding/rerank in a thread pool)
-- [ ] One full run profiled; p95 round latency and memory footprint recorded
+- [x] Query review: `EXPLAIN` the hot paths, fix N+1s, add missing indexes, `ANALYZE`
+- [x] Async hygiene: no blocking calls in the event loop (embedding/rerank in a thread pool)
+- [x] One full run profiled; p95 round latency and memory footprint recorded
+
+Completed 2026-12-10. `make profile-run` profiles one full run: real Postgres,
+graph, checkpoints, retrieval, embedder and cross-encoder, with stub models. It
+records round latency, SQL per round, event-loop stalls, GC pauses, RSS and
+`EXPLAIN` plans. Three fixes:
+- graph nodes no longer reload the whole trace every round (round N was O(N));
+- the ledger is summed in SQL instead of loading every row twice a round;
+- balances are written in one bulk UPDATE instead of 40 statements a round.
+
+60 rounds: p95 307 → 187 ms, wall time 12.8 → 7.7 s, statements per round
+195 → 131. Over 150 rounds latency levels off at about 150–170 ms and RSS does
+not grow.
+
+No index was missing: with sequential scans disabled, every hot query plans onto
+an existing index. Embedding and rerank were already in threads. Two of 3,139
+heartbeats were over 50 ms in 150 rounds, one of them a gen-2 GC pause.
+Numbers in `docs/results/performance-2026-12-10.md`.
 
 ### 14.2 Ops
 - [ ] Migrations on boot (guarded), seed script with 2 demo scenarios, `make demo`

@@ -12,6 +12,7 @@ from uuid import UUID
 
 from sqlalchemy import case, func, select
 
+from app.domain.broadcast import TokenUsage
 from app.domain.cost import LedgerEntry
 from app.infra.db import Database
 from app.infra.models import TokenLedgerRow
@@ -84,3 +85,32 @@ class PostgresLedger:
         stmt = select(func.coalesce(func.sum(billable), 0)).where(TokenLedgerRow.run_id == run_id)
         async with self._db.session() as session:
             return int((await session.execute(stmt)).scalar_one())
+
+    async def usage_for_run(self, run_id: UUID) -> TokenUsage:
+        """`TokenUsage.of(entries_for_run(...))`, summed in the database.
+
+        Broadcast reads this twice a round. Loading every entry made each round
+        cost more than the last: a run's ledger grows by a dozen rows a round.
+        """
+        billable = case(
+            (TokenLedgerRow.cache_hit.is_(True), 0),
+            else_=TokenLedgerRow.input_tokens + TokenLedgerRow.output_tokens,
+        )
+        stmt = select(
+            func.count(),
+            func.coalesce(func.sum(TokenLedgerRow.input_tokens), 0),
+            func.coalesce(func.sum(TokenLedgerRow.output_tokens), 0),
+            func.coalesce(func.sum(billable), 0),
+            func.count().filter(TokenLedgerRow.cache_hit.is_(True)),
+            func.count().filter(TokenLedgerRow.estimated_usage.is_(True)),
+        ).where(TokenLedgerRow.run_id == run_id)
+        async with self._db.session() as session:
+            calls, inputs, outputs, billed, hits, estimated = (await session.execute(stmt)).one()
+        return TokenUsage(
+            calls=calls,
+            input_tokens=int(inputs),
+            output_tokens=int(outputs),
+            billable_tokens=int(billed),
+            cache_hits=hits,
+            estimated_calls=estimated,
+        )

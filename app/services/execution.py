@@ -5,7 +5,7 @@ from typing import Literal
 from uuid import UUID
 
 from app.agents.middleware import LLMPipeline
-from app.domain.broadcast import RoundSnapshot, TokenUsage
+from app.domain.broadcast import RoundSnapshot
 from app.domain.halting import (
     ExecutionRecord,
     ExecutionReport,
@@ -59,7 +59,7 @@ class ExecutionService:
             run=run,
             initial_state=initial_state(run),
             trace=trace,
-            usage=TokenUsage.of(await self._pipeline.router.ledger.entries_for_run(run_id)),
+            usage=await self._pipeline.router.ledger.usage_for_run(run_id),
         )
 
     async def execute(

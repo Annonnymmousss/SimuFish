@@ -86,7 +86,7 @@ class BroadcastService:
         fingerprint = batch_fingerprint(batch, schedule)
         # Ledger IO is outside the world-state transaction. No provider/model
         # calls occur while the referee run lock is held.
-        usage = TokenUsage.of(await self._pipeline.router.ledger.entries_for_run(run_id))
+        usage = await self._pipeline.router.ledger.usage_for_run(run_id)
         async with self._db.session() as session:
             referee = RefereeRepository(session, run_id)
             run, before = await referee.load(lock=True)
@@ -196,7 +196,7 @@ class BroadcastService:
                     events=snapshot.result.events,
                     roster={p.agent_id: p.archetype for p in run.world.agent_profiles},
                 )
-            usage = TokenUsage.of(await self._pipeline.router.ledger.entries_for_run(run_id))
+            usage = await self._pipeline.router.ledger.usage_for_run(run_id)
             final = snapshot.model_copy(
                 update={"usage_total": usage, "usage_round": usage.since(prior_usage)}
             )

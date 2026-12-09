@@ -13,6 +13,7 @@ from app.agents.graph.execution import ExecutionState, build_execution_graph
 from app.agents.middleware import LLMPipeline
 from app.core.errors import ConflictError, NotFoundError, ProvenanceConflictError
 from app.core.logging import get_logger
+from app.domain.broadcast import BroadcastReceipt
 from app.domain.deliberation import DeliberationBatch
 from app.domain.halting import (
     ExecutionRecord,
@@ -28,7 +29,7 @@ from app.domain.provenance import (
     config_diff,
     validate_intervention,
 )
-from app.domain.referee import RefereeConfig
+from app.domain.referee import RefereeConfig, RefereeState, initial_state
 from app.domain.run_control import ControlIntent, ManagedRunReport, RunOptions
 from app.domain.scheduling import Schedule, Scheduler, SchedulerAgent, SchedulerConfig
 from app.domain.stream import StreamMessage
@@ -472,18 +473,26 @@ class RunService:
             await session.commit()
         return "running"
 
+    async def _recent(
+        self, run: RefereeConfig, limit: int
+    ) -> tuple[tuple[BroadcastReceipt, ...], RefereeState]:
+        """The last `limit` receipts and the state after them, without the full trace."""
+        async with self.db.session() as session:
+            trace = await ExecutionRepository(session, run.run_id).recent(limit)
+        return trace, (trace[-1].snapshot.result.state if trace else initial_state(run))
+
     async def _plan(self, state: ExecutionState) -> dict[str, Any]:
         run_id = UUID(state["run_id"])
         run, record, _ = await self._load(run_id)
-        report = await self.report(run_id)
-        prior = report.trace[-1].snapshot if report.trace else None
+        trace, final_state = await self._recent(run, 1)
+        prior = trace[-1].snapshot if trace else None
         history = prior.last_selected_rounds if prior else {}
         schedule = Scheduler(record.scheduler).select(
             [
                 SchedulerAgent.from_profile(p, last_selected_round=history.get(p.agent_id))
                 for p in run.world.agent_profiles
             ],
-            round_number=report.final_state.round_number + 1,
+            round_number=final_state.round_number + 1,
         )
         async with self.db.session() as session:
             await StreamRepository(session, run_id).append(
@@ -503,13 +512,13 @@ class RunService:
     async def _propose(self, state: ExecutionState) -> dict[str, Any]:
         run_id = UUID(state["run_id"])
         run, _, row = await self._load(run_id)
-        report = await self.report(run_id)
+        trace, final_state = await self._recent(run, 1)
         options = RunOptions.model_validate(row.options)
-        history = report.trace[-1].snapshot.last_action_rounds if report.trace else {}
+        history = trace[-1].snapshot.last_action_rounds if trace else {}
         try:
             batch = await self.deliberation.deliberate(
                 run,
-                report.final_state,
+                final_state,
                 Schedule.model_validate(state["schedule"]),
                 action_risks=options.action_risks,
                 questions=options.questions,
@@ -551,8 +560,8 @@ class RunService:
             return {"pause_reason": "delivery_error", "next_stage": "deliver"}
         self.bus.notify(run_id)
         run, record, _ = await self._load(run_id)
-        report = await self.report(run_id)
-        snapshots = tuple(r.snapshot for r in report.trace[-3:])
+        trace, _ = await self._recent(run, 3)
+        snapshots = tuple(r.snapshot for r in trace)
         # A resumed failed round was explicitly inspected; do not pause it again
         # after retrying delivery. The next round gets a fresh error-budget check.
         reason = stop_reason(
@@ -571,12 +580,12 @@ class RunService:
         assert reason is not None
         if reason in {"max_rounds", "convergence"} and self.semantic is not None:
             run, _, _ = await self._load(run_id)
-            report = await self.report(run_id)
+            _, final_state = await self._recent(run, 1)
             await self.semantic.finish_run(
                 run_id=run_id,
                 world_id=run.world.id,
                 agents=run.world.agent_ids,
-                final_round=report.final_state.round_number,
+                final_round=final_state.round_number,
             )
         await self._complete(run_id, reason)
         return {}

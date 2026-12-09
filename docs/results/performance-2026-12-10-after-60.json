@@ -1,0 +1,424 @@
+{
+  "measured_at": "2026-12-09T20:07:37+00:00",
+  "status": "completed",
+  "rounds": 60,
+  "agents": 8,
+  "memories_written": 160,
+  "wall_seconds": 7.719352833926678,
+  "round_ms": {
+    "p50": 133.58550006523728,
+    "p95": 186.80299981497228,
+    "max": 211.99554111808538,
+    "mean": 123.29960416536778,
+    "first": 179.0196669753641,
+    "last": 72.72662501782179,
+    "series": [
+      179.0,
+      109.4,
+      88.2,
+      122.6,
+      118.5,
+      56.2,
+      133.2,
+      123.9,
+      57.3,
+      122.7,
+      124.5,
+      56.3,
+      127.0,
+      128.3,
+      57.7,
+      129.3,
+      136.4,
+      59.6,
+      133.6,
+      137.0,
+      61.1,
+      136.6,
+      135.7,
+      92.8,
+      142.8,
+      141.4,
+      61.1,
+      141.8,
+      146.1,
+      61.9,
+      147.3,
+      143.3,
+      62.9,
+      148.5,
+      154.4,
+      64.2,
+      156.8,
+      188.5,
+      65.6,
+      162.9,
+      163.8,
+      68.6,
+      169.0,
+      165.6,
+      65.8,
+      162.7,
+      161.8,
+      68.1,
+      200.0,
+      171.1,
+      69.5,
+      178.6,
+      172.7,
+      67.5,
+      179.6,
+      176.8,
+      69.2,
+      212.0,
+      186.8,
+      72.7
+    ]
+  },
+  "sql": {
+    "statements": 6921,
+    "shapes": 43,
+    "seconds": 3.06502950261347,
+    "per_round_p50": 131,
+    "seconds_series": [
+      103.3,
+      43.6,
+      18.3,
+      49.0,
+      45.9,
+      16.8,
+      48.3,
+      49.6,
+      17.0,
+      50.8,
+      49.2,
+      17.0,
+      48.6,
+      52.2,
+      17.9,
+      50.9,
+      58.7,
+      19.6,
+      57.9,
+      56.8,
+      20.2,
+      53.9,
+      60.2,
+      19.6,
+      64.8,
+      51.2,
+      19.5,
+      55.6,
+      62.1,
+      19.7,
+      53.0,
+      53.1,
+      20.8,
+      63.9,
+      60.3,
+      20.7,
+      70.1,
+      73.4,
+      21.6,
+      56.9,
+      68.2,
+      23.2,
+      77.8,
+      67.5,
+      22.2,
+      69.2,
+      56.6,
+      23.3,
+      73.5,
+      58.6,
+      24.0,
+      63.9,
+      79.4,
+      23.9,
+      78.1,
+      87.1,
+      24.0,
+      84.2,
+      66.4,
+      24.8
+    ],
+    "per_round_max": 139,
+    "first_round": 139,
+    "last_round": 54,
+    "top_by_count": [
+      {
+        "shape": "SELECT embedding_cache.text_sha256, embedding_cache.embedding FROM embedding_cache WHERE embedding_cache.model = $1::VARCHAR AND embedding_cache.text_sha256 IN ($2::VARCHAR)",
+        "per_round_max": 16,
+        "count": 632,
+        "total_ms": 471.8535537831485
+      },
+      {
+        "shape": "SELECT run_stream.run_id, run_stream.sequence, run_stream.key, run_stream.kind, run_stream.round_number, run_stream.data FROM run_stream WHERE run_stream.run_id = $1::UUID AND run_stream.key = $2::VARCHAR",
+        "per_round_max": 11,
+        "count": 501,
+        "total_ms": 77.71628629416227
+      },
+      {
+        "shape": "INSERT INTO run_stream (run_id, sequence, key, kind, round_number, data) VALUES ($n...)",
+        "per_round_max": 11,
+        "count": 501,
+        "total_ms": 93.70079287327826
+      },
+      {
+        "shape": "INSERT INTO token_ledger (id, run_id, agent_id, task, model, provider, outcome, input_tokens, output_tokens, latency_ms, cache_hit, attempts, failed_over, cost_usd, estimated_usage, prompt_version, structured_attempt) VALUES ($n...) RETURNING token_ledger.created_at",
+        "per_round_max": 12,
+        "count": 496,
+        "total_ms": 217.55945100449026
+      },
+      {
+        "shape": "SELECT referee_balances.run_id, referee_balances.agent_id, referee_balances.resource, referee_balances.amount FROM referee_balances WHERE referee_balances.run_id = $1::UUID",
+        "per_round_max": 10,
+        "count": 430,
+        "total_ms": 81.0431728605181
+      },
+      {
+        "shape": "SELECT managed_runs.run_id, managed_runs.options, managed_runs.intent, managed_runs.revision, managed_runs.sealed, managed_runs.config, managed_runs.config_hash FROM managed_runs WHERE managed_runs.run_id = $1::UUID",
+        "per_round_max": 8,
+        "count": 381,
+        "total_ms": 179.32058102451265
+      },
+      {
+        "shape": "SELECT simulation_rounds.run_id, simulation_rounds.round_number, simulation_rounds.fingerprint, simulation_rounds.snapshot, simulation_rounds.memory_status, simulation_rounds.lease_token, simulation_rounds.lease_until, simulation_rounds.memory_result, simulation_rounds.error_code FROM simulation_rounds WHERE simulation_rounds.run_id = $1::UUID AND simulation_rounds.round_number = $2::INTEGER",
+        "per_round_max": 6,
+        "count": 358,
+        "total_ms": 190.32084289938211
+      },
+      {
+        "shape": "SELECT memories.id, memories.run_id, memories.agent_id, memories.kind, memories.text, memories.embedding, memories.embedding_model, memories.importance, memories.round, memories.source_event_ids, memories.provenance, memories.access_count, memories.last_accessed_round, memories.decay, memories.valid_from, memories.valid_to, memories.ingested_at, memories.superseded_by, memories.dedupe_key FROM memories WHERE memories.run_id = $1::UUID AND memories.agent_id = $2::VARCHAR AND memories.id = $3::UUID",
+        "per_round_max": 0,
+        "count": 320,
+        "total_ms": 62.888710061088204
+      },
+      {
+        "shape": "SELECT beliefs.id, beliefs.run_id, beliefs.agent_id, beliefs.subject, beliefs.predicate, beliefs.object, beliefs.confidence, beliefs.evidence_memory_ids, beliefs.updated_round, beliefs.created_at, beliefs.updated_at FROM beliefs WHERE beliefs.run_id = $1::UUID AND beliefs.agent_id = $2::VARCHAR ORDER BY beliefs.subject, beliefs.predicate",
+        "per_round_max": 8,
+        "count": 312,
+        "total_ms": 213.86288781650364
+      },
+      {
+        "shape": "SELECT simulation_executions.run_id, simulation_executions.record FROM simulation_executions WHERE simulation_executions.run_id = $1::UUID",
+        "per_round_max": 7,
+        "count": 311,
+        "total_ms": 52.357538836076856
+      },
+      {
+        "shape": "SELECT referee_runs.run_id, referee_runs.config, referee_runs.state FROM referee_runs WHERE referee_runs.run_id = $1::UUID",
+        "per_round_max": 6,
+        "count": 247,
+        "total_ms": 141.3447940722108
+      },
+      {
+        "shape": "SELECT referee_runs.run_id, referee_runs.config, referee_runs.state FROM referee_runs WHERE referee_runs.run_id = $1::UUID FOR UPDATE",
+        "per_round_max": 4,
+        "count": 183,
+        "total_ms": 114.35291124507785
+      }
+    ]
+  },
+  "loop_stall_ms": {
+    "p50": 0.11912501417100409,
+    "p99": 6.4809999987483025,
+    "max": 36.59583419561386,
+    "over_50ms": 0,
+    "samples": 719
+  },
+  "memory_mb": {
+    "after_model_load": 483.453125,
+    "peak": 554.8125,
+    "rss_first_round": 489.5625,
+    "rss_last_round": 540.40625,
+    "rss_series": [
+      490,
+      490,
+      491,
+      492,
+      493,
+      493,
+      495,
+      496,
+      496,
+      477,
+      478,
+      478,
+      479,
+      481,
+      481,
+      483,
+      485,
+      485,
+      452,
+      453,
+      453,
+      457,
+      459,
+      459,
+      461,
+      462,
+      462,
+      462,
+      463,
+      463,
+      475,
+      476,
+      476,
+      477,
+      477,
+      477,
+      480,
+      481,
+      481,
+      482,
+      487,
+      487,
+      503,
+      503,
+      503,
+      505,
+      505,
+      505,
+      509,
+      511,
+      511,
+      516,
+      519,
+      519,
+      537,
+      537,
+      537,
+      540,
+      540,
+      540
+    ]
+  },
+  "plans": [
+    {
+      "shape": "SELECT embedding_cache.text_sha256, embedding_cache.embedding FROM embedding_cache WHERE embedding_cache.model = $1::VARCHAR AND embedding_cache.text_sha256 IN ($2::VARCHAR)",
+      "count": 632,
+      "total_ms": 471.8535537831485,
+      "execution_ms": 0.008,
+      "planning_ms": 0.067,
+      "nodes": [
+        "Index Scan on embedding_cache using pk_embedding_cache"
+      ],
+      "without_seqscan": [
+        "Index Scan on embedding_cache using pk_embedding_cache"
+      ]
+    },
+    {
+      "shape": "WITH scoped AS MATERIALIZED ( SELECT * FROM memories WHERE run_id = $1 AND agent_id = $2 AND round <= $3 AND valid_from <= $3 AND (valid_to IS NULL OR valid_to > $3) ), asked AS ( SELECT websearch_to_tsquery('english', $4) AS query ), vector_hits AS ( SELECT id, row_number() OVER ( ORDER BY embedding <=> CAST($5 AS halfvec(384)), round DESC, dedupe_key ) AS rank FROM scoped WHERE embedding IS NOT NULL ORDER BY embedding <=> CAST($5 AS halfvec(384)), round DESC, dedupe_key LIMIT $6 ), keyword_hits AS ( SELECT scoped.id, row_number() OVER ( ORDER BY ts_rank(scoped.search, asked.query) DESC, scoped.round DESC, scoped.dedupe_key ) AS rank FROM scoped, asked WHERE scoped.search @@ asked.query ORDER BY ts_rank(scoped.search, asked.query) DESC, scoped.round DESC, scoped.dedupe_key LIMIT $6 ), fused AS ( SELECT COALESCE(v.id, k.id) AS id, COALESCE(1.0 / ($7 + v.rank), 0.0) + COALESCE(1.0 / ($7 + k.rank), 0.0) AS score, v.rank AS vector_rank, k.rank AS keyword_rank FROM vector_hits v FULL OUTER JOIN keyword_hits k ON v.id = k.id ) SELECT scoped.*, fused.score, fused.vector_rank, fused.keyword_rank FROM fused JOIN scoped ON scoped.id = fused.id ORDER BY fused.score DESC, scoped.round DESC, scoped.dedupe_key LIMIT $8",
+      "count": 160,
+      "total_ms": 231.5444217529148,
+      "execution_ms": 0.04,
+      "planning_ms": 0.178,
+      "nodes": [
+        "CTE Scan",
+        "Hash",
+        "Hash Join",
+        "Index Scan on memories using ix_memories_scope",
+        "Limit",
+        "Nested Loop",
+        "Sort",
+        "Subquery Scan",
+        "WindowAgg"
+      ],
+      "without_seqscan": [
+        "CTE Scan",
+        "Hash",
+        "Hash Join",
+        "Index Scan on memories using ix_memories_scope",
+        "Limit",
+        "Nested Loop",
+        "Sort",
+        "Subquery Scan",
+        "WindowAgg"
+      ]
+    },
+    {
+      "shape": "SELECT beliefs.id, beliefs.run_id, beliefs.agent_id, beliefs.subject, beliefs.predicate, beliefs.object, beliefs.confidence, beliefs.evidence_memory_ids, beliefs.updated_round, beliefs.created_at, beliefs.updated_at FROM beliefs WHERE beliefs.run_id = $1::UUID AND beliefs.agent_id = $2::VARCHAR ORDER BY beliefs.subject, beliefs.predicate",
+      "count": 312,
+      "total_ms": 213.86288781650364,
+      "execution_ms": 0.006,
+      "planning_ms": 0.02,
+      "nodes": [
+        "Seq Scan on beliefs",
+        "Sort"
+      ],
+      "without_seqscan": [
+        "Index Scan on beliefs using uq_beliefs_claim"
+      ]
+    },
+    {
+      "shape": "SELECT simulation_rounds.run_id, simulation_rounds.round_number, simulation_rounds.fingerprint, simulation_rounds.snapshot, simulation_rounds.memory_status, simulation_rounds.lease_token, simulation_rounds.lease_until, simulation_rounds.memory_result, simulation_rounds.error_code FROM simulation_rounds WHERE simulation_rounds.run_id = $1::UUID AND simulation_rounds.round_number = $2::INTEGER",
+      "count": 358,
+      "total_ms": 190.32084289938211,
+      "execution_ms": 0.006,
+      "planning_ms": 0.047,
+      "nodes": [
+        "Index Scan on simulation_rounds using pk_simulation_rounds"
+      ],
+      "without_seqscan": [
+        "Index Scan on simulation_rounds using pk_simulation_rounds"
+      ]
+    },
+    {
+      "shape": "SELECT managed_runs.run_id, managed_runs.options, managed_runs.intent, managed_runs.revision, managed_runs.sealed, managed_runs.config, managed_runs.config_hash FROM managed_runs WHERE managed_runs.run_id = $1::UUID",
+      "count": 381,
+      "total_ms": 179.32058102451265,
+      "execution_ms": 0.004,
+      "planning_ms": 0.02,
+      "nodes": [
+        "Seq Scan on managed_runs"
+      ],
+      "without_seqscan": [
+        "Index Scan on managed_runs using pk_managed_runs"
+      ]
+    },
+    {
+      "shape": "SELECT agent_core_memory.run_id, agent_core_memory.agent_id, agent_core_memory.block, agent_core_memory.updated_round, agent_core_memory.updated_at FROM agent_core_memory WHERE agent_core_memory.run_id = $1::UUID AND agent_core_memory.agent_id = $2::VARCHAR",
+      "count": 160,
+      "total_ms": 171.02050501853228,
+      "execution_ms": 0.004,
+      "planning_ms": 0.009,
+      "nodes": [
+        "Seq Scan on agent_core_memory"
+      ],
+      "without_seqscan": [
+        "Index Scan on agent_core_memory using pk_agent_core_memory"
+      ]
+    },
+    {
+      "shape": "SELECT referee_runs.run_id, referee_runs.config, referee_runs.state FROM referee_runs WHERE referee_runs.run_id = $1::UUID",
+      "count": 247,
+      "total_ms": 141.3447940722108,
+      "execution_ms": 0.006,
+      "planning_ms": 0.019,
+      "nodes": [
+        "Seq Scan on referee_runs"
+      ],
+      "without_seqscan": [
+        "Index Scan on referee_runs using pk_referee_runs"
+      ]
+    },
+    {
+      "shape": "SELECT simulation_rounds.run_id, simulation_rounds.round_number, simulation_rounds.fingerprint, simulation_rounds.snapshot, simulation_rounds.memory_status, simulation_rounds.lease_token, simulation_rounds.lease_until, simulation_rounds.memory_result, simulation_rounds.error_code FROM simulation_rounds WHERE simulation_rounds.run_id = $1::UUID ORDER BY simulation_rounds.round_number DESC LIMIT $2::INTEGER",
+      "count": 181,
+      "total_ms": 136.73842325806618,
+      "execution_ms": 0.005,
+      "planning_ms": 0.034,
+      "nodes": [
+        "Index Scan on simulation_rounds using pk_simulation_rounds",
+        "Limit"
+      ],
+      "without_seqscan": [
+        "Index Scan on simulation_rounds using pk_simulation_rounds",
+        "Limit"
+      ]
+    }
+  ],
+  "slow_callbacks": []
+}

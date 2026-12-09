@@ -51,3 +51,24 @@ class ExecutionRepository:
             .all()
         )
         return tuple(receipt(row) for row in rows)
+
+    async def recent(self, limit: int) -> tuple[BroadcastReceipt, ...]:
+        """The last `limit` rounds, oldest first.
+
+        Each round's graph nodes need the previous snapshot or three, not the
+        whole trace. Loading (and validating) every past round in every node
+        made round N cost O(N): a 60-round run's last rounds were ~2x its first.
+        """
+        rows = (
+            (
+                await self.session.execute(
+                    select(SimulationRoundRow)
+                    .where(SimulationRoundRow.run_id == self.run_id)
+                    .order_by(SimulationRoundRow.round_number.desc())
+                    .limit(limit)
+                )
+            )
+            .scalars()
+            .all()
+        )
+        return tuple(receipt(row) for row in reversed(rows))
