@@ -17,6 +17,7 @@ import { ApiError } from "@/lib/api";
 import { WorldTables, hasEdits, toEdits, useDraftEdits } from "@/features/worlds/world-tables";
 import { useReviseWorld, useWorld, useWorldVersions } from "@/features/worlds/use-worlds";
 import { WorldGraph } from "@/features/worlds/world-graph";
+import { LaunchRunForm } from "@/features/runs/launch-run-form";
 
 export default function WorldPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -67,6 +68,8 @@ export default function WorldPage({ params }: { params: Promise<{ id: string }> 
           ))}
         </nav>
       ) : null}
+
+      <LaunchRunForm worldId={id} />
 
       <WorldGraph world={world.data} />
 

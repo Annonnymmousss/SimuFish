@@ -23,7 +23,7 @@ function EventView({ id, eventId }: { id: string; eventId: string }) {
   });
   return (
     <div className="space-y-5">
-      <Link className="underline" href={`/runs/${encodeURIComponent(id)}`}>Run configuration</Link>
+      <Link className="underline" href={`/runs/${encodeURIComponent(id)}`}>Run viewer</Link>
       <h1 className="text-2xl font-semibold">Cited event</h1>
       <p className="break-all text-sm">Run: {id}</p>
       {!eventId ? <p role="alert">Choose one event ID to inspect.</p> : null}

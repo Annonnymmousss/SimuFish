@@ -1317,11 +1317,38 @@ avoid adding a world to the user's data. See the changelog for the gate and one
 build finding.
 
 ### 13.2 Run viewer
-- [ ] Run creation: carry-memory toggle default off; prominently flag inherited-memory runs as unsuitable for clean A/B comparison (follow-through from 7.7)
-- [ ] `useRunStream` hook (single `EventSource`, reconnect with `Last-Event-ID`, backfill)
-- [ ] Feed via **react-virtuoso** (follow-output, sticky round headers)
-- [ ] Metrics via **shadcn charts**; round timeline = chart with reference markers for `belief_changed` / `rejected_action`
-- [ ] Run controls: pause / resume / cancel + live token-and-cost badge
+- [~] Run creation: carry-memory toggle default off; prominently flag inherited-memory runs as unsuitable for clean A/B comparison (follow-through from 7.7)
+- [~] `useRunStream` hook (single `EventSource`, reconnect with `Last-Event-ID`, backfill)
+- [x] Feed via **react-virtuoso** (follow-output, sticky round headers)
+- [x] Metrics via **shadcn charts**; round timeline = chart with reference markers for `belief_changed` / `rejected_action`
+- [x] Run controls: pause / resume / cancel + live token-and-cost badge
+
+Completed 2026-12-09, two items partly verified. A world page now launches runs
+(seed, rounds, paired repeats; carry-memory off by default, with the A/B warning
+shown while it is ticked) and opens `/runs/{id}`. The old run page moved to
+`/runs/{id}/config`. The viewer holds one `EventSource` per run and derives its
+feed, charts, cost badge and status refreshes from the replayed stream. The stream
+route now publishes `StreamRecord`, so the frontend's stream types are generated.
+Browser-verified on the real API, database, stream and checkpointer, with scripted
+deliberation and stub providers (no quota):
+- backfill of finished runs, and live rounds arriving every 2.5 s;
+- sticky round headers, and follow-output that stays pinned at the bottom but
+  leaves a reader who scrolled up where they are;
+- metrics and timeline charts, with rejection markers. The scripted run produced
+  no `belief_changed`, so belief markers were not seen live;
+- pause → `paused · user pause`, resume and cancel from the UI;
+- a token/call/notional-cost badge that climbs each round;
+- links between paired repeats.
+
+The two `[~]` items:
+- **Inherited-memory banner.** The scripted service has no semantic lifecycle and
+  correctly refuses `carry_memory` (the form showed the error). The banner is
+  verified only as a conditional on `execution.carry_memory`. Verify with
+  `make up`, then launch with carry-memory ticked from a world page.
+- **Reconnect.** `Last-Event-ID` replay is integration-tested server-side
+  (`tests/integration/test_run_stream.py`), but a dropped connection was not
+  exercised in the browser. Verify by restarting the API with a running run's
+  viewer open; expect `reconnecting` → `live` with no duplicated rows.
 
 ### 13.3 Inspectors
 - [ ] Agent drawer: profile, core memory block, beliefs table, memories table (shadcn data-table, server-side paging)

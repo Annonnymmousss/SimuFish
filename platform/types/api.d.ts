@@ -3421,6 +3421,29 @@ export interface components {
             /** Source Event Ids */
             source_event_ids: string[];
         };
+        /** StreamRecord */
+        StreamRecord: {
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "round_started" | "action" | "event" | "belief_changed" | "metrics" | "round_done" | "run_done" | "error";
+            /** Round Number */
+            round_number: number;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Sequence */
+            sequence: number;
+        };
         /** Summary */
         Summary: {
             /** Samples */
@@ -4417,8 +4440,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description Server-sent events. `id` is `<run_id>:<sequence>`, `event` is the record's kind and `data` is the JSON StreamRecord. */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["StreamRecord"];
+                };
+            };
+            /** @description Reconnected at the terminal `run_done` event; nothing follows. */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

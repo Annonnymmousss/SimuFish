@@ -5,6 +5,52 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 13 — Frontend assembly
+- 13.2 adds the run viewer at `/runs/{id}`; the old run page is now
+  `/runs/{id}/config`. A world page launches runs with a seed, round count and
+  paired repeats. Carry-memory is off by default and shows the A/B warning while
+  ticked, and inherited-memory runs carry a banner. The page holds one
+  `EventSource` that replays from the start and dedupes by sequence, batching
+  renders every 50 ms. Every other view is derived from those records:
+  - a `GroupedVirtuoso` feed with sticky "Round N · k scheduled" headers, and
+    links from each event to the event inspector;
+  - shadcn/recharts metrics (accepted, rejected, failed) and a round timeline
+    with belief and rejection markers;
+  - a token/call badge with notional cost from `/cost`;
+  - run status, refetched once per round boundary.
+- Pause and resume emit no stream record, so the status query polls once a
+  second only while a requested control has not yet landed.
+- The stream route now declares `text/event-stream` with a `StreamRecord` body
+  and its 204 reconnect response. Before, it declared JSON with an empty schema.
+  Stream types are now generated, and a new test pins that contract.
+- Found in the browser, not by lint or types:
+  - In grouped mode, `computeItemKey` receives the flat index, headers included,
+    so keying by row index crashed the page. Keys are now built from that flat
+    layout.
+  - Smooth follow-output fell behind batched rows of varying height and left the
+    view about 400 px short; it now follows instantly.
+  - The stock theme's chart colours are greys, so rejections use the
+    destructive token and failed turns are dashed.
+- Verification ran the real app, database, stream and checkpointer behind a
+  throwaway scratch server. Deliberation was scripted and providers were stubbed,
+  as in `make audit`'s scripted mode, with rounds slowed to 2.5 s; no quota was
+  spent. Verified in the browser:
+  - backfill, and live rounds;
+  - follow-output pinned at the bottom, without pulling back a reader who
+    scrolled up;
+  - pause, resume and cancel;
+  - the climbing cost badge and paired-repeat links;
+  - the carry-memory warning on the form.
+
+  Not verified live (`[~]` in the roadmap, each with the command to check it):
+  - the inherited-memory banner, because the scripted service rightly refuses
+    `carry_memory` without the semantic lifecycle;
+  - a dropped-connection reconnect;
+  - belief markers, because the scripted run produced no `belief_changed`.
+- Gate: `make check` **1,895 passed** (1 new test). `make types-check`, frontend
+  lint and typecheck, and the production `--webpack` build all pass. The probe's
+  runs, groups, stream rows, checkpoints and test world were deleted (counts back
+  to 0), and the servers were stopped. Next: **13.3 Inspectors**.
+
 - 13.0 is marked complete by the user. Its setup gaps were closed together with
   13.1. `make types` now generates the frontend types from the app factory's
   OpenAPI schema (`scripts/export_openapi.py`), with no running API or database.

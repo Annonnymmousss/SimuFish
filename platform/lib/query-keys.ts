@@ -3,6 +3,10 @@ export const queryKeys = {
   scenarios: (limit: number, offset: number) => ["scenarios", { limit, offset }] as const,
   scenario: (id: string) => ["scenario", id] as const,
   readiness: ["readiness"] as const,
+  /** `tick` is the latest round boundary seen on the stream, so status refetches per round. */
+  run: (id: string, tick = 0) => ["run", id, tick] as const,
+  runCost: (id: string, tick = 0) => ["run-cost", id, tick] as const,
+  repeats: (groupId: string) => ["repeats", groupId] as const,
   build: (id: string) => ["build", id] as const,
   world: (id: string) => ["world", id] as const,
   worldVersions: (scenarioId: string) => ["world-versions", scenarioId] as const,

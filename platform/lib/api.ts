@@ -5,7 +5,7 @@
  * backend's OpenAPI schema (`npm run gen:types`). Nothing about the API shape is
  * hand-written on the frontend — the backend contract is the single source of truth.
  */
-import type { paths } from "@/types/api";
+import type { components, paths } from "@/types/api";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
@@ -42,6 +42,34 @@ export type RunProvenance =
   paths["/api/v1/runs/{run_id}/config"]["get"]["responses"]["200"]["content"]["application/json"];
 export type ConfigComparison =
   paths["/api/v1/runs/{run_id}/config/diff/{other_id}"]["get"]["responses"]["200"]["content"]["application/json"];
+
+type Schemas = components["schemas"];
+
+export type CreateRun =
+  paths["/api/v1/runs"]["post"]["requestBody"]["content"]["application/json"];
+export type RunLaunch =
+  paths["/api/v1/runs"]["post"]["responses"]["201"]["content"]["application/json"];
+export type RunReport =
+  paths["/api/v1/runs/{run_id}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type RunCost =
+  paths["/api/v1/runs/{run_id}/cost"]["get"]["responses"]["200"]["content"]["application/json"];
+export type RepeatResults =
+  paths["/api/v1/runs/repeats/{group_id}"]["get"]["responses"]["200"]["content"]["application/json"];
+/** One SSE frame's `data`; the stream endpoint publishes this schema. */
+export type StreamRecord =
+  paths["/api/v1/runs/{run_id}/stream"]["get"]["responses"]["200"]["content"]["text/event-stream"];
+export type StreamKind = StreamRecord["kind"];
+/** What `data` holds for each kind (see app/services/{execution,broadcast}.py). */
+export type StreamPayloads = {
+  round_started: Schemas["Schedule"];
+  action: Schemas["AgentDeliberation"];
+  event: Schemas["Event"];
+  belief_changed: Schemas["Event"];
+  metrics: Schemas["RoundMetrics"];
+  round_done: { usage_total: Schemas["TokenUsage"]; usage_round: Schemas["TokenUsage"] };
+  run_done: Schemas["ExecutionRecord"];
+  error: { reason: string; status: string; code?: string | null };
+};
 
 export type AgentReply = paths["/api/v1/runs/{run_id}/agents/{agent_id}/chat"]["post"]["responses"]["200"]["content"]["application/json"];
 export type AgentMemory = paths["/api/v1/runs/{run_id}/agents/{agent_id}/memories/{memory_id}"]["get"]["responses"]["200"]["content"]["application/json"];
@@ -89,7 +117,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
 }
 
+const runPath = (id: string) => `/api/v1/runs/${encodeURIComponent(id)}`;
+
 export const api = {
+  createRun: (body: CreateRun) =>
+    request<RunLaunch>("/api/v1/runs", { method: "POST", body: JSON.stringify(body) }),
+  getRun: (id: string) => request<RunReport>(runPath(id)),
+  getRunCost: (id: string) => request<RunCost>(`${runPath(id)}/cost`),
+  getRepeats: (groupId: string) =>
+    request<RepeatResults>(`/api/v1/runs/repeats/${encodeURIComponent(groupId)}`),
+  controlRun: (id: string, action: "pause" | "resume" | "cancel") =>
+    request<RunReport>(`${runPath(id)}/${action}`, { method: "POST" }),
+  /** For `EventSource`, which reconnects with `Last-Event-ID` on its own. */
+  runStreamUrl: (id: string) => `${API_BASE_URL}${runPath(id)}/stream`,
+
   askAgent: (id: string, agent: string, body: { question: string; as_of_round: number }, signal?: AbortSignal) =>
     request<AgentReply>(`/api/v1/runs/${encodeURIComponent(id)}/agents/${encodeURIComponent(agent)}/chat`, { method: "POST", body: JSON.stringify(body), signal }),
   getAgentMemory: (id: string, agent: string, memory: string, round: number) =>
