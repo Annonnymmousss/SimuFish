@@ -11,6 +11,10 @@ export function useScenarios(limit = 20, offset = 0) {
   });
 }
 
+export function useScenario(id: string) {
+  return useQuery({ queryKey: queryKeys.scenario(id), queryFn: () => api.getScenario(id) });
+}
+
 export function useCreateScenario() {
   const queryClient = useQueryClient();
   return useMutation({

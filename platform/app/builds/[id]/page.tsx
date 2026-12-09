@@ -22,6 +22,7 @@ import {
   useDraftEdits,
 } from "@/features/worlds/world-tables";
 import { useBuild, useReviewBuild } from "@/features/worlds/use-worlds";
+import { WorldGraph } from "@/features/worlds/world-graph";
 
 export default function BuildPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -73,6 +74,7 @@ export default function BuildPage({ params }: { params: Promise<{ id: string }> 
       ) : null}
 
       <GraphFindings graph={draft.graph} />
+      <WorldGraph world={draft} />
       {draft.diversity ? <p className="text-muted-foreground text-sm">
         Population: {draft.agent_profiles.length} personas · {draft.diversity.conflicting_goals ? "opposing price goals present" : "goal conflict needs review"}
         {draft.population_config ? ` · seed ${draft.population_config.seed}` : ""}.

@@ -1135,8 +1135,7 @@ Implementation checkpoints 11.0–11.5 are complete. The phase index remains `[~
 because the live-model robustness check above is unverified; the controlled exits
 below do not close that evidence gap. To measure a reviewed live sensitivity plan:
 `make sweep ARGS="--mode live --plan /tmp/reviewed-sweep-plan.json --output /tmp/sensitivity-live.md"`.
-Phase 12 learning, Analyst tools, report contract and verification are complete;
-next is **12.4 Agent interrogation**.
+Phase 12's subphases are complete (two of its exits stay open); Phase 13 follows.
 
 **Exit criteria**
 - [x] A-vs-A produces no divergence; noise bands published per metric
@@ -1286,14 +1285,36 @@ hours. If a subphase is overrunning, cut scope rather than build custom.
 **Depends on:** 10, 12. **Sessions:** 5–6 (hard cap).
 
 ### 13.0 Setup
-- [ ] `make types` in the workflow; API client generated from OpenAPI
-- [ ] Pick 3 shadcn blocks (dashboard shell, data-table, sidebar) and 1 chart block; delete unused parts
-- [ ] Theme: default shadcn, dark mode on, no custom palette work
+- [x] `make types` in the workflow; API client generated from OpenAPI
+- [x] Pick 3 shadcn blocks (dashboard shell, data-table, sidebar) and 1 chart block; delete unused parts
+- [x] Theme: default shadcn, dark mode on, no custom palette work
+
+Completed 2026-12-09 (marked by the user; setup gaps closed with 13.1). `make types`
+now exports the schema from the app factory, so it needs no running API;
+`make types-check` fails on stale `platform/types/api.d.ts` (fresh today). Picked:
+shadcn `sidebar` (the shell, installed and used), `chart` (recharts, installed for
+13.2) and the data-table pattern over the existing `Table` primitive. The TanStack
+Table dependency is deferred to 13.3, the first screen needing server-side paging.
+The unused `dropdown-menu` the CLI added was deleted. Stock shadcn variables; dark
+by default with a light/dark toggle. Geist is now wired to the `--font-sans`
+variable the theme reads (it previously fell back to a serif).
 
 ### 13.1 Shell & world builder
-- [ ] App shell + nav from the block; scenarios list; new-scenario form
-- [ ] World review page: data-tables for entities / relations / rules with inline edit + Approve button
-- [ ] React Flow graph of the world (dagre layout, read-only first)
+- [x] App shell + nav from the block; scenarios list; new-scenario form
+- [x] World review page: data-tables for entities / relations / rules with inline edit + Approve button
+- [x] React Flow graph of the world (dagre layout, read-only first)
+
+Completed 2026-12-09, session 1 of the 5–6 cap. A collapsible sidebar shell wraps
+every page. A new scenario page lists approved world versions and starts builds, so
+scenario → world is clickable. The review tables, inline edit and Approve date from
+Phase 4 and are unchanged. A read-only React Flow graph (dagre, left to right; edge
+width follows strength) now sits on the review and world pages. Relationships whose
+endpoint is not an entity are counted, not drawn. Browser-verified against the dev
+database: shell, active nav, scenario → v1–v3, a world graph (7 nodes, the real
+`supplies` edge), an awaiting-approval draft (8 nodes, editable tables, Approve
+present), light/dark switching including the graph. Approve was not clicked, to
+avoid adding a world to the user's data. See the changelog for the gate and one
+build finding.
 
 ### 13.2 Run viewer
 - [ ] Run creation: carry-memory toggle default off; prominently flag inherited-memory runs as unsuitable for clean A/B comparison (follow-through from 7.7)

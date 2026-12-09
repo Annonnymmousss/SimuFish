@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -80,7 +81,11 @@ export function ScenarioList() {
             <TableBody>
               {data.items.map((scenario) => (
                 <TableRow key={scenario.id}>
-                  <TableCell className="font-medium">{scenario.title}</TableCell>
+                  <TableCell className="font-medium">
+                    <Link href={`/scenarios/${scenario.id}`} className="hover:underline">
+                      {scenario.title}
+                    </Link>
+                  </TableCell>
                   <TableCell className="text-muted-foreground max-w-sm truncate">
                     {scenario.prompt}
                   </TableCell>

@@ -9,7 +9,7 @@ LANGFUSE_COMPOSE_URL ?= https://raw.githubusercontent.com/langfuse/langfuse/main
 OBS_COMPOSE := docker compose -p simufish-obs -f docker-compose.langfuse.yml -f docker-compose.observability.yml
 WEB_PORT ?= 3000
 
-.PHONY: help install up db down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability bench-embeddings bench-index load-test reembed llm-smoke record types eval eval-agent eval-retrieval eval-memory eval-memory-judge eval-memory-ci eval-memory-full ablate clean
+.PHONY: help install up db down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability bench-embeddings bench-index load-test reembed llm-smoke record types types-check eval eval-agent eval-retrieval eval-memory eval-memory-judge eval-memory-ci eval-memory-full ablate clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -121,8 +121,20 @@ record: ## Re-record eval fixtures against live providers: make record t=tests/e
 	@echo "This spends free-tier quota. Fixtures land in tests/evals/fixtures/."
 	SIMUFISH_LLM_MODE=live $(UV) run pytest $(or $(t),tests/evals) -q -s
 
-types: ## Regenerate platform/types/api.d.ts from the live OpenAPI schema
-	cd platform && npm run gen:types
+# Scratch outputs of the two targets below; both are gitignored.
+OPENAPI_JSON := platform/.openapi.json
+TYPES_CHECK := platform/.api.check.d.ts
+
+types: ## Regenerate platform/types/api.d.ts from the app's OpenAPI schema (no server needed)
+	$(UV) run python -m scripts.export_openapi $(OPENAPI_JSON)
+	cd platform && npx --no-install openapi-typescript .openapi.json -o types/api.d.ts
+
+types-check: ## Fail if platform/types/api.d.ts is stale against the backend schema
+	@$(UV) run python -m scripts.export_openapi $(OPENAPI_JSON)
+	@cd platform && npx --no-install openapi-typescript .openapi.json -o .api.check.d.ts >/dev/null 2>&1
+	@diff -q platform/types/api.d.ts $(TYPES_CHECK) >/dev/null \
+		|| (echo "platform/types/api.d.ts is stale: run make types" && exit 1)
+	@echo "platform/types/api.d.ts matches the backend schema"
 
 eval: ## Run every eval suite from committed recordings (zero tokens)
 	SIMUFISH_LLM_MODE=replay_only $(UV) run pytest tests/evals -p no:randomly
