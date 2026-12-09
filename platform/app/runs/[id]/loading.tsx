@@ -1,3 +1,5 @@
-export default function LoadingRunConfig() {
-  return <p role="status">Loading run configuration…</p>;
+import { Skeleton } from "@/components/ui/skeleton";
+
+export default function LoadingRun() {
+  return <Skeleton className="h-96 w-full" />;
 }

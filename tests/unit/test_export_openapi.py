@@ -42,3 +42,15 @@ def test_export_writes_the_served_schema_without_a_server(tmp_path: Path) -> Non
 
 def test_export_rejects_a_missing_output_path() -> None:
     assert main([]) == 2
+
+
+def test_the_run_stream_documents_its_record_shape() -> None:
+    # The run viewer's stream types are generated from this entry; before 13.2
+    # the route declared JSON with an empty schema, so the frontend had no type.
+    stream = openapi_schema()["paths"]["/api/v1/runs/{run_id}/stream"]["get"]["responses"]
+    body = stream["200"]["content"]
+    assert list(body) == ["text/event-stream"]
+    # FastAPI merges its default `type: string` for non-JSON responses with the
+    # model's ref; openapi-typescript resolves the pair to plain StreamRecord.
+    assert body["text/event-stream"]["schema"]["$ref"] == "#/components/schemas/StreamRecord"
+    assert "204" in stream

@@ -25,6 +25,7 @@ from app.domain.referee import RefereeConfig
 from app.domain.reports import RenderedReport
 from app.domain.run_control import ManagedRunReport, RunLaunch, RunOptions, RunSetup
 from app.domain.scheduling import SchedulerConfig
+from app.domain.stream import StreamRecord
 from app.domain.world import ActionName
 from app.infra.repositories.worlds import WorldRepository
 from app.services.analyst import AnalystService
@@ -34,6 +35,12 @@ from app.services.repeats import RepeatService
 from app.services.report_verification import ReportVerificationService
 
 router = APIRouter(prefix="/runs", tags=["runs"])
+
+
+class EventStreamResponse(StreamingResponse):
+    """Declares the SSE media type, so OpenAPI files the frame schema under it."""
+
+    media_type = "text/event-stream"
 
 
 @router.post("/{run_id}/agents/{agent_id}/chat", response_model=InterrogationReply)
@@ -183,15 +190,27 @@ async def get_run_cost(run_id: UUID, llm: LLMDep) -> CostResponse:
     return CostResponse.of(run_id, rollup, ceiling=llm.router.budget.ceiling)
 
 
-@router.get("/{run_id}/stream", response_class=StreamingResponse)
+@router.get(
+    "/{run_id}/stream",
+    response_class=EventStreamResponse,
+    responses={
+        200: {
+            # Each SSE frame's `data:` line is one StreamRecord; publishing the
+            # model lets the frontend's stream types be generated, not hand-written.
+            "model": StreamRecord,
+            "description": "Server-sent events. `id` is `<run_id>:<sequence>`, `event` is the "
+            "record's kind and `data` is the JSON StreamRecord.",
+        },
+        204: {"description": "Reconnected at the terminal `run_done` event; nothing follows."},
+    },
+)
 async def stream_run(run_id: UUID, request: Request, stream: RunStreamDep) -> Response:
     """Inspector timeline with durable, run-scoped Last-Event-ID replay."""
     cursor = await stream.validate(run_id, request.headers.get("last-event-id"))
     if cursor and await stream.terminal_at(run_id, cursor):
         return Response(status_code=204)
-    return StreamingResponse(
+    return EventStreamResponse(
         stream.frames(run_id, cursor=cursor),
-        media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 

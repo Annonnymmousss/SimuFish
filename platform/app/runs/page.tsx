@@ -12,12 +12,13 @@ export default function RunsPage() {
       e.preventDefault();
       router.push(`/runs/${encodeURIComponent(id.trim())}`);
     }}>
-      <h1 className="text-2xl font-semibold">Run provenance</h1>
+      <h1 className="text-2xl font-semibold">Open a run</h1>
+      <p className="text-muted-foreground text-sm">Runs are launched from an approved world. Paste a run ID to open its live viewer.</p>
       <label className="block text-sm">Run ID
         <input required value={id} onChange={(e) => setId(e.target.value)}
           className="mt-1 block w-full rounded border p-2" />
       </label>
-      <Button type="submit" disabled={!id.trim()}>Inspect configuration</Button>
+      <Button type="submit" disabled={!id.trim()}>Open run</Button>
     </form>
   );
 }
