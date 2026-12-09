@@ -55,6 +55,12 @@ export type RunCost =
   paths["/api/v1/runs/{run_id}/cost"]["get"]["responses"]["200"]["content"]["application/json"];
 export type RepeatResults =
   paths["/api/v1/runs/repeats/{group_id}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type PairedLaunch =
+  paths["/api/v1/runs/repeats/{group_id}/pair"]["post"]["responses"]["201"]["content"]["application/json"];
+export type DivergenceReport =
+  paths["/api/v1/runs/repeats/{group_id}/divergence"]["get"]["responses"]["200"]["content"]["application/json"];
+export type GenerateReport =
+  paths["/api/v1/runs/{run_id}/report"]["post"]["requestBody"]["content"]["application/json"];
 /** One SSE frame's `data`; the stream endpoint publishes this schema. */
 export type StreamRecord =
   paths["/api/v1/runs/{run_id}/stream"]["get"]["responses"]["200"]["content"]["text/event-stream"];
@@ -141,6 +147,17 @@ export const api = {
   getRunCost: (id: string) => request<RunCost>(`${runPath(id)}/cost`),
   getRepeats: (groupId: string) =>
     request<RepeatResults>(`/api/v1/runs/repeats/${encodeURIComponent(groupId)}`),
+  pairCondition: (groupId: string, questions: Record<string, string>) =>
+    request<PairedLaunch>(`/api/v1/runs/repeats/${encodeURIComponent(groupId)}/pair`, {
+      method: "POST",
+      body: JSON.stringify({ questions }),
+    }),
+  getDivergence: (groupId: string, baselineGroupId: string) =>
+    request<DivergenceReport>(
+      `/api/v1/runs/repeats/${encodeURIComponent(groupId)}/divergence?baseline_group_id=${encodeURIComponent(baselineGroupId)}`,
+    ),
+  generateReport: (runId: string, body: GenerateReport) =>
+    request<StoredReport>(`${runPath(runId)}/report`, { method: "POST", body: JSON.stringify(body) }),
   controlRun: (id: string, action: "pause" | "resume" | "cancel") =>
     request<RunReport>(`${runPath(id)}/${action}`, { method: "POST" }),
   /** For `EventSource`, which reconnects with `Last-Event-ID` on its own. */

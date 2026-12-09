@@ -7,6 +7,8 @@ export const queryKeys = {
   run: (id: string, tick = 0) => ["run", id, tick] as const,
   runCost: (id: string, tick = 0) => ["run-cost", id, tick] as const,
   repeats: (groupId: string) => ["repeats", groupId] as const,
+  divergence: (groupId: string, baselineGroupId: string) =>
+    ["divergence", groupId, baselineGroupId] as const,
   agent: (runId: string, agent: string) => ["agent", runId, agent] as const,
   agentMemories: (
     runId: string,

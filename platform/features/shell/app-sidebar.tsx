@@ -8,7 +8,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FlaskConicalIcon, LayersIcon, PlayIcon } from "lucide-react";
+import { FlaskConicalIcon, GitCompareIcon, LayersIcon, PlayIcon } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -29,6 +29,7 @@ const NAV = [
   // owns every world-builder route.
   { title: "Scenarios", href: "/", icon: LayersIcon, owns: ["/", "/scenarios", "/builds", "/worlds"] },
   { title: "Runs", href: "/runs", icon: PlayIcon, owns: ["/runs"] },
+  { title: "Compare", href: "/compare", icon: GitCompareIcon, owns: ["/compare"] },
 ] as const;
 
 function isActive(pathname: string, owns: readonly string[]): boolean {

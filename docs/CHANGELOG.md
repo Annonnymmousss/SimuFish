@@ -5,6 +5,68 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 13 — Frontend assembly
+- 13.4 completes the demo path: run → compare → report → chat. The comparison
+  backend (paired groups, A-vs-A noise bands, divergence detection) existed, but
+  nothing could create a paired group from the browser. Building a create-run
+  body by hand risks changing an undeclared setting and having the pairing
+  rejected. New `POST /runs/repeats/{group_id}/pair` (`RepeatService.pair`)
+  re-registers the control's exact run, halting, scheduler and options. It
+  merges in the questions asked and declares exactly the ones that changed, at
+  RFC 6901 pointers. `create` still diffs the full captured config. No
+  questions makes a baseline calibration; pairing with a paired group is a 409;
+  an unknown agent is a 422. `RunService.blueprint()` exposes what a run was
+  registered with.
+- Frontend:
+  - **`/compare`**: launch treatment and calibration together from a control
+    (an agent plus a question), then follow three condition cards that poll
+    until done. Above the tabs is a divergence callout: verdict, onset and
+    confirmation rounds, sustained metrics, breaches, onset receipts and the
+    caveat. Tabs:
+    - a delta chart: the mean paired delta as a line, the calibration's band as
+      a range area, points outside the band marked. Only metrics that moved are
+      listed by default; 52 balance metrics made the picker unreadable;
+    - side-by-side control and treatment feeds per seed, reusing `RunFeed`.
+
+    A comparison report button sits below the tabs.
+  - **Report page**: the server's Markdown through react-markdown (new
+    dependency, raw HTML not rendered), with in-app citation links and badges
+    for claim kinds. Also a groundedness badge, Claims and Verification audit
+    tabs, and per-claim "Ask {actor} about this →" links at the claim's round.
+  - **Interview**: still assistant-ui. It defaults to the run's final round or
+    `?round=` from a report. Citations are badges that open the memory carried
+    in the reply. Abstentions are badged.
+  - Run pages link to Compare conditions and can generate a report once
+    complete; the sidebar gains Compare. Added shadcn `alert`.
+- Found in the browser:
+  - The verdict callout first said "every delta stayed inside the band" for a
+    run that left the band at round 5 only. Not sustained, so not divergence,
+    but the sentence was false. It now names the isolated breach rounds.
+  - shadcn's `Alert` defaults to `role="alert"`; a non-error verdict now uses
+    `status`.
+  - The probe's own cleanup failed on the paired-group foreign key (children
+    must go first).
+- Verification used the probe app: the real app, database, run, deliberation,
+  broadcast and memory services, and real verification. Stub models: the
+  persona waits when asked to "stay silent", the Analyst queries then claims,
+  the critic grades speculation as partial, and the interview cites its top
+  memory. No quota. Clicked through:
+  - launching from a run page;
+  - a 5-round comparison with an isolated breach;
+  - a 12-round comparison confirmed at round 6 on `balance:voice:attention`;
+  - feeds switching seeds;
+  - a stored verified report (groundedness 0.417, 5/12), a citation to its
+    event, and the report → interview link at round 1;
+  - a cited answer opening its memory, and an abstention at round 0;
+  - a 40-round run followed live with no console errors.
+
+  Lighthouse was not run (`[~]`).
+- Gate: `make check` **1,901 passed** (1 new: the pair route clones, declares,
+  rejects and then detects). `make types-check`, frontend lint and typecheck,
+  and the production `--webpack` build pass. The probe's 18 runs, 10 groups,
+  report, memories and checkpoints were deleted, and the servers were stopped.
+  Phase 13 is `[~]` pending Lighthouse. Next: **Phase 14 — Hardening, deploy &
+  showcase**.
+
 - 13.3 adds the inspectors to the run viewer. The decision inspector needed a
   backend change first: what retrieval returned for a turn was never stored, only
   what the model cited. `AgentDeliberation.retrieved` now records every
