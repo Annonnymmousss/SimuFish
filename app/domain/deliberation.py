@@ -11,6 +11,24 @@ from app.domain.events import Event
 from app.domain.referee import RoundRequest, Submission
 
 
+class RetrievedEvidence(BaseModel):
+    """One memory retrieval returned for a turn, in rank order, and why.
+
+    Kept so a decision can be inspected after the fact: `evidence_ids` holds only
+    what the model cited, which says nothing about what it was shown and passed
+    over. `components` are the retriever's own score parts; `citable` says the
+    memory survived packing and the persona's evidence threshold, so it was
+    offered to the model as something it could cite.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    memory_id: str = Field(min_length=1, max_length=64)
+    score: float
+    components: dict[str, float] = Field(default_factory=dict)
+    citable: bool = False
+
+
 class AgentDeliberation(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -28,6 +46,9 @@ class AgentDeliberation(BaseModel):
     ]
     next_due_round: int | None = Field(default=None, ge=1)
     evidence_ids: tuple[str, ...] = ()
+    #: Everything retrieval returned for this turn, rank order. Empty for turns
+    #: that never reached retrieval, and for runs recorded before 13.3.
+    retrieved: tuple[RetrievedEvidence, ...] = ()
     rejections: tuple[Event, ...] = ()
     error_code: str | None = Field(default=None, max_length=100)
 

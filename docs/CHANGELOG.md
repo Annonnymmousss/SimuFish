@@ -5,6 +5,64 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 13 — Frontend assembly
+- 13.3 adds the inspectors to the run viewer. The decision inspector needed a
+  backend change first: what retrieval returned for a turn was never stored, only
+  what the model cited. `AgentDeliberation.retrieved` now records every
+  retrieved memory in rank order: ID, score, the retriever's score components
+  (relevance, recency, importance, social, decay, redundancy, source score) and
+  whether it was citable. It defaults to empty, so older checkpoints and streams
+  still load.
+- New read-only routes under `/runs/{id}/agents/{agent}`:
+  - an agent snapshot with the profile, core memory, beliefs, memory count,
+    retrieval mode, and the weights the agent deliberates with (traits, then the
+    run's persona controls);
+  - `/memories`, paged on the server and filterable by kind, closed memories
+    included;
+  - `POST /retrieval-preview`, which runs the agents' own `recall()` with chosen
+    weights.
+
+  None of them record access or decay anything.
+- Frontend:
+  - an agent strip and clickable names in the feed open an **agent drawer**
+    with Profile, Core & beliefs, Memories and Retrieval tabs. Memories use
+    shadcn's data-table pattern with manual pagination;
+  - each action row opens a **decision drawer**: rationale, proposal fields,
+    rejected attempts, then the retrieved memories marked cited, offered but not
+    cited, or below the evidence threshold, each with its text and score parts;
+  - the Retrieval tab has five weight **sliders** that re-run the preview on
+    release, showing ▲/▼ rank shifts against the agent's own weights.
+
+  Added shadcn `slider` and `@tanstack/react-table` (pinned to v8, the version
+  shadcn's data-table pattern targets; npm picked v9 by default).
+- Found in the browser:
+  - The agent route built the inspection service without the embedder, so it
+    reported degraded retrieval while hybrid was running. It now takes the
+    embedder dependency, and a test pins it.
+  - Base UI focused the drawer's first content button and opened it scrolled
+    past the rationale. The sheet title now takes initial focus.
+  - Base UI labels a slider's group, not its range input, so the inputs were
+    unnamed. Each slider is now wrapped in a `<label>`.
+  - RRF and reranker source scores printed as 0.00; small values now show
+    significant figures.
+- Verification used the real app, database, deliberation, broadcast and memory
+  services with the local embedder and reranker. Providers were stubbed, and the
+  stub persona cites the first credible tag from its own prompt; no quota was
+  spent. Verified:
+  - decisions with cited, offered and below-threshold memories;
+  - core memory and beliefs, empty and populated (seeded directly);
+  - 16 memories paged through two server requests;
+  - slider re-ranking and as-of filtering;
+  - access and decay state unchanged after 22 previews.
+
+  The mid-round decision message is verified by mechanism only (the endpoint
+  answers 422 past the committed horizon). Stub rounds finish too fast to open
+  one live.
+- Gate: `make check` **1,900 passed** (5 new tests; the deliberation integration
+  test now also asserts per-agent retrieved sets). `make types-check`, frontend
+  lint and typecheck, and the production `--webpack` build pass. The probe's 5
+  runs and all their rows and checkpoints were deleted, and the servers were
+  stopped. Next: **13.4 Comparison, report & chat**.
+
 - 13.2 adds the run viewer at `/runs/{id}`; the old run page is now
   `/runs/{id}/config`. A world page launches runs with a seed, round count and
   paired repeats. Carry-memory is off by default and shows the A/B warning while

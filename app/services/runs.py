@@ -164,6 +164,11 @@ class RunService:
         await self._load(run_id)
         return await self._reporter.report(run_id)
 
+    async def options(self, run_id: UUID) -> RunOptions:
+        """The options a run was registered with."""
+        _, _, row = await self._load(run_id)
+        return RunOptions.model_validate(row.options)
+
     async def inspect(self, run_id: UUID) -> ManagedRunReport:
         _, _, row = await self._load(run_id)
         report = await self.report(run_id)
