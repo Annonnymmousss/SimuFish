@@ -40,6 +40,7 @@ would skip everything above.
 
 from __future__ import annotations
 
+import random
 import re
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, replace
@@ -47,6 +48,8 @@ from dataclasses import dataclass, replace
 from opentelemetry.trace import get_current_span
 
 from app.core.logging import get_logger
+from app.core.redaction import SECRET_PATTERNS as SECRET_PATTERNS
+from app.core.redaction import redact as _redact
 from app.llm.base import ChatMessage, ChatRequest, ChatResponse, approx_tokens
 from app.llm.errors import ModelNotAvailableError, RequestTooLargeError
 from app.llm.limits import estimate_tokens
@@ -80,15 +83,6 @@ type Middleware = Callable[[ChatRequest, MiddlewareContext, Next], Awaitable[Cha
 
 # --------------------------------------------------------------------- secrets
 
-#: Patterns that are never legitimately part of a prompt.
-SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("openai_key", re.compile(r"\bsk-[A-Za-z0-9_-]{16,}\b")),
-    ("groq_key", re.compile(r"\bgsk_[A-Za-z0-9]{20,}\b")),
-    ("google_key", re.compile(r"\bAQ\.[A-Za-z0-9_-]{20,}\b")),
-    ("langfuse_key", re.compile(r"\b[ps]k-lf-[A-Za-z0-9-]{8,}\b")),
-    ("bearer_token", re.compile(r"\bBearer\s+[A-Za-z0-9._~+/-]{12,}=*")),
-    ("labelled_secret", re.compile(r"(?i)\b(?:api[_-]?key|secret|password|token)\b\s*[:=]\s*\S+")),
-)
 #: Opt-in: a simulated persona's address is legitimate prompt content, so
 #: redacting every email by default would corrupt the simulation.
 EMAIL_PATTERN = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
@@ -96,14 +90,7 @@ EMAIL_PATTERN = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
 
 def redact(text: str, *, emails: bool = False) -> tuple[str, int]:
     """Replace credentials with markers. Returns the text and how many it replaced."""
-    redactions = 0
-    patterns = list(SECRET_PATTERNS)
-    if emails:
-        patterns.append(("email", EMAIL_PATTERN))
-    for kind, pattern in patterns:
-        text, count = pattern.subn(f"[redacted:{kind}]", text)
-        redactions += count
-    return text, redactions
+    return _redact(text, extra=(("email", EMAIL_PATTERN),) if emails else ())
 
 
 def scrub_secrets(*, emails: bool = False) -> Middleware:
@@ -243,6 +230,42 @@ def record_shaping() -> Middleware:
         return response
 
     middleware.__name__ = "record_shaping"
+
+    return middleware
+
+
+def sample_payloads(
+    rate: float, *, max_chars: int = 2_000, chance: Callable[[], float] = random.random
+) -> Middleware:
+    """Log a sample of prompts and replies, for debugging a prompt in place.
+
+    Off at rate 0, which is the default everywhere. List it innermost (last):
+    it then logs exactly what reached the router, i.e. after `scrub_secrets`
+    and trimming, and the log pipeline redacts again on the way out. Truncated,
+    because a persona prompt runs to many kilobytes and log storage is not a
+    transcript store; the ledger and the trace backend are.
+    """
+
+    def clip(text: str) -> str:
+        return text if len(text) <= max_chars else text[:max_chars] + f"…[+{len(text) - max_chars}]"
+
+    async def middleware(
+        request: ChatRequest, context: MiddlewareContext, call_next: Next
+    ) -> ChatResponse:
+        response = await call_next(request)
+        if rate > 0 and chance() < rate:
+            _log.info(
+                "llm.payload",
+                task=context.task,
+                model=response.model,
+                prompt_version=request.prompt_version,
+                messages=[{"role": m.role, "content": clip(m.content)} for m in request.messages],
+                reply=clip(response.text),
+                sample_rate=rate,
+            )
+        return response
+
+    middleware.__name__ = "sample_payloads"
 
     return middleware
 

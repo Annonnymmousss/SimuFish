@@ -19,6 +19,7 @@ COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini ./
 COPY scripts ./scripts
+COPY demo ./demo
 RUN uv sync --locked --no-dev --no-editable
 USER simufish
 EXPOSE 8000

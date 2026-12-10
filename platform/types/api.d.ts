@@ -423,6 +423,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Run Bundle
+         * @description Everything the app stores about a finished or paused run, as one JSON document.
+         */
+        get: operations["export_run_bundle_api_v1_runs__run_id__bundle_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/bundles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Run Bundle
+         * @description Recreate a run from a bundle exported at the same schema revision.
+         */
+        post: operations["import_run_bundle_api_v1_runs_bundles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}": {
         parameters: {
             query?: never;
@@ -1062,6 +1102,14 @@ export interface components {
             /** World Id */
             world_id: string | null;
             graph: components["schemas"]["GraphReport"];
+        };
+        /** BundleImported */
+        BundleImported: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
         };
         /** Buy */
         Buy: {
@@ -1728,7 +1776,7 @@ export interface components {
              */
             carry_memory: boolean;
             /** Reason */
-            reason?: ("max_rounds" | "convergence" | "budget_exhausted" | "error_budget" | "delivery_error" | "user_pause" | "cancelled" | "execution_error") | null;
+            reason?: ("max_rounds" | "convergence" | "budget_exhausted" | "error_budget" | "delivery_error" | "user_pause" | "shutdown" | "cancelled" | "execution_error") | null;
             /** Error Code */
             error_code?: string | null;
         };
@@ -4803,6 +4851,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunLaunch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_run_bundle_api_v1_runs__run_id__bundle_get: {
+        parameters: {
+            query?: {
+                checkpoints?: boolean;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The run as a portable JSON bundle. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_run_bundle_api_v1_runs_bundles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BundleImported"];
                 };
             };
             /** @description Validation Error */

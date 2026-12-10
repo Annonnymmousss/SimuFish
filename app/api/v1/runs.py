@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from typing import Annotated, Any
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Body, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from starlette.responses import Response, StreamingResponse
+from starlette.responses import JSONResponse, Response, StreamingResponse
 
 from app.agents.reporting import render_report
 from app.api.deps import DatabaseDep, EmbedderDep, LLMDep, RunServiceDep, RunStreamDep
@@ -29,6 +30,7 @@ from app.domain.stream import StreamRecord
 from app.domain.world import ActionName
 from app.infra.repositories.worlds import WorldRepository
 from app.services.analyst import AnalystService
+from app.services.bundles import BundleService
 from app.services.divergence import DivergenceService
 from app.services.interrogation import InterrogationService
 from app.services.repeats import RepeatService
@@ -264,6 +266,32 @@ async def create_run(body: CreateRun, db: DatabaseDep, runs: RunServiceDep) -> R
         repeat_group_id=group.id,
         run_ids=tuple(member.run_id for member in group.members),
     )
+
+
+class BundleImported(BaseModel):
+    run_id: UUID
+
+
+@router.get(
+    "/{run_id}/bundle",
+    response_class=JSONResponse,
+    responses={200: {"description": "The run as a portable JSON bundle."}},
+)
+async def export_run_bundle(run_id: UUID, db: DatabaseDep, checkpoints: bool = True) -> Response:
+    """Everything the app stores about a finished or paused run, as one JSON document."""
+    bundle = await BundleService(db).export(run_id, checkpoints=checkpoints)
+    return JSONResponse(
+        bundle,
+        headers={"Content-Disposition": f'attachment; filename="simufish-run-{run_id}.json"'},
+    )
+
+
+@router.post("/bundles", response_model=BundleImported, status_code=201)
+async def import_run_bundle(
+    bundle: Annotated[dict[str, Any], Body()], db: DatabaseDep
+) -> BundleImported:
+    """Recreate a run from a bundle exported at the same schema revision."""
+    return BundleImported(run_id=await BundleService(db).import_(bundle))
 
 
 @router.get("/{run_id}", response_model=ManagedRunReport)

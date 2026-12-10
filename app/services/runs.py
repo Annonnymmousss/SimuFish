@@ -4,15 +4,18 @@ import asyncio
 from typing import Any
 from uuid import UUID
 
+import structlog
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.types import Command
 from pydantic import JsonValue
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.graph.execution import ExecutionState, build_execution_graph
 from app.agents.middleware import LLMPipeline
 from app.core.errors import ConflictError, NotFoundError, ProvenanceConflictError
 from app.core.logging import get_logger
+from app.core.middleware import current_request_id
 from app.domain.broadcast import BroadcastReceipt
 from app.domain.deliberation import DeliberationBatch
 from app.domain.halting import (
@@ -77,6 +80,8 @@ class RunService:
         self._reporter = ExecutionService(db, pipeline, deliberation, broadcast)
         self._tasks: dict[UUID, asyncio.Task[ExecutionReport]] = {}
         self._closed = False
+        #: Set by close(): running runs pause at their next gate (a checkpoint).
+        self._draining = False
         self.graph = build_execution_graph(
             {
                 "prepare": self._prepare,
@@ -256,7 +261,9 @@ class RunService:
         current = self._tasks.get(run_id)
         if current is not None and not current.done():
             return
-        task = asyncio.create_task(self._drive(run_id), name=f"simulation:{run_id}")
+        task = asyncio.create_task(
+            self._drive(run_id, launched_by=current_request_id()), name=f"simulation:{run_id}"
+        )
         self._tasks[run_id] = task
 
         def done(finished: asyncio.Task[ExecutionReport]) -> None:
@@ -267,7 +274,14 @@ class RunService:
 
         task.add_done_callback(done)
 
-    async def _drive(self, run_id: UUID) -> ExecutionReport:
+    async def _drive(self, run_id: UUID, *, launched_by: str | None = None) -> ExecutionReport:
+        # The task copied the launching request's log context; without this
+        # every line of a 40-round run would claim that request's id and path.
+        # The run id is the correlation key; the request that started it stays.
+        structlog.contextvars.clear_contextvars()
+        structlog.contextvars.bind_contextvars(
+            run_id=str(run_id), request_id=f"run:{run_id}", launched_by=launched_by
+        )
         # A control request may arrive while another process is releasing a
         # just-interrupted worker. Do not lose that resume/cancel wakeup.
         while True:
@@ -285,13 +299,56 @@ class RunService:
                     continue
                 return await self.report(run_id)
 
-    async def close(self) -> None:
+    async def close(self, *, grace: float = 0.0) -> None:
+        """Stop the workers; with `grace`, let in-flight runs pause cleanly first.
+
+        Draining makes each running run's next gate pause it with reason
+        `shutdown`: the graph interrupts there, so its state is checkpointed at a
+        node boundary and nothing half-done is left to redo. The user's intent
+        stays `running`, which is what `resume_interrupted` looks for on boot.
+        A gate comes after every node, so a round's remaining node (seconds with
+        real models) is the wait. Workers still busy after `grace` are
+        cancelled; they resume from their last node's checkpoint instead.
+        """
         self._closed = True
+        self._draining = grace > 0
         tasks = list(self._tasks.values())
+        if tasks and grace > 0:
+            _log.info("runs.draining", runs=len(tasks), grace_seconds=grace)
+            _, pending = await asyncio.wait(tasks, timeout=grace)
+            if pending:
+                _log.warning("runs.drain_timeout", cancelled=len(pending))
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
         self._tasks.clear()
+
+    async def resume_interrupted(self) -> list[UUID]:
+        """Relaunch runs a stopped process left behind; returns their ids.
+
+        Two kinds: runs paused by a graceful shutdown, and runs still marked
+        running or finalizing because the process died without one (they
+        resume from the last node's checkpoint). Both only while the user's
+        intent is still `running`; a user pause or cancel is left alone. Another
+        live process owning a run keeps it: `work` takes the run lock.
+        """
+        async with self.db.session() as session:
+            rows = await session.execute(
+                text(
+                    "SELECT e.run_id FROM simulation_executions e "
+                    "JOIN managed_runs m ON m.run_id = e.run_id "
+                    "WHERE m.intent = 'running' AND ("
+                    "  e.record->>'status' IN ('running', 'finalizing')"
+                    "  OR (e.record->>'status' = 'paused' AND e.record->>'reason' = 'shutdown')"
+                    ") ORDER BY e.run_id"
+                )
+            )
+            run_ids = [row[0] for row in rows]
+        for run_id in run_ids:
+            self.launch(run_id)
+        if run_ids:
+            _log.info("runs.resumed_on_boot", runs=[str(r) for r in run_ids])
+        return run_ids
 
     async def work(self, run_id: UUID) -> ExecutionReport:
         async with run_lock(self.db, run_id) as owned:
@@ -349,6 +406,7 @@ class RunService:
                     if (
                         latest_row.intent == "running"
                         and latest_record.status == "paused"
+                        and not self._draining
                         and any(t.interrupts for t in latest_graph.tasks)
                     ):
                         value = Command(resume=True)
@@ -429,13 +487,21 @@ class RunService:
             _, record, row = await self._load(run_id, session=session, lock=True)
             if row.intent == "cancelled":
                 return "cancelled"
+            shutdown = self._draining and row.intent == "running"
             pause = (
-                not resumed and (state.get("pause_reason") or record.status == "paused")
-            ) or row.intent == "paused"
+                (not resumed and (state.get("pause_reason") or record.status == "paused"))
+                or row.intent == "paused"
+                or shutdown
+            )
             if pause:
-                reason = state.get("pause_reason") or record.reason or "user_pause"
+                reason = state.get("pause_reason") or (
+                    "shutdown" if shutdown and record.status != "paused" else None
+                )
+                reason = reason or record.reason or "user_pause"
                 if record.status != "paused":
-                    if row.intent != "paused":
+                    # A shutdown pause is the process's, not the user's: their
+                    # intent stays `running`, so the run resumes on boot.
+                    if row.intent != "paused" and not shutdown:
                         row.intent = "paused"
                         row.revision += 1
                     await RunControlRepository(session, run_id).save_record(

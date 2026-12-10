@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 
 from app.agents.graph.checkpointer import pooled_checkpointer
-from app.agents.middleware import LLMPipeline
+from app.agents.middleware import DEFAULT_MIDDLEWARE, LLMPipeline, sample_payloads
 from app.api.exception_handlers import register_exception_handlers
 from app.api.v1.health import router as health_router
 from app.api.v1.router import api_router
@@ -71,7 +71,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             # Cost accounting and per-run budgets survive a restart.
             ledger=PostgresLedger(app.state.db),
         )
-        app.state.llm = LLMPipeline(router)
+        app.state.llm = LLMPipeline(
+            router,
+            # Innermost, so a sampled payload is exactly what reached the router.
+            [
+                *DEFAULT_MIDDLEWARE,
+                sample_payloads(
+                    settings.log_payload_sample_rate, max_chars=settings.log_payload_max_chars
+                ),
+            ],
+        )
         # A build suspends on a human and may be resumed by a different process,
         # so its progress lives in Postgres, not in this one's memory.
         app.state.checkpointer = await resources.enter_async_context(pooled_checkpointer(settings))
@@ -138,10 +147,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             reranker=getattr(app.state.reranker, "model", None),
             tracing=tracing_enabled,
         )
+        if settings.resume_runs_on_boot:
+            await app.state.runs.resume_interrupted()
         try:
             yield
         finally:
-            await app.state.runs.close()
+            await app.state.runs.close(grace=settings.run_shutdown_grace_seconds)
             app.state.run_events.close()
             await resources.aclose()
             await app.state.db.dispose()
