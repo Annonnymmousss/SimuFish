@@ -35,3 +35,4 @@ scratch/
 
 # Demo video: a release asset, not source (over the 512 KB hook limit).
 demo/*.mp4
+.audit-requirements.txt

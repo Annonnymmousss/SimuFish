@@ -1514,14 +1514,36 @@ them under the 512 KB file limit) and a non-object bundle is a validation error.
 recorded by `scripts/showcase.py`; see `demo/README.md`.
 
 ### 14.3 Security basics
-- [ ] API key auth on write endpoints; CORS allowlist; body-size and doc-count caps
-- [ ] **Prompt-injection note**: seed documents are untrusted input — extraction output is schema-constrained, never executed, and quoted spans are escaped in the UI
-- [ ] Dependency audit (`uv pip audit` / `npm audit`), pinned versions
+- [x] API key auth on write endpoints; CORS allowlist; body-size and doc-count caps
+- [x] **Prompt-injection note**: seed documents are untrusted input — extraction output is schema-constrained, never executed, and quoted spans are escaped in the UI
+- [~] Dependency audit (`uv pip audit` / `npm audit`), pinned versions *(npm audited and fixed to 0 advisories; lockfiles enforced in both images. The Python audit was not run: launching `pip-audit` through `uvx` was blocked by the session's permissions. Verify with `make deps-audit`)*
+
+Writes (every non-GET under `/api/v1`) need `X-API-Key`; reads stay open, and
+`app_env=prod` refuses to start without a 24+ character key or with `*` in CORS.
+Enforced in ASGI middleware: the first version, a router dependency, let FastAPI
+resolve the route's database session before the key check. Bodies are capped at
+1 MiB (64 MiB for bundle import) from `Content-Length` and while streaming; the
+streaming cap first came back as a 400, because FastAPI turns errors raised
+while parsing a body into its own 400, and now answers 413 itself. The web app
+keeps the key in the user's browser, never in the bundle. Verified live: 401
+without or with a wrong key, 201 with it, 413 declared and chunked, preflight
+allowed for the listed origin and refused for another, and the sidebar flow in
+the real UI. The injection note and its one known gap (world-build prompts do
+not yet say "untrusted"; changing them needs an eval re-record) are in
+`docs/SECURITY.md`.
 
 ### 14.4 Docs
-- [ ] `README.md`: what it is, 5-minute quickstart, architecture diagram, demo GIF
-- [ ] `docs/ARCHITECTURE.md` (generated diagram + layering rules), `docs/results/` (ablation, memory, robustness)
-- [ ] `docs/MEMORY.md`: the deep dive — schema, retrieval math, lifecycle, benchmarks (the centerpiece document)
+- [x] `README.md`: what it is, 5-minute quickstart, architecture diagram, demo GIF
+- [x] `docs/ARCHITECTURE.md` (generated diagram + layering rules), `docs/results/` (ablation, memory, robustness)
+- [x] `docs/MEMORY.md`: the deep dive — schema, retrieval math, lifecycle, benchmarks (the centerpiece document)
+
+The architecture diagram is generated from the imports (`scripts/architecture.py`)
+and a unit test fails when it is stale. Writing `MEMORY.md` from the code found
+three places where production retrieval differs from what Phase 6 measured and
+documented: composite scoring runs in persona retrieval although 6.3 did not
+adopt it, the social weight is 0.3 × herd bias rather than zero, and persona
+queries include goals although the ablation measured that as a loss. All three
+are recorded as open questions in `MEMORY.md`; none is changed here.
 
 ### 14.5 Deploy
 - [ ] Neon (Postgres + pgvector) · Render free web service (accept the 15-min sleep) · Vercel for `platform/`

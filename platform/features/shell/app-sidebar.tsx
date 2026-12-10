@@ -22,6 +22,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { ApiKeyControl } from "./api-key-control";
 import { ThemeToggle } from "./theme-toggle";
 
 const NAV = [
@@ -86,6 +87,7 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
+        <ApiKeyControl />
         <ThemeToggle />
       </SidebarFooter>
       <SidebarRail />

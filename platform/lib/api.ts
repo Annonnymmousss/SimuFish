@@ -6,6 +6,7 @@
  * hand-written on the frontend — the backend contract is the single source of truth.
  */
 import type { components, paths } from "@/types/api";
+import { readApiKey } from "@/lib/api-key";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
@@ -110,9 +111,15 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const method = (init?.method ?? "GET").toUpperCase();
+  const key = method === "GET" || method === "HEAD" ? null : readApiKey();
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
+    headers: {
+      "Content-Type": "application/json",
+      ...(key ? { "X-API-Key": key } : {}),
+      ...init?.headers,
+    },
     cache: "no-store",
   });
 
@@ -129,6 +136,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       message = body.error?.message ?? message;
       details = body.error?.details ?? {};
       requestId = body.error?.request_id ?? requestId;
+      if (code === "unauthorized") {
+        message = "Writes are locked on this deployment. Set the write key in the sidebar.";
+      }
     } catch {
       /* non-JSON error body: keep the status text */
     }

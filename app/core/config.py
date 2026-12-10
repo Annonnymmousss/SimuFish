@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AppEnv = Literal["local", "ci", "prod"]
@@ -57,8 +57,15 @@ class Settings(BaseSettings):
     #: `sync` for runs (a lost round costs quota), `async` or `exit` for dev loops.
     graph_durability: Durability = "sync"
 
-    # --- auth [phase 14] -----------------------------------------------------
+    # --- auth & limits [phase 14] ------------------------------------------
+    #: Required on every non-GET request when set (header `X-API-Key`). Unset
+    #: means writes are open, which only `local` and `ci` allow.
     api_key: str | None = None
+    #: Largest request body accepted, bundle import aside. A valid scenario is
+    #: at most ~110k characters, so 1 MiB leaves headroom without inviting abuse.
+    max_body_bytes: int = Field(default=1_048_576, ge=1_024, le=104_857_600)
+    #: Run-bundle import only; a 101-round run with checkpoints is ~19 MB.
+    max_bundle_bytes: int = Field(default=67_108_864, ge=1_024, le=1_073_741_824)
 
     # --- llm [phase 1] -------------------------------------------------------
     google_api_key: str | None = None
@@ -130,6 +137,19 @@ class Settings(BaseSettings):
         fails validation at startup instead of selecting the default.
         """
         return None if isinstance(value, str) and not value.strip() else value
+
+    @model_validator(mode="after")
+    def _production_is_locked(self) -> Self:
+        """Refuse to start a production API that anyone could spend quota through."""
+        if self.app_env != "prod":
+            return self
+        if self.api_key is None or len(self.api_key) < 24:
+            raise ValueError("app_env=prod requires SIMUFISH_API_KEY of at least 24 characters")
+        if "*" in self.cors_origin_list:
+            raise ValueError("app_env=prod requires an explicit CORS origin allowlist, not *")
+        if self.max_bundle_bytes < self.max_body_bytes:
+            raise ValueError("max_bundle_bytes must not be smaller than max_body_bytes")
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:
