@@ -72,7 +72,7 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.375rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -81,6 +81,19 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  /* Graph palette: solid categorical colours, one accent for highlighted links. */
+  --graph-1: #3e6fd9;
+  --graph-2: #e0457b;
+  --graph-3: #2e9a74;
+  --graph-4: #e08a2e;
+  --graph-5: #8b5cf6;
+  --graph-6: #1597a8;
+  --graph-7: #b4532a;
+  --graph-8: #6b7280;
+  --graph-edge: oklch(0.86 0 0);
+  --graph-accent: #e0457b;
+  --console: oklch(0.16 0 0);
+  --console-foreground: oklch(0.86 0 0);
 }
 
 .dark {
@@ -109,12 +122,24 @@
   --chart-5: oklch(0.269 0 0);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary: oklch(0.922 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --graph-1: #6f95ea;
+  --graph-2: #f06b98;
+  --graph-3: #4cc095;
+  --graph-4: #f0a457;
+  --graph-5: #a78bfa;
+  --graph-6: #3fbccc;
+  --graph-7: #d9774d;
+  --graph-8: #9ca3af;
+  --graph-edge: oklch(0.36 0 0);
+  --graph-accent: #f06b98;
+  --console: oklch(0.11 0 0);
+  --console-foreground: oklch(0.82 0 0);
 }
 
 @layer base {
@@ -127,4 +152,31 @@
   html {
     @apply font-sans;
   }
+}
+
+@layer components {
+  /* The small monospaced label above headings and panels ("01 / Scenario"). */
+  .eyebrow {
+    @apply font-mono text-[10px] font-medium tracking-[0.18em] text-muted-foreground uppercase;
+  }
+}
+
+/* React Flow, flattened into the theme: no shadows, hairline controls. */
+.react-flow {
+  --xy-background-color: var(--background);
+  --xy-edge-label-background-color: var(--background);
+  --xy-controls-box-shadow: none;
+  --xy-controls-button-background-color: var(--background);
+  --xy-controls-button-background-color-hover: var(--muted);
+  --xy-controls-button-color: var(--muted-foreground);
+  --xy-controls-button-color-hover: var(--foreground);
+  --xy-controls-button-border-color: var(--border);
+}
+.react-flow__controls {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.react-flow__attribution {
+  display: none;
 }

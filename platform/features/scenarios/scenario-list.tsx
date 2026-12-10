@@ -33,8 +33,8 @@ export function ScenarioList() {
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between">
-        <CardTitle className="text-base">
-          Saved scenarios{data ? ` (${data.total})` : ""}
+        <CardTitle className="flex items-baseline gap-3 text-base">
+          <span className="text-muted-foreground font-mono text-xs">02</span>Saved scenarios{data ? ` (${data.total})` : ""}
         </CardTitle>
       </CardHeader>
       <CardContent>

@@ -1,17 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Badge } from "@/components/ui/badge";
+import { cn } from "cn";
 import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 
-const TONE = {
-  ok: "default",
-  disabled: "secondary",
-  error: "destructive",
-} as const;
-
-/** Renders /readyz so the dev stack's state is visible without reading logs. */
+/**
+ * /readyz as one dot and a word, with each component in the tooltip: enough to
+ * see at a glance whether the stack is up without reading logs.
+ */
 export function SystemStatus() {
   const { data, error } = useQuery({
     queryKey: queryKeys.readiness,
@@ -19,24 +16,30 @@ export function SystemStatus() {
     refetchInterval: 30_000,
   });
 
-  if (error) {
-    return (
-      <div className="text-destructive text-xs">
-        API unreachable — start it with <code>make api</code>.
-      </div>
-    );
-  }
+  const components = data ? Object.entries(data.components) : [];
+  const failing = components.filter(([, c]) => c.status === "error");
+  const state = error ? "offline" : !data ? "checking" : failing.length ? "degraded" : "ready";
+  const detail = error
+    ? "API unreachable: start it with make api"
+    : components.map(([name, c]) => `${name}: ${c.status}`).join(" · ") || "checking…";
 
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs">
-      <span className="text-muted-foreground">backend</span>
-      {data
-        ? Object.entries(data.components).map(([name, component]) => (
-            <Badge key={name} variant={TONE[component.status]}>
-              {name}: {component.status}
-            </Badge>
-          ))
-        : <Badge variant="secondary">checking…</Badge>}
-    </div>
+    <span
+      className="text-muted-foreground mr-2 hidden items-center gap-2 font-mono text-[11px] tracking-[0.12em] uppercase sm:flex"
+      title={detail}
+      aria-label={`Backend ${state}. ${detail}`}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "size-1.5 rounded-full",
+          state === "ready" && "bg-[var(--graph-3)]",
+          state === "degraded" && "bg-[var(--graph-4)]",
+          state === "offline" && "bg-destructive",
+          state === "checking" && "bg-muted-foreground",
+        )}
+      />
+      {state}
+    </span>
   );
 }

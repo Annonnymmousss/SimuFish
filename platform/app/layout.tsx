@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { Separator } from "@/components/ui/separator";
 import { Toaster } from "@/components/ui/sonner";
-import { AppSidebar } from "@/features/shell/app-sidebar";
+import { TopBar } from "@/features/shell/top-bar";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -26,19 +24,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="bg-background text-foreground min-h-full">
         <Providers>
-          <SidebarProvider>
-            <AppSidebar />
-            <SidebarInset>
-              <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
-                <SidebarTrigger className="-ml-1" />
-                <Separator orientation="vertical" className="mr-2 h-4" />
-                <span className="text-muted-foreground text-sm">
-                  Multi-agent scenario simulator
-                </span>
-              </header>
-              <div className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">{children}</div>
-            </SidebarInset>
-          </SidebarProvider>
+          <div className="flex min-h-screen flex-col">
+            <TopBar />
+            <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-10">{children}</main>
+            <footer className="border-t">
+              <div className="eyebrow mx-auto flex h-10 w-full max-w-7xl items-center justify-between px-6">
+                <span>SimuFish · multi-agent scenario simulator</span>
+                <span>Memory-first agents</span>
+              </div>
+            </footer>
+          </div>
           <Toaster />
         </Providers>
       </body>

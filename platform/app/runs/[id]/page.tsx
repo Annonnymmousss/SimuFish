@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ApiError, api, type Deliberation } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 import { RunFeed } from "@/features/runs/run-feed";
@@ -24,6 +24,9 @@ import { AgentDrawer } from "@/features/inspectors/agent-drawer";
 import { DecisionDrawer } from "@/features/inspectors/decision-drawer";
 import { compareHref } from "@/features/compare/compare-view";
 import { GenerateReportButton } from "@/features/reports/generate-report";
+import { AgentWeb } from "@/features/runs/agent-web";
+import { RunConsole } from "@/features/runs/run-console";
+import { PageHeader } from "@/features/shell/page-header";
 
 export default function RunPage({ params, searchParams }: PageProps<"/runs/[id]">) {
   const { id } = use(params);
@@ -53,39 +56,58 @@ function RunViewer({ id, group }: { id: string; group?: string }) {
   const run = report.data;
 
   return (
-    <div className="space-y-6">
-      <section className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Run</h1>
-        <p className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
-          <code>{id}</code>
-          <span>
-            {run.execution.halting.max_rounds} rounds max · seed {run.run.seed} ·{" "}
-            {run.execution.scheduler.policy} scheduling
+    <div className="space-y-8">
+      <PageHeader
+        eyebrow={`Run · ${run.execution.status}`}
+        back={{ href: `/worlds/${encodeURIComponent(run.run.world.id)}`, label: "World" }}
+        title="Simulation run"
+        description={
+          <span className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">
+            <span>{id}</span>
+            <span>
+              {run.execution.halting.max_rounds} rounds max · seed {run.run.seed} ·{" "}
+              {run.execution.scheduler.policy} scheduling
+            </span>
           </span>
-          <Link className="underline" href={`/runs/${encodeURIComponent(id)}/config`}>
+        }
+        actions={
+          <Link
+            href={`/runs/${encodeURIComponent(id)}/config`}
+            className={buttonVariants({ size: "sm", variant: "outline" })}
+          >
             Configuration &amp; interviews
           </Link>
-          <Link className="underline" href={`/worlds/${encodeURIComponent(run.run.world.id)}`}>
-            World
-          </Link>
-        </p>
-      </section>
+        }
+      />
 
       {run.execution.carry_memory ? <InheritedMemoryWarning /> : null}
       <RunControls runId={id} report={run} records={records} stream={status} />
       {group ? <Repeats groupId={group} current={id} /> : null}
       {run.execution.status === "completed" ? (
-        <details className="text-sm">
-          <summary className="cursor-pointer">Report on this run</summary>
-          <div className="pt-2">
+        <details className="rounded-lg border px-4 py-3 text-sm">
+          <summary className="cursor-pointer font-medium">Report on this run</summary>
+          <div className="pt-3">
             <GenerateReportButton runId={id} />
           </div>
         </details>
       ) : null}
-      <nav className="flex flex-wrap items-center gap-1.5 text-sm" aria-label="Agents">
-        <span className="text-muted-foreground mr-1">Agents:</span>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        <AgentWeb profiles={run.run.world.agent_profiles} records={records} onOpen={openAgent} />
+        <div className="h-[520px]">
+          <RunConsole records={records} status={status} />
+        </div>
+      </div>
+      <nav className="flex flex-wrap items-center gap-1.5" aria-label="Agents">
+        <span className="eyebrow mr-2">Agents</span>
         {run.run.world.agent_profiles.map((profile) => (
-          <Button key={profile.agent_id} size="xs" variant="outline" onClick={() => openAgent(profile.agent_id)}>
+          <Button
+            key={profile.agent_id}
+            size="xs"
+            variant="outline"
+            className="font-mono"
+            onClick={() => openAgent(profile.agent_id)}
+          >
             {profile.agent_id}
           </Button>
         ))}
