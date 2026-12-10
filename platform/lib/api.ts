@@ -137,7 +137,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       details = body.error?.details ?? {};
       requestId = body.error?.request_id ?? requestId;
       if (code === "unauthorized") {
-        message = "Writes are locked on this deployment. Set the write key in the sidebar.";
+        // Not only writes: a few reads that spend model or embedding work are POSTs.
+        message = readApiKey()
+          ? "The write key set in the sidebar was refused. Check it and set it again."
+          : "This action needs the deployment's write key. Set it in the sidebar.";
       }
     } catch {
       /* non-JSON error body: keep the status text */

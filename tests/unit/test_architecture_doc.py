@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from scripts.architecture import DOC, LAYERS, scan, updated
+import pytest
+from scripts.architecture import BEGIN, DOC, LAYERS, scan, updated
 
 
 def test_the_architecture_diagram_matches_the_code() -> None:
@@ -20,3 +21,8 @@ def test_domain_and_memory_import_no_frameworks_the_contracts_forbid() -> None:
     _, frameworks, _ = scan()
     assert not frameworks["domain"] & {"FastAPI", "SQLAlchemy", "LangChain", "LangGraph"}
     assert not frameworks["memory"] & {"FastAPI", "LangChain", "LangGraph"}
+
+
+def test_a_missing_end_marker_refuses_instead_of_truncating() -> None:
+    with pytest.raises(SystemExit):
+        updated(f"intro\n{BEGIN}\nold diagram\n## Layering rules\nkept text")

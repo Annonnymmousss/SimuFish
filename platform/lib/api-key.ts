@@ -11,13 +11,23 @@ const CHANGED = "simufish:api-key-changed";
 
 export function readApiKey(): string | null {
   if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(STORAGE_KEY);
+  try {
+    return window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    // Storage blocked (site data disabled, some private modes): behave as "no key"
+    // rather than failing every write, which matters on deployments with no key.
+    return null;
+  }
 }
 
 export function writeApiKey(value: string | null): void {
   const trimmed = value?.trim();
-  if (trimmed) window.localStorage.setItem(STORAGE_KEY, trimmed);
-  else window.localStorage.removeItem(STORAGE_KEY);
+  try {
+    if (trimmed) window.localStorage.setItem(STORAGE_KEY, trimmed);
+    else window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* storage blocked: nothing can be kept, so nothing changes */
+  }
   window.dispatchEvent(new Event(CHANGED));
 }
 

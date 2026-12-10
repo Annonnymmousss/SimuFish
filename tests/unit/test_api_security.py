@@ -57,6 +57,16 @@ def test_the_right_key_gets_past_the_check() -> None:
     assert response.status_code == 503
 
 
+def test_a_non_ascii_key_matches_its_utf8_bytes() -> None:
+    # Header values arrive as raw bytes; decoding them as latin-1 and re-encoding
+    # as UTF-8 once made any non-ASCII key impossible to match.
+    key = "clé-" + "k" * 24
+    response = app_with(api_key=key).post(
+        "/api/v1/scenarios", json={}, headers=[(b"x-api-key", key.encode())]
+    )
+    assert response.status_code == 503
+
+
 def test_reads_stay_open_and_no_key_means_open_writes() -> None:
     # Both reach the route and fail there, for want of a database.
     assert app_with(api_key=KEY).get("/api/v1/scenarios").status_code == 503

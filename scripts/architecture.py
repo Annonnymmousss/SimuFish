@@ -108,10 +108,11 @@ def render() -> str:
 
 
 def updated(document: str) -> str:
-    head, _, rest = document.partition(BEGIN)
-    _, _, tail = rest.partition(END)
-    if not rest:
-        raise SystemExit(f"{DOC} has no {BEGIN} marker")
+    head, found, rest = document.partition(BEGIN)
+    _, closed, tail = rest.partition(END)
+    if not found or not closed:
+        # Without both markers a rewrite would drop everything after BEGIN.
+        raise SystemExit(f"{DOC} needs both {BEGIN} and {END} markers")
     return f"{head}{BEGIN}\n{render()}\n{END}{tail}"
 
 
