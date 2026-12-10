@@ -24,6 +24,13 @@ and what is not.
 The line is drawn by HTTP method rather than by route, so a write endpoint added
 later is protected the day it is added; nobody has to remember to opt it in.
 
+The cost is that two reads shaped as POSTs need the key too: the retrieval
+preview in the agent inspector (it embeds and reranks a query, which can spend
+provider quota) and the declared-paths config comparison on a run's config
+page. The GET config diff beside it stays open. On a locked deployment an
+anonymous viewer sees "needs the write key" in those two panels and nowhere
+else.
+
 It is enforced in ASGI middleware, before routing. The first version was a
 router-level FastAPI dependency, and its own tests caught the problem: FastAPI
 resolved the route's database-session dependency *before* the key check, so an
@@ -38,8 +45,9 @@ Anything in a Next.js client bundle (`NEXT_PUBLIC_*`) is public, so a key built
 into the frontend would protect nothing. Instead the person who may spend the
 quota pastes the key once ("Set write key" in the sidebar); it stays in that
 browser's `localStorage` and is attached to writes only. Anyone else can browse
-every world, run and report, and gets a clear "writes are locked" message if
-they try to build or run.
+every world, run and report, and gets a clear "needs the write key" message if
+they try to build or run. If the browser blocks storage, the app behaves as if
+no key were set.
 
 ## Prompt injection: seed documents are untrusted input
 

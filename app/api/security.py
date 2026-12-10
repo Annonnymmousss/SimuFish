@@ -38,8 +38,9 @@ SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 api_key_scheme = APIKeyHeader(name=API_KEY_HEADER, auto_error=False, scheme_name="ApiKey")
 
 
-def key_matches(supplied: str | None, expected: str) -> bool:
-    return supplied is not None and hmac.compare_digest(supplied.encode(), expected.encode())
+def key_matches(supplied: bytes | None, expected: str) -> bool:
+    """Compare the raw header bytes with the configured key, in constant time."""
+    return supplied is not None and hmac.compare_digest(supplied, expected.encode())
 
 
 class WriteKeyMiddleware:
@@ -56,7 +57,7 @@ class WriteKeyMiddleware:
             and scope["path"].startswith(self.prefix)
         ):
             supplied = dict(scope["headers"]).get(API_KEY_HEADER.lower().encode())
-            if not key_matches(supplied.decode("latin-1") if supplied else None, self.api_key):
+            if not key_matches(supplied, self.api_key):
                 error = UnauthorizedError()
                 response = error_response(
                     status=int(error.status), code=error.code, message=error.message

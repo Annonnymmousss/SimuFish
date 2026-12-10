@@ -5,6 +5,20 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 14 — Hardening, deploy & showcase
+- 14.3/14.4 review fixes.
+  - The key check compared a latin-1 decode of the header with the UTF-8
+    bytes of the key, so a non-ASCII key could never match. It now compares
+    raw bytes.
+  - The frontend read `localStorage` unguarded. A browser that blocks storage
+    threw on every write, even on a deployment with no key. Reads and writes
+    of the key are now guarded and treated as "no key".
+  - Two reads are POSTs and so need the key: the retrieval preview, which
+    embeds and reranks, and the declared-paths config comparison. The 401
+    message said "Writes are locked", which is wrong for those two panels. It
+    now says the action needs the write key, or that the key set was refused.
+    `docs/SECURITY.md` names both endpoints.
+  - `scripts/architecture.py` deleted everything after the BEGIN marker when
+    the END marker was missing. It now refuses to rewrite.
 - 14.3 security basics and 14.4 docs.
   - **Write key** (`app/api/security.py`). Every non-GET request under
     `/api/v1` needs `X-API-Key` when `SIMUFISH_API_KEY` is set; reads stay
