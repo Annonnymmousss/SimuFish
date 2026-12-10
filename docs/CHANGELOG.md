@@ -5,6 +5,131 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 14 — Hardening, deploy & showcase
+- 14.2 follow-up: a recorded demo run, a narrated showcase video, and
+  `make demo` verified end to end.
+  - **`scripts/showcase.py`** records a narrated video of the running app: it
+    drives the installed Chrome headless over the DevTools protocol (no
+    Playwright download), captures a screencast, speaks each scene with macOS
+    `say`, draws captions inside the page and muxes with ffmpeg. Scenes are
+    data (`demo/showcase.scenes.json`); a scene lasts as long as its steps or
+    its narration, whichever is longer. Two things went wrong first:
+    - The DevTools reader awaited event handlers inline, and a frame handler
+      awaits an ack only that reader delivers: a deadlock. Handlers now run
+      as tasks.
+    - Screencast frames change size between pages, and libx264 needs one even
+      size; frames are scaled and padded to 1440×900.
+  - **`demo/showcase.mp4`** (2:34, 4.4 MB; git-ignored and excluded from the
+    image, because the repo's pre-commit hook caps files at 512 KB; publish it
+    as a release asset) walks
+    scenario → build review with citations → immutable world → a live run →
+    metrics and timeline → agent interviews → configuration → bundles.
+  - **`demo/hr-tech-entrant-india.bundle.json.gz`**: a live 8-round, 16-agent run
+    (120,341 tokens, 87 calls, $0.0373). Deleted, re-imported and re-exported,
+    it matches the original row for row (only `exported_at` differs).
+  - Found while recording, about launching runs: an action is offered to an
+    agent only if the launch gives it an `action_risks` entry at or below the
+    persona's risk tolerance, and only if the run's terms cover it. A launch
+    with neither leaves every agent able only to wait. That is the design;
+    nothing in the UI says so yet.
+  - Every agent still waited with the risks set. With Gemini's daily quota
+    spent and Ollama absent, only Groq `gpt-oss-20b` answered. Most agents
+    chose to wait, citing too few independent sources; the few non-wait
+    proposals failed validation. The analyst report abstained on every
+    section rather than invent claims.
+  - **Fixed:** `make demo` imported every `demo/*.json`, including the scene
+    script, and `BundleService._validate` crashed on a JSON list. Bundles are
+    now `*.bundle.json[.gz]`, and a non-object is a validation error (1 new test).
+  - Bundles can be gzipped: `scripts.bundle` writes gzip for a `.gz` path
+    (fixed header timestamp, so re-exports stay byte-identical) and detects it
+    on import by magic bytes. The demo bundle is 1.15 MB raw, 158 KB gzipped,
+    which is what fits it under the pre-commit hook's 512 KB limit (3 new tests).
+  - `make demo` ran end to end: images built, seed skipped 2, bundle import
+    idempotent, API and web serving the imported run.
+- 14.2 ops: migrations on boot, run bundles, log hygiene and graceful
+  shutdown.
+  - **Guarded migrations.** `scripts/migrate.py` replaces the entrypoint's bare
+    `alembic upgrade head` and backs `make migrate`.
+    - A Postgres advisory lock serialises concurrent boots; the second process
+      finds head and does nothing.
+    - A database at a revision this build does not contain is refused with
+      exit 2, naming both revisions. Alembic raises `CommandError` for an
+      unknown revision rather than returning None, which the first version
+      missed and exited 1 on.
+    - `SIMUFISH_MIGRATE_ON_BOOT=false` leaves migrations to a release step.
+    - `--check` exits 1 when migrations are pending.
+  - **`make demo`** brings the stack up, seeds the two demo scenarios
+    (`scripts/seed.py`, unchanged) and imports every `demo/*.json` bundle with
+    `--skip-existing`. The image now carries `demo/`.
+  - **Run bundles** (`BundleService`, `scripts/bundle.py`,
+    `GET /runs/{id}/bundle`, `POST /runs/bundles`). Contents:
+    - every row of the 16 run-owned tables, plus `memory_links`;
+    - the run's world and scenario (inserted only if missing);
+    - LangGraph's checkpoints for `simulation:{id}`.
+
+    Behaviour:
+    - The format is the database's own rows, tied to a schema revision; a
+      mismatch is refused, not translated.
+    - Exports are ordered by primary key, so the same run always yields the
+      same file.
+    - Only settled runs (completed, stopped, cancelled, paused) travel: a
+      running run has no consistent snapshot, and importing one would make
+      `resume_interrupted` launch it.
+    - Imports are untrusted: tables, columns, run ownership, checkpoint
+      thread and status are validated before one transaction writes
+      anything. An existing run is a 409.
+    - Found live: checkpoint `jsonb` columns read back as dicts but must be
+      sent as JSON text with an explicit cast.
+
+    Size: a 101-round run is 19 MB with checkpoints (7.7 MB of them) or 11.8 MB
+    without (`?checkpoints=false`). Per-round snapshots and receipts are most
+    of it.
+  - **Log hygiene.**
+    - `app/core/redaction.py` now holds the credential patterns, shared by
+      `scrub_secrets` and a new structlog processor. The processor runs last,
+      after traceback formatting. It masks fields named like credentials
+      (anchored, so `tokens` and `token_usage` counts survive) and
+      credential-shaped text: provider keys, bearer tokens, DSN passwords.
+    - `sample_payloads(rate)`, innermost in the app's pipeline, logs a
+      truncated sample of the scrubbed prompts and replies;
+      `SIMUFISH_LOG_PAYLOAD_SAMPLE_RATE` defaults to 0.
+    - Run workers no longer inherit the launching request's log context.
+      Before, every line of a run claimed that request's id, method and path.
+      They now log `request_id=run:<id>` with `launched_by=<request id>`.
+  - **Graceful shutdown.**
+    - `RunService.close(grace=...)` sets a draining flag: each running run's
+      next gate pauses it with the new reason `shutdown`. The graph
+      interrupts at a node boundary, so its state is checkpointed and nothing
+      is half-done. The user's intent stays `running`.
+    - After the grace period (20 s, within uvicorn's 25 s and Compose's new
+      30 s `stop_grace_period`), stragglers are cancelled and resume from
+      their last node's checkpoint.
+    - `resume_interrupted()` relaunches shutdown-paused runs, and runs a crash
+      left `running` or `finalizing`, but never user-paused ones. It runs on
+      boot when `SIMUFISH_RESUME_RUNS_ON_BOOT` is set (off by default so tests
+      and scripts never resume someone's run; Compose turns it on).
+- Verified live:
+  - **SIGTERM to a real uvicorn mid-run** (stub models): drained in about 1 s;
+    the run was `paused/shutdown` at round 77 with intent `running`. On
+    restart it resumed and reached round 101.
+  - **Worker log context:** all 206 worker lines carried the run's id and
+    `launched_by`, and none the request path.
+  - **API bundle round trip:** the run was exported, deleted (404), imported
+    (201 in 0.4 s) and re-exported identical; a re-import was a 409.
+  - **In the container:** the guarded migration ran on boot,
+    `sample_payloads` sits last in the startup middleware list, the import
+    loop is idempotent, and a stop takes 1 s.
+
+  `make demo` itself could not build: Docker Desktop could not reach the
+  registries that day (`[~]`).
+- Tests (22 new):
+  - shutdown pauses at a checkpoint and resumes on boot; a drain timeout
+    cancels and resumes from the last checkpoint; boot leaves user-paused runs
+    alone;
+  - bundle round trip, conflict, six kinds of tampering rejected with nothing
+    written, schema mismatch, and no export of a running run;
+  - redaction of fields and of text in tracebacks; payload sampling and
+    truncation;
+  - the migration guards.
 - 14.0 marked complete by the user.
 - 14.1 performance pass. New `make profile-run` (`scripts/profile_run.py`)
   profiles one full managed run where everything is real except the language

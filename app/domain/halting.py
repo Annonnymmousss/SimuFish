@@ -17,6 +17,8 @@ StopReason = Literal[
     "error_budget",
     "delivery_error",
     "user_pause",
+    # The process stopped; the run paused at a checkpoint and resumes on boot.
+    "shutdown",
     "cancelled",
     "execution_error",
 ]

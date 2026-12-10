@@ -1475,10 +1475,43 @@ heartbeats were over 50 ms in 150 rounds, one of them a gen-2 GC pause.
 Numbers in `docs/results/performance-2026-12-10.md`.
 
 ### 14.2 Ops
-- [ ] Migrations on boot (guarded), seed script with 2 demo scenarios, `make demo`
-- [ ] Run export/import as a JSON bundle (portable artifacts for the blog/demo)
-- [ ] Log hygiene: no prompts with secrets, sampled payload logging, request-id everywhere
-- [ ] Graceful shutdown: in-flight runs checkpoint before exit
+- [x] Migrations on boot (guarded), seed script with 2 demo scenarios, `make demo`
+- [x] Run export/import as a JSON bundle (portable artifacts for the blog/demo)
+- [x] Log hygiene: no prompts with secrets, sampled payload logging, request-id everywhere
+- [x] Graceful shutdown: in-flight runs checkpoint before exit
+
+Completed 2026-12-10.
+
+- **Migrations.** `scripts/migrate.py` is the one migration path, used by
+  `make migrate` and the container entrypoint (`SIMUFISH_MIGRATE_ON_BOOT=false`
+  opts out). It takes an advisory lock, so concurrent boots serialise. It
+  refuses (exit 2) a database at a revision this build does not contain rather
+  than downgrading. All three verified on a scratch database.
+- **Bundles.** A run exports as one JSON bundle: every run-owned row, its world
+  and scenario, and its LangGraph checkpoints, so time travel survives. Via
+  `GET /runs/{id}/bundle`, `POST /runs/bundles` or `scripts/bundle.py`. Imports
+  are validated as untrusted input and atomic, and a deleted-then-imported run
+  re-exports byte-identical.
+- **Logs.** A structlog processor masks credential fields and credential-shaped
+  text, tracebacks included. `sample_payloads` logs a scrubbed, truncated
+  sample of prompts and replies (rate 0 by default). Run workers log under
+  `request_id=run:<id>` with `launched_by`, instead of the launching request's
+  id.
+- **Shutdown.** Shutdown drains: running runs pause at their next gate (a
+  checkpoint) with reason `shutdown`, the user's intent is untouched, and
+  `resume_interrupted` relaunches them on boot (Compose turns it on).
+  Verified with a real SIGTERM mid-run: paused at round 77, resumed to 101 on
+  restart.
+
+`make demo` was first verified against the previous image with the current code
+mounted (Docker could not reach its registries that day), then end to end once
+it could: images built, boot migration, seed, bundle import, web and API serving
+the imported run. The full run's first attempt found a real bug: the import loop
+globbed `demo/*.json` and fed the showcase scene script to the importer, which
+crashed with an `AttributeError`. Bundles are now `*.bundle.json[.gz]` (gzip keeps
+them under the 512 KB file limit) and a non-object bundle is a validation error. `demo/` ships one recorded live run
+(`hr-tech-entrant-india.bundle.json.gz`, 158 KB gzipped) and a narrated showcase video
+recorded by `scripts/showcase.py`; see `demo/README.md`.
 
 ### 14.3 Security basics
 - [ ] API key auth on write endpoints; CORS allowlist; body-size and doc-count caps
@@ -1496,7 +1529,12 @@ Numbers in `docs/results/performance-2026-12-10.md`.
 - [ ] Smoke test against production URLs in CI
 
 ### 14.6 Showcase
-- [ ] 90-second demo video (scenario → run → compare → report)
+- [~] 90-second demo video (scenario → run → compare → report) *(a 2:34 narrated
+  walkthrough, `demo/showcase.mp4`, recorded by `scripts/showcase.py` from
+  `demo/showcase.scenes.json`. It does not yet show compare, a written report or
+  agents acting: on the day only Groq `gpt-oss-20b` was available, every agent
+  waited, and the analyst abstained. Re-record with Gemini quota available:
+  `python -m scripts.showcase demo/showcase.scenes.json -o demo/showcase.mp4`)*
 - [ ] Blog post #1: the retrieval ablation; post #2: what the robustness audit found
 - [ ] Resume bullets written from measured numbers (P@5, token cost, groundedness, recovery time)
 

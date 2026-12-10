@@ -1,0 +1,155 @@
+[
+ {
+  "narration": "This is SimuFish. You describe a market situation in plain words, and it builds a small world of companies, customers, investors, journalists and regulators, then lets A I agents play it out, round by round.",
+  "steps": [
+   {
+    "card": {
+     "kicker": "Multi-agent scenario simulator",
+     "title": "SimuFish",
+     "subtitle": "Describe a market. Review the world. Watch sixteen agents play it out."
+    }
+   },
+   {
+    "pause": 1
+   }
+  ]
+ },
+ {
+  "narration": "Everything starts with a scenario. Here, an A I H R tech startup enters the Indian small business market at nine hundred and ninety nine rupees a seat, against two incumbents, with eighteen months of runway and no compliance certifications.",
+  "caption": "1 · A scenario in plain words, plus seed documents",
+  "steps": [
+   {
+    "goto": "http://localhost:3000/",
+    "settle": 2.5
+   },
+   {
+    "goto": "http://localhost:3000/scenarios/c2756c8b-a61f-454b-8c73-98802ed6e01d",
+    "settle": 2
+   }
+  ]
+ },
+ {
+  "narration": "A build pipeline reads the scenario and its seed documents, and extracts entities, relationships and rules. It checks the shape of the graph, and flags what looks wrong, like an entity connected to nothing.",
+  "caption": "2 · Extracted into a world graph, with structural warnings",
+  "steps": [
+   {
+    "goto": "http://localhost:3000/builds/4c4103d5-bfd5-4428-9fee-19f36c8ec6f9",
+    "settle": 3
+   },
+   {
+    "scroll": 350
+   }
+  ]
+ },
+ {
+  "narration": "Every entity and every rule cites the exact span of text it came from. Pricing and budget rules are enforced by code, not by asking a model nicely. And nothing runs until a human reviews the draft and approves it.",
+  "caption": "3 · Every fact cites its source; a human approves the world",
+  "steps": [
+   {
+    "scroll": 700
+   },
+   {
+    "pause": 1.5
+   },
+   {
+    "scroll": 700
+   }
+  ]
+ },
+ {
+  "narration": "The approved world is immutable. Editing creates a new version, so anything that cited the old one still means what it meant. From here, you launch runs with a seed, a number of rounds, and paired repeats.",
+  "caption": "4 · Approved worlds are versioned and immutable",
+  "steps": [
+   {
+    "goto": "http://localhost:3000/worlds/618372b4-f595-40c8-aa2a-1c1ff9dfbfef",
+    "settle": 3
+   }
+  ]
+ },
+ {
+  "narration": "This is a real run, eight rounds and sixteen agents, on live free tier models. One hundred and twenty thousand tokens, eighty seven calls, about four cents. Every call is metered, and the run has a hard token budget.",
+  "caption": "5 · A live run: 16 agents, 8 rounds, every call metered",
+  "steps": [
+   {
+    "goto": "http://localhost:3000/runs/7c3d3701-7bbd-4472-b8c8-c24d2df566a0",
+    "settle": 3
+   },
+   {
+    "scroll": 500
+   }
+  ]
+ },
+ {
+  "narration": "Each agent has its own memory, its own trust in other agents, and an evidence bar. An action needs credible, independent sources, or the agent waits. In this run, every agent held back, and the reasons keep returning to the same thing: the data residency circular, and a startup with no certifications.",
+  "caption": "6 · Agents act only on evidence they can cite",
+  "steps": [
+   {
+    "scroll": 600
+   },
+   {
+    "pause": 1
+   },
+   {
+    "click_text": "Metrics",
+    "settle": 2
+   }
+  ]
+ },
+ {
+  "narration": "That is the point of the evidence gate. A model that cannot ground a claim is not allowed to invent momentum. You can see the timeline, and drill into any agent's memory as of any round.",
+  "caption": "7 · Timeline, metrics, and per-agent memory inspection",
+  "steps": [
+   {
+    "click_text": "Timeline",
+    "settle": 2.5
+   },
+   {
+    "goto": "http://localhost:3000/runs/7c3d3701-7bbd-4472-b8c8-c24d2df566a0/agents/regulator_1",
+    "settle": 2.5
+   }
+  ]
+ },
+ {
+  "narration": "Underneath, each run is a durable LangGraph execution, checkpointed every step. You can pause, resume, or time travel. If the server is shut down mid run, runs pause at their next checkpoint and carry on after restart.",
+  "caption": "8 · Durable: pause, resume, time travel, survive restarts",
+  "steps": [
+   {
+    "goto": "http://localhost:3000/runs/7c3d3701-7bbd-4472-b8c8-c24d2df566a0/config",
+    "settle": 3
+   },
+   {
+    "scroll": 500
+   }
+  ]
+ },
+ {
+  "narration": "And a finished run exports as a single bundle, with its world, memories, ledger and checkpoints, and imports anywhere, byte for byte. This video's run ships that way, in the demo folder.",
+  "steps": [
+   {
+    "card": {
+     "kicker": "GET /runs/{id}/bundle  →  POST /runs/bundles",
+     "title": "One portable bundle",
+     "subtitle": "World · memories · token ledger · LangGraph checkpoints. Validated on import, all-or-nothing, byte-identical on re-export."
+    }
+   },
+   {
+    "pause": 1
+   }
+  ]
+ },
+ {
+  "narration": "SimuFish. A world you can audit, agents that cite their evidence, and runs you can stop, replay and share. Run make demo to try it.",
+  "steps": [
+   {
+    "card": {
+     "kicker": "make demo",
+     "title": "SimuFish",
+     "subtitle": "Auditable worlds · evidence-gated agents · durable, portable runs"
+    }
+   },
+   {
+    "pause": 1
+   }
+  ]
+ }
+]

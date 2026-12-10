@@ -34,6 +34,16 @@ class Settings(BaseSettings):
     app_env: AppEnv = "local"
     log_level: str = "INFO"
     log_json: bool = False
+    #: Fraction of model calls whose (already scrubbed) prompt and reply are
+    #: logged, truncated. 0 in every environment unless debugging a prompt.
+    log_payload_sample_rate: float = Field(default=0.0, ge=0.0, le=1.0)
+    log_payload_max_chars: int = Field(default=2_000, ge=100, le=50_000)
+    #: How long shutdown waits for in-flight runs to pause at a checkpoint.
+    run_shutdown_grace_seconds: float = Field(default=20.0, ge=0.0, le=300.0)
+    #: Relaunch runs a stopped process left behind. Off by default so a test or
+    #: a one-off script never resumes (and spends quota on) somebody's run;
+    #: the Compose stack turns it on.
+    resume_runs_on_boot: bool = False
     # Comma-separated. Kept a plain string because pydantic-settings JSON-parses
     # complex types from env, which makes bare comma lists a footgun.
     cors_origins: str = "http://localhost:3000"

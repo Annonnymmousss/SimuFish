@@ -691,3 +691,62 @@ async def test_losing_worker_lock_cancels_stale_worker_and_allows_recovery(env):
     assert len([r for r in await journal(env[0]) if r.kind == "run_done"]) == 1
     await service.close()
     await other.close()
+
+
+async def test_graceful_shutdown_pauses_at_a_checkpoint_and_resumes_on_boot(env):
+    """close(grace) lets the round reach its gate; the next process continues it."""
+    hold = asyncio.Event()
+    turns = Turns(hold=hold)
+    service = manager(env, turns)
+    await service.register(config(), halting=HaltingConfig(max_rounds=3, convergence=False))
+    service.launch(RUN_ID)
+    await asyncio.wait_for(turns.started.wait(), 3)
+    closing = asyncio.create_task(service.close(grace=5))
+    await asyncio.sleep(0.05)
+    hold.set()
+    await closing
+
+    paused = await service.report(RUN_ID)
+    assert (paused.execution.status, paused.execution.reason) == ("paused", "shutdown")
+    assert paused.final_state.round_number == 1, "the in-flight round finished, not lost"
+    assert (await service.inspect(RUN_ID)).requested_action == "running", "intent untouched"
+    graph = await service.graph.aget_state({"configurable": {"thread_id": f"simulation:{RUN_ID}"}})
+    assert any(t.interrupts for t in graph.tasks), "stopped at a gate, i.e. a checkpoint"
+
+    restarted = manager(env)
+    assert await restarted.resume_interrupted() == [RUN_ID]
+    await eventually(lambda: status_is(restarted, RUN_ID, "completed"))
+    assert (await restarted.report(RUN_ID)).final_state.round_number == 3
+    assert [r.kind for r in await journal(env[0])].count("run_done") == 1
+    await restarted.close()
+
+
+async def test_a_drain_timeout_cancels_and_boot_resumes_from_the_last_checkpoint(env):
+    hold = asyncio.Event()
+    turns = Turns(hold=hold)
+    service = manager(env, turns)
+    await service.register(config(), halting=HaltingConfig(max_rounds=2, convergence=False))
+    service.launch(RUN_ID)
+    await asyncio.wait_for(turns.started.wait(), 3)
+    await service.close(grace=0.2)  # the held round never reaches its gate
+    assert (await service.report(RUN_ID)).execution.status == "running"
+
+    restarted = manager(env)
+    assert await restarted.resume_interrupted() == [RUN_ID]
+    await eventually(lambda: status_is(restarted, RUN_ID, "completed"))
+    assert (await restarted.report(RUN_ID)).final_state.round_number == 2
+    await restarted.close()
+
+
+async def test_boot_resume_leaves_user_paused_and_finished_runs_alone(env):
+    hold = asyncio.Event()
+    turns = Turns(hold=hold)
+    service = manager(env, turns)
+    await service.register(config(), halting=HaltingConfig(max_rounds=2, convergence=False))
+    service.launch(RUN_ID)
+    await asyncio.wait_for(turns.started.wait(), 3)
+    await service.request(RUN_ID, "paused")
+    hold.set()
+    await eventually(lambda: status_is(service, RUN_ID, "paused"))
+    await service.close()
+    assert await manager(env).resume_interrupted() == []

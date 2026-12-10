@@ -8,6 +8,7 @@ import sys
 import structlog
 
 from app.core.config import Settings
+from app.core.redaction import redact_event
 
 
 def configure_logging(settings: Settings) -> None:
@@ -31,6 +32,8 @@ def configure_logging(settings: Settings) -> None:
             structlog.processors.TimeStamper(fmt="iso", utc=True),
             structlog.processors.StackInfoRenderer(),
             structlog.processors.format_exc_info,
+            # Last before rendering, so it sees formatted tracebacks too.
+            redact_event,
             renderer,
         ],
         wrapper_class=structlog.make_filtering_bound_logger(level),

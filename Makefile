@@ -9,7 +9,7 @@ LANGFUSE_COMPOSE_URL ?= https://raw.githubusercontent.com/langfuse/langfuse/main
 OBS_COMPOSE := docker compose -p simufish-obs -f docker-compose.langfuse.yml -f docker-compose.observability.yml
 WEB_PORT ?= 3000
 
-.PHONY: help install up db down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability bench-embeddings bench-index profile-run load-test reembed llm-smoke record types types-check eval eval-agent eval-retrieval eval-memory eval-memory-judge eval-memory-ci eval-memory-full ablate clean
+.PHONY: help install up demo db down logs obs-up obs-down obs-logs obs-reset psql dev api web test test-unit test-int lint fmt typecheck imports check migrate revision downgrade seed bench-durability bench-embeddings bench-index profile-run load-test reembed llm-smoke record types types-check eval eval-agent eval-retrieval eval-memory eval-memory-judge eval-memory-ci eval-memory-full ablate clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -86,15 +86,23 @@ imports: ## Enforce the layering contracts
 
 check: lint typecheck imports test ## Everything CI runs
 
-migrate: ## Apply migrations, and create LangGraph's own checkpoint tables
-	$(UV) run alembic upgrade head
-	$(UV) run python -m scripts.checkpointer_setup
+migrate: ## Apply migrations (advisory-locked; refuses a newer database) and checkpoint tables
+	$(UV) run python -m scripts.migrate
 
 revision: ## Autogenerate a migration: make revision m="add worlds"
 	$(UV) run alembic revision --autogenerate -m "$(m)"
 
 downgrade: ## Roll back one migration
 	$(UV) run alembic downgrade -1
+
+demo: ## Start the full stack, seed demo scenarios and import demo/*.bundle.json[.gz] runs (no model calls)
+	docker compose up -d --build --wait --wait-timeout 600
+	docker compose exec -T backend python -m scripts.seed
+	@bundles="$$(cd demo && ls *.bundle.json *.bundle.json.gz 2>/dev/null)"; \
+	if [ -n "$$bundles" ]; then \
+		docker compose exec -T backend python -m scripts.bundle import --skip-existing $$(for b in $$bundles; do printf 'demo/%s ' "$$b"; done); \
+	else echo "No demo bundles in demo/; scenarios only."; fi
+	@echo "SimuFish is up: http://localhost:$(WEB_PORT)  (API http://localhost:$(API_PORT)/docs)"
 
 seed: ## Insert demo scenarios
 	$(UV) run python -m scripts.seed
