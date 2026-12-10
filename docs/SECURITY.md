@@ -43,7 +43,7 @@ The key is compared in constant time (`hmac.compare_digest`).
 
 Anything in a Next.js client bundle (`NEXT_PUBLIC_*`) is public, so a key built
 into the frontend would protect nothing. Instead the person who may spend the
-quota pastes the key once ("Set write key" in the sidebar); it stays in that
+quota pastes the key once (the key icon in the top bar); it stays in that
 browser's `localStorage` and is attached to writes only. Anyone else can browse
 every world, run and report, and gets a clear "needs the write key" message if
 they try to build or run. If the browser blocks storage, the app behaves as if

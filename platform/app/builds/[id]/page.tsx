@@ -23,6 +23,7 @@ import {
 } from "@/features/worlds/world-tables";
 import { useBuild, useReviewBuild } from "@/features/worlds/use-worlds";
 import { WorldGraph } from "@/features/worlds/world-graph";
+import { PageHeader } from "@/features/shell/page-header";
 
 export default function BuildPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -51,13 +52,11 @@ export default function BuildPage({ params }: { params: Promise<{ id: string }> 
 
   return (
     <div className="space-y-6">
-      <section className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Review the draft world</h1>
-        <p className="text-muted-foreground text-sm">
-          Build <code className="text-xs">{id}</code> · <Badge>{draft.status}</Badge>
-          {draft.pending_review ? ` · round ${draft.pending_review.revision}` : null}
-        </p>
-      </section>
+      <PageHeader
+        eyebrow={`Build · ${draft.status.replaceAll("_", " ")}${draft.pending_review ? ` · round ${draft.pending_review.revision}` : ""}`}
+        title="Review the draft world"
+        description={<span className="font-mono text-xs">{id}</span>}
+      />
 
       {draft.rejected.length > 0 ? (
         <ul className="border-destructive/50 space-y-1 rounded-md border p-3 text-sm">
@@ -74,7 +73,7 @@ export default function BuildPage({ params }: { params: Promise<{ id: string }> 
       ) : null}
 
       <GraphFindings graph={draft.graph} />
-      <WorldGraph world={draft} />
+      <WorldGraph world={draft} height={600} />
       {draft.diversity ? <p className="text-muted-foreground text-sm">
         Population: {draft.agent_profiles.length} personas · {draft.diversity.conflicting_goals ? "opposing price goals present" : "goal conflict needs review"}
         {draft.population_config ? ` · seed ${draft.population_config.seed}` : ""}.

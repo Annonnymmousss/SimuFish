@@ -46,7 +46,9 @@ export function ScenarioCreateForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">New scenario</CardTitle>
+        <CardTitle className="flex items-baseline gap-3 text-base">
+          <span className="text-muted-foreground font-mono text-xs">01</span>New scenario
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="space-y-4">

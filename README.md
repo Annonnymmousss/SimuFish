@@ -60,8 +60,8 @@ Docker volume afterwards). `make down` stops everything and keeps your data.
 **To build worlds and run agents**, add free-tier keys to `.env`
 (`SIMUFISH_GOOGLE_API_KEY` from <https://aistudio.google.com/apikey>,
 `SIMUFISH_GROQ_API_KEY` from Groq) and run `make up`. On a shared deployment,
-set `SIMUFISH_API_KEY`: writes then need that key (paste it under **Set write
-key** in the app's sidebar), while reading stays open. See
+set `SIMUFISH_API_KEY`: writes then need that key (paste it under the key icon
+in the app's top bar), while reading stays open. See
 [`docs/SECURITY.md`](docs/SECURITY.md).
 
 ### Developing on the host

@@ -139,8 +139,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       if (code === "unauthorized") {
         // Not only writes: a few reads that spend model or embedding work are POSTs.
         message = readApiKey()
-          ? "The write key set in the sidebar was refused. Check it and set it again."
-          : "This action needs the deployment's write key. Set it in the sidebar.";
+          ? "The write key you set was refused. Check it under the key icon in the top bar."
+          : "This action needs the deployment's write key. Set it under the key icon in the top bar.";
       }
     } catch {
       /* non-JSON error body: keep the status text */

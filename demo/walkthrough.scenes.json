@@ -1,0 +1,264 @@
+[
+  {
+    "narration": "This is SimuFish, a simulator for market scenarios. You describe a situation in plain language, check the world it builds from that description, and then watch a group of AI agents play it out, one round at a time. Let me show you how it fits together.",
+    "steps": [
+      {
+        "card": {
+          "kicker": "Product walkthrough",
+          "title": "SimuFish",
+          "subtitle": "Describe a market. Review the world. Watch the agents play it out."
+        }
+      },
+      {
+        "pause": 1
+      }
+    ]
+  },
+  {
+    "caption": "01 · Start with a scenario in plain words",
+    "narration": "Everything starts on the home page. A scenario is simply a title and a short description of the situation, plus up to five supporting documents if you have them. I'll add a quick one here. Once it's saved, it appears in the list below, ready to be turned into a world.",
+    "steps": [
+      {
+        "pause": 1.2
+      },
+      {
+        "click": "input[placeholder^='Title']",
+        "settle": 0.4
+      },
+      {
+        "type": {
+          "selector": "input[placeholder^='Title']",
+          "text": "Quick-commerce price war, Bengaluru",
+          "delay": 0.025
+        }
+      },
+      {
+        "click": "textarea[placeholder^='Describe']",
+        "settle": 0.4
+      },
+      {
+        "type": {
+          "selector": "textarea[placeholder^='Describe']",
+          "text": "Two grocery delivery apps cut their fees in Bengaluru while a third raises prices.",
+          "delay": 0.018
+        }
+      },
+      {
+        "click_text": "Create scenario",
+        "settle": 1.5
+      },
+      {
+        "scroll": 420,
+        "settle": 1.5
+      }
+    ],
+    "prepare": [
+      {
+        "goto": "http://localhost:3000/",
+        "settle": 0.5
+      },
+      {
+        "wait_text": "Describe a market.",
+        "timeout": 30
+      },
+      {
+        "pause": 1
+      }
+    ]
+  },
+  {
+    "caption": "02 · Build a world, then review it",
+    "narration": "Here's one we prepared earlier: an AI HR-tech startup entering India's small-business market at nine hundred and ninety-nine rupees a seat, up against two established players. Building a world from it extracts the companies, markets and rules it mentions, and then pauses for a person to review the draft.",
+    "steps": [
+      {
+        "pause": 1
+      }
+    ],
+    "prepare": [
+      {
+        "goto": "http://localhost:3000/scenarios/c2756c8b-a61f-454b-8c73-98802ed6e01d",
+        "settle": 0.5
+      },
+      {
+        "wait_text": "World versions",
+        "timeout": 30
+      },
+      {
+        "pause": 1
+      }
+    ]
+  },
+  {
+    "caption": "03 · Every fact cites its source",
+    "narration": "This is that review screen. Every entity, relationship and rule points to the exact passage it came from, and anything without a supporting quote is dropped. Nothing runs until someone approves it.",
+    "steps": [
+      {
+        "scroll": 760,
+        "settle": 2
+      },
+      {
+        "scroll": 760,
+        "settle": 1.5
+      }
+    ],
+    "prepare": [
+      {
+        "goto": "http://localhost:3000/builds/4c4103d5-bfd5-4428-9fee-19f36c8ec6f9",
+        "settle": 0.5
+      },
+      {
+        "wait_text": "Review the draft world",
+        "timeout": 30
+      },
+      {
+        "pause": 1
+      }
+    ]
+  },
+  {
+    "caption": "04 · Explore the world as a graph",
+    "narration": "Once approved, the world becomes this graph. Each dot is an entity, coloured by type, and each line is a relationship between two of them. Selecting one brings up its details: what it is, how confident the extraction was, and what it connects to. From there, you can follow a link straight to the next entity.",
+    "steps": [
+      {
+        "eval": "document.querySelector('[data-testid=force-graph]').scrollIntoView({block: 'center', behavior: 'smooth'})"
+      },
+      {
+        "pause": 2.5
+      },
+      {
+        "click": ".react-flow__node[data-id='AI HR-tech startup']",
+        "settle": 3.5
+      },
+      {
+        "click_text": "Indian SMB market",
+        "settle": 2
+      }
+    ],
+    "prepare": [
+      {
+        "goto": "http://localhost:3000/worlds/618372b4-f595-40c8-aa2a-1c1ff9dfbfef",
+        "settle": 0.5
+      },
+      {
+        "wait_text": "Approved and immutable",
+        "timeout": 30
+      },
+      {
+        "pause": 1
+      }
+    ]
+  },
+  {
+    "caption": "05 · Sixteen agents, each with its own goals",
+    "narration": "The same world also describes who lives in it: sixteen agents, from small-business customers and investors to journalists and a regulator, each with their own goals and starting beliefs. Approved worlds are read-only, so an edit creates a new version rather than changing what earlier runs relied on.",
+    "steps": [
+      {
+        "click_text": "agents",
+        "settle": 2.5
+      },
+      {
+        "eval": "document.querySelector('aside ul').scrollBy({top: 420, behavior: 'smooth'})"
+      },
+      {
+        "pause": 2
+      }
+    ]
+  },
+  {
+    "caption": "06 · A real run, metered call by call",
+    "narration": "This is a real run on a free-tier model: eight rounds, sixteen agents, about a hundred and twenty thousand tokens, for roughly four cents. On the left is the agent web, and on the right, a live console of everything the run records.",
+    "steps": [
+      {
+        "pause": 1.5
+      },
+      {
+        "eval": "document.querySelector('[data-testid=force-graph]').scrollIntoView({block: 'center', behavior: 'smooth'})"
+      },
+      {
+        "pause": 2
+      }
+    ],
+    "prepare": [
+      {
+        "goto": "http://localhost:3000/runs/7c3d3701-7bbd-4472-b8c8-c24d2df566a0",
+        "settle": 0.5
+      },
+      {
+        "wait_text": "Configuration & interviews",
+        "timeout": 30
+      },
+      {
+        "pause": 1.5
+      }
+    ]
+  },
+  {
+    "caption": "07 · No evidence, no action",
+    "narration": "You might notice the web has no links. That's deliberate, and it's probably the most interesting part. An agent may only act when it can cite credible, independent evidence. In this run, none of them could, so every agent chose to wait, and their reasons keep pointing back to the same data-residency circular.",
+    "steps": [
+      {
+        "pause": 1
+      }
+    ]
+  },
+  {
+    "caption": "08 · Inspect any agent's memory",
+    "narration": "Further down are the event feed, the metrics and a timeline of the run. And you can open any agent to see exactly what it remembered, and what it retrieved, at any point along the way.",
+    "steps": [
+      {
+        "click_text": "Metrics",
+        "settle": 1.6
+      },
+      {
+        "click_text": "Timeline",
+        "settle": 1.6
+      },
+      {
+        "click_text": "regulator_1",
+        "settle": 2
+      },
+      {
+        "click_text": "Memories",
+        "settle": 2.2
+      }
+    ]
+  },
+  {
+    "caption": "09 · Durable and portable",
+    "narration": "Under the hood, every run is checkpointed at each step, so it can be paused, resumed or replayed, and it survives a server restart. A finished run also exports as a single bundle that imports cleanly on another machine.",
+    "steps": [
+      {
+        "scroll": 500,
+        "settle": 2
+      }
+    ],
+    "prepare": [
+      {
+        "goto": "http://localhost:3000/runs/7c3d3701-7bbd-4472-b8c8-c24d2df566a0/config",
+        "settle": 0.5
+      },
+      {
+        "wait_text": "Run configuration",
+        "timeout": 30
+      },
+      {
+        "pause": 1
+      }
+    ]
+  },
+  {
+    "narration": "So that's SimuFish: worlds you can audit, agents that have to show their evidence, and runs you can stop, replay and share. If you'd like to try it yourself, clone the repository and run make demo.",
+    "steps": [
+      {
+        "card": {
+          "kicker": "make demo",
+          "title": "SimuFish",
+          "subtitle": "Auditable worlds · evidence-gated agents · durable, portable runs"
+        }
+      },
+      {
+        "pause": 1
+      }
+    ]
+  }
+]

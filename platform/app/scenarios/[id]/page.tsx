@@ -23,6 +23,7 @@ import {
 import { ApiError } from "@/lib/api";
 import { useScenario } from "@/features/scenarios/use-scenarios";
 import { useBuildWorld, useWorldVersions } from "@/features/worlds/use-worlds";
+import { PageHeader } from "@/features/shell/page-header";
 
 function message(error: unknown): string {
   return error instanceof ApiError ? `${error.code}: ${error.message}` : String(error);
@@ -46,20 +47,18 @@ export default function ScenarioPage({ params }: { params: Promise<{ id: string 
 
   return (
     <div className="space-y-6">
-      <section className="space-y-2">
-        <Link href="/" className="text-muted-foreground text-sm hover:underline">
-          ← Scenarios
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">{scenario.data.title}</h1>
-        <p className="text-muted-foreground max-w-3xl text-sm whitespace-pre-wrap">
-          {scenario.data.prompt}
-        </p>
-        <p className="text-muted-foreground text-xs">
+      <PageHeader
+        eyebrow="Scenario"
+        back={{ href: "/", label: "Scenarios" }}
+        title={scenario.data.title}
+        description={<span className="whitespace-pre-wrap">{scenario.data.prompt}</span>}
+      >
+        <p className="eyebrow">
           {scenario.data.seed_docs.length} seed{" "}
           {scenario.data.seed_docs.length === 1 ? "document" : "documents"} · created{" "}
           {new Date(scenario.data.created_at).toLocaleString()}
         </p>
-      </section>
+      </PageHeader>
 
       <Card>
         <CardHeader className="flex-row items-center justify-between gap-4">

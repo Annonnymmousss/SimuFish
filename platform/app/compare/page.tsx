@@ -2,6 +2,7 @@
 
 import { use } from "react";
 import { CompareView } from "@/features/compare/compare-view";
+import { PageHeader } from "@/features/shell/page-header";
 
 export default function ComparePage({
   searchParams,
@@ -15,13 +16,11 @@ export default function ComparePage({
   const calibration = one(params.calibration);
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Compare conditions</h1>
-        <p className="text-muted-foreground text-sm">
-          A treatment is judged against a same-configuration calibration, not against zero: only differences larger than
-          two identical runs already show count.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Compare"
+        title="Compare conditions"
+        description="A treatment is judged against a same-configuration calibration, not against zero: only differences larger than two identical runs already show count."
+      />
       <CompareView key={`${control}:${treatment}:${calibration}`} control={control} treatment={treatment} calibration={calibration} />
     </div>
   );

@@ -5,6 +5,50 @@ Entries are added as each roadmap subphase lands. Format: `phase · what landed`
 ## [Unreleased]
 
 ### Phase 14 — Hardening, deploy & showcase
+- New walkthrough video and GIF of the redesigned interface.
+  - `demo/walkthrough.mp4`: 2:59 at 1920×1200, narrated by Kokoro, a local
+    neural voice, through the new `--tts` hook. `docs/assets/demo.gif` is its
+    world-graph segment. Every shot is the real app.
+  - **Found while making it:** the recorder's videos had been running long.
+    - Screencast frames arrive in bursts less than a thirtieth of a second
+      apart, and ffmpeg's concat demuxer gave each image at least one frame of
+      its own. The capture now goes onto a fixed 30 fps clock and is muxed as
+      an image sequence of exact length.
+    - Narration was synthesised between scenes, freezing the screen with
+      seconds of silence. It is now synthesised before capture starts.
+    - Scenes can declare `prepare` steps (navigation, waits) that run off the
+      record, so the video has no loading frames.
+    - Captions now change when a scene starts, not after its steps.
+  - The recorder captures at 4/3 device scale (1920 px wide) and draws a
+    cursor and click ring. Title cards and captions are restyled flat to match
+    the new theme, with no gradient.
+- Interface redesign: a quieter monochrome theme and MiroFish-style relationship
+  webs. There are no gradients, and the only colour is a solid categorical
+  palette for graph groups.
+  - **Shell.** The sidebar is replaced by one top bar: a monospaced wordmark,
+    a segmented control for Scenarios, Runs and Compare, then backend
+    readiness as a dot, the write key behind a key icon, and the theme
+    toggle. Cards are flat, with hairline borders and no ring. Badges and
+    table headers are monospaced. The radius drops to 6 px. Pages open with a
+    shared `PageHeader` (an eyebrow label, heading and description).
+  - **Graphs** (`features/graph/force-graph.tsx`). Coloured dots with labels,
+    curved links weighted by strength, an entity-type legend, and a
+    node-details panel with clickable links. Hovering or selecting a node
+    highlights its neighbourhood. The world page puts the graph beside stat
+    tiles and persona cards and switches between entities and the agent trust
+    web. The run page shows an agent interaction web next to a live console.
+    - The interaction web counts accepted actions aimed at another agent, at
+      another agent's event (resolved to its author) or at a world entity.
+      Checked on synthetic records; every stored local run used stub models
+      and only waited, so none has real interactions to draw.
+  - **Deviation from PRD 11.1.** The layout is now `d3-force`, run to rest
+    once and deterministic, instead of `dagre`, which is removed. React Flow
+    still renders, pans and zooms; nothing animates, and no physics is
+    hand-written.
+  - **Found while checking.** React Flow's first fit can run before the
+    surrounding grid settles, leaving the web at half size. The graph now
+    re-fits when its canvas resizes. Fit padding is given as `"8%"`: in React
+    Flow 13 a bare number is read as pixels.
 - 14.3/14.4 review fixes.
   - The key check compared a latin-1 decode of the header with the UTF-8
     bytes of the key, so a non-ASCII key could never match. It now compares
