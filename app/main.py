@@ -5,13 +5,15 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 
 from app.agents.graph.checkpointer import pooled_checkpointer
 from app.agents.middleware import DEFAULT_MIDDLEWARE, LLMPipeline, sample_payloads
 from app.api.exception_handlers import register_exception_handlers
+from app.api.limits import BodySizeLimitMiddleware
+from app.api.security import API_KEY_HEADER, WriteKeyMiddleware, api_key_scheme
 from app.api.v1.health import router as health_router
 from app.api.v1.router import api_router
 from app.core.config import Settings, get_settings
@@ -168,14 +170,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json",
     )
 
+    # Added innermost first. Outermost to innermost: CORS (so a browser can read
+    # every error), request context (so errors carry a request id), the write-key
+    # check (before anything reads the body), then the size cap.
+    app.add_middleware(
+        BodySizeLimitMiddleware,
+        max_bytes=settings.max_body_bytes,
+        max_bundle_bytes=settings.max_bundle_bytes,
+    )
+    app.add_middleware(WriteKeyMiddleware, api_key=settings.api_key, prefix=settings.api_v1_prefix)
     app.add_middleware(RequestContextMiddleware)
     app.add_middleware(
         CORSMiddleware,
+        # An allowlist from config. No credentials: the API uses no cookies, and
+        # the write key travels in a header the browser only sends when told to.
         allow_origins=settings.cors_origin_list,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", API_KEY_HEADER, "X-Request-ID", "Last-Event-ID"],
         expose_headers=["X-Request-ID"],
+        max_age=600,
     )
 
     register_exception_handlers(app)
@@ -183,7 +197,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # Request spans become the parent of the LLM spans beneath them.
         FastAPIInstrumentor.instrument_app(app, excluded_urls="healthz,readyz")
     app.include_router(health_router)
-    app.include_router(api_router, prefix=settings.api_v1_prefix)
+    app.include_router(
+        api_router, prefix=settings.api_v1_prefix, dependencies=[Depends(api_key_scheme)]
+    )
     return app
 
 

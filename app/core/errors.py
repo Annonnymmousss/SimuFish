@@ -52,3 +52,17 @@ class DependencyUnavailableError(AppError):
     code = "dependency_unavailable"
     status = HTTPStatus.SERVICE_UNAVAILABLE
     message = "A required dependency is unavailable."
+
+
+class UnauthorizedError(AppError):
+    """A write was attempted without the API key this deployment requires."""
+
+    code = "unauthorized"
+    status = HTTPStatus.UNAUTHORIZED
+    message = "This endpoint requires a valid X-API-Key header."
+
+
+class PayloadTooLargeError(AppError):
+    code = "payload_too_large"
+    status = HTTPStatus.REQUEST_ENTITY_TOO_LARGE
+    message = "The request body is too large."
